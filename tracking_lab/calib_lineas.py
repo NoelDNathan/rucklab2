@@ -383,8 +383,8 @@ def _calibrate_sequence(frames, C, theta_init, pitch, width, height, boxes_per_f
                                          roll_sigma_deg=roll_sigma_deg)
                 info["relocalizado"] = True
             else:
-                th, info = init_search(dt, pred, C, P3, N2, width, height, boxes, scorer=scorer,
-                                       roll_sigma_deg=roll_sigma_deg)
+                # sin prior de roll: el clic de arranque no sabe más del roll que las líneas
+                th, info = init_search(dt, pred, C, P3, N2, width, height, boxes, scorer=scorer, roll_sigma_deg=None)
         else:
             th, info = fit_frame(dt, pred, C, P3, width, height, boxes, N2, taus=(10.0, 5.0), flow=flow,
                                  w_lines=w_lines)
@@ -486,8 +486,8 @@ def main():
                     help="global: busca el primer frame en ±30° de yaw y zoom ×0,6–1,4 (sin clic preciso)")
     ap.add_argument("--sin-relocalizar", action="store_true", help="sin búsqueda global al perderse")
     ap.add_argument("--roll-sigma", type=float, default=1.0,
-                    help="prior del roll (grados) en arranque y recuperaciones; 0 = sin prior")
-    ap.add_argument("--frame-inicial", default="auto",
+                    help="prior del roll (grados) en recuperaciones y búsquedas globales; 0 = sin prior")
+    ap.add_argument("--frame-inicial", default="0",
                     help="frame del clic de arranque: número, o auto = el de más líneas de los primeros 2 s")
     ap.add_argument("--n", type=int, default=None, help="solo los primeros N frames")
     ap.add_argument("--out", default=None)
@@ -517,9 +517,10 @@ def main():
     k0 = best_start_frame(load, boxes, n_max=min(T, int(2 * sim.fps))) if a.frame_inicial == "auto" \
         else int(a.frame_inicial)
     th0 = theta_from_cam(cam, k0) + err0
+    kw = dict(relocalize=not a.sin_relocalizar, roll_sigma_deg=a.roll_sigma or None)
     thetas, infos = calibrate_bidirectional(load, T, k0, C, th0, sim.pitch, cam.width, cam.height, boxes,
-                                            init=a.init, relocalize=not a.sin_relocalizar,
-                                            roll_sigma_deg=a.roll_sigma or None)
+                                            init=a.init, **kw)
+    centro = {"error_m": float(np.linalg.norm(C - cam.center)), "error_altura_m": float(C[2] - cam.center[2])}
     est = cam_from_thetas(thetas, C, cam.width, cam.height)
     sim_err = perturb_camera(cam, seed=7)       # lo que suponía el laboratorio (σ 0,25°)
     gt_th = np.stack([theta_from_cam(cam, f) for f in range(T)])
@@ -540,6 +541,7 @@ def main():
            "F_mediana": float(np.median([i.get("F", 0) for i in infos])),
            "frames_bien_1m": float(np.mean([np.median(e) < 1.0 if len(e) else True
                                            for e in (ground_error(cam, est, sim, gt, f) for f in range(T))])),
+           "centro": centro,
            "init": a.init, "frame_inicial": int(k0), "error_inicial_deg": float(np.degrees(np.abs(err0[:3]).max())),
            "error_inicial_zoom": float(abs(np.exp(err0[3]) - 1)),
            "inliers_mediana": float(np.median([i.get("inliers", 0) for i in infos]))}

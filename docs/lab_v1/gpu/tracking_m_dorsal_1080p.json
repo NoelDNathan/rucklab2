@@ -1,0 +1,117 @@
+{
+ "perfectas|equipo equipo verdadero|apariencia sin|union": {
+  "HOTA": 0.8360072547352321,
+  "AssA": 0.7168315150273066,
+  "DetA": 0.9750042373378149,
+  "IDF1": 0.8416990781857716,
+  "IDSW": 155.0,
+  "ids_por_jugador": 1.1333333333333333,
+  "superv_lineout": [
+   NaN,
+   0
+  ],
+  "superv_ruck": [
+   0.75,
+   20
+  ]
+ },
+ "perfectas|equipo equipo verdadero|apariencia hist|union": {
+  "HOTA": 0.8581869212695251,
+  "AssA": 0.7511945304265414,
+  "DetA": 0.9804257536746429,
+  "IDF1": 0.8556641043701957,
+  "IDSW": 148.0,
+  "ids_por_jugador": 1.1333333333333333,
+  "superv_lineout": [
+   NaN,
+   0
+  ],
+  "superv_ruck": [
+   0.75,
+   20
+  ]
+ },
+ "m_gpu_1280|lecturas_dorsal": {
+  "fraccion": 0.15317629369753163
+ },
+ "m_gpu_1280|equipo limpio|apariencia hist|union": {
+  "HOTA": 0.6935171902383793,
+  "AssA": 0.5852985720098566,
+  "DetA": 0.8220883989687305,
+  "IDF1": 0.7504583675791869,
+  "IDSW": 206.0,
+  "ids_por_jugador": 1.1,
+  "superv_lineout": [
+   NaN,
+   0
+  ],
+  "superv_ruck": [
+   0.4,
+   20
+  ]
+ },
+ "m_gpu_1280|equipo limpio+dorsal|apariencia hist|union": {
+  "HOTA": 0.6977316229064429,
+  "AssA": 0.5921488663870719,
+  "DetA": 0.8225072230348406,
+  "IDF1": 0.7500790288929633,
+  "IDSW": 206.0,
+  "ids_por_jugador": 1.1666666666666667,
+  "superv_lineout": [
+   NaN,
+   0
+  ],
+  "superv_ruck": [
+   0.35,
+   20
+  ]
+ },
+ "m_gpu_1280|equipo limpio+dorsal|apariencia hist|union|identidad partir": {
+  "HOTA": 0.6977316229064429,
+  "AssA": 0.5921488663870719,
+  "DetA": 0.8225072230348406,
+  "IDF1": 0.7500790288929633,
+  "IDSW": 206.0,
+  "ids_por_jugador": 1.1666666666666667,
+  "superv_lineout": [
+   NaN,
+   0
+  ],
+  "superv_ruck": [
+   0.35,
+   20
+  ]
+ },
+ "m_gpu_1280|equipo limpio+dorsal|apariencia hist|union|identidad unir": {
+  "HOTA": 0.6977316229064429,
+  "AssA": 0.5921488663870719,
+  "DetA": 0.8225072230348406,
+  "IDF1": 0.7500790288929633,
+  "IDSW": 206.0,
+  "ids_por_jugador": 1.1666666666666667,
+  "superv_lineout": [
+   NaN,
+   0
+  ],
+  "superv_ruck": [
+   0.35,
+   20
+  ]
+ },
+ "m_gpu_1280|equipo limpio+dorsal|apariencia hist|union|identidad global": {
+  "HOTA": 0.7042234864383734,
+  "AssA": 0.6005239942724384,
+  "DetA": 0.8262053858842482,
+  "IDF1": 0.757160017702472,
+  "IDSW": 210.0,
+  "ids_por_jugador": 1.2333333333333334,
+  "superv_lineout": [
+   NaN,
+   0
+  ],
+  "superv_ruck": [
+   0.35,
+   20
+  ]
+ }
+}

@@ -1,0 +1,30 @@
+2fps_mele_s102                     altura 11.8 m | suelo mediana  0.17 p90   0.82 | frames <1 m  93.3 % | ruido lab 0.46 | relocalizados  0 | arranque 0.5° 3 %
+2fps_mele_s107                     altura  8.4 m | suelo mediana  0.51 p90   1.72 | frames <1 m  65.8 % | ruido lab 0.59 | relocalizados  4 | arranque 0.5° 3 %
+2fps_partido_s100                  altura 10.5 m | suelo mediana  0.30 p90   4.48 | frames <1 m  60.0 % | ruido lab 0.89 | relocalizados  0 | arranque 0.5° 3 %
+2fps_partido_s105                  altura 11.8 m | suelo mediana  0.12 p90   0.53 | frames <1 m 100.0 % | ruido lab 0.47 | relocalizados  0 | arranque 0.5° 3 %
+2fps_partido_s110                  altura 12.0 m | suelo mediana  0.07 p90   0.27 | frames <1 m 100.0 % | ruido lab 0.45 | relocalizados  0 | arranque 0.5° 3 %
+2fps_patadas_s104                  altura  9.2 m | suelo mediana  0.14 p90   4.75 | frames <1 m  66.7 % | ruido lab 0.93 | relocalizados  0 | arranque 0.5° 3 %
+2fps_patadas_s109                  altura  9.9 m | suelo mediana  0.08 p90   0.92 | frames <1 m  90.0 % | ruido lab 0.33 | relocalizados  5 | arranque 0.5° 3 %
+2fps_rucks_s101                    altura  5.6 m | suelo mediana  0.43 p90  13.38 | frames <1 m  79.2 % | ruido lab 1.26 | relocalizados  0 | arranque 0.5° 3 %
+2fps_rucks_s106                    altura  8.7 m | suelo mediana 22.24 p90  65.10 | frames <1 m  34.2 % | ruido lab 0.99 | relocalizados  0 | arranque 0.5° 3 %
+2fps_rucks_s111                    altura  6.5 m | suelo mediana  0.54 p90   1.01 | frames <1 m  95.8 % | ruido lab 0.78 | relocalizados  1 | arranque 0.5° 3 %
+2fps_touche_maul_s103              altura 10.1 m | suelo mediana  0.11 p90   0.58 | frames <1 m 100.0 % | ruido lab 0.55 | relocalizados  0 | arranque 0.5° 3 %
+2fps_touche_maul_s108              altura 12.0 m | suelo mediana  0.08 p90   0.59 | frames <1 m  99.2 % | ruido lab 0.50 | relocalizados  0 | arranque 0.5° 3 %
+30fps_mele_s2007                   altura  3.0 m | suelo mediana  0.32 p90   1.38 | frames <1 m 100.0 % | ruido lab 1.57 | relocalizados  0 | arranque 0.5° 3 %
+30fps_patadas_s1009                altura  8.9 m | suelo mediana  0.32 p90   0.66 | frames <1 m 100.0 % | ruido lab 1.02 | relocalizados  0 | arranque 0.5° 3 %
+30fps_rucks_s1001                  altura  7.2 m | suelo mediana  0.57 p90   1.80 | frames <1 m  69.7 % | ruido lab 1.36 | relocalizados  0 | arranque 0.5° 3 %
+30fps_rucks_s3011                  altura  4.0 m | suelo mediana  0.14 p90   0.58 | frames <1 m 100.0 % | ruido lab 1.02 | relocalizados  0 | arranque 0.5° 3 %
+30fps_sinclic_mele_s2007           altura  3.0 m | suelo mediana  0.57 p90   2.13 | frames <1 m 100.0 % | ruido lab 1.57 | relocalizados  1 | arranque 14.3° 26 %
+30fps_sinclic_patadas_s1009        altura  8.9 m | suelo mediana 11.01 p90  19.09 | frames <1 m  28.3 % | ruido lab 1.02 | relocalizados  2 | arranque 14.3° 26 %
+30fps_sinclic_rucks_s1001          altura  7.2 m | suelo mediana  0.56 p90   1.79 | frames <1 m  70.3 % | ruido lab 1.36 | relocalizados  1 | arranque 14.3° 26 %
+30fps_sinclic_rucks_s3011          altura  4.0 m | suelo mediana  0.17 p90   0.56 | frames <1 m 100.0 % | ruido lab 1.02 | relocalizados  2 | arranque 14.3° 26 %
+30fps_sinclic_touche_maul_s1003    altura  5.5 m | suelo mediana  0.21 p90   1.15 | frames <1 m 100.0 % | ruido lab 0.63 | relocalizados  1 | arranque 14.3° 26 %
+30fps_sinclic_touche_maul_s4003    altura 11.2 m | suelo mediana  0.13 p90   0.51 | frames <1 m 100.0 % | ruido lab 0.22 | relocalizados  1 | arranque 14.3° 26 %
+30fps_touche_maul_s1003            altura  5.5 m | suelo mediana  0.15 p90   0.93 | frames <1 m 100.0 % | ruido lab 0.63 | relocalizados  0 | arranque 0.5° 3 %
+30fps_touche_maul_s4003            altura 11.2 m | suelo mediana  0.12 p90   0.48 | frames <1 m 100.0 % | ruido lab 0.22 | relocalizados  0 | arranque 0.5° 3 %
+val1080_dets_m                     altura  3.2 m | suelo mediana 62.56 p90 302.05 | frames <1 m   0.0 % | ruido lab 0.67 | relocalizados  4 | arranque 0.5° 3 %
+val1080_dets_m_arranque_auto       altura  3.2 m | suelo mediana  0.59 p90   4.95 | frames <1 m  84.5 % | ruido lab 0.67 | relocalizados  0 | arranque 0.5° 3 %
+val540                             altura  3.2 m | suelo mediana  0.16 p90   1.13 | frames <1 m 100.0 % | ruido lab 0.67 | relocalizados  0 | arranque 0.5° 3 %
+30fps_           n= 6  mediana de medianas 0.24 m  frames <1 m (media) 94.9 %  clips con ≥ 90 % de frames <1 m: 5
+30fps_sinclic_   n= 6  mediana de medianas 0.39 m  frames <1 m (media) 83.1 %  clips con ≥ 90 % de frames <1 m: 4
+2fps_            n=12  mediana de medianas 0.15 m  frames <1 m (media) 82.0 %  clips con ≥ 90 % de frames <1 m: 7

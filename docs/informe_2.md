@@ -1,4 +1,4 @@
-# Informe 2 — Equipo, tracker v3, dos cámaras, detector afinado y dorsales
+# Informe 2 — Equipo, tracker v3, dos cámaras, detectores, dorsales, calibración y GPU
 
 > Estado: 2026-12-01. Rama `claude/adoring-davinci-p3w8ni`. Todas las cifras son **sintéticas**
 > (simulador + render). La validación real llegará con tus vídeos y tu exportación de CVAT.
@@ -13,12 +13,17 @@
 | Todo junto sobre el clip renderizado | HOTA 0.42 → **0.52**, IDF1 0.48 → **0.62** | §4 |
 | **Segunda cámara** | Mástil de 5–7 m en la banda opuesta: identidad en el campo **casi ×2**; dorsal legible en el **82 %** de las ventanas de 5 s (61 % con una cámara) | §5 |
 | Re-ID por apariencia | **No aporta** todavía (resultado negativo, ver §6) | §6 |
+| **YOLO11m a 1280 px** entrenado en GPU | Clip a 1080p: HOTA 0.55 → **0.69**, IDF1 0.66 → **0.75**; recall de tapados al 30–50 %: 0.37 → **0.63**; precisión **0.98** | §3, §4 |
+| **Dorsales** (lector + uso en el tracker) | A 1080p se lee bien 1 de cada 6 cajas (93 % de acierto); HOTA +0.004 a +0.010 | §7 |
+| **Calibración automática por las líneas** | A 30 fps, error en el suelo de **0,24 m** de mediana (cámaras de 3 a 11 m), por debajo del ruido que suponía el laboratorio; se recoloca sola tras perderse y puede arrancar sin clic | §8 |
+| **GPU alquilada** | 3 h 55 min por **1,60 $**: lo que en la CPU de la sesión serían más de 100 h | §9 |
 
 **Recomendaciones para grabar** (de mayor a menor impacto según el laboratorio):
 1. Lo más alto posible (3 m → 8 m: HOTA 0.32 → 0.43 con v3).
-2. Segunda cámara **en la banda opuesta sobre un mástil de 5–7 m**. Con trípode (2 m) ayuda la mitad.
-3. 4K si el móvil lo permite (dorsal legible a más distancia).
-4. Paneos suaves y zoom moderado.
+2. **Mide la altura de la cámara** con cinta (±5 cm): es lo que más pesa en el error de posición (§8).
+3. Segunda cámara **en la banda opuesta sobre un mástil de 5–7 m**. Con trípode (2 m) ayuda la mitad.
+4. 1080p como mínimo y 4K si el móvil lo permite (los dorsales casi no se leen a 540p).
+5. Paneos suaves y zoom moderado, y que al empezar se vean bien varias líneas del campo.
 
 ![Simulación actual: melé, ruck, touche y juego abierto con cámaras a distintas alturas](img/simulacion_actual.jpg)
 
@@ -147,6 +152,7 @@ el ruido simulado de siempre):
 | YOLO11s afinado (960 px) | 0.53 | 0.61 | 332 | 1.2 |
 | **YOLO11m GPU (1280 px)** | **0.69** | **0.75** | **206** | 1.1 |
 | + dorsales (§7) | **0.70** | **0.76** | 210 | 1.2 |
+| + dorsales, cámara por líneas (§8) | 0.64 | 0.71 | 302 | 1.3 |
 | *perfectas* | 0.86 | 0.86 | 148 | 1.1 |
 
 El YOLO11m sube el HOTA **de 0.55 a 0.69**: recorre algo más de la mitad del camino hasta las
@@ -256,13 +262,15 @@ buena en una de cada seis cajas, que en un track de 10 s son decenas de lecturas
    encadenan los tramos con el mismo equipo y dorsal que no coinciden en el tiempo. Una lectura falsa
    no rompe nada: si su dorsal ya lo lleva otro track a la vez, el corte se deshace.
 
-| Clip 1080p, YOLO11m | HOTA | AssA | IDF1 |
-|---|---|---|---|
-| Sin dorsales | 0.694 | 0.585 | 0.750 |
-| Votos por track | 0.698 | 0.592 | 0.750 |
-| **+ identidad global** | **0.704** | **0.601** | **0.757** |
+| Clip 1080p, YOLO11m | HOTA | IDF1 | HOTA con la cámara por líneas (§8) | IDF1 |
+|---|---|---|---|---|
+| Sin dorsales | 0.694 | 0.750 | 0.635 | 0.694 |
+| Votos por track | 0.698 | 0.750 | **0.641** | **0.705** |
+| + identidad global | **0.704** | **0.757** | 0.639 | 0.697 |
 
-Ganancia real pero pequeña. El diagnóstico con la verdad explica por qué:
+Los votos por track ayudan con las dos cámaras. La identidad global ayuda con una y empata con la otra:
+**todavía no es concluyente**, y queda como opción (`eval_render`, `make_demo_video`). El
+diagnóstico con la verdad explica por qué la ganancia es pequeña:
 - Los intercambios **largos** (dos jugadores que se cambian el track durante segundos) sí se corrigen.
 - La mayoría de los errores que quedan son **parpadeos de pocos frames dentro de un ruck**: un track
   salta a otro jugador y vuelve. Ningún dorsal se lee ahí.
@@ -271,6 +279,71 @@ Ganancia real pero pequeña. El diagnóstico con la verdad explica por qué:
 
 En un partido entero, con dorsales leídos a lo largo de 80 minutos, este paso es el que mantendrá las
 identidades. En 20 s se ve poco.
+
+## 8. Calibración automática por las líneas del campo
+
+`tracking_lab/calib_lineas.py`. Sin ella, el tracker de campo no se puede usar en vídeo real: necesita
+saber, frame a frame, hacia dónde mira el móvil y con qué zoom. Hasta ahora el laboratorio usaba la
+cámara verdadera con un ruido supuesto de 0,25°.
+
+**Cómo funciona.** El móvil está quieto (trípode o mástil) y solo gira y hace zoom.
+1. **Líneas blancas** de la imagen: brillo local alto, poca saturación, dentro del césped y fuera de las
+   cajas de los jugadores.
+2. **Ajuste** de yaw, tilt, roll y zoom para que el dibujo del campo (bandas, ensayo, 22, medio campo,
+   discontinuas) caiga sobre esas líneas. Solo cuentan las líneas con grosor aparente de 2 px o más:
+   las lejanas no se ven.
+3. **Seguimiento con el fondo:** puntos del césped y de las vallas seguidos entre frames (flujo óptico)
+   atan cada frame al anterior. Con las líneas solas, el ajuste deriva.
+4. **Puntuación F** de cada pose: qué parte del dibujo cae sobre líneas detectadas y qué parte de las
+   líneas detectadas explica el dibujo. La primera sola premia los zooms cerrados sobre una línea, y la
+   segunda sola los planos abiertos: juntas no.
+5. **Relocalización:** si el ajuste se pierde y una búsqueda cercana no lo arregla, búsqueda global
+   (yaw ±30°, tilt ±3°, zoom ×0,6–1,4: miles de poses puntuadas a baja resolución y las mejores
+   afinadas). Lo mismo sirve para arrancar **sin clic**.
+6. Siempre se calibra a 960 px de ancho, sea cual sea el vídeo.
+
+**Protocolo** (`scripts/calib_final.sh`): el centro de la cámara con un error de 0,5 m, que en esta
+semilla deja 10 cm de error de altura, y un «clic» de arranque en el primer frame con 0,5° de error.
+
+| Prueba | Clips | Error en el suelo (mediana de los clips) | Clips con ≥ 90 % de frames a < 1 m |
+|---|---|---|---|
+| 30 fps, cámaras de 3 a 11 m | 6 | **0,24 m** | 5 de 6 |
+| 30 fps, **sin clic** (arranque con 14° y 26 % de zoom de error) | 6 | 0,39 m | 4 de 6 |
+| Clip de validación 540p | 1 | **0,16 m** | sí (100 %) |
+| Clip de validación 1080p (ver abajo) | 1 | 0,59 m | no (85 %) |
+| Prueba de estrés a 2 fps (saltos grandes entre frames) | 12 | 0,15 m | 7 de 12 |
+
+- **A 30 fps**, que es como grabarás, va bien: en 5 de los 6 clips todos o casi todos los frames
+  quedan a menos de 1 m, y siempre por debajo del ruido que suponía el laboratorio. El peor caso es una
+  cámara a 7 m con un 70 % de frames por debajo de 1 m.
+- **Sin clic:** 5 de 6 quedan igual que con clic. El que falla, una cámara a 9 m, se queda en un
+  mínimo falso (11 m de error).
+- **A 2 fps** la relocalización arregla tres clips que antes se perdían del todo (de 28, 57 y 0,4 m
+  con colas de 70 m a 0,08, 0,54 y 0,08 m). Queda uno perdido (22 m): cuando solo se ven líneas
+  paralelas y el flujo falla, las líneas no bastan.
+- **El clip 1080p** se pierde si arranca en el frame 0: sus primeros frames solo muestran discontinuas
+  paralelas, que dejan la pose casi libre. Arrancando en el frame con más líneas de los primeros 2 s
+  (`--frame-inicial auto`) queda en 0,59 m. Por eso la recomendación de grabar: **al empezar, que se
+  vean varias líneas cruzadas** (una de 22 o de medio campo y una banda).
+
+**Lo que más pesa: la altura de la cámara.** Con el centro exacto, el error del clip 540p baja de 0,16 a
+**0,06 m**. Las líneas casi no fijan la altura: el coste de ajuste cambia menos de un 1 % entre la altura
+buena y 10 cm más arriba o más abajo, pero el error en el suelo pasa de 0,1 a 0,5–0,7 m con una cámara
+a 3 m. Afinar el centro con las propias líneas no funcionó. **Mide la altura con cinta.**
+
+**En el tracker**, con la cámara estimada por las líneas en vez de la cámara con ruido supuesto:
+
+| Clip | Detecciones | Cámara con ruido supuesto | **Cámara por líneas** |
+|---|---|---|---|
+| 540p | YOLO11n afinado | HOTA 0.49 | **0.50** |
+| 540p | perfectas | 0.87 | 0.85 |
+| 1080p | YOLO11m + dorsales | 0.70 | 0.64 |
+| 1080p | perfectas | 0.84 | 0.77 |
+
+En el 540p, la calibración real vale lo que suponía el laboratorio. En el 1080p cuesta 0,06 de HOTA: es
+el caso difícil (cámara a 3,2 m y arranque ambiguo).
+
+![Vídeo comparativo v4: verdad (izquierda) y tracker con YOLO11m, cámara por líneas y dorsales (derecha); abajo, vista cenital con la zona que ve la cámara](img/comparativa_v4.jpg)
 
 ## 9. GPU alquilada (vast.ai)
 
@@ -321,12 +394,18 @@ Dos lecciones:
 
 ## 11. Siguientes pasos
 
-1. Cerrar este bloque: YOLO11s con efectos de móvil, lector de dorsales y su uso en el tracker, vídeo
-   comparativo nuevo.
-2. **Calibración automática por las líneas del campo** (imprescindible para usar el tracker de campo en
-   vídeo real) + **realismo v2**.
-3. Con tus datos: calibrar el simulador, primer test real, pre-anotación para CVAT.
-4. Seguimiento global del partido (15 por equipo, dorsales únicos, cambios), y después el análisis:
+Bloque 1 cerrado: detector afinado (n, s y m), tracker v3, segunda cámara, dorsales, calibración
+automática y vídeo comparativo v4 (`demos/clip_partido_comparativa_v4.mp4`).
+
+1. **Con tus vídeos** (lo que más información da ahora): calibración por líneas y tracking sobre
+   vídeo real, pre-anotación para CVAT y medir contra tus etiquetas.
+2. **Calibración:** elegir sola el frame de arranque por la geometría de las líneas (que haya líneas
+   cruzadas), arranque sin clic fiable y relocalización con flujo cuando solo se ven líneas paralelas.
+3. **Realismo v2** (personas realistas, movimiento capturado, contacto) y un lote grande en GPU para
+   reentrenar el detector y entrenar a fondo el re-ID.
+4. **Equipo en rucks:** el clasificador de color decide poco con jugadores tapados, y eso frena a los
+   dorsales (§7). Usar el track entero y el dorsal para fijar el equipo.
+5. Seguimiento global del partido (15 por equipo, dorsales únicos, cambios) y después el análisis:
    posiciones, mapas de calor, eventos.
 
 ## 12. Lo que necesito de ti
@@ -334,5 +413,7 @@ Dos lecciones:
 1. **Vídeos de tus partidos** (calidad original, no por WhatsApp), con los minutos donde haya buenos
    ejemplos de placajes, rucks o touches cerca de la cámara.
 2. La **exportación de CVAT** de lo que ya tengas etiquetado (CVAT for video 1.1), aunque sea parcial.
-3. **Modelo de móvil, resolución y fps** a los que grabas.
-4. Si tienes una **GPU NVIDIA** en casa, o prefieres alquilar unas horas cuando llegue el momento.
+3. **Modelo de móvil, resolución y fps** a los que grabas, y **dónde y a qué altura** pones la cámara
+   (medida con cinta si puedes).
+4. Para la próxima tanda en GPU (render de realismo v2 y reentrenos), tu visto bueno con precio y horas
+   antes de alquilar, como esta vez.

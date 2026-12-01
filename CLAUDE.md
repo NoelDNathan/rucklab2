@@ -60,3 +60,12 @@ responder en español.
   hicieron el render 1080p de 6.360 frames, YOLO11m a 1280 px con 60 épocas, la comparación de
   detectores y 6 clips a 30 fps para calibrar.
 - Lo que más tiempo perdió: esperar a mano entre pasos. Encadenar todo en un único script por tanda.
+
+## Lecciones de trabajo (no de GPU)
+- **No editar un módulo mientras un lote lanza procesos con él**: cada proceso nuevo carga el código
+  del momento y los resultados quedan mezclados. Me pasó con `calib_lineas.py`: parar el lote (por PID),
+  cerrar el código y relanzar.
+- Calibración por líneas (`tracking_lab/calib_lineas.py`): lo que más pesa es la **altura** de la
+  cámara (las líneas no la fijan: el coste es casi plano en ±10 cm). Elegir entre hipótesis con la
+  puntuación F simétrica, nunca con «puntos sobre líneas» (favorece abrir el zoom).
+

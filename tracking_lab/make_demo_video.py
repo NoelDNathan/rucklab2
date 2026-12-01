@@ -47,7 +47,7 @@ class Minimap:
     def __init__(self, pitch, width, margin=4.0):
         self.hl, self.hw = pitch.hl + pitch.in_goal + margin, pitch.hw + margin
         self.k = width / (2 * self.hl)
-        self.w, self.h = int(width), int(round(2 * self.hw * self.k))
+        self.w, self.h = int(width), int(round(2 * self.hw * self.k)) // 2 * 2     # par (yuv420p)
         base = np.full((self.h, self.w, 3), (40, 110, 40), np.uint8)
         for sg in pitch.line_segments():
             p0, p1 = self.px(sg["p0"]), self.px(sg["p1"])
@@ -66,6 +66,16 @@ class Minimap:
 
     def canvas(self):
         return self.base.copy()
+
+    def footprint(self, img, cam, f, color=(255, 255, 255)):
+        poly = cam.ground_footprint(f)
+        if poly is None:
+            return
+        pts = np.array([self.px(p) for p in poly], np.int32)
+        over = img.copy()
+        cv2.fillPoly(over, [pts], color)
+        cv2.addWeighted(over, 0.12, img, 0.88, 0, dst=img)
+        cv2.polylines(img, [pts], True, color, 1, cv2.LINE_AA)
 
 
 def main():
@@ -127,9 +137,26 @@ def main():
             num = n if k >= 3 and k / sum(c.values()) >= 0.7 else -1
         ident[int(tid)] = (team, num)
     present = gt.present(0.1, 40.0 * gt.width * gt.height / (1920 * 1080))
+    # el clasificador no sabe cuál es «A» y cuál «B» (en uso real lo dice el usuario): para el vídeo se
+    # alinea con la verdad por mayoría
+    from .trackers.kalman import iou_matrix
+    agree = np.zeros(2)
+    for k in range(0, T, 10):
+        rows = tracks[tracks[:, 0] == k]
+        ids = [i for i, ag in enumerate(sim.agents) if ag["kind"] == 0 and present[k, i]]
+        if not len(rows) or not ids:
+            continue
+        iou = iou_matrix(rows[:, 2:6], gt.visible[k, ids])
+        for n, r in enumerate(rows):
+            j = int(iou[n].argmax())
+            t = ident.get(int(r[1]), (-1, -1))[0]
+            if iou[n, j] >= 0.5 and t >= 0:
+                agree[int(t == sim.agents[ids[j]]["team"])] += 1
+    if agree[0] > agree[1]:
+        ident = {i: (1 - t if t >= 0 else t, n) for i, (t, n) in ident.items()}
     pal = _palette()
     s = a.panel / gt.width
-    Wd, Hd = a.panel, int(round(gt.height * s))
+    Wd, Hd = a.panel // 2 * 2, int(round(gt.height * s)) // 2 * 2
     mm = Minimap(sim.pitch, Wd)
     Ht = 30 + Hd + mm.h
     titulo = a.titulo or (f"Tracker: {Path(a.dets).stem.replace('dets_', '')} + campo v3 + cámara {a.cam}"
@@ -141,6 +168,8 @@ def main():
         img = cv2.resize(cv2.imread(str(files[k])), (Wd, Hd), interpolation=cv2.INTER_AREA)
         left, right = img.copy(), img.copy()
         mL, mR = mm.canvas(), mm.canvas()
+        mm.footprint(mL, cam, k)
+        mm.footprint(mR, cam_est, k)
         for i, ag in enumerate(sim.agents):
             if ag["kind"] != 0:
                 continue
