@@ -50,6 +50,8 @@ VARIANTS = {
     "pitch@cam-gt": (lambda fps: PitchTracker(fps=fps), "default", "gt"),
     "pitch-v2": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0), "default", "est"),
     "pitch-v2@det-gt,cam-gt": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0), "perfect", "gt"),
+    "pitch-v2+union": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0, stitch=True,
+                                                stitch_max_gap_s=15.0), "default", "est"),
     "bytetrack@det-gt": (lambda fps: ByteTrack(fps=fps), "perfect", None),
     "bytetrack+cmc@det-gt": (lambda fps: ByteTrack(fps=fps, use_cmc=True), "perfect", "gt"),
     "pitch@det-gt,cam-gt": (lambda fps: PitchTracker(fps=fps), "perfect", "gt"),

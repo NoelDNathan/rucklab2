@@ -73,7 +73,8 @@ class PitchTracker:
                  max_lost_in_s=3.0, max_lost_out_s=20.0, use_team=True, use_numbers=True, n_init=2,
                  q_acc=4.0, lost_damp=0.9, r0=0.35, r_k=0.012, team_penalty=8.0, merge_max_age_s=15.0,
                  iou_weight=6.0, use_head_hypothesis=True, short_ratio=0.65, cascade=False, cascade_iou=0.3,
-                 nll_cost=False, lost_std_cap=12.0):
+                 nll_cost=False, lost_std_cap=12.0, stitch=False, stitch_max_gap_s=8.0,
+                 stitch_speed=6.0, stitch_margin=2.5):
         self.fps = fps
         self.kf = KalmanPitch(1.0 / fps, q_acc)
         self.track_thresh, self.low_thresh, self.new_thresh = track_thresh, low_thresh, new_thresh
@@ -93,6 +94,11 @@ class PitchTracker:
         self.cascade_cost = 1.0 - cascade_iou
         self.nll = nll_cost
         self.lost_std_cap = lost_std_cap
+        self.stitch = stitch
+        self.stitch_max_gap = int(stitch_max_gap_s * fps)
+        self.stitch_speed, self.stitch_margin = stitch_speed, stitch_margin
+        self.hist: dict[int, list] = {}      # id -> [(frame, x, y)]
+        self.track_objs: dict[int, _PTrack] = {}
         self.tracks: list[_PTrack] = []
         self.next_id = 1
         self.out = []
@@ -282,6 +288,8 @@ class PitchTracker:
         for t in self.tracks:
             if t.state == "tracked" and t.last == frame:
                 self.out.append([frame, t.id, *t.box])
+                self.hist.setdefault(t.id, []).append((frame, float(t.mean[0]), float(t.mean[1])))
+                self.track_objs[t.id] = t
 
     def _merge_by_number(self, frame):
         """Si un track joven tiene el dorsal de uno perdido del mismo equipo, hereda su identidad."""
@@ -315,4 +323,60 @@ class PitchTracker:
 
         if len(out):
             out[:, 1] = [root(int(i)) for i in out[:, 1]]
+            if self.stitch:
+                out = self._stitch(out, root)
+        return out
+
+    def _stitch(self, out, root):
+        """Unión offline de tracklets: encadena fragmentos compatibles (equipo, dorsal, alcance físico)."""
+        from scipy.optimize import linear_sum_assignment
+        hist: dict[int, list] = {}
+        for i, h in self.hist.items():
+            hist.setdefault(root(i), []).extend(h)
+        info = {}
+        for i, h in hist.items():
+            h.sort()
+            t = self.track_objs.get(i)
+            tv = t.team_votes if t is not None else np.zeros(2)
+            team = int(np.argmax(tv)) if tv.sum() >= 3 and tv.max() / tv.sum() > 0.7 else -1
+            num = t.number if t is not None else -1
+            info[i] = {"start": h[0][0], "end": h[-1][0], "p0": np.array(h[0][1:]), "p1": np.array(h[-1][1:]),
+                       "team": team, "num": num}
+        ids = sorted(info)
+        n = len(ids)
+        INF = 1e9
+        C = np.full((n, n), INF)
+        for a, ia in enumerate(ids):
+            A = info[ia]
+            for b, ib in enumerate(ids):
+                B = info[ib]
+                gap = B["start"] - A["end"]
+                if gap <= 0 or gap > self.stitch_max_gap:
+                    continue
+                if A["team"] >= 0 and B["team"] >= 0 and A["team"] != B["team"]:
+                    continue
+                if A["num"] >= 0 and B["num"] >= 0 and A["num"] != B["num"]:
+                    continue
+                d = float(np.linalg.norm(B["p0"] - A["p1"]))
+                reach = self.stitch_speed * gap / self.fps + self.stitch_margin
+                if d > reach:
+                    continue
+                bonus = -2.0 if (A["num"] >= 0 and A["num"] == B["num"]) else 0.0
+                C[a, b] = d / reach + gap / self.stitch_max_gap + bonus
+        r, c = linear_sum_assignment(np.where(C >= INF, 1e6, C))
+        nxt = {ids[a]: ids[b] for a, b in zip(r, c) if C[a, b] < INF}
+        prev = {v: k for k, v in nxt.items()}
+        label = {}
+        for i in ids:
+            if i in prev:
+                continue
+            j = i
+            seen = set()
+            while j is not None and j not in seen:
+                seen.add(j)
+                label[j] = i
+                j = nxt.get(j)
+        for i in ids:
+            label.setdefault(i, i)
+        out[:, 1] = [label.get(int(i), int(i)) for i in out[:, 1]]
         return out
