@@ -1,0 +1,222 @@
+"""Render en Blender (Cycles CPU) de una secuencia ya simulada + ground truth exacto por píxel.
+
+    python -m rucksim.blender.render_seq outputs/seq --out outputs/seq_render --start 0 --end 300 \
+        --width 960 --height 540 --samples 16
+
+Por frame:
+  1. coloca jugadores (pose procedural), balón y cámara;
+  2. renderiza RGB (con la transformación de color de la escena) + pase de índice de objeto (EXR);
+  3. caja visible = píxeles del índice del jugador; silueta completa = rasterizado de sus polígonos
+     proyectados con la misma cámara → visibilidad exacta.
+Salida: frames PNG, vídeo mp4 comprimido, boxes.npz, gt.txt (MOT), cvat_video.xml y meta.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import time
+from dataclasses import replace
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from ..boxsim.render import BoxGT
+from ..camera.model import CameraTrack
+from ..export.schema import LabelSchema
+from ..export.writers import write_cvat_video, write_mot_gt, write_seqinfo
+from ..tactical.sim import SimResult
+
+
+def slice_sim(sim: SimResult, frames: list[int]) -> SimResult:
+    idx = np.asarray(frames)
+    step = int(frames[1] - frames[0]) if len(frames) > 1 else 1
+    remap = {f: k for k, f in enumerate(frames)}
+    evs = []
+    for e in sim.events:
+        ks = [k for k, f in enumerate(frames) if e["start_frame"] <= f <= e["end_frame"]]
+        if ks:
+            evs.append({**e, "start_frame": ks[0], "end_frame": ks[-1]})
+    return replace(sim, fps=sim.fps / step, pos=sim.pos[idx], heading=sim.heading[idx], speed=sim.speed[idx],
+                   pose=sim.pose[idx], ball=sim.ball[idx], phase=sim.phase[idx], possession=sim.possession[idx],
+                   carrier=sim.carrier[idx], events=evs)
+
+
+def _read_exr_index(path: Path):
+    """Lee el pase de índice de objeto de un EXR multicapa (Blender lo escribe en varias partes)."""
+    import OpenEXR
+    with OpenEXR.File(str(path), separate_channels=True) as f:
+        for part in f.parts:
+            for name, ch in part.channels.items():
+                if "Object Index" in name or "IndexOB" in name:
+                    return np.asarray(ch.pixels).astype(np.float32)
+    raise KeyError(f"sin pase de índice de objeto en {path}")
+
+
+class _MeshCache:
+    """Vértices locales y polígonos de cada malla de un personaje (para la silueta completa)."""
+
+    def __init__(self, char):
+        self.parts = []
+        for o in char.meshes:
+            if o.type != "MESH":
+                continue
+            me = o.data
+            V = np.array([v.co[:] for v in me.vertices], np.float64)
+            polys = [np.array(p.vertices[:], int) for p in me.polygons]
+            self.parts.append((o, V, polys))
+
+    def polygons_world(self):
+        out = []
+        for o, V, polys in self.parts:
+            M = np.array(o.matrix_world)
+            W = V @ M[:3, :3].T + M[:3, 3]
+            out.append((W, polys))
+        return out
+
+
+def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, height=540, samples=16,
+                    seed=0, schema: LabelSchema | None = None, keep_exr=False, bitrate="6M", denoise=True):
+    import bpy
+
+    from . import build as B
+
+    seq_dir, out = Path(seq_dir), Path(out_dir)
+    (out / "frames").mkdir(parents=True, exist_ok=True)
+    (out / "exr").mkdir(exist_ok=True)
+    sim = SimResult.load(seq_dir)
+    cam_full = CameraTrack.load(seq_dir / "camera.npz")
+    cam = replace(cam_full, width=width, height=height)
+    end = sim.n_frames if end is None else min(end, sim.n_frames)
+    frames = list(range(start, end, step))
+    rng = np.random.default_rng(seed)
+
+    scene = B.reset_scene()
+    B.setup_render(scene, width, height, sim.fps / step, samples=samples, use_denoise=denoise)
+    coll = scene.collection
+    sun_elev = float(rng.uniform(8, 60))
+    look = {"sun_elev": sun_elev, "sun_azim": float(rng.uniform(0, 360)), "overcast": float(rng.random() ** 1.5)}
+    B.setup_world(scene, rng, look["sun_elev"], look["sun_azim"], look["overcast"])
+    B.build_pitch(coll, sim.pitch, rng)
+    B.build_surroundings(coll, sim.pitch, rng)
+    chars, kits = B.build_players(coll, sim.agents, rng)
+    ball = B.build_ball(coll)
+    camobj = B.build_camera(scene)
+    caches = [_MeshCache(c) for c in chars]
+    N = len(chars)
+    K = len(frames)
+    amodal = np.full((K, N, 4), np.nan, np.float32)
+    visible = np.full((K, N, 4), np.nan, np.float32)
+    vis = np.zeros((K, N), np.float32)
+    infr = np.zeros((K, N), np.float32)
+    area = np.zeros((K, N), np.float32)
+    dt = step / sim.fps
+    times = []
+    for k, f in enumerate(frames):
+        t0 = time.time()
+        for i, ch in enumerate(chars):
+            ch.set_pose(int(sim.pose[f, i]), float(sim.speed[f, i]), dt, sim.pos[f, i], float(sim.heading[f, i]))
+        ball.location = tuple(float(v) for v in sim.ball[f])
+        if f > 0:
+            v = sim.ball[f] - sim.ball[f - 1]
+            if np.linalg.norm(v[:2]) > 1e-3:
+                ball.rotation_euler = (0.0, -np.arctan2(v[2], np.linalg.norm(v[:2])), np.arctan2(v[1], v[0]))
+        B.set_camera(camobj, cam.R(f), cam.C(f), float(cam.hfov[f]))
+        bpy.context.view_layer.update()
+        exr_path = out / "exr" / f"{k:06d}.exr"
+        im = scene.render.image_settings
+        im.media_type = "MULTI_LAYER_IMAGE"
+        im.file_format = "OPEN_EXR_MULTILAYER"
+        im.color_depth = "16"
+        scene.render.filepath = str(exr_path)
+        bpy.ops.render.render(write_still=True)
+        rr = bpy.data.images["Render Result"]
+        im.media_type = "IMAGE"
+        im.file_format = "PNG"
+        im.color_mode = "RGB"
+        im.color_depth = "8"
+        rr.save_render(filepath=str(out / "frames" / f"{k:06d}.png"), scene=scene)
+        idx = np.rint(_read_exr_index(exr_path)).astype(np.int32)
+        if not keep_exr:
+            exr_path.unlink()
+        # ground truth
+        for i in range(N):
+            polys = caches[i].polygons_world()
+            uvs, ok = [], True
+            allp = []
+            for W, plist in polys:
+                uv, dep = cam.project(f, W)
+                if (dep < 0.3).any():
+                    ok = False
+                    break
+                for p in plist:
+                    allp.append(np.clip(uv[p], -1e4, 1e4).astype(np.int32))
+                uvs.append(uv)
+            if not ok or not uvs:
+                continue
+            U = np.concatenate(uvs)
+            x1, y1, x2, y2 = U[:, 0].min(), U[:, 1].min(), U[:, 0].max(), U[:, 1].max()
+            if x2 < 0 or y2 < 0 or x1 >= width or y1 >= height:
+                continue
+            full_area = max((x2 - x1) * (y2 - y1), 1e-6)
+            cx1, cy1, cx2, cy2 = max(x1, 0), max(y1, 0), min(x2, width - 1), min(y2, height - 1)
+            infr[k, i] = (cx2 - cx1) * (cy2 - cy1) / full_area
+            amodal[k, i] = (cx1, cy1, cx2, cy2)
+            ix1, iy1, ix2, iy2 = int(cx1), int(cy1), int(np.ceil(cx2)) + 1, int(np.ceil(cy2)) + 1
+            own = np.zeros((iy2 - iy1, ix2 - ix1), np.uint8)
+            cv2.fillPoly(own, [p - np.array([ix1, iy1], np.int32) for p in allp], 1)
+            full = int(own.sum())
+            m = idx[iy1:iy2, ix1:ix2] == (i + 1)
+            nv = int(m.sum())
+            if full == 0:
+                continue
+            vis[k, i] = min(1.0, nv / full)
+            area[k, i] = nv
+            if nv:
+                ys, xs = np.nonzero(m)
+                visible[k, i] = (xs.min() + ix1, ys.min() + iy1, xs.max() + ix1 + 1, ys.max() + iy1 + 1)
+        times.append(time.time() - t0)
+        if k % 10 == 0:
+            print(f"frame {k + 1}/{K} ({f}) {times[-1]:.1f}s/frame", flush=True)
+    gt = BoxGT(amodal=amodal, visible=visible, vis=vis, in_frame=infr, area=area, width=width, height=height)
+    gt.save(out / "boxes.npz")
+    ssim = slice_sim(sim, frames)
+    ssim.save(out)
+    cam_sl = CameraTrack(center=cam.center, yaw=cam.yaw[frames], tilt=cam.tilt[frames], roll=cam.roll[frames],
+                         hfov=cam.hfov[frames], width=width, height=height)
+    cam_sl.save(out / "camera.npz")
+    schema = schema or LabelSchema(min_area=40.0 * (width * height) / (1920 * 1080))
+    write_mot_gt(out / "gt.txt", ssim, gt, schema)
+    write_seqinfo(out / "seqinfo.ini", out.name, ssim, gt)
+    write_cvat_video(out / "cvat_video.xml", ssim, gt, schema, task_name=out.name)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", f"{ssim.fps}", "-i",
+                    str(out / "frames" / "%06d.png"), "-c:v", "libx264", "-b:v", bitrate, "-pix_fmt", "yuv420p",
+                    str(out / "video.mp4")], check=True)
+    meta = {"source": str(seq_dir), "frames": frames, "width": width, "height": height, "samples": samples,
+            "seed": seed, "look": look, "kits": [{"shirt": k.shirt, "pattern": k.pattern} for k in kits],
+            "sec_per_frame": float(np.mean(times)) if times else None}
+    (out / "render_meta.json").write_text(json.dumps(meta, indent=1, default=float))
+    return gt
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("seq_dir")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--start", type=int, default=0)
+    ap.add_argument("--end", type=int, default=None)
+    ap.add_argument("--step", type=int, default=1)
+    ap.add_argument("--width", type=int, default=960)
+    ap.add_argument("--height", type=int, default=540)
+    ap.add_argument("--samples", type=int, default=16)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--keep-exr", action="store_true")
+    ap.add_argument("--no-denoise", action="store_true")
+    a = ap.parse_args()
+    render_sequence(a.seq_dir, a.out, a.start, a.end, a.step, a.width, a.height, a.samples, a.seed,
+                    keep_exr=a.keep_exr, denoise=not a.no_denoise)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,10 @@
+# Touches frecuentes con mauls.
+tactical:
+  duration_s: 120
+  start_phase: lineout
+  p_kick_per_s: 0.08
+  p_kick_touch: 0.9
+  p_maul: 0.8
+detectors:
+  default: {level: 1.0}
+  perfect: {level: 0}

@@ -1,0 +1,10 @@
+# Patadas largas: barridos rápidos de cámara y jugadores que salen de plano.
+tactical:
+  duration_s: 120
+  start_phase: open_play
+  p_kick_per_s: 0.15
+  p_kick_touch: 0.2
+  kick_distance: [30.0, 55.0]
+detectors:
+  default: {level: 1.0}
+  perfect: {level: 0}

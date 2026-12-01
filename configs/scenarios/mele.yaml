@@ -1,0 +1,10 @@
+# Melés frecuentes (16 jugadores agrupados varios segundos).
+tactical:
+  duration_s: 120
+  start_phase: scrum
+  p_knock_per_s: 0.05
+  p_kick_per_s: 0.01
+  scrum_push: [3.0, 8.0]
+detectors:
+  default: {level: 1.0}
+  perfect: {level: 0}
