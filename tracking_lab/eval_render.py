@@ -68,6 +68,10 @@ def main():
     ap.add_argument("--dets", nargs="+", default=["dets_yolo11s_frames_movil.npy"])
     ap.add_argument("--frames", default="frames_movil")
     ap.add_argument("--reid-weights", default=None, help="pesos .pt de reid.CNNEmbedder afinado")
+    ap.add_argument("--dorsal-model", default=None, help="pesos .pt del lector de dorsales (tracking_lab.dorsal)")
+    ap.add_argument("--dorsal-thr", type=float, default=0.9)
+    ap.add_argument("--solo-mejor", action="store_true",
+                    help="solo equipo limpio + mejor apariencia + unión (más rápido)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rd = Path(a.render_dir)
@@ -106,9 +110,21 @@ def main():
         embs = {"sin": None, "hist": hist_embed(X)}
         if emb_cnn is not None:
             embs["cnn"] = emb_cnn.embed(X, use_proj=True)
+        if a.dorsal_model and src != "perfectas":
+            from .dorsal import read_dets
+            P = read_dets(rd, next(n for n in a.dets if src in n), a.dorsal_model, a.frames)
+            ok = (P[:, 1] >= 0.5) & (P[:, 2] >= a.dorsal_thr)
+            d3 = variants["limpio"].copy()
+            d3[:, 7] = np.where(ok, P[:, 0], -1)
+            variants["limpio+dorsal"] = d3
+            res[f"{src}|lecturas_dorsal"] = {"fraccion": float(ok.mean())}
+        if a.solo_mejor and src != "perfectas":
+            variants = {k: v for k, v in variants.items() if k.startswith("limpio")}
+            best = "cnn" if "cnn" in embs else "hist"
+            embs = {best: embs[best]}
         for tname, D in variants.items():
             for ename, E in embs.items():
-                for union in (False, True):
+                for union in ((True,) if a.solo_mejor else (False, True)):
                     key = f"{src}|equipo {tname}|apariencia {ename}|{'union' if union else 'online'}"
                     tracks = run_tracker(trk(E is not None, union), D, cam_est, T, emb=E)
                     res[key] = summarize(gt, present, tracks, T, sim)
