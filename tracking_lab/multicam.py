@@ -37,7 +37,13 @@ POSITIONS = {
     "B_lateral_opuesta": dict(side="lateral_opuesta", height_m=(3.0, 8.0)),
     "B_fondo": dict(side="fondo", height_m=(5.0, 10.0), setback=(3.0, 10.0), hfov_deg=(8.0, 60.0)),
     "B_misma_banda_22m": dict(side="lateral", cam_x=(18.0, 26.0), height_m=(3.0, 8.0)),
+    # sin punto elevado al otro lado / detrás de los palos: trípode o mástil telescópico
+    "B_opuesta_tripode": dict(side="lateral_opuesta", height_m=(1.8, 2.5), setback=(2.0, 5.0)),
+    "B_opuesta_mastil": dict(side="lateral_opuesta", height_m=(5.0, 7.0), setback=(2.0, 5.0)),
+    "B_fondo_tripode": dict(side="fondo", height_m=(1.8, 2.5), setback=(3.0, 8.0), hfov_deg=(8.0, 60.0)),
+    "B_fondo_mastil": dict(side="fondo", height_m=(5.0, 7.0), setback=(3.0, 8.0), hfov_deg=(8.0, 60.0)),
 }
+BASE_POSITIONS = ["B_lateral_opuesta", "B_fondo", "B_misma_banda_22m"]
 
 
 def second_camera(seq_dir: Path, sim, name: str, seed: int):
@@ -136,7 +142,7 @@ def _short(m):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("seq_dirs", nargs="+")
-    ap.add_argument("--positions", nargs="*", default=list(POSITIONS))
+    ap.add_argument("--positions", nargs="*", default=BASE_POSITIONS)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     out = Path(a.out)
