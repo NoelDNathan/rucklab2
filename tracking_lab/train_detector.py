@@ -85,7 +85,7 @@ def phone_augmentations():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--renders", required=True)
+    ap.add_argument("--renders", nargs="+", required=True, help="una o varias carpetas con secuencias renderizadas")
     ap.add_argument("--val", required=True)
     ap.add_argument("--model", default="yolo11n.pt")
     ap.add_argument("--epochs", type=int, default=15)
@@ -100,7 +100,7 @@ def main():
     ap.add_argument("--workers", type=int, default=2)
     a = ap.parse_args()
     out = Path(a.out)
-    rds = sorted(p for p in Path(a.renders).iterdir() if (p / "render_meta.json").exists())
+    rds = sorted(p for r in a.renders for p in Path(r).iterdir() if (p / "render_meta.json").exists())
     yaml_p, n_tr, n_va = build_dataset(rds, a.val, out / "dataset", extra=a.extra)
     print(f"dataset: {n_tr} imágenes de entrenamiento ({len(rds)} secuencias), {n_va} de validación", flush=True)
     from ultralytics import YOLO
