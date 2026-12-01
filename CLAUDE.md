@@ -46,7 +46,9 @@ responder en español.
 - `/api/v0/instances/` (listado) está obsoleto: se usa `/api/v1/instances/`. El detalle, los logs y
   el borrado siguen en v0.
 - **`security.ubuntu.com` colgaba `apt-get update`** en un host: `setup.sh` usa tiempos límite.
-- **`pkill -f` coincide con su propia orden** cuando se lanza por el agente: matar por PID.
+- **`pkill -f` y `pgrep -f` coinciden con su propia orden** cuando se lanzan por el agente (la orden
+  entera va en `bash -lc "…"`). Me pasó dos veces: me maté y me pausé a mí mismo. Usar PIDs
+  explícitos o scripts en archivo.
 - El túnel da 502 sueltos: el cliente reintenta solo.
 - La imagen `pytorch/pytorch:*-runtime` solo aporta `python3`: `setup.sh` crea su propio entorno
   (uv + Python 3.13 + bpy).

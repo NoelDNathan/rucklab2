@@ -143,6 +143,10 @@ def setup_render(scene, width, height, fps, samples=16, use_denoise=True, device
         cy.use_denoising = use_denoise
         if use_denoise:
             cy.denoiser = "OPENIMAGEDENOISE"
+            if cy.device == "GPU":
+                # por defecto Blender hace el denoise en CPU: con un render en GPU era el cuello de botella
+                # (1080p: ~11 s/frame con la GPU al 6 %)
+                cy.denoising_use_gpu = os.environ.get("RUCKSIM_DENOISE_GPU", "1") == "1"
     except Exception:
         cy.use_denoising = False
     scene.render.resolution_x = width
