@@ -37,6 +37,7 @@ class _PTrack:
         self.box = np.asarray(box, float)
         self.team_votes = np.zeros(2)
         self.num_votes: Counter = Counter()
+        self.emb = None
         self.vote(team, number)
 
     def vote(self, team, number):
@@ -74,7 +75,7 @@ class PitchTracker:
                  q_acc=4.0, lost_damp=0.9, r0=0.35, r_k=0.012, team_penalty=8.0, merge_max_age_s=15.0,
                  iou_weight=6.0, use_head_hypothesis=True, short_ratio=0.65, cascade=False, cascade_iou=0.3,
                  nll_cost=False, lost_std_cap=12.0, stitch=False, stitch_max_gap_s=8.0,
-                 stitch_speed=6.0, stitch_margin=2.5):
+                 stitch_speed=6.0, stitch_margin=2.5, app_weight=0.0, app_alpha=0.9, stitch_app_min=0.0):
         self.fps = fps
         self.kf = KalmanPitch(1.0 / fps, q_acc)
         self.track_thresh, self.low_thresh, self.new_thresh = track_thresh, low_thresh, new_thresh
@@ -97,6 +98,8 @@ class PitchTracker:
         self.stitch = stitch
         self.stitch_max_gap = int(stitch_max_gap_s * fps)
         self.stitch_speed, self.stitch_margin = stitch_speed, stitch_margin
+        self.app_weight, self.app_alpha, self.stitch_app_min = app_weight, app_alpha, stitch_app_min
+        self.E = None
         self.hist: dict[int, list] = {}      # id -> [(frame, x, y)]
         self.track_objs: dict[int, _PTrack] = {}
         self.tracks: list[_PTrack] = []
@@ -163,6 +166,8 @@ class PitchTracker:
                 c += 1.0
             if iou is not None:
                 c += self.iou_weight * (1.0 - iou[a])
+            if self.E is not None and self.app_weight and t.emb is not None:
+                c += self.app_weight * (1.0 - self.E[idx] @ t.emb)
             C[a] = np.where(d2 <= gate, c, 1e6)
             choice[a] = use_t
         return C, choice
@@ -183,6 +188,7 @@ class PitchTracker:
         self.teams = dets[:, 6].astype(int) if len(dets) else np.zeros(0, int)
         nums = dets[:, 7].astype(int) if len(dets) else np.zeros(0, int)
         self.Zb, self.Zt, self.short, self.R = self._measurements(self.boxes, ctx)
+        self.E = ctx.get("emb") if len(dets) else None
         hi = np.nonzero(scores >= self.track_thresh)[0]
         lo = np.nonzero((scores >= self.low_thresh) & (scores < self.track_thresh))[0]
         conf = [t for t in self.tracks if t.state in ("tracked", "lost")]
@@ -196,6 +202,10 @@ class PitchTracker:
             t.last = frame
             t.hits += 1
             t.vote(self.teams[k], nums[k] if self.use_numbers else -1)
+            if self.E is not None and scores[k] >= self.track_thresh and not self.short[k]:
+                e = self.E[k]
+                t.emb = e.copy() if t.emb is None else self.app_alpha * t.emb + (1 - self.app_alpha) * e
+                t.emb /= np.linalg.norm(t.emb) + 1e-9
             matched.add(id(t))
             if t.state == "lost":
                 t.state = "tracked"
@@ -341,7 +351,7 @@ class PitchTracker:
             team = int(np.argmax(tv)) if tv.sum() >= 3 and tv.max() / tv.sum() > 0.7 else -1
             num = t.number if t is not None else -1
             info[i] = {"start": h[0][0], "end": h[-1][0], "p0": np.array(h[0][1:]), "p1": np.array(h[-1][1:]),
-                       "team": team, "num": num}
+                       "team": team, "num": num, "emb": t.emb if t is not None else None}
         ids = sorted(info)
         n = len(ids)
         INF = 1e9
@@ -362,7 +372,13 @@ class PitchTracker:
                 if d > reach:
                     continue
                 bonus = -2.0 if (A["num"] >= 0 and A["num"] == B["num"]) else 0.0
-                C[a, b] = d / reach + gap / self.stitch_max_gap + bonus
+                app = 0.0
+                if A["emb"] is not None and B["emb"] is not None:
+                    sim_ab = float(A["emb"] @ B["emb"])
+                    if sim_ab < self.stitch_app_min:
+                        continue
+                    app = 2.0 * (1.0 - sim_ab)
+                C[a, b] = d / reach + gap / self.stitch_max_gap + bonus + app
         r, c = linear_sum_assignment(np.where(C >= INF, 1e6, C))
         nxt = {ids[a]: ids[b] for a, b in zip(r, c) if C[a, b] < INF}
         prev = {v: k for k, v in nxt.items()}

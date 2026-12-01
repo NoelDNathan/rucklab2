@@ -58,13 +58,17 @@ VARIANTS = {
 }
 
 
-def run_tracker(tracker, dets, cam_used: CameraTrack | None, T: int):
+def run_tracker(tracker, dets, cam_used: CameraTrack | None, T: int, emb: np.ndarray | None = None):
+    """`emb` (opcional): embedding de apariencia por fila de `dets` (mismo orden)."""
     by_f = {}
-    for d in dets:
-        by_f.setdefault(int(d[0]), []).append(d)
+    for n, d in enumerate(dets):
+        by_f.setdefault(int(d[0]), []).append(n)
     for f in range(T):
-        D = np.array(by_f.get(f, []), np.float64).reshape(-1, 9)
+        rows = by_f.get(f, [])
+        D = np.asarray(dets, np.float64)[rows].reshape(-1, 9) if rows else np.zeros((0, 9))
         ctx = {"size": (cam_used.width, cam_used.height) if cam_used else None}
+        if emb is not None and rows:
+            ctx["emb"] = emb[rows]
         if cam_used is not None:
             ctx["H_ground"] = cam_used.ground_homography(f)
             ctx["P"] = cam_used.P(f)

@@ -142,6 +142,28 @@ grada alta, un mástil telescópico de 6–8 m para el móvil es probablemente l
 todo el proyecto. Para la segunda cámara, una posición elevada detrás de una de las zonas de marca
 complementaría bien la vista lateral (falta simularlo).
 
+
+### Fase 3: unión offline y apariencia
+
+- **Unión offline de tracklets** (equipo + dorsal + alcance físico en metros): en las secuencias
+  del laboratorio baja los IDs por jugador de ~8 a ~3 y sube algo el IDF1, pero apenas mueve HOTA.
+  **El error dominante no es perder al jugador, sino intercambiarlo con un compañero pegado.**
+- **Re-ID entre compañeros** en el clip renderizado (15 candidatos del mismo equipo, azar = 7 %):
+  histogramas de color por franjas 48 % de acierto en el primer candidato; CNN de ImageNet sin
+  afinar 24 %. Aviso: en sintético la variación entre compañeros (piel, pelo, botas, complexión) la
+  he diseñado yo, así que esto valida el método, no la cifra real.
+- **Apariencia dentro del tracker de campo** (histogramas), con detecciones de YOLO11s sobre el
+  render:
+
+| Variante | HOTA | IDF1 | IDs por jugador |
+|---|---|---|---|
+| campo v2 | 0.42 | 0.48 | 1.8 |
+| + unión offline | 0.42 | 0.49 | 1.4 |
+| + apariencia | 0.44 | 0.50 | 1.8 |
+| + apariencia + unión offline | **0.44** | **0.51** | **1.4** |
+
+Siguiente paso: un re-ID entrenado con las identidades perfectas del lote de renders (en curso).
+
 ## 4. Qué haría a continuación (por orden)
 
 1. **Afinar el detector con cajas visibles.** Es la mayor pérdida medida: DetA de 0.97 a 0.58.

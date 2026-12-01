@@ -1,0 +1,16 @@
+{
+ "test": "/home/user/rucklab2/outputs/render/partido_s0_f840",
+ "n_test": 3504,
+ "hist": {
+  "rank1": 0.47861271676300576,
+  "mAP": 0.6548836728461007,
+  "consultas": 1730,
+  "azar_rank1": 0.06666666666666667
+ },
+ "cnn_imagenet": {
+  "rank1": 0.24161849710982658,
+  "mAP": 0.4424968143609762,
+  "consultas": 1730,
+  "azar_rank1": 0.06666666666666667
+ }
+}
