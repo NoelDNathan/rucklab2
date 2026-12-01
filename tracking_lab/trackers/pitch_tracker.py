@@ -91,7 +91,7 @@ class PitchTracker:
                  iou_weight=6.0, use_head_hypothesis=True, short_ratio=0.65, cascade=False, cascade_iou=0.3,
                  nll_cost=False, lost_std_cap=12.0, stitch=False, stitch_max_gap_s=8.0,
                  stitch_speed=6.0, stitch_margin=2.5, app_weight=0.0, app_alpha=0.9, stitch_app_min=0.0,
-                 expected_box_after_s=None, cam_bias_alpha=None, calib_sigma_deg=None):
+                 expected_box_after_s=None, cam_bias_alpha=None, calib_sigma_deg=None, app_clean_iou=None):
         self.fps = fps
         self.kf = KalmanPitch(1.0 / fps, q_acc)
         self.track_thresh, self.low_thresh, self.new_thresh = track_thresh, low_thresh, new_thresh
@@ -115,6 +115,10 @@ class PitchTracker:
         self.stitch_max_gap = int(stitch_max_gap_s * fps)
         self.stitch_speed, self.stitch_margin = stitch_speed, stitch_margin
         self.app_weight, self.app_alpha, self.stitch_app_min = app_weight, app_alpha, stitch_app_min
+        # apariencia solo con detecciones "limpias" (IoU máxima con otra detección ≤ app_clean_iou):
+        # el recorte de un jugador medio tapado mezcla colores de varios
+        self.app_clean_iou = app_clean_iou
+        self.det_clean = None
         self.expected_box_after = None if expected_box_after_s is None else int(expected_box_after_s * fps)
         # varias cámaras: sesgo en metros de cada cámara respecto a la primera (errores de calibración),
         # estimado en línea con los jugadores que ven ambas; None = sin corrección
@@ -226,7 +230,8 @@ class PitchTracker:
             if iou is not None:
                 c += self.iou_weight * (1.0 - iou[a])
             if self.E is not None and self.app_weight and t.emb is not None:
-                c += self.app_weight * (1.0 - self.E[idx] @ t.emb)
+                w = self.app_weight if self.det_clean is None else self.app_weight * self.det_clean[idx]
+                c += w * (1.0 - self.E[idx] @ t.emb)
             C[a] = np.where(d2 <= gate, c, 1e6)
             choice[a] = use_t
         return C, choice
@@ -299,6 +304,11 @@ class PitchTracker:
         seen_ref = {id(t) for t in self.tracks if t.seen.get(0) == frame} if use_bias else set()
         resid = []
         self.E = ctx.get("emb") if len(dets) else None
+        self.det_clean = None
+        if self.E is not None and self.app_clean_iou is not None:
+            iou = iou_matrix(self.boxes, self.boxes)
+            np.fill_diagonal(iou, 0.0)
+            self.det_clean = (iou.max(1) <= self.app_clean_iou).astype(float) if len(iou) else np.zeros(0)
         hi = np.nonzero(scores >= self.track_thresh)[0]
         lo = np.nonzero((scores >= self.low_thresh) & (scores < self.track_thresh))[0]
         conf = [t for t in self.tracks if t.state in ("tracked", "lost")]
@@ -315,7 +325,8 @@ class PitchTracker:
             t.last = frame
             t.hits += 1
             t.vote(self.teams[k], nums[k] if self.use_numbers else -1)
-            if self.E is not None and scores[k] >= self.track_thresh and not self.short[k]:
+            if self.E is not None and scores[k] >= self.track_thresh and not self.short[k] \
+                    and (self.det_clean is None or self.det_clean[k] > 0):
                 e = self.E[k]
                 t.emb = e.copy() if t.emb is None else self.app_alpha * t.emb + (1 - self.app_alpha) * e
                 t.emb /= np.linalg.norm(t.emb) + 1e-9
