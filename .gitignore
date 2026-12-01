@@ -6,3 +6,4 @@ outputs/
 assets/downloaded/
 *.blend1
 demos/*.mp4
+*.pt
