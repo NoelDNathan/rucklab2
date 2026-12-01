@@ -1,0 +1,50 @@
+{
+ "render": "outputs/render/partido_s0_f840",
+ "dets": "dets_yolo11s_frames_movil.npy",
+ "n_dets_jugador": 13764,
+ "kmeans_torso (anterior)": {
+  "exactitud_decididas": 0.7320908561444379,
+  "cobertura": 0.997965707643127,
+  "error_sobre_total": 0.2673641383318803
+ },
+ "limpias+torso": {
+  "exactitud_decididas": 0.6841874406023832,
+  "cobertura": 0.9938244696309212,
+  "error_sobre_total": 0.31386224934612034
+ },
+ "limpias+torso+pantalon": {
+  "exactitud_decididas": 0.9514790764790765,
+  "cobertura": 0.8055797733217088,
+  "error_sobre_total": 0.03908747457134554
+ },
+ "limpias+torso+pantalon+rechazo": {
+  "exactitud_decididas": 0.9800274133542197,
+  "cobertura": 0.7420807904678872,
+  "error_sobre_total": 0.014821272885789015
+ },
+ "limpias+torso+pantalon+rechazo estricto": {
+  "exactitud_decididas": 0.9897969916903334,
+  "cobertura": 0.6907149084568439,
+  "error_sobre_total": 0.007047369950595757
+ },
+ "por_solapamiento": {
+  "iou_vecino 0-0.05": {
+   "exactitud_decididas": 0.9925149700598802,
+   "cobertura": 0.7602427921092565,
+   "error_sobre_total": 0.005690440060698027,
+   "n": 5272
+  },
+  "iou_vecino 0.05-0.3": {
+   "exactitud_decididas": 0.9797920345301158,
+   "cobertura": 0.7481285777190665,
+   "error_sobre_total": 0.015118156465580507,
+   "n": 6813
+  },
+  "iou_vecino 0.3-1.01": {
+   "exactitud_decididas": 0.9359783588818755,
+   "cobertura": 0.6605122096486004,
+   "error_sobre_total": 0.04228707564026206,
+   "n": 1679
+  }
+ }
+}

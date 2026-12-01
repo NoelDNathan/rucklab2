@@ -76,6 +76,14 @@ def assign_teams(feats: np.ndarray, k=3, seed=0):
     return team
 
 
+def assign_teams_clean(frames_dir: Path, dets: np.ndarray):
+    """Clasificador por defecto: ajuste con detecciones aisladas, camiseta + pantalón, con rechazo (-1).
+    Ver `team_classifier.py` (73 % → 98 % de acierto en las detecciones que decide)."""
+    from .team_classifier import fit_assign, region_features
+    team, _ = fit_assign(dets, region_features(frames_dir, dets))
+    return team
+
+
 def detection_quality(dets, gt_visible, present, vis, iou_thr=0.5, score_thr=0.3):
     """Recall por tramos de visibilidad y precisión global (detecciones con score ≥ score_thr)."""
     T = present.shape[0]
@@ -120,8 +128,7 @@ def main():
         dets = np.load(out)
     else:
         dets = run_yolo(fd, a.model, imgsz=a.imgsz)
-        feats = torso_colors(fd, dets)
-        dets[:, 6] = assign_teams(feats)
+        dets[:, 6] = assign_teams_clean(fd, dets)
         np.save(out, dets)
     from rucksim.boxsim.render import BoxGT
     from rucksim.tactical.sim import SimResult

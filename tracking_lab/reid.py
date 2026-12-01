@@ -84,6 +84,19 @@ class CNNEmbedder:
         f = f.mean(dim=(2, 3))
         return f
 
+    def save(self, path):
+        self.torch.save({"backbone": self.backbone.state_dict(), "proj": self.proj.state_dict(),
+                         "dim": self.proj.out_features}, str(path))
+
+    @classmethod
+    def load(cls, path, model_name="yolo11n-cls.pt"):
+        import torch
+        st = torch.load(str(path), map_location="cpu")
+        e = cls(model_name, dim=st["dim"])
+        e.backbone.load_state_dict(st["backbone"])
+        e.proj.load_state_dict(st["proj"])
+        return e
+
     def embed(self, X, use_proj=False, bs=64):
         torch = self.torch
         self.backbone.eval()
@@ -172,6 +185,7 @@ def main():
     ap.add_argument("--train", nargs="*", default=[])
     ap.add_argument("--out", default="docs/lab_v1/reid.json")
     ap.add_argument("--epochs", type=int, default=6)
+    ap.add_argument("--weights", default="outputs/reid/cnn_ft.pt", help="dónde guardar el modelo afinado")
     a = ap.parse_args()
     Xt, pt, tt, ft = extract_crops(a.test)
     print(f"test: {len(Xt)} recortes, {len(np.unique(pt))} jugadores")
@@ -195,6 +209,9 @@ def main():
         res["loss"] = emb.finetune(X, p, t, s, epochs=a.epochs)
         res["cnn_finetune"] = eval_teammates(emb.embed(Xt, use_proj=True), pt, tt, ft)
         print("cnn-ft", res["cnn_finetune"])
+        if a.weights:
+            Path(a.weights).parent.mkdir(parents=True, exist_ok=True)
+            emb.save(a.weights)
     Path(a.out).write_text(json.dumps(res, indent=1))
 
 
