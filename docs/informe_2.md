@@ -86,7 +86,25 @@ partido, con otras equipaciones y otra luz (600 frames).
 El modelo pequeño afinado supera con claridad al grande sin afinar. Gran parte de la ganancia es de
 **definición de caja**: COCO aprende el cuerpo entero y tu etiquetado usa la parte visible.
 
-*YOLO11s afinado con efectos de móvil como data augmentation (Albumentations): en curso.*
+**YOLO11s afinado, con efectos de móvil como *data augmentation*** (Albumentations: baja resolución,
+desenfoque de movimiento y de foco, ruido de sensor, compresión JPEG, exposición, contraste). Mismos
+datos y validación que el n:
+
+| Visibilidad | YOLO11n afinado | YOLO11s afinado + efectos de móvil |
+|---|---|---|
+| 10–30 % | **0.29** | 0.26 |
+| 30–50 % | 0.50 | **0.59** |
+| 50–80 % | 0.84 | **0.86** |
+| 80–100 % | 0.97 | **0.98** |
+| Precisión | **0.92** | 0.90 |
+| mAP50-95 (validación) | 0.68 | **0.71** |
+| Entrenamiento en CPU | 45 min | 1 h 52 min |
+| Detección en CPU (960 px) | **50 ms/frame** | 115 ms/frame |
+
+El s encuentra más jugadores medio tapados, pero en el tracking queda **prácticamente igual** (§4).
+En CPU no compensa: es 2,3 veces más lento detectando. Ojo: la comparación mezcla dos cambios
+(tamaño del modelo y efectos de móvil); el lote en GPU (§11) entrena un YOLO11m a 1280 px con mucho
+más dato, que es la palanca que queda.
 
 ## 4. Todo junto sobre el clip renderizado
 
@@ -97,6 +115,7 @@ Clip de 20 s (`partido_s0`, frames 840–1440), cámara estimada con error, trac
 | YOLO11s (COCO) | v2 | k-means | 0.42 | 0.48 | 1.8 | 0.39 |
 | YOLO11s (COCO) | v3 | limpio | 0.45 | 0.52 | 1.3 | 0.28 |
 | **YOLO11n afinado** | **v3** | **limpio** | **0.52** | **0.62** | **1.2** | 0.26 |
+| YOLO11s afinado + efectos de móvil | v3 | limpio | 0.51 | 0.59 | 1.2 | 0.45 |
 | *perfectas* | v3 | verdadero | 0.88 | 0.87 | 1.1 | 0.70 |
 
 La supervivencia tras ruck sale de muy pocos casos en un clip de 20 s (18–20 jugadores), así que es
