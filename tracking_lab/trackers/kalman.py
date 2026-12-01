@@ -42,16 +42,24 @@ class KalmanXYAH:
 class KalmanPitch:
     """Estado [x, y, vx, vy] en metros; ruido de proceso por aceleración blanca."""
 
-    def __init__(self, dt: float, q_acc: float = 4.0):
+    def __init__(self, dt: float, q_acc: float = 4.0, joseph: bool = False):
         self.dt = dt
+        self.joseph = joseph   # actualización de Joseph: conserva la covarianza definida positiva
         self.F = np.eye(4)
         self.F[0, 2] = self.F[1, 3] = dt
         g = np.array([[dt ** 2 / 2, 0], [0, dt ** 2 / 2], [dt, 0], [0, dt]])
         self.Q = g @ g.T * q_acc ** 2
         self.H = np.eye(2, 4)
 
+    @staticmethod
+    def _R(r):
+        """r escalar (desviación típica isotrópica, m) o matriz 2×2 de covarianza."""
+        return np.asarray(r, float) if np.ndim(r) == 2 else np.eye(2) * float(r) ** 2
+
     def initiate(self, z, r):
-        return np.r_[z, 0.0, 0.0], np.diag([r ** 2, r ** 2, 3.0 ** 2, 3.0 ** 2])
+        cov = np.diag([0.0, 0.0, 3.0 ** 2, 3.0 ** 2])
+        cov[:2, :2] = self._R(r)
+        return np.r_[z, 0.0, 0.0], cov
 
     def predict(self, mean, cov, damp: float = 1.0):
         mean = self.F @ mean
@@ -67,10 +75,16 @@ class KalmanPitch:
         return np.einsum("ki,ij,kj->k", d, Si, d)
 
     def update(self, mean, cov, z, r):
-        S = self.H @ cov @ self.H.T + np.eye(2) * r ** 2
+        R = self._R(r)
+        S = self.H @ cov @ self.H.T + R
         K = cov @ self.H.T @ np.linalg.inv(S)
         mean = mean + K @ (z - self.H @ mean)
-        cov = (np.eye(4) - K @ self.H) @ cov
+        if self.joseph:
+            IKH = np.eye(4) - K @ self.H
+            cov = IKH @ cov @ IKH.T + K @ R @ K.T
+            cov = (cov + cov.T) / 2
+        else:
+            cov = (np.eye(4) - K @ self.H) @ cov
         return mean, cov
 
 

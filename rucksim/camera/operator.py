@@ -41,6 +41,7 @@ class OperatorConfig:
     jitter_deg: tuple = (0.02, 0.12)    # temblor (0 = trípode perfecto)
     roll_deg: tuple = (-1.2, 1.2)
     lead_s: float = 0.3                 # anticipación al movimiento del balón
+    side: str = "lateral"               # lateral | lateral_opuesta | fondo (detrás de una zona de marca)
     seed: int = 0
 
 
@@ -66,7 +67,15 @@ def simulate_operator(sim: SimResult, cfg: OperatorConfig | None = None) -> Came
     dt = 1.0 / fps
     T = sim.n_frames
     pitch = sim.pitch
-    C = np.array([U(cfg.cam_x), -pitch.hw - U(cfg.setback), U(cfg.height_m)])
+    if cfg.side == "lateral":
+        C = np.array([U(cfg.cam_x), -pitch.hw - U(cfg.setback), U(cfg.height_m)])
+    elif cfg.side == "lateral_opuesta":
+        C = np.array([U(cfg.cam_x), pitch.hw + U(cfg.setback), U(cfg.height_m)])
+    elif cfg.side == "fondo":
+        # detrás de la zona de marca: x más allá del fondo, y cerca del centro
+        C = np.array([pitch.hl + pitch.in_goal + U(cfg.setback), U(cfg.cam_x) * 2, U(cfg.height_m)])
+    else:
+        raise ValueError(f"posición de cámara desconocida: {cfg.side}")
     style = U(cfg.zoom_style)
     delay = int(round(U(cfg.reaction_delay) * fps))
     w_pan, z_pan = U(cfg.pan_omega), U(cfg.pan_zeta)
@@ -106,6 +115,7 @@ def simulate_operator(sim: SimResult, cfg: OperatorConfig | None = None) -> Came
         fs = max(0, f - delay)
         p, wdes = target_at(fs)
         yd, td = angles_to(p)
+        yd = y_set + (yd - y_set + np.pi) % (2 * np.pi) - np.pi    # sin saltos de ±π (cámaras opuestas)
         dist = np.linalg.norm(p - C)
         half = np.exp(lh) / 2
         # zona muerta: solo cambia el punto de mira si el objetivo sale de la zona central

@@ -151,3 +151,44 @@ def gap_survival(M, present, in_frame, fps, players):
             res[cause][lab][1] += 1
             res[cause][lab][0] += int(a == b)
     return {c: {l: (v[0] / v[1] if v[1] else float("nan"), v[1]) for l, v in d.items()} for c, d in res.items()}
+
+
+def trackeval_bev(gt_pos, present, track_hist, T, d_max=3.0):
+    """HOTA / IDF1 en el plano del campo (vista cenital), independiente de la cámara.
+
+    gt_pos: (T, N, 2) posiciones verdaderas; present: (T, N) jugadores a evaluar en cada frame
+    (p. ej. visibles en alguna cámara); track_hist: {id: [(frame, x, y), ...]}.
+    Similitud = max(0, 1 - d / d_max): con d_max = 3 m, el umbral 0.5 de IDF1 equivale a 1.5 m.
+    """
+    _patch_numpy_aliases()
+    import trackeval  # noqa: F401
+    from trackeval.metrics import HOTA, Identity
+    by_f: dict = {}
+    for tid, h in track_hist.items():
+        for f, x, y in h:
+            by_f.setdefault(int(f), []).append((tid, x, y))
+    gt_ids, tr_ids, sims = [], [], []
+    for f in range(T):
+        ids = np.nonzero(present[f])[0]
+        rows = by_f.get(f, [])
+        tid = np.array([r[0] for r in rows], int)
+        P = np.array([[r[1], r[2]] for r in rows], float).reshape(-1, 2)
+        G = gt_pos[f, ids, :2]
+        D = np.linalg.norm(G[:, None, :] - P[None], axis=2) if len(ids) and len(P) else np.zeros((len(ids), len(P)))
+        gt_ids.append(ids)
+        tr_ids.append(tid)
+        sims.append(np.clip(1.0 - D / d_max, 0.0, 1.0))
+    ug = np.unique(np.concatenate(gt_ids)) if T else np.zeros(0, int)
+    ut = np.unique(np.concatenate(tr_ids)) if T else np.zeros(0, int)
+    gmap = {g: k for k, g in enumerate(ug)}
+    tmap = {t: k for k, t in enumerate(ut)}
+    data = {"num_timesteps": T, "num_gt_ids": len(ug), "num_tracker_ids": len(ut),
+            "num_gt_dets": int(sum(len(x) for x in gt_ids)), "num_tracker_dets": int(sum(len(x) for x in tr_ids)),
+            "gt_ids": [np.array([gmap[g] for g in x], int) for x in gt_ids],
+            "tracker_ids": [np.array([tmap[t] for t in x], int) for x in tr_ids],
+            "similarity_scores": sims}
+    h = HOTA().eval_sequence(data)
+    i = Identity().eval_sequence(data)
+    return {"HOTA": float(np.mean(h["HOTA"])), "DetA": float(np.mean(h["DetA"])), "AssA": float(np.mean(h["AssA"])),
+            "IDF1": float(i["IDF1"]), "n_tr_ids": len(ut), "n_gt_ids": len(ug),
+            "ids_por_jugador": len(ut) / max(1, len(ug))}

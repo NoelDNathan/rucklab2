@@ -27,6 +27,8 @@ HEAD_Z = 1.75
 
 
 class _PTrack:
+    cam = 0   # cámara activa durante la asociación (la fija el tracker)
+
     def __init__(self, tid, mean, cov, frame, box, team, number):
         self.id = tid
         self.mean, self.cov = mean, cov
@@ -34,11 +36,24 @@ class _PTrack:
         self.last = frame
         self.hits = 1
         self.state = "tentative"   # tentative | tracked | lost | removed
+        self.boxes = {}            # cámara -> última caja (compensada por el movimiento de esa cámara)
+        self.seen = {}             # cámara -> último frame con detección en esa cámara
         self.box = np.asarray(box, float)
         self.team_votes = np.zeros(2)
         self.num_votes: Counter = Counter()
         self.emb = None
         self.vote(team, number)
+
+    @property
+    def box(self):
+        return self.boxes.get(_PTrack.cam, self._any_box())
+
+    @box.setter
+    def box(self, b):
+        self.boxes[_PTrack.cam] = np.asarray(b, float)
+
+    def _any_box(self):
+        return next(iter(self.boxes.values())) if self.boxes else np.zeros(4)
 
     def vote(self, team, number):
         if team >= 0:
@@ -75,7 +90,8 @@ class PitchTracker:
                  q_acc=4.0, lost_damp=0.9, r0=0.35, r_k=0.012, team_penalty=8.0, merge_max_age_s=15.0,
                  iou_weight=6.0, use_head_hypothesis=True, short_ratio=0.65, cascade=False, cascade_iou=0.3,
                  nll_cost=False, lost_std_cap=12.0, stitch=False, stitch_max_gap_s=8.0,
-                 stitch_speed=6.0, stitch_margin=2.5, app_weight=0.0, app_alpha=0.9, stitch_app_min=0.0):
+                 stitch_speed=6.0, stitch_margin=2.5, app_weight=0.0, app_alpha=0.9, stitch_app_min=0.0,
+                 expected_box_after_s=None, cam_bias_alpha=None, calib_sigma_deg=None):
         self.fps = fps
         self.kf = KalmanPitch(1.0 / fps, q_acc)
         self.track_thresh, self.low_thresh, self.new_thresh = track_thresh, low_thresh, new_thresh
@@ -99,13 +115,26 @@ class PitchTracker:
         self.stitch_max_gap = int(stitch_max_gap_s * fps)
         self.stitch_speed, self.stitch_margin = stitch_speed, stitch_margin
         self.app_weight, self.app_alpha, self.stitch_app_min = app_weight, app_alpha, stitch_app_min
+        self.expected_box_after = None if expected_box_after_s is None else int(expected_box_after_s * fps)
+        # varias cámaras: sesgo en metros de cada cámara respecto a la primera (errores de calibración),
+        # estimado en línea con los jugadores que ven ambas; None = sin corrección
+        self.cam_bias_alpha = cam_bias_alpha
+        self.cam_bias: dict[int, np.ndarray] = {}
+        # error angular de calibración (grados): añade a cada medida una covarianza anisótropa, grande en
+        # la dirección cámara→jugador (σ·(h²+d²)/h) y pequeña en la transversal (σ·√(h²+d²)).
+        self.calib_sigma = None if calib_sigma_deg is None else np.radians(calib_sigma_deg)
+        if self.calib_sigma is not None:
+            self.kf.joseph = True
         self.E = None
         self.hist: dict[int, list] = {}      # id -> [(frame, x, y)]
         self.track_objs: dict[int, _PTrack] = {}
         self.tracks: list[_PTrack] = []
         self.next_id = 1
-        self.out = []
+        self.outs: dict[int, list] = {0: []}
+        self.out = self.outs[0]
         self.relabel: dict[int, int] = {}
+        self.frame = 0
+        self.P_cur = None
 
     # ------------------------------------------------------------------ geometría
     def _measurements(self, boxes, ctx):
@@ -125,6 +154,18 @@ class PitchTracker:
             h_exp = np.abs(X0[:, 1] / X0[:, 2] - X1[:, 1] / X1[:, 2])
             short = (boxes[:, 3] - boxes[:, 1]) < self.short_ratio * h_exp
         R = self.r0 + self.r_k * np.linalg.norm(Zb - cam_xy, axis=1)
+        Rm = (R ** 2)[:, None, None] * np.eye(2)[None]
+        if self.calib_sigma is not None and len(boxes):
+            h = float(ctx.get("cam_h", 6.0))
+            v = Zb - cam_xy
+            d = np.maximum(np.linalg.norm(v, axis=1), 1.0)
+            u = v / d[:, None]
+            un = np.stack([-u[:, 1], u[:, 0]], 1)
+            s_r = self.calib_sigma * (h ** 2 + d ** 2) / max(h, 0.5)
+            s_l = self.calib_sigma * np.sqrt(h ** 2 + d ** 2)
+            Rm = Rm + (s_r ** 2)[:, None, None] * np.einsum("ni,nj->nij", u, u) \
+                + (s_l ** 2)[:, None, None] * np.einsum("ni,nj->nij", un, un)
+        self.Rm = Rm
         return Zb, Zt, short, R
 
     def _in_view(self, H, xy, size, margin=0.02):
@@ -135,11 +176,30 @@ class PitchTracker:
         W, Hh = size
         return -margin * W < u < (1 + margin) * W and -margin * Hh < v < (1 + margin) * Hh
 
-    def _d2(self, t, Z, R):
+    def _d2(self, t, Z, Rm):
+        """Mahalanobis² de cada medida; Rm (n,2,2) covarianza de la medida. Devuelve también log|S|."""
         P = t.cov[:2, :2]
-        A, B, Cc = P[0, 0] + R ** 2, P[0, 1], P[1, 1] + R ** 2
+        A, B, Cc = P[0, 0] + Rm[:, 0, 0], P[0, 1] + Rm[:, 0, 1], P[1, 1] + Rm[:, 1, 1]
         dx, dy = Z[:, 0] - t.mean[0], Z[:, 1] - t.mean[1]
-        return (Cc * dx * dx - 2 * B * dx * dy + A * dy * dy) / (A * Cc - B * B)
+        det = A * Cc - B * B
+        return (Cc * dx * dx - 2 * B * dx * dy + A * dy * dy) / det, np.log(det)
+
+    def _box_for(self, t, frame):
+        """Caja del track en la cámara activa: la última vista en esa cámara (compensada por su movimiento);
+        si nunca se vio en ella, o hace más de `expected_box_after_s`, la esperada proyectando su posición
+        en el campo (de pie, 1.8 m, ancho 0.45 × alto)."""
+        c = _PTrack.cam
+        if c in t.boxes and (self.expected_box_after is None or frame - t.seen.get(c, -10 ** 9) <= self.expected_box_after):
+            return t.boxes[c]
+        P = self.P_cur
+        if P is None:
+            return t.box
+        X = np.array([[t.mean[0], t.mean[1], 0.0, 1.0], [t.mean[0], t.mean[1], 1.8, 1.0]]) @ np.asarray(P).T
+        if (X[:, 2] <= 0).any():
+            return t.box
+        uv = X[:, :2] / X[:, 2:3]
+        h = abs(uv[0, 1] - uv[1, 1])
+        return np.array([uv[0, 0] - 0.225 * h, uv[1, 1], uv[0, 0] + 0.225 * h, uv[0, 1]])
 
     def _cost(self, tracks, idx, gate):
         """Coste (tracks × detecciones idx) y matriz de elección de hipótesis (True = cabeza)."""
@@ -148,18 +208,17 @@ class PitchTracker:
         choice = np.zeros((len(tracks), n), bool)
         if n == 0 or not tracks:
             return C, choice
-        Zb, Zt, short, R = self.Zb[idx], self.Zt[idx], self.short[idx], self.R[idx]
+        Zb, Zt, short, Rm = self.Zb[idx], self.Zt[idx], self.short[idx], self.Rm[idx]
         teams = self.teams[idx]
-        iou = iou_matrix([t.box for t in tracks], self.boxes[idx]) if self.iou_weight else None
+        iou = iou_matrix([self._box_for(t, self.frame) for t in tracks], self.boxes[idx]) if self.iou_weight else None
         for a, t in enumerate(tracks):
-            db = self._d2(t, Zb, R)
-            dt = self._d2(t, Zt, R)
+            db, logdet = self._d2(t, Zb, Rm)
+            dt, _ = self._d2(t, Zt, Rm)
             use_t = short & (dt < db)
             d2 = np.where(use_t, dt, db)
             c = d2.copy()
             if self.nll:   # -log-verosimilitud: penaliza tracks muy inciertos (evita que "roben" detecciones)
-                P = t.cov[:2, :2]
-                c = c + np.log((P[0, 0] + R ** 2) * (P[1, 1] + R ** 2) - P[0, 1] ** 2) + 10.0
+                c = c + logdet + 10.0
             if self.use_team and t.team >= 0:
                 c += np.where((teams >= 0) & (teams != t.team), self.team_penalty, 0.0)
             if t.state == "lost":
@@ -174,20 +233,71 @@ class PitchTracker:
 
     # ------------------------------------------------------------------ bucle
     def update(self, frame, dets, ctx):
-        H = np.asarray(ctx["H_ground"])
-        size = ctx["size"]
-        Hc = ctx.get("H_prev2cur")
+        """Una cámara: `dets` (M, 9) y su contexto geométrico."""
+        self.update_multi(frame, [(dets, ctx)])
+
+    def update_multi(self, frame, views):
+        """Varias cámaras sincronizadas: `views` = [(dets, ctx), ...]. Un único conjunto de tracks en
+        metros; cada cámara asocia sus detecciones contra todos los tracks (un jugador visto por las
+        dos cámaras recibe dos medidas en el mismo frame)."""
+        self.frame = frame
         for t in self.tracks:
-            if Hc is not None:
-                t.box = _warp_box(t.box, Hc)
+            for c, (_, ctx) in enumerate(views):
+                Hc = ctx.get("H_prev2cur")
+                if Hc is not None and c in t.boxes:
+                    t.boxes[c] = _warp_box(t.boxes[c], Hc)
             damp = self.lost_damp if t.state == "lost" else 1.0
             t.mean, t.cov = self.kf.predict(t.mean, t.cov, damp)
-            t.cov[:2, :2] = np.minimum(t.cov[:2, :2], self.lost_std_cap ** 2)
+            if self.calib_sigma is None:
+                t.cov[:2, :2] = np.minimum(t.cov[:2, :2], self.lost_std_cap ** 2)
+            else:   # tope por congruencia T·P·Tᵀ: conserva la matriz definida positiva (el mínimo elemento
+                    # a elemento no lo hace, y menos con las covarianzas cruzadas posición-velocidad)
+                c = self.lost_std_cap
+                sc = np.ones(4)
+                sc[:2] = np.minimum(1.0, c / np.sqrt(np.maximum(np.diag(t.cov)[:2], 1e-12)))
+                if sc[0] < 1 or sc[1] < 1:
+                    t.cov = t.cov * np.outer(sc, sc)
+        self.matched_any: set = set()
+        self.matched_cams: dict = {}
+        for c, (dets, ctx) in enumerate(views):
+            _PTrack.cam = c
+            self._associate(frame, dets, ctx, c)
+        _PTrack.cam = 0
+        # tentativos sin medida en ninguna cámara; perdidos y eliminación
+        for t in self.tracks:
+            if t.state == "tentative" and id(t) not in self.matched_any:
+                t.state = "removed"
+            if t.state == "tracked" and id(t) not in self.matched_any:
+                t.state = "lost"
+            if t.state == "lost":
+                in_view = any(self._in_view(np.asarray(ctx["H_ground"]), t.mean[:2], ctx["size"]) for _, ctx in views)
+                limit = self.max_lost_in if in_view else self.max_lost_out
+                if frame - t.last > limit:
+                    t.state = "removed"
+        if self.use_numbers:
+            self._merge_by_number(frame)
+        self.tracks = [t for t in self.tracks if t.state != "removed"]
+        for t in self.tracks:
+            if t.state == "tracked" and t.last == frame:
+                for c in self.matched_cams.get(id(t), ()):
+                    self.outs.setdefault(c, []).append([frame, t.id, *t.boxes[c]])
+                self.hist.setdefault(t.id, []).append((frame, float(t.mean[0]), float(t.mean[1])))
+                self.track_objs[t.id] = t
+
+    def _associate(self, frame, dets, ctx, cam):
+        self.P_cur = ctx.get("P")
         self.boxes = dets[:, 1:5].astype(float) if len(dets) else np.zeros((0, 4))
         scores = dets[:, 5] if len(dets) else np.zeros(0)
         self.teams = dets[:, 6].astype(int) if len(dets) else np.zeros(0, int)
         nums = dets[:, 7].astype(int) if len(dets) else np.zeros(0, int)
         self.Zb, self.Zt, self.short, self.R = self._measurements(self.boxes, ctx)
+        use_bias = self.cam_bias_alpha is not None and cam > 0
+        bias = self.cam_bias.setdefault(cam, np.zeros(2)) if use_bias else np.zeros(2)
+        if use_bias:
+            self.Zb = self.Zb - bias
+            self.Zt = self.Zt - bias
+        seen_ref = {id(t) for t in self.tracks if t.seen.get(0) == frame} if use_bias else set()
+        resid = []
         self.E = ctx.get("emb") if len(dets) else None
         hi = np.nonzero(scores >= self.track_thresh)[0]
         lo = np.nonzero((scores >= self.low_thresh) & (scores < self.track_thresh))[0]
@@ -197,8 +307,11 @@ class PitchTracker:
 
         def upd(t, k, use_top=False):
             z = self.Zt[k] if use_top else self.Zb[k]
-            t.mean, t.cov = self.kf.update(t.mean, t.cov, z, self.R[k])
+            if use_bias and id(t) in seen_ref and not self.short[k] and scores[k] >= self.track_thresh:
+                resid.append(self.Zb[k] + bias - t.mean[:2])
+            t.mean, t.cov = self.kf.update(t.mean, t.cov, z, self.Rm[k])
             t.box = self.boxes[k].copy()
+            t.seen[cam] = frame
             t.last = frame
             t.hits += 1
             t.vote(self.teams[k], nums[k] if self.use_numbers else -1)
@@ -214,7 +327,7 @@ class PitchTracker:
         if self.cascade:
             # 0) cascada: tracks vistos en el frame anterior, asociación por IoU en imagen (con CMC),
             #    vetada si el salto en metros es imposible; los demás pasan a la asociación en metros.
-            fresh = [t for t in conf if t.state == "tracked" and t.last == frame - 1]
+            fresh = [t for t in conf if t.state == "tracked" and t.seen.get(cam) == frame - 1]
             for stage_idx, stage_tracks in ((hi, fresh),):
                 if not len(stage_idx) or not stage_tracks:
                     continue
@@ -259,47 +372,42 @@ class PitchTracker:
                 else:
                     still.append(k)
             rem_hi = still
-        # 4) tentativos
+        # 4) tentativos (los no emparejados se eliminan al final, si ninguna cámara los ve)
         C = np.full((len(tent), len(rem_hi)), 1e6)
         for a, t in enumerate(tent):
             for b, k in enumerate(rem_hi):
-                dd = np.linalg.norm(t.mean[:2] - self.Zb[k])
-                if dd < 1.5 + self.R[k]:
-                    C[a, b] = dd
+                if self.calib_sigma is None:
+                    dd = np.linalg.norm(t.mean[:2] - self.Zb[k])
+                    if dd < 1.5 + self.R[k]:
+                        C[a, b] = dd
+                else:   # Mahalanobis con la covarianza anisótropa (varias cámaras)
+                    d2, _ = self._d2(t, self.Zb[k:k + 1], self.Rm[k:k + 1])
+                    if 0.0 <= d2[0] < 9.21:
+                        C[a, b] = float(np.sqrt(d2[0]))
         m4, ut4, ud4 = linear_assignment(C, 1e5)
         for i, j in m4:
             t = tent[i]
             upd(t, rem_hi[j])
             if t.hits >= self.n_init:
                 t.state = "tracked"
-        for i in ut4:
-            tent[i].state = "removed"
         for j in ud4:
             k = rem_hi[j]
             if scores[k] >= self.new_thresh:
                 z = self.Zt[k] if self.short[k] else self.Zb[k]
-                mean, cov = self.kf.initiate(z, self.R[k])
+                mean, cov = self.kf.initiate(z, self.Rm[k])
                 t = _PTrack(self.next_id, mean, cov, frame, self.boxes[k], self.teams[k],
                             nums[k] if self.use_numbers else -1)
+                t.seen[cam] = frame
                 self.next_id += 1
                 self.tracks.append(t)
                 matched.add(id(t))
-        # perdidos y eliminación
+        if use_bias and len(resid) >= 3:
+            a = self.cam_bias_alpha
+            self.cam_bias[cam] = a * bias + (1 - a) * np.median(np.array(resid), axis=0)
+        self.matched_any |= matched
         for t in self.tracks:
-            if t.state == "tracked" and id(t) not in matched:
-                t.state = "lost"
-            if t.state == "lost":
-                limit = self.max_lost_in if self._in_view(H, t.mean[:2], size) else self.max_lost_out
-                if frame - t.last > limit:
-                    t.state = "removed"
-        if self.use_numbers:
-            self._merge_by_number(frame)
-        self.tracks = [t for t in self.tracks if t.state != "removed"]
-        for t in self.tracks:
-            if t.state == "tracked" and t.last == frame:
-                self.out.append([frame, t.id, *t.box])
-                self.hist.setdefault(t.id, []).append((frame, float(t.mean[0]), float(t.mean[1])))
-                self.track_objs[t.id] = t
+            if id(t) in matched:
+                self.matched_cams.setdefault(id(t), []).append(cam)
 
     def _merge_by_number(self, frame):
         """Si un track joven tiene el dorsal de uno perdido del mismo equipo, hereda su identidad."""
@@ -321,8 +429,8 @@ class PitchTracker:
                 o.state = "removed"
                 break
 
-    def results(self):
-        out = np.array(self.out, np.float64).reshape(-1, 6)
+    def results(self, cam=0):
+        out = np.array(self.outs.get(cam, []), np.float64).reshape(-1, 6)
 
         def root(i):
             seen = set()
@@ -335,6 +443,23 @@ class PitchTracker:
             out[:, 1] = [root(int(i)) for i in out[:, 1]]
             if self.stitch:
                 out = self._stitch(out, root)
+        return out
+
+    def ground_tracks(self):
+        """Trayectorias en metros {id_final: [(frame, x, y)]} con las mismas fusiones y uniones que results()."""
+        def root(i):
+            seen = set()
+            while i in self.relabel and i not in seen:
+                seen.add(i)
+                i = self.relabel[i]
+            return i
+        if self.stitch and not hasattr(self, "_stitch_label"):
+            self.results()
+        lab = getattr(self, "_stitch_label", {})
+        out: dict = {}
+        for i, h in self.hist.items():
+            r = root(i)
+            out.setdefault(lab.get(r, r), []).extend(h)
         return out
 
     def _stitch(self, out, root):
@@ -395,4 +520,5 @@ class PitchTracker:
         for i in ids:
             label.setdefault(i, i)
         out[:, 1] = [label.get(int(i), int(i)) for i in out[:, 1]]
+        self._stitch_label = label
         return out

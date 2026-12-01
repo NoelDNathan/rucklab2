@@ -52,6 +52,16 @@ VARIANTS = {
     "pitch-v2@det-gt,cam-gt": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0), "perfect", "gt"),
     "pitch-v2+union": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0, stitch=True,
                                                 stitch_max_gap_s=15.0), "default", "est"),
+    # v3 = v2 + covarianza anisótropa de la medida (error de calibración/oclusión a lo largo del rayo)
+    "pitch-v3": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0, calib_sigma_deg=0.25),
+                 "default", "est"),
+    "pitch-v3+union": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0, calib_sigma_deg=0.25,
+                                                stitch=True, stitch_max_gap_s=15.0), "default", "est"),
+    "pitch-v3@cam-gt": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0, calib_sigma_deg=0.25),
+                        "default", "gt"),
+    "pitch-v2@cam-gt": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0), "default", "gt"),
+    "pitch-v3@det-gt,cam-gt": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0,
+                                                        calib_sigma_deg=0.25), "perfect", "gt"),
     "bytetrack@det-gt": (lambda fps: ByteTrack(fps=fps), "perfect", None),
     "bytetrack+cmc@det-gt": (lambda fps: ByteTrack(fps=fps, use_cmc=True), "perfect", "gt"),
     "pitch@det-gt,cam-gt": (lambda fps: PitchTracker(fps=fps), "perfect", "gt"),
@@ -73,6 +83,7 @@ def run_tracker(tracker, dets, cam_used: CameraTrack | None, T: int, emb: np.nda
             ctx["H_ground"] = cam_used.ground_homography(f)
             ctx["P"] = cam_used.P(f)
             ctx["cam_xy"] = cam_used.C(f)[:2]
+            ctx["cam_h"] = float(cam_used.C(f)[2])
             ctx["H_prev2cur"] = cam_used.image_to_image(f - 1, f) if f > 0 else None
         tracker.update(f, D, ctx)
     return tracker.results()
