@@ -1,0 +1,1937 @@
+{
+ "outputs/lab_v1/seqs/partido_s0": {
+  "solo_A_v2|online": {
+   "imagen_A": {
+    "HOTA": 0.23814944664814325,
+    "AssA": 0.07454788988622475,
+    "DetA": 0.7614296894658289,
+    "IDF1": 0.2001543725447277,
+    "IDSW": 9164.0,
+    "ids_por_jugador": 8.733333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.16478788135457936,
+    "DetA": 0.37357134344335996,
+    "AssA": 0.07370718869511378,
+    "IDF1": 0.1778279552550027,
+    "n_tr_ids": 262,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 8.733333333333333
+   }
+  },
+  "solo_A|online": {
+   "imagen_A": {
+    "HOTA": 0.2700958458481489,
+    "AssA": 0.09571199664452083,
+    "DetA": 0.7628065787001519,
+    "IDF1": 0.24540144562843566,
+    "IDSW": 5743.0,
+    "ids_por_jugador": 3.3333333333333335
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.1591069811922452,
+    "DetA": 0.3595724691802862,
+    "AssA": 0.07122254520591578,
+    "IDF1": 0.18015900766377962,
+    "n_tr_ids": 100,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 3.3333333333333335
+   },
+   "campo_visibles_alguna_B_opuesta_tripode": {
+    "HOTA": 0.1442119265051728,
+    "DetA": 0.3272542476684906,
+    "AssA": 0.06424759589450639,
+    "IDF1": 0.16966432932519263,
+    "n_tr_ids": 100,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 3.3333333333333335
+   },
+   "campo_visibles_alguna_B_opuesta_mastil": {
+    "HOTA": 0.1429255611957756,
+    "DetA": 0.32434733330223076,
+    "AssA": 0.06365732070977599,
+    "IDF1": 0.16878348090098397,
+    "n_tr_ids": 100,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 3.3333333333333335
+   },
+   "campo_visibles_alguna_B_fondo_tripode": {
+    "HOTA": 0.14474030910571298,
+    "DetA": 0.32739000471844926,
+    "AssA": 0.06470049384823812,
+    "IDF1": 0.16991726714705097,
+    "n_tr_ids": 100,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 3.3333333333333335
+   },
+   "campo_visibles_alguna_B_fondo_mastil": {
+    "HOTA": 0.1438738307049185,
+    "DetA": 0.32518348527536506,
+    "AssA": 0.06435760659154056,
+    "IDF1": 0.16912627649236095,
+    "n_tr_ids": 100,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 3.3333333333333335
+   }
+  },
+  "solo_A|union": {
+   "imagen_A": {
+    "HOTA": 0.2738592113885643,
+    "AssA": 0.09824269205919547,
+    "DetA": 0.7639677627861644,
+    "IDF1": 0.26702281937669453,
+    "IDSW": 5739.0,
+    "ids_por_jugador": 1.9333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.15822913872743669,
+    "DetA": 0.35961441606107164,
+    "AssA": 0.0702687993257296,
+    "IDF1": 0.1930217761396791,
+    "n_tr_ids": 58,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9333333333333333
+   },
+   "campo_visibles_alguna_B_opuesta_tripode": {
+    "HOTA": 0.14522511077084202,
+    "DetA": 0.3274781676286149,
+    "AssA": 0.06496375635746177,
+    "IDF1": 0.18216332951182446,
+    "n_tr_ids": 58,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9333333333333333
+   },
+   "campo_visibles_alguna_B_opuesta_mastil": {
+    "HOTA": 0.14408941540995088,
+    "DetA": 0.3245724742240554,
+    "AssA": 0.06451304802635498,
+    "IDF1": 0.18122473202032566,
+    "n_tr_ids": 58,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9333333333333333
+   },
+   "campo_visibles_alguna_B_fondo_tripode": {
+    "HOTA": 0.14506650912234045,
+    "DetA": 0.32758489406815233,
+    "AssA": 0.06480347170474812,
+    "IDF1": 0.18242860955431012,
+    "n_tr_ids": 58,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9333333333333333
+   },
+   "campo_visibles_alguna_B_fondo_mastil": {
+    "HOTA": 0.1442675237525781,
+    "DetA": 0.32529340636343834,
+    "AssA": 0.06453850891246302,
+    "IDF1": 0.18164824835775242,
+    "n_tr_ids": 58,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9333333333333333
+   }
+  },
+  "B_opuesta_tripode|cobertura": {
+   "visibles_A": 24.306944444444444,
+   "visibles_B": 22.248333333333335,
+   "visibles_alguna": 27.939722222222223,
+   "vis_media_B": 0.753322184085846
+  },
+  "A+B_opuesta_tripode|online": {
+   "imagen_A": {
+    "HOTA": 0.27485065283388443,
+    "AssA": 0.09889296022864469,
+    "DetA": 0.7644094456225389,
+    "IDF1": 0.23116221127581518,
+    "IDSW": 6487.0,
+    "ids_por_jugador": 2.8
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.15500198348403751,
+    "DetA": 0.3578137337259556,
+    "AssA": 0.06767023679713605,
+    "IDF1": 0.1664959145667523,
+    "n_tr_ids": 86,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.8666666666666667
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.15241587049633998,
+    "DetA": 0.3613602209446917,
+    "AssA": 0.06477955965593653,
+    "IDF1": 0.16387575099066853,
+    "n_tr_ids": 86,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.8666666666666667
+   },
+   "segundos": 35.5
+  },
+  "A+B_opuesta_tripode|union": {
+   "imagen_A": {
+    "HOTA": 0.2841022137935164,
+    "AssA": 0.10563288547078471,
+    "DetA": 0.7645420091908142,
+    "IDF1": 0.2415968547493057,
+    "IDSW": 6484.0,
+    "ids_por_jugador": 1.8333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.15315871817776627,
+    "DetA": 0.3568102552733338,
+    "AssA": 0.06617974137438343,
+    "IDF1": 0.17843678555386766,
+    "n_tr_ids": 57,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.1545498614992401,
+    "DetA": 0.36059227865150995,
+    "AssA": 0.06665346924012006,
+    "IDF1": 0.18004838534047277,
+    "n_tr_ids": 57,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9
+   },
+   "segundos": 36.6
+  },
+  "B_opuesta_mastil|cobertura": {
+   "visibles_A": 24.306944444444444,
+   "visibles_B": 24.51638888888889,
+   "visibles_alguna": 28.270833333333332,
+   "vis_media_B": 0.777656078338623
+  },
+  "A+B_opuesta_mastil|online": {
+   "imagen_A": {
+    "HOTA": 0.28723641121261123,
+    "AssA": 0.1079860954358595,
+    "DetA": 0.7645743468520176,
+    "IDF1": 0.2617433178907442,
+    "IDSW": 6443.0,
+    "ids_por_jugador": 2.7666666666666666
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.1833190598602259,
+    "DetA": 0.3846629169578306,
+    "AssA": 0.08780372945046153,
+    "IDF1": 0.20885426223573345,
+    "n_tr_ids": 86,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.8666666666666667
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.18846986689527548,
+    "DetA": 0.40318453344600436,
+    "AssA": 0.08849851587928614,
+    "IDF1": 0.21268751765757504,
+    "n_tr_ids": 86,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.8666666666666667
+   },
+   "segundos": 38.4
+  },
+  "A+B_opuesta_mastil|union": {
+   "imagen_A": {
+    "HOTA": 0.28645702297730563,
+    "AssA": 0.10740045653749775,
+    "DetA": 0.7645667948055472,
+    "IDF1": 0.2704719034371662,
+    "IDSW": 6440.0,
+    "ids_por_jugador": 2.0
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.18104017870460667,
+    "DetA": 0.38329275919153094,
+    "AssA": 0.08592386188609702,
+    "IDF1": 0.21773133706600278,
+    "n_tr_ids": 62,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.066666666666667
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.1883985417900461,
+    "DetA": 0.40216556031100736,
+    "AssA": 0.08862177639948467,
+    "IDF1": 0.2263411651915355,
+    "n_tr_ids": 62,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.066666666666667
+   },
+   "segundos": 39.0
+  },
+  "B_fondo_tripode|cobertura": {
+   "visibles_A": 24.306944444444444,
+   "visibles_B": 22.319166666666668,
+   "visibles_alguna": 27.888333333333332,
+   "vis_media_B": 0.8025010824203491
+  },
+  "A+B_fondo_tripode|online": {
+   "imagen_A": {
+    "HOTA": 0.2606723298919151,
+    "AssA": 0.08916128153106706,
+    "DetA": 0.7627742454964413,
+    "IDF1": 0.2334506318122615,
+    "IDSW": 7105.0,
+    "ids_por_jugador": 3.033333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.1570897286976559,
+    "DetA": 0.347285866915689,
+    "AssA": 0.07191592047094642,
+    "IDF1": 0.1743552994336787,
+    "n_tr_ids": 92,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 3.066666666666667
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.153176571308988,
+    "DetA": 0.34580640537282853,
+    "AssA": 0.06867974999293036,
+    "IDF1": 0.1711287463933146,
+    "n_tr_ids": 92,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 3.066666666666667
+   },
+   "segundos": 40.7
+  },
+  "A+B_fondo_tripode|union": {
+   "imagen_A": {
+    "HOTA": 0.25635223480787545,
+    "AssA": 0.08605512346429499,
+    "DetA": 0.7643465138426532,
+    "IDF1": 0.23863766195187716,
+    "IDSW": 7104.0,
+    "ids_por_jugador": 1.9
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.15103120798720748,
+    "DetA": 0.3465812994663791,
+    "AssA": 0.06654053160474939,
+    "IDF1": 0.17818717466384004,
+    "n_tr_ids": 57,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.14892879968585215,
+    "DetA": 0.34536309452161645,
+    "AssA": 0.0649192437446261,
+    "IDF1": 0.17505693535790945,
+    "n_tr_ids": 57,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9
+   },
+   "segundos": 39.5
+  },
+  "B_fondo_mastil|cobertura": {
+   "visibles_A": 24.306944444444444,
+   "visibles_B": 23.55611111111111,
+   "visibles_alguna": 28.154722222222222,
+   "vis_media_B": 0.8274530172348022
+  },
+  "A+B_fondo_mastil|online": {
+   "imagen_A": {
+    "HOTA": 0.2789924430631708,
+    "AssA": 0.10264174167638608,
+    "DetA": 0.7588963202465422,
+    "IDF1": 0.25241376158319906,
+    "IDSW": 7159.0,
+    "ids_por_jugador": 3.3
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.17080919501583805,
+    "DetA": 0.3534266752979195,
+    "AssA": 0.0832432540850701,
+    "IDF1": 0.19797560545842552,
+    "n_tr_ids": 99,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 3.3
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.17449136688279387,
+    "DetA": 0.3678610651274896,
+    "AssA": 0.0835004132676662,
+    "IDF1": 0.2004950495049505,
+    "n_tr_ids": 99,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 3.3
+   },
+   "segundos": 41.6
+  },
+  "A+B_fondo_mastil|union": {
+   "imagen_A": {
+    "HOTA": 0.277649399662309,
+    "AssA": 0.10175222020751598,
+    "DetA": 0.7581831220733398,
+    "IDF1": 0.2600349638364241,
+    "IDSW": 7158.0,
+    "ids_por_jugador": 1.9333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.16700924166560338,
+    "DetA": 0.35172133080618034,
+    "AssA": 0.07988423115904288,
+    "IDF1": 0.20314427237308377,
+    "n_tr_ids": 58,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9333333333333333
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.17406120620178536,
+    "DetA": 0.3660146644846615,
+    "AssA": 0.08336922869083084,
+    "IDF1": 0.2103960396039604,
+    "n_tr_ids": 58,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9333333333333333
+   },
+   "segundos": 41.2
+  }
+ },
+ "outputs/lab_v1/seqs/rucks_s0": {
+  "solo_A_v2|online": {
+   "imagen_A": {
+    "HOTA": 0.2052304790991722,
+    "AssA": 0.05444643142012121,
+    "DetA": 0.7744749580733682,
+    "IDF1": 0.16030228652628858,
+    "IDSW": 13194.0,
+    "ids_por_jugador": 8.133333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.09582138729784274,
+    "DetA": 0.222869457812496,
+    "AssA": 0.042713323307794544,
+    "IDF1": 0.1025578090685958,
+    "n_tr_ids": 244,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 8.133333333333333
+   }
+  },
+  "solo_A|online": {
+   "imagen_A": {
+    "HOTA": 0.2591683604536519,
+    "AssA": 0.08661376315977982,
+    "DetA": 0.7761755382922615,
+    "IDF1": 0.236514336630363,
+    "IDSW": 6644.0,
+    "ids_por_jugador": 1.9666666666666666
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.09491047857906004,
+    "DetA": 0.21022899458285682,
+    "AssA": 0.043977387844353365,
+    "IDF1": 0.11753921499496792,
+    "n_tr_ids": 59,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9666666666666666
+   },
+   "campo_visibles_alguna_B_opuesta_tripode": {
+    "HOTA": 0.08338439380746494,
+    "DetA": 0.19023569401472293,
+    "AssA": 0.03738756414476855,
+    "IDF1": 0.10812567085376114,
+    "n_tr_ids": 59,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9666666666666666
+   },
+   "campo_visibles_alguna_B_opuesta_mastil": {
+    "HOTA": 0.08223218043691545,
+    "DetA": 0.18825688516864794,
+    "AssA": 0.03672341692946799,
+    "IDF1": 0.10706370077745496,
+    "n_tr_ids": 59,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9666666666666666
+   },
+   "campo_visibles_alguna_B_fondo_tripode": {
+    "HOTA": 0.08421801575012595,
+    "DetA": 0.19090074554580228,
+    "AssA": 0.038091452635532846,
+    "IDF1": 0.10850937670763042,
+    "n_tr_ids": 59,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9666666666666666
+   },
+   "campo_visibles_alguna_B_fondo_mastil": {
+    "HOTA": 0.08390484913374112,
+    "DetA": 0.19053065694612978,
+    "AssA": 0.03787125797697155,
+    "IDF1": 0.10827877874978274,
+    "n_tr_ids": 59,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9666666666666666
+   }
+  },
+  "solo_A|union": {
+   "imagen_A": {
+    "HOTA": 0.25613908420864695,
+    "AssA": 0.08453407577505534,
+    "DetA": 0.7767890184756144,
+    "IDF1": 0.23836050231091224,
+    "IDSW": 6643.0,
+    "ids_por_jugador": 1.4333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.09451407101176111,
+    "DetA": 0.2102708103392723,
+    "AssA": 0.043562513219367965,
+    "IDF1": 0.11866742735530356,
+    "n_tr_ids": 43,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4333333333333333
+   },
+   "campo_visibles_alguna_B_opuesta_tripode": {
+    "HOTA": 0.08323393467010838,
+    "DetA": 0.1904728795063798,
+    "AssA": 0.03717211509656312,
+    "IDF1": 0.1090423834527574,
+    "n_tr_ids": 43,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4333333333333333
+   },
+   "campo_visibles_alguna_B_opuesta_mastil": {
+    "HOTA": 0.08211261827203892,
+    "DetA": 0.18844569388544344,
+    "AssA": 0.036548698990870356,
+    "IDF1": 0.10797092295501785,
+    "n_tr_ids": 43,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4333333333333333
+   },
+   "campo_visibles_alguna_B_fondo_tripode": {
+    "HOTA": 0.08406985368110591,
+    "DetA": 0.19113139434200116,
+    "AssA": 0.037870426584433396,
+    "IDF1": 0.10945111671762914,
+    "n_tr_ids": 43,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4333333333333333
+   },
+   "campo_visibles_alguna_B_fondo_mastil": {
+    "HOTA": 0.08377197046644114,
+    "DetA": 0.19075013659710296,
+    "AssA": 0.03766801453470033,
+    "IDF1": 0.10922889751462836,
+    "n_tr_ids": 43,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4333333333333333
+   }
+  },
+  "B_opuesta_tripode|cobertura": {
+   "visibles_A": 21.842222222222222,
+   "visibles_B": 22.19361111111111,
+   "visibles_alguna": 26.385555555555555,
+   "vis_media_B": 0.7981739640235901
+  },
+  "A+B_opuesta_tripode|online": {
+   "imagen_A": {
+    "HOTA": 0.23222381599755787,
+    "AssA": 0.06958595988962094,
+    "DetA": 0.7758219945789911,
+    "IDF1": 0.2028131570370465,
+    "IDSW": 7711.0,
+    "ids_por_jugador": 2.1666666666666665
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.11916530694162679,
+    "DetA": 0.2790865652798405,
+    "AssA": 0.051620057286836135,
+    "IDF1": 0.14467661802757395,
+    "n_tr_ids": 69,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.3
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.11982039512568118,
+    "DetA": 0.2853734685999046,
+    "AssA": 0.05098546857494585,
+    "IDF1": 0.1476755439263056,
+    "n_tr_ids": 69,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.3
+   },
+   "segundos": 34.9
+  },
+  "A+B_opuesta_tripode|union": {
+   "imagen_A": {
+    "HOTA": 0.23155914611212702,
+    "AssA": 0.06918912021638142,
+    "DetA": 0.7757928054086081,
+    "IDF1": 0.20525437918187106,
+    "IDSW": 7711.0,
+    "ids_por_jugador": 1.7666666666666666
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.11804559618294058,
+    "DetA": 0.27882087382684884,
+    "AssA": 0.05070634237185084,
+    "IDF1": 0.14493369174625706,
+    "n_tr_ids": 56,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.8666666666666667
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.11843426134660867,
+    "DetA": 0.28523811184075126,
+    "AssA": 0.04983691525190812,
+    "IDF1": 0.14497191399589335,
+    "n_tr_ids": 56,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.8666666666666667
+   },
+   "segundos": 36.2
+  },
+  "B_opuesta_mastil|cobertura": {
+   "visibles_A": 21.842222222222222,
+   "visibles_B": 24.136944444444445,
+   "visibles_alguna": 26.886388888888888,
+   "vis_media_B": 0.8444184064865112
+  },
+  "A+B_opuesta_mastil|online": {
+   "imagen_A": {
+    "HOTA": 0.2712523154579357,
+    "AssA": 0.09510736352906302,
+    "DetA": 0.7742427546587995,
+    "IDF1": 0.259111846518492,
+    "IDSW": 7487.0,
+    "ids_por_jugador": 2.4
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.17916748447904185,
+    "DetA": 0.348520200181326,
+    "AssA": 0.09294993096854326,
+    "IDF1": 0.22674063073294312,
+    "n_tr_ids": 73,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.433333333333333
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.19433542835818604,
+    "DetA": 0.38515845498433077,
+    "AssA": 0.09880658727817591,
+    "IDF1": 0.24077174123619674,
+    "n_tr_ids": 73,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.433333333333333
+   },
+   "segundos": 34.6
+  },
+  "A+B_opuesta_mastil|union": {
+   "imagen_A": {
+    "HOTA": 0.27135117467843345,
+    "AssA": 0.09517593515135406,
+    "DetA": 0.7742466589477142,
+    "IDF1": 0.26119455429414734,
+    "IDSW": 7487.0,
+    "ids_por_jugador": 1.9
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.1774259774598805,
+    "DetA": 0.34804767700731215,
+    "AssA": 0.09127473848929911,
+    "IDF1": 0.2271446667249061,
+    "n_tr_ids": 57,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.1927372239024327,
+    "DetA": 0.38470374589082384,
+    "AssA": 0.09729868566737508,
+    "IDF1": 0.24113933168083215,
+    "n_tr_ids": 57,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9
+   },
+   "segundos": 34.2
+  },
+  "B_fondo_tripode|cobertura": {
+   "visibles_A": 21.842222222222222,
+   "visibles_B": 20.81222222222222,
+   "visibles_alguna": 26.293055555555554,
+   "vis_media_B": 0.8123810291290283
+  },
+  "A+B_fondo_tripode|online": {
+   "imagen_A": {
+    "HOTA": 0.2517396319492486,
+    "AssA": 0.0819089607243503,
+    "DetA": 0.7744307557929728,
+    "IDF1": 0.22702771827743853,
+    "IDSW": 8386.0,
+    "ids_por_jugador": 2.4
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.11229289533229365,
+    "DetA": 0.2581399237850652,
+    "AssA": 0.04968419394834782,
+    "IDF1": 0.13841406562180883,
+    "n_tr_ids": 78,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.6
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.11414396969138345,
+    "DetA": 0.268315198224432,
+    "AssA": 0.04928322157219687,
+    "IDF1": 0.1446227708491542,
+    "n_tr_ids": 78,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.6
+   },
+   "segundos": 33.3
+  },
+  "A+B_fondo_tripode|union": {
+   "imagen_A": {
+    "HOTA": 0.24824366397007572,
+    "AssA": 0.07960871460479874,
+    "DetA": 0.7748182640400053,
+    "IDF1": 0.22920170082163752,
+    "IDSW": 8386.0,
+    "ids_por_jugador": 1.6333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.10979332890846154,
+    "DetA": 0.257728545877415,
+    "AssA": 0.04757581531864319,
+    "IDF1": 0.14073391644097144,
+    "n_tr_ids": 49,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6333333333333333
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.11252748000679275,
+    "DetA": 0.26822511515024045,
+    "AssA": 0.047892726485314244,
+    "IDF1": 0.14740554618336757,
+    "n_tr_ids": 49,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6333333333333333
+   },
+   "segundos": 36.1
+  },
+  "B_fondo_mastil|cobertura": {
+   "visibles_A": 21.842222222222222,
+   "visibles_B": 21.95861111111111,
+   "visibles_alguna": 26.45638888888889,
+   "vis_media_B": 0.8456974029541016
+  },
+  "A+B_fondo_mastil|online": {
+   "imagen_A": {
+    "HOTA": 0.24698291799528066,
+    "AssA": 0.07896380441060093,
+    "DetA": 0.7732325408031953,
+    "IDF1": 0.21090179182141874,
+    "IDSW": 7777.0,
+    "ids_por_jugador": 2.4
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.15140099958748493,
+    "DetA": 0.31037169030291606,
+    "AssA": 0.07470371046638098,
+    "IDF1": 0.1913074220562565,
+    "n_tr_ids": 73,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.433333333333333
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.1577270174836802,
+    "DetA": 0.3449959412745325,
+    "AssA": 0.0728681681167809,
+    "IDF1": 0.19966706975849907,
+    "n_tr_ids": 73,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.433333333333333
+   },
+   "segundos": 33.6
+  },
+  "A+B_fondo_mastil|union": {
+   "imagen_A": {
+    "HOTA": 0.24109682073680683,
+    "AssA": 0.0751457142926269,
+    "DetA": 0.7742547732407301,
+    "IDF1": 0.20935480365396048,
+    "IDSW": 7777.0,
+    "ids_por_jugador": 1.7333333333333334
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.1464102698082817,
+    "DetA": 0.31016708245680685,
+    "AssA": 0.06984996528789145,
+    "IDF1": 0.19117484588019532,
+    "n_tr_ids": 53,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.7666666666666666
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.15240505360827825,
+    "DetA": 0.3448404357174607,
+    "AssA": 0.06802261763749692,
+    "IDF1": 0.19780508907654865,
+    "n_tr_ids": 53,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.7666666666666666
+   },
+   "segundos": 32.8
+  }
+ },
+ "outputs/lab_v1/seqs/mele_s0": {
+  "solo_A_v2|online": {
+   "imagen_A": {
+    "HOTA": 0.22586576850592793,
+    "AssA": 0.06857426812771282,
+    "DetA": 0.7449040318017562,
+    "IDF1": 0.1863247746236883,
+    "IDSW": 12171.0,
+    "ids_por_jugador": 6.866666666666666
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.12761261097901175,
+    "DetA": 0.24441951132084816,
+    "AssA": 0.0696168351869421,
+    "IDF1": 0.1386825839043323,
+    "n_tr_ids": 206,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 6.866666666666666
+   }
+  },
+  "solo_A|online": {
+   "imagen_A": {
+    "HOTA": 0.2818473198798435,
+    "AssA": 0.10614346498307564,
+    "DetA": 0.7490650632779456,
+    "IDF1": 0.26874821591202575,
+    "IDSW": 7855.0,
+    "ids_por_jugador": 2.0
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.1374585963707681,
+    "DetA": 0.2411787097968757,
+    "AssA": 0.08100151497001447,
+    "IDF1": 0.16198839153424768,
+    "n_tr_ids": 60,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.0
+   },
+   "campo_visibles_alguna_B_opuesta_tripode": {
+    "HOTA": 0.11411786346688327,
+    "DetA": 0.20781466262114467,
+    "AssA": 0.06428911345137882,
+    "IDF1": 0.1465708687132593,
+    "n_tr_ids": 60,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.0
+   },
+   "campo_visibles_alguna_B_opuesta_mastil": {
+    "HOTA": 0.11278154923283683,
+    "DetA": 0.20582276230920576,
+    "AssA": 0.063379690825071,
+    "IDF1": 0.14587359110051276,
+    "n_tr_ids": 60,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.0
+   },
+   "campo_visibles_alguna_B_fondo_tripode": {
+    "HOTA": 0.125859180859576,
+    "DetA": 0.22138062684561238,
+    "AssA": 0.07385162797405957,
+    "IDF1": 0.15381258727308997,
+    "n_tr_ids": 60,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.0
+   },
+   "campo_visibles_alguna_B_fondo_mastil": {
+    "HOTA": 0.12517842934510148,
+    "DetA": 0.21977375820729142,
+    "AssA": 0.07358180474318961,
+    "IDF1": 0.1553569991145456,
+    "n_tr_ids": 60,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.0
+   }
+  },
+  "solo_A|union": {
+   "imagen_A": {
+    "HOTA": 0.2728909949986332,
+    "AssA": 0.09942727761066147,
+    "DetA": 0.7496225170560993,
+    "IDF1": 0.27016189324017564,
+    "IDSW": 7853.0,
+    "ids_por_jugador": 1.4333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.13289168943681282,
+    "DetA": 0.24083357935179406,
+    "AssA": 0.0755792375085829,
+    "IDF1": 0.16264085799339378,
+    "n_tr_ids": 43,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4333333333333333
+   },
+   "campo_visibles_alguna_B_opuesta_tripode": {
+    "HOTA": 0.11353948463643662,
+    "DetA": 0.20747216973651786,
+    "AssA": 0.06368642626588726,
+    "IDF1": 0.14799596223502168,
+    "n_tr_ids": 43,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4333333333333333
+   },
+   "campo_visibles_alguna_B_opuesta_mastil": {
+    "HOTA": 0.11225893887346429,
+    "DetA": 0.20547977492152603,
+    "AssA": 0.06283773254460354,
+    "IDF1": 0.14729497171922445,
+    "n_tr_ids": 43,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4333333333333333
+   },
+   "campo_visibles_alguna_B_fondo_tripode": {
+    "HOTA": 0.12365038478701111,
+    "DetA": 0.22114371988143494,
+    "AssA": 0.07119453144440221,
+    "IDF1": 0.15495960502693,
+    "n_tr_ids": 43,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4333333333333333
+   },
+   "campo_visibles_alguna_B_fondo_mastil": {
+    "HOTA": 0.1230266278644676,
+    "DetA": 0.21951752016201356,
+    "AssA": 0.07099094393626397,
+    "IDF1": 0.15650870903225406,
+    "n_tr_ids": 43,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4333333333333333
+   }
+  },
+  "B_opuesta_tripode|cobertura": {
+   "visibles_A": 20.816944444444445,
+   "visibles_B": 20.45277777777778,
+   "visibles_alguna": 26.726944444444445,
+   "vis_media_B": 0.7327271699905396
+  },
+  "A+B_opuesta_tripode|online": {
+   "imagen_A": {
+    "HOTA": 0.2363797372704695,
+    "AssA": 0.0746266336757013,
+    "DetA": 0.7497946030434105,
+    "IDF1": 0.20310604057782386,
+    "IDSW": 8927.0,
+    "ids_por_jugador": 2.533333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.13678816227263937,
+    "DetA": 0.2758550831387499,
+    "AssA": 0.06901741945562065,
+    "IDF1": 0.16503745372097695,
+    "n_tr_ids": 79,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.6333333333333333
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.13657860378917996,
+    "DetA": 0.2894534685721236,
+    "AssA": 0.06531494019894166,
+    "IDF1": 0.1743405067240947,
+    "n_tr_ids": 79,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.6333333333333333
+   },
+   "segundos": 32.3
+  },
+  "A+B_opuesta_tripode|union": {
+   "imagen_A": {
+    "HOTA": 0.2364671188529762,
+    "AssA": 0.07483171544369449,
+    "DetA": 0.7482081699738832,
+    "IDF1": 0.21646025257763407,
+    "IDSW": 8925.0,
+    "ids_por_jugador": 1.8
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.13583824785173038,
+    "DetA": 0.27570496809617495,
+    "AssA": 0.06798094274045705,
+    "IDF1": 0.1699853629136412,
+    "n_tr_ids": 57,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.13551209413409576,
+    "DetA": 0.28885375828502724,
+    "AssA": 0.064306690043525,
+    "IDF1": 0.17937398652623393,
+    "n_tr_ids": 57,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9
+   },
+   "segundos": 33.8
+  },
+  "B_opuesta_mastil|cobertura": {
+   "visibles_A": 20.816944444444445,
+   "visibles_B": 22.115555555555556,
+   "visibles_alguna": 27.24,
+   "vis_media_B": 0.7945619225502014
+  },
+  "A+B_opuesta_mastil|online": {
+   "imagen_A": {
+    "HOTA": 0.25781109679404324,
+    "AssA": 0.08937476077942795,
+    "DetA": 0.7446033310633177,
+    "IDF1": 0.23168672656382439,
+    "IDSW": 8585.0,
+    "ids_por_jugador": 2.3666666666666667
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.17042286261722972,
+    "DetA": 0.32231303430763963,
+    "AssA": 0.09114762831089492,
+    "IDF1": 0.2072972239804684,
+    "n_tr_ids": 76,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.533333333333333
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.18483031277921247,
+    "DetA": 0.3623963782894741,
+    "AssA": 0.09485871278472953,
+    "IDF1": 0.22769372260292803,
+    "n_tr_ids": 76,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.533333333333333
+   },
+   "segundos": 32.4
+  },
+  "A+B_opuesta_mastil|union": {
+   "imagen_A": {
+    "HOTA": 0.2572602692508933,
+    "AssA": 0.08871845760237898,
+    "DetA": 0.7467069115448783,
+    "IDF1": 0.2339650788269198,
+    "IDSW": 8583.0,
+    "ids_por_jugador": 1.7333333333333334
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.1639953431386021,
+    "DetA": 0.3226346023443558,
+    "AssA": 0.08398652671463207,
+    "IDF1": 0.2068338005244597,
+    "n_tr_ids": 55,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.8333333333333333
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.18949389747443549,
+    "DetA": 0.3627378444188237,
+    "AssA": 0.09944107610995699,
+    "IDF1": 0.23925984795093644,
+    "n_tr_ids": 55,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.8333333333333333
+   },
+   "segundos": 33.5
+  },
+  "B_fondo_tripode|cobertura": {
+   "visibles_A": 20.816944444444445,
+   "visibles_B": 17.543333333333333,
+   "visibles_alguna": 24.50638888888889,
+   "vis_media_B": 0.7793081402778625
+  },
+  "A+B_fondo_tripode|online": {
+   "imagen_A": {
+    "HOTA": 0.2593083808392105,
+    "AssA": 0.09021898600004628,
+    "DetA": 0.7461814662777261,
+    "IDF1": 0.23095239710461513,
+    "IDSW": 8968.0,
+    "ids_por_jugador": 1.8666666666666667
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.13961387846974083,
+    "DetA": 0.2636777421467005,
+    "AssA": 0.07670630825272493,
+    "IDF1": 0.16209242880629793,
+    "n_tr_ids": 56,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.8666666666666667
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.13603652232298727,
+    "DetA": 0.26261751974633807,
+    "AssA": 0.07281447492180669,
+    "IDF1": 0.16825608536178727,
+    "n_tr_ids": 56,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.8666666666666667
+   },
+   "segundos": 32.8
+  },
+  "A+B_fondo_tripode|union": {
+   "imagen_A": {
+    "HOTA": 0.25909822652286446,
+    "AssA": 0.0901093032133439,
+    "DetA": 0.745879493064789,
+    "IDF1": 0.23270265319828773,
+    "IDSW": 8968.0,
+    "ids_por_jugador": 1.6
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.1389057213918057,
+    "DetA": 0.26377449259170965,
+    "AssA": 0.07588017383964772,
+    "IDF1": 0.16275246312808267,
+    "n_tr_ids": 48,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.1352626745203802,
+    "DetA": 0.2626047761877967,
+    "AssA": 0.07198140067011385,
+    "IDF1": 0.16905635211737247,
+    "n_tr_ids": 48,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6
+   },
+   "segundos": 30.9
+  },
+  "B_fondo_mastil|cobertura": {
+   "visibles_A": 20.816944444444445,
+   "visibles_B": 18.64138888888889,
+   "visibles_alguna": 24.807222222222222,
+   "vis_media_B": 0.7877566814422607
+  },
+  "A+B_fondo_mastil|online": {
+   "imagen_A": {
+    "HOTA": 0.27405632935960206,
+    "AssA": 0.10039000678344341,
+    "DetA": 0.7488193115222704,
+    "IDF1": 0.2471127878730305,
+    "IDSW": 8374.0,
+    "ids_por_jugador": 1.8333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.15311066793360864,
+    "DetA": 0.2872969322115123,
+    "AssA": 0.0840244904602077,
+    "IDF1": 0.18728471547756215,
+    "n_tr_ids": 56,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.8666666666666667
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.15732650471913312,
+    "DetA": 0.2965567313331705,
+    "AssA": 0.0853887538153544,
+    "IDF1": 0.20239377352415425,
+    "n_tr_ids": 56,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.8666666666666667
+   },
+   "segundos": 33.0
+  },
+  "A+B_fondo_mastil|union": {
+   "imagen_A": {
+    "HOTA": 0.2763071316666038,
+    "AssA": 0.10201605555328566,
+    "DetA": 0.7490315491003292,
+    "IDF1": 0.25465821651037496,
+    "IDSW": 8373.0,
+    "ids_por_jugador": 1.4666666666666666
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.15442491317785723,
+    "DetA": 0.28689731434403115,
+    "AssA": 0.08547479767533295,
+    "IDF1": 0.1922796180226701,
+    "n_tr_ids": 45,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.5
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.15863346311864274,
+    "DetA": 0.2963595638390892,
+    "AssA": 0.08675441336396361,
+    "IDF1": 0.20730123130558362,
+    "n_tr_ids": 45,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.5
+   },
+   "segundos": 30.6
+  }
+ },
+ "outputs/lab_v1/seqs/touche_maul_s0": {
+  "solo_A_v2|online": {
+   "imagen_A": {
+    "HOTA": 0.2180661254608462,
+    "AssA": 0.06257834573948362,
+    "DetA": 0.7607235302201698,
+    "IDF1": 0.17974111828825193,
+    "IDSW": 15098.0,
+    "ids_por_jugador": 5.966666666666667
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.1092347029790521,
+    "DetA": 0.22631205190698223,
+    "AssA": 0.05530264716125082,
+    "IDF1": 0.11870458215583367,
+    "n_tr_ids": 179,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 5.966666666666667
+   }
+  },
+  "solo_A|online": {
+   "imagen_A": {
+    "HOTA": 0.2460465826875118,
+    "AssA": 0.07944236798071407,
+    "DetA": 0.7628516871758005,
+    "IDF1": 0.22986892559083733,
+    "IDSW": 7878.0,
+    "ids_por_jugador": 1.5
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.10110629294963676,
+    "DetA": 0.21608770638084535,
+    "AssA": 0.04917877603437332,
+    "IDF1": 0.11727776246209368,
+    "n_tr_ids": 45,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.5
+   },
+   "campo_visibles_alguna_B_opuesta_tripode": {
+    "HOTA": 0.08885559304756219,
+    "DetA": 0.19588448373816486,
+    "AssA": 0.04154316350791314,
+    "IDF1": 0.10843767625493514,
+    "n_tr_ids": 45,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.5
+   },
+   "campo_visibles_alguna_B_opuesta_mastil": {
+    "HOTA": 0.08790637439426478,
+    "DetA": 0.19407533198688948,
+    "AssA": 0.041040605444225144,
+    "IDF1": 0.10743325937889449,
+    "n_tr_ids": 45,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.5
+   },
+   "campo_visibles_alguna_B_fondo_tripode": {
+    "HOTA": 0.09337935327580994,
+    "DetA": 0.20134813919838584,
+    "AssA": 0.044926303484064234,
+    "IDF1": 0.11071321303976157,
+    "n_tr_ids": 45,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.5
+   },
+   "campo_visibles_alguna_B_fondo_mastil": {
+    "HOTA": 0.09317915023763322,
+    "DetA": 0.20087047854905568,
+    "AssA": 0.0448449019186332,
+    "IDF1": 0.11051340237061269,
+    "n_tr_ids": 45,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.5
+   }
+  },
+  "solo_A|union": {
+   "imagen_A": {
+    "HOTA": 0.2413059197792697,
+    "AssA": 0.07626455957416463,
+    "DetA": 0.7643133587712724,
+    "IDF1": 0.23201172902934764,
+    "IDSW": 7878.0,
+    "ids_por_jugador": 1.2
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.10023513341954256,
+    "DetA": 0.21579095520856995,
+    "AssA": 0.04841808325833321,
+    "IDF1": 0.11858098794516428,
+    "n_tr_ids": 36,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.2
+   },
+   "campo_visibles_alguna_B_opuesta_tripode": {
+    "HOTA": 0.08854028290411871,
+    "DetA": 0.19574526943230272,
+    "AssA": 0.04126478815535227,
+    "IDF1": 0.10973491257755218,
+    "n_tr_ids": 36,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.2
+   },
+   "campo_visibles_alguna_B_opuesta_mastil": {
+    "HOTA": 0.08760556066616028,
+    "DetA": 0.1939866078393978,
+    "AssA": 0.040765293755343206,
+    "IDF1": 0.10885273752507837,
+    "n_tr_ids": 36,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.2
+   },
+   "campo_visibles_alguna_B_fondo_tripode": {
+    "HOTA": 0.093358306942122,
+    "DetA": 0.2012550563420304,
+    "AssA": 0.04493058576248289,
+    "IDF1": 0.11206478294018436,
+    "n_tr_ids": 36,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.2
+   },
+   "campo_visibles_alguna_B_fondo_mastil": {
+    "HOTA": 0.09316667764306415,
+    "DetA": 0.20075905295871377,
+    "AssA": 0.04486239666723349,
+    "IDF1": 0.11193024086254363,
+    "n_tr_ids": 36,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.2
+   }
+  },
+  "B_opuesta_tripode|cobertura": {
+   "visibles_A": 22.468333333333334,
+   "visibles_B": 22.93861111111111,
+   "visibles_alguna": 27.38388888888889,
+   "vis_media_B": 0.7633386850357056
+  },
+  "A+B_opuesta_tripode|online": {
+   "imagen_A": {
+    "HOTA": 0.24347842471826936,
+    "AssA": 0.07801764756237939,
+    "DetA": 0.7606251357123014,
+    "IDF1": 0.2044361738000974,
+    "IDSW": 9271.0,
+    "ids_por_jugador": 2.2666666666666666
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.13801514877104096,
+    "DetA": 0.31342037589388366,
+    "AssA": 0.06152286699745824,
+    "IDF1": 0.14952296708156948,
+    "n_tr_ids": 86,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.8666666666666667
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.14207994275048436,
+    "DetA": 0.3322556406529286,
+    "AssA": 0.06147366927722747,
+    "IDF1": 0.15952220402658704,
+    "n_tr_ids": 86,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.8666666666666667
+   },
+   "segundos": 38.3
+  },
+  "A+B_opuesta_tripode|union": {
+   "imagen_A": {
+    "HOTA": 0.24154445290110535,
+    "AssA": 0.07676946622659526,
+    "DetA": 0.7607563018200845,
+    "IDF1": 0.20775830845895416,
+    "IDSW": 9271.0,
+    "ids_por_jugador": 1.7666666666666666
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.13711124117023255,
+    "DetA": 0.3126375784771084,
+    "AssA": 0.06087185291538029,
+    "IDF1": 0.1514605842336935,
+    "n_tr_ids": 57,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.14147210651761166,
+    "DetA": 0.33171366318939155,
+    "AssA": 0.061047326424795115,
+    "IDF1": 0.1619497158269916,
+    "n_tr_ids": 57,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.9
+   },
+   "segundos": 44.6
+  },
+  "B_opuesta_mastil|cobertura": {
+   "visibles_A": 22.468333333333334,
+   "visibles_B": 25.024722222222223,
+   "visibles_alguna": 27.839166666666667,
+   "vis_media_B": 0.8393598198890686
+  },
+  "A+B_opuesta_mastil|online": {
+   "imagen_A": {
+    "HOTA": 0.2693088365787779,
+    "AssA": 0.09599927546661831,
+    "DetA": 0.7561210860760887,
+    "IDF1": 0.270174408802243,
+    "IDSW": 8771.0,
+    "ids_por_jugador": 1.9333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.19641576592502297,
+    "DetA": 0.401919441486812,
+    "AssA": 0.09657988573368033,
+    "IDF1": 0.25550203229413415,
+    "n_tr_ids": 61,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.033333333333333
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.21817856318549844,
+    "DetA": 0.45343747350652847,
+    "AssA": 0.10551181911645734,
+    "IDF1": 0.28440957901921765,
+    "n_tr_ids": 61,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.033333333333333
+   },
+   "segundos": 36.3
+  },
+  "A+B_opuesta_mastil|union": {
+   "imagen_A": {
+    "HOTA": 0.26849996666743886,
+    "AssA": 0.09546550300718852,
+    "DetA": 0.7557837396997895,
+    "IDF1": 0.2707738805177937,
+    "IDSW": 8771.0,
+    "ids_por_jugador": 1.6666666666666667
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.1962543403678555,
+    "DetA": 0.4011487041099847,
+    "AssA": 0.09661104714967912,
+    "IDF1": 0.2578231400666656,
+    "n_tr_ids": 51,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.7
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.21721285899258122,
+    "DetA": 0.4524885924260009,
+    "AssA": 0.10481125718658894,
+    "IDF1": 0.2864380545861814,
+    "n_tr_ids": 51,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.7
+   },
+   "segundos": 33.6
+  },
+  "B_fondo_tripode|cobertura": {
+   "visibles_A": 22.468333333333334,
+   "visibles_B": 19.754722222222224,
+   "visibles_alguna": 26.226111111111113,
+   "vis_media_B": 0.7902294397354126
+  },
+  "A+B_fondo_tripode|online": {
+   "imagen_A": {
+    "HOTA": 0.244175928051264,
+    "AssA": 0.07846997257388005,
+    "DetA": 0.7605303872923117,
+    "IDF1": 0.233236916579725,
+    "IDSW": 9835.0,
+    "ids_por_jugador": 1.5
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.12507727595630252,
+    "DetA": 0.26234828552840883,
+    "AssA": 0.061193113580329625,
+    "IDF1": 0.16232157073816172,
+    "n_tr_ids": 46,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.5333333333333334
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.12152594813616979,
+    "DetA": 0.2623886950790122,
+    "AssA": 0.057638641653097025,
+    "IDF1": 0.1590807233310751,
+    "n_tr_ids": 46,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.5333333333333334
+   },
+   "segundos": 31.0
+  },
+  "A+B_fondo_tripode|union": {
+   "imagen_A": {
+    "HOTA": 0.23935205739378573,
+    "AssA": 0.0753805394588997,
+    "DetA": 0.7607297517422267,
+    "IDF1": 0.23343683036690427,
+    "IDSW": 9835.0,
+    "ids_por_jugador": 1.3666666666666667
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.12180653069277218,
+    "DetA": 0.2621754973749209,
+    "AssA": 0.0577416346393452,
+    "IDF1": 0.16252340745226002,
+    "n_tr_ids": 42,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.11938222992254462,
+    "DetA": 0.26222082841632016,
+    "AssA": 0.05536074379204975,
+    "IDF1": 0.16080045859607067,
+    "n_tr_ids": 42,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4
+   },
+   "segundos": 31.6
+  },
+  "B_fondo_mastil|cobertura": {
+   "visibles_A": 22.468333333333334,
+   "visibles_B": 20.695833333333333,
+   "visibles_alguna": 26.363333333333333,
+   "vis_media_B": 0.8013044595718384
+  },
+  "A+B_fondo_mastil|online": {
+   "imagen_A": {
+    "HOTA": 0.24864400243995005,
+    "AssA": 0.08142155493029662,
+    "DetA": 0.7600400213300705,
+    "IDF1": 0.23650054678956414,
+    "IDSW": 8722.0,
+    "ids_por_jugador": 1.6333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.1349484292405286,
+    "DetA": 0.27485903195259886,
+    "AssA": 0.06738208988505703,
+    "IDF1": 0.16792705491440288,
+    "n_tr_ids": 50,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6666666666666667
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.13863979804745946,
+    "DetA": 0.28711676075732445,
+    "AssA": 0.0678699734378223,
+    "IDF1": 0.17730536668848876,
+    "n_tr_ids": 50,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6666666666666667
+   },
+   "segundos": 32.6
+  },
+  "A+B_fondo_mastil|union": {
+   "imagen_A": {
+    "HOTA": 0.24568612639813361,
+    "AssA": 0.07944820466639956,
+    "DetA": 0.7605137142776174,
+    "IDF1": 0.2331135760037494,
+    "IDSW": 8720.0,
+    "ids_por_jugador": 1.3666666666666667
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.13291528725904178,
+    "DetA": 0.2747838677243372,
+    "AssA": 0.06526178700521208,
+    "IDF1": 0.16738252273977475,
+    "n_tr_ids": 41,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.3666666666666667
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.13744109866698642,
+    "DetA": 0.2870360262917196,
+    "AssA": 0.06660724265165595,
+    "IDF1": 0.1789136721428093,
+    "n_tr_ids": 41,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.3666666666666667
+   },
+   "segundos": 30.5
+  }
+ },
+ "outputs/lab_v1/seqs/patadas_s0": {
+  "solo_A_v2|online": {
+   "imagen_A": {
+    "HOTA": 0.16647577470612052,
+    "AssA": 0.03607356193754051,
+    "DetA": 0.7693088939960231,
+    "IDF1": 0.1150464362257515,
+    "IDSW": 15523.0,
+    "ids_por_jugador": 7.466666666666667
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.05750409105216727,
+    "DetA": 0.16802765272864068,
+    "AssA": 0.020127951221247775,
+    "IDF1": 0.06018849260867176,
+    "n_tr_ids": 224,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 7.466666666666667
+   }
+  },
+  "solo_A|online": {
+   "imagen_A": {
+    "HOTA": 0.2224897157742812,
+    "AssA": 0.06381638044407624,
+    "DetA": 0.776468872714348,
+    "IDF1": 0.1999959112189338,
+    "IDSW": 7810.0,
+    "ids_por_jugador": 1.6666666666666667
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.05938554360390045,
+    "DetA": 0.16265078062572483,
+    "AssA": 0.021989964072417247,
+    "IDF1": 0.07203069311653708,
+    "n_tr_ids": 50,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6666666666666667
+   },
+   "campo_visibles_alguna_B_opuesta_tripode": {
+    "HOTA": 0.053840637285964686,
+    "DetA": 0.14632796831311745,
+    "AssA": 0.020051032341677936,
+    "IDF1": 0.06628124059018368,
+    "n_tr_ids": 50,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6666666666666667
+   },
+   "campo_visibles_alguna_B_opuesta_mastil": {
+    "HOTA": 0.053420030703468915,
+    "DetA": 0.14461818261389284,
+    "AssA": 0.019966146996258496,
+    "IDF1": 0.06612287606568293,
+    "n_tr_ids": 50,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6666666666666667
+   },
+   "campo_visibles_alguna_B_fondo_tripode": {
+    "HOTA": 0.05525919255961369,
+    "DetA": 0.15011002725323314,
+    "AssA": 0.020600604258299043,
+    "IDF1": 0.06778593525202067,
+    "n_tr_ids": 50,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6666666666666667
+   },
+   "campo_visibles_alguna_B_fondo_mastil": {
+    "HOTA": 0.05515630739318379,
+    "DetA": 0.14983344803571266,
+    "AssA": 0.02056019235690771,
+    "IDF1": 0.06780953317920213,
+    "n_tr_ids": 50,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6666666666666667
+   }
+  },
+  "solo_A|union": {
+   "imagen_A": {
+    "HOTA": 0.22446400784057854,
+    "AssA": 0.06494800587690612,
+    "DetA": 0.7765215049817722,
+    "IDF1": 0.2104768200186721,
+    "IDSW": 7809.0,
+    "ids_por_jugador": 1.3333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.059207484658227644,
+    "DetA": 0.16259635849776713,
+    "AssA": 0.02186664797876665,
+    "IDF1": 0.07275304443823555,
+    "n_tr_ids": 40,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.3333333333333333
+   },
+   "campo_visibles_alguna_B_opuesta_tripode": {
+    "HOTA": 0.05391557691315973,
+    "DetA": 0.14623991334003258,
+    "AssA": 0.020123892974961092,
+    "IDF1": 0.06742547425474255,
+    "n_tr_ids": 40,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.3333333333333333
+   },
+   "campo_visibles_alguna_B_opuesta_mastil": {
+    "HOTA": 0.05354836915868681,
+    "DetA": 0.14430276099354278,
+    "AssA": 0.02011165546338749,
+    "IDF1": 0.06718112745389472,
+    "n_tr_ids": 40,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.3333333333333333
+   },
+   "campo_visibles_alguna_B_fondo_tripode": {
+    "HOTA": 0.05536536861325017,
+    "DetA": 0.14990131861186318,
+    "AssA": 0.020709107155368806,
+    "IDF1": 0.06883563546998783,
+    "n_tr_ids": 40,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.3333333333333333
+   },
+   "campo_visibles_alguna_B_fondo_mastil": {
+    "HOTA": 0.055279909609123386,
+    "DetA": 0.14961656144178612,
+    "AssA": 0.02068329641976305,
+    "IDF1": 0.06878105169954253,
+    "n_tr_ids": 40,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.3333333333333333
+   }
+  },
+  "B_opuesta_tripode|cobertura": {
+   "visibles_A": 20.591944444444444,
+   "visibles_B": 20.79388888888889,
+   "visibles_alguna": 25.955,
+   "vis_media_B": 0.7871769070625305
+  },
+  "A+B_opuesta_tripode|online": {
+   "imagen_A": {
+    "HOTA": 0.2104398826986377,
+    "AssA": 0.057748361502633606,
+    "DetA": 0.7676525540555503,
+    "IDF1": 0.18761131731723565,
+    "IDSW": 8507.0,
+    "ids_por_jugador": 2.1333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.0987305447372158,
+    "DetA": 0.24034961848853206,
+    "AssA": 0.04098259713280299,
+    "IDF1": 0.12199972090427016,
+    "n_tr_ids": 67,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.2333333333333334
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.09919029399943138,
+    "DetA": 0.2467146465133427,
+    "AssA": 0.04023346266666067,
+    "IDF1": 0.12511827529784464,
+    "n_tr_ids": 67,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.2333333333333334
+   },
+   "segundos": 33.6
+  },
+  "A+B_opuesta_tripode|union": {
+   "imagen_A": {
+    "HOTA": 0.21339093443888824,
+    "AssA": 0.05934320257450865,
+    "DetA": 0.7680907327074795,
+    "IDF1": 0.19661187475357236,
+    "IDSW": 8506.0,
+    "ids_por_jugador": 1.6333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.0976992818908283,
+    "DetA": 0.24029724927721716,
+    "AssA": 0.04004915335089528,
+    "IDF1": 0.12236021955530747,
+    "n_tr_ids": 51,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.7
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.0984058359878755,
+    "DetA": 0.2460735078148843,
+    "AssA": 0.03964391110269991,
+    "IDF1": 0.12649837159092692,
+    "n_tr_ids": 51,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.7
+   },
+   "segundos": 31.8
+  },
+  "B_opuesta_mastil|cobertura": {
+   "visibles_A": 20.591944444444444,
+   "visibles_B": 22.406944444444445,
+   "visibles_alguna": 26.552777777777777,
+   "vis_media_B": 0.8239999413490295
+  },
+  "A+B_opuesta_mastil|online": {
+   "imagen_A": {
+    "HOTA": 0.2147636887064527,
+    "AssA": 0.059753772146945903,
+    "DetA": 0.7727100363439414,
+    "IDF1": 0.1812620646529458,
+    "IDSW": 7998.0,
+    "ids_por_jugador": 2.033333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.12827687246448316,
+    "DetA": 0.29546894773231236,
+    "AssA": 0.05596723026739447,
+    "IDF1": 0.1629478064058892,
+    "n_tr_ids": 66,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.2
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.13974494789074787,
+    "DetA": 0.3315812604991624,
+    "AssA": 0.059236453128150984,
+    "IDF1": 0.18100731584386756,
+    "n_tr_ids": 66,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 2.2
+   },
+   "segundos": 32.0
+  },
+  "A+B_opuesta_mastil|union": {
+   "imagen_A": {
+    "HOTA": 0.2149665049899776,
+    "AssA": 0.059841938739711775,
+    "DetA": 0.7730224856719371,
+    "IDF1": 0.18239036459041352,
+    "IDSW": 7998.0,
+    "ids_por_jugador": 1.6333333333333333
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.12748192588542526,
+    "DetA": 0.29537496947844344,
+    "AssA": 0.05528375809246735,
+    "IDF1": 0.1645024119247388,
+    "n_tr_ids": 51,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.7
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.13833938603468865,
+    "DetA": 0.33104291557685017,
+    "AssA": 0.058131811336261205,
+    "IDF1": 0.18043711785279729,
+    "n_tr_ids": 51,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.7
+   },
+   "segundos": 31.5
+  },
+  "B_fondo_tripode|cobertura": {
+   "visibles_A": 20.591944444444444,
+   "visibles_B": 20.691388888888888,
+   "visibles_alguna": 24.816388888888888,
+   "vis_media_B": 0.8123093247413635
+  },
+  "A+B_fondo_tripode|online": {
+   "imagen_A": {
+    "HOTA": 0.2148300955342612,
+    "AssA": 0.06000521382428953,
+    "DetA": 0.7698874473521992,
+    "IDF1": 0.19019072087870262,
+    "IDSW": 9057.0,
+    "ids_por_jugador": 1.4666666666666666
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.07735334042691291,
+    "DetA": 0.20134437201218863,
+    "AssA": 0.030116976955894974,
+    "IDF1": 0.09809836994704246,
+    "n_tr_ids": 44,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4666666666666666
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.07565482898812222,
+    "DetA": 0.20260924913713585,
+    "AssA": 0.028604624835391494,
+    "IDF1": 0.09734057825764265,
+    "n_tr_ids": 44,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.4666666666666666
+   },
+   "segundos": 31.1
+  },
+  "A+B_fondo_tripode|union": {
+   "imagen_A": {
+    "HOTA": 0.21384865072756729,
+    "AssA": 0.05945611158641256,
+    "DetA": 0.7699125504780892,
+    "IDF1": 0.19019072087870262,
+    "IDSW": 9057.0,
+    "ids_por_jugador": 1.3
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.07669814464270712,
+    "DetA": 0.20115126634341157,
+    "AssA": 0.029629801833755416,
+    "IDF1": 0.09738990795898005,
+    "n_tr_ids": 39,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.3
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.07534065575255973,
+    "DetA": 0.20245289508353348,
+    "AssA": 0.02838482038262993,
+    "IDF1": 0.09645211794852347,
+    "n_tr_ids": 39,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.3
+   },
+   "segundos": 29.4
+  },
+  "B_fondo_mastil|cobertura": {
+   "visibles_A": 20.591944444444444,
+   "visibles_B": 21.65972222222222,
+   "visibles_alguna": 25.005555555555556,
+   "vis_media_B": 0.8141484260559082
+  },
+  "A+B_fondo_mastil|online": {
+   "imagen_A": {
+    "HOTA": 0.2182890988568254,
+    "AssA": 0.06182378345659503,
+    "DetA": 0.7715978901644686,
+    "IDF1": 0.19739310082366054,
+    "IDSW": 9193.0,
+    "ids_por_jugador": 1.5
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.0842842231245995,
+    "DetA": 0.21441231589291332,
+    "AssA": 0.03345054158541644,
+    "IDF1": 0.10206500353216606,
+    "n_tr_ids": 48,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.08750975930341873,
+    "DetA": 0.22672718232764372,
+    "AssA": 0.0340948177175876,
+    "IDF1": 0.10861667343406065,
+    "n_tr_ids": 48,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.6
+   },
+   "segundos": 32.5
+  },
+  "A+B_fondo_mastil|union": {
+   "imagen_A": {
+    "HOTA": 0.21847853367313813,
+    "AssA": 0.0619456505488746,
+    "DetA": 0.7714126214434885,
+    "IDF1": 0.19743387609753446,
+    "IDSW": 9192.0,
+    "ids_por_jugador": 1.2666666666666666
+   },
+   "campo_visibles_A": {
+    "HOTA": 0.08449963559854975,
+    "DetA": 0.21471072577599906,
+    "AssA": 0.03358309203379959,
+    "IDF1": 0.1022518288446606,
+    "n_tr_ids": 39,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.3
+   },
+   "campo_visibles_alguna": {
+    "HOTA": 0.08782680153799372,
+    "DetA": 0.22684243907125642,
+    "AssA": 0.034321301541935655,
+    "IDF1": 0.10811446156476397,
+    "n_tr_ids": 39,
+    "n_gt_ids": 30,
+    "ids_por_jugador": 1.3
+   },
+   "segundos": 33.0
+  }
+ }
+}
