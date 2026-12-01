@@ -70,6 +70,7 @@ def main():
     ap.add_argument("--reid-weights", default=None, help="pesos .pt de reid.CNNEmbedder afinado")
     ap.add_argument("--dorsal-model", default=None, help="pesos .pt del lector de dorsales (tracking_lab.dorsal)")
     ap.add_argument("--dorsal-thr", type=float, default=0.9)
+    ap.add_argument("--calib", type=float, default=None, help="σ de calibración en grados (tracker v3); sin él, v2")
     ap.add_argument("--solo-mejor", action="store_true",
                     help="solo equipo limpio + mejor apariencia + unión (más rápido)")
     ap.add_argument("--out", required=True)
@@ -91,7 +92,8 @@ def main():
 
     def trk(app, union):
         return PitchTracker(fps=sim.fps, nll_cost=True, lost_std_cap=4.0, app_weight=4.0 if app else 0.0,
-                            stitch=union, stitch_max_gap_s=15, stitch_app_min=0.5 if app else 0.0)
+                            stitch=union, stitch_max_gap_s=15, stitch_app_min=0.5 if app else 0.0,
+                            calib_sigma_deg=a.calib)
 
     res = {}
     sources = {"perfectas": perfect_dets(gt, present, sim.agents)}

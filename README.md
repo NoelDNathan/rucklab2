@@ -45,6 +45,36 @@ Batería completa del laboratorio (5 escenarios × semillas + barridos) con info
 python -m tracking_lab.experiments --out outputs/lab_v1 --seeds 0 1 2
 ```
 
+Lote de renders variados para entrenar el detector (cajas de la parte visible) y afinado de YOLO en CPU:
+
+```bash
+python -m rucksim.blender.batch --out outputs/det_v1 --n 12 --seconds 60 --fps-out 2
+python -m tracking_lab.train_detector --renders outputs/det_v1/renders --val outputs/render/partido_s0_f840 --model yolo11n.pt
+```
+
+Detector real + clasificador de equipo + tracker sobre un clip renderizado:
+
+```bash
+python -m tracking_lab.real_detector outputs/render/partido_s0_f840 --model yolo11s.pt
+python -m tracking_lab.team_classifier outputs/render/partido_s0_f840
+python -m tracking_lab.eval_render outputs/render/partido_s0_f840 --dets dets_yolo11s_frames_movil.npy --calib 0.25 --out res.json
+```
+
+Re-ID y lector de dorsales entrenados con renders:
+
+```bash
+python -m tracking_lab.reid --test outputs/render/partido_s0_f840 --train outputs/det_v1/renders/*
+python -m rucksim.blender.dorsal_dataset --out outputs/dorsal_v1 --n 800
+python -m tracking_lab.dorsal train --data outputs/dorsal_v1 --out outputs/dorsal_model
+```
+
+Dos cámaras (laboratorio sin render) y tracker v3 en todo el laboratorio:
+
+```bash
+python -m tracking_lab.multicam outputs/lab_v1/seqs/partido_s0 --out outputs/multicam/resultados.json
+python -m tracking_lab.eval_v3 --lab outputs/lab_v1 --out docs/lab_v1/v3.json
+```
+
 Tests:
 
 ```bash
@@ -60,7 +90,8 @@ python -m pytest -q
 | `rucksim/boxsim/` | Siluetas 3D aproximadas, oclusiones, cajas visibles/completas, modelo de ruido del detector |
 | `rucksim/blender/` | Escena procedural en Blender (campo, entorno, maniquíes con equipación y dorsal) y render con GT |
 | `rucksim/export/` | Esquema de etiquetas (`jugador` + `equipo` + `dorsal`, caja visible) y exportadores CVAT/MOT/JSON |
-| `tracking_lab/` | Trackers (SORT, ByteTrack, ByteTrack+CMC, tracker en coordenadas de campo), métricas y experimentos |
+| `tracking_lab/` | Trackers (SORT, ByteTrack, ByteTrack+CMC, tracker en coordenadas de campo v1–v3, una o varias cámaras), métricas (en imagen y en el campo), experimentos |
+| `tracking_lab/` (aprendidos) | Detector afinado, clasificador de equipo por color, re-ID por apariencia, lector de dorsales |
 | `configs/scenarios/` | Escenarios YAML: `partido`, `rucks`, `mele`, `touche_maul`, `patadas` |
 
 ## Formato de etiquetas
