@@ -21,7 +21,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-S = 64                      # lado del recorte del torso
+S = 128                     # lado del recorte del torso (64 px: 28 % de acierto; 128 px: 72 %)
 TORSO = (0.12, 0.62)        # franja vertical de la caja del jugador
 
 
@@ -130,7 +130,7 @@ class DorsalNet:
     def load(cls, path):
         import torch
         st = torch.load(str(path), map_location="cpu")
-        n = cls(size=st.get("size", S))
+        n = cls(size=st.get("size", 64))   # los pesos antiguos no guardaban el tamaño (eran de 64)
         n.backbone.load_state_dict(st["backbone"])
         n.heads.load_state_dict(st["heads"])
         return n
