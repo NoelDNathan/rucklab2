@@ -132,11 +132,15 @@ class CNNEmbedder:
                 for p in sel:
                     idx += list(rng.choice(groups[g][p], size=K, replace=False))
                     lab += [p] * K
-                xb = X[idx].astype(np.float32)
-                # aumentos simples: volteo horizontal y jitter de brillo
+                xb = X[idx].copy()
+                # aumentos: efectos de móvil (resolución, desenfoque, ruido, compresión, exposición) y volteo
+                from .dorsal import degrade
+                for n in range(len(xb)):
+                    if rng.random() < 0.6:
+                        xb[n] = degrade(xb[n], rng)[0]
+                xb = xb.astype(np.float32)
                 flip = rng.random(len(xb)) < 0.5
                 xb[flip] = xb[flip][:, :, ::-1]
-                xb *= rng.uniform(0.8, 1.2, (len(xb), 1, 1, 1))
                 x = torch.from_numpy(np.clip(xb, 0, 255)[..., ::-1].copy()).permute(0, 3, 1, 2) / 255.0
                 f = torch.nn.functional.normalize(self.proj(self._forward(x)), dim=1)
                 lab_t = torch.tensor(lab)
