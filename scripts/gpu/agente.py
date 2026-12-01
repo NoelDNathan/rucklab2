@@ -31,6 +31,61 @@ JOBS = {}
 LOCK = threading.Lock()
 
 
+VIGIA = {"limite": None}
+API = "https://console.vast.ai/api/v0"
+
+
+def vast_env():
+    """Clave e id que vast.ai da a cada contenedor (solo sirven para esa instancia)."""
+    env = dict(os.environ)
+    try:
+        for kv in Path("/proc/1/environ").read_bytes().split(b"\0"):
+            k, _, v = kv.decode(errors="replace").partition("=")
+            env.setdefault(k, v)
+    except OSError:
+        pass
+    return env.get("CONTAINER_API_KEY"), env.get("CONTAINER_ID")
+
+
+def vast_call(method, body=None):
+    import urllib.request as u
+    key, iid = vast_env()
+    if not (key and iid):
+        print("vigía: sin CONTAINER_API_KEY/CONTAINER_ID", flush=True)
+        return False
+    req = u.Request(f"{API}/instances/{iid}/", data=json.dumps(body).encode() if body else None, method=method,
+                    headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+    try:
+        u.urlopen(req, timeout=30)
+        return True
+    except Exception as e:  # noqa: BLE001
+        print(f"vigía: {method} falló: {e}", flush=True)
+        return False
+
+
+def vigia():
+    """Red de seguridad: pasado el límite, la instancia se destruye sola (o al menos se para)."""
+    import time
+    while True:
+        time.sleep(30)
+        if VIGIA["limite"] and time.time() > VIGIA["limite"]:
+            print("vigía: límite de horas alcanzado; destruyo la instancia", flush=True)
+            if not vast_call("DELETE"):
+                vast_call("PUT", {"state": "stopped"})
+            VIGIA["limite"] = time.time() + 600
+
+
+def etiqueta(url_file):
+    """Publica la URL del túnel en la etiqueta de la instancia (la lee vast.py por la API)."""
+    import time
+    for _ in range(150):
+        p = Path(url_file)
+        if p.exists() and p.read_text().strip():
+            vast_call("PUT", {"label": "agente " + p.read_text().strip()})
+            return
+        time.sleep(2)
+
+
 def gpu_name():
     try:
         return subprocess.run(["nvidia-smi", "--query-gpu=name,memory.used,memory.total,utilization.gpu",
@@ -70,7 +125,10 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = parse_qs(u.query)
         if u.path == "/salud":
-            return self._send(200, {"ok": True, "gpu": gpu_name()})
+            import time
+            lim = VIGIA["limite"]
+            return self._send(200, {"ok": True, "gpu": gpu_name(),
+                                    "vigia_horas_restantes": round((lim - time.time()) / 3600, 2) if lim else None})
         if u.path.startswith("/job/"):
             j = JOBS.get(u.path.split("/")[2])
             if j is None:
@@ -117,6 +175,11 @@ class H(BaseHTTPRequestHandler):
                                         start_new_session=True)
                 JOBS[jid] = {"proc": proc, "log": log, "cmd": req["cmd"]}
             return self._send(200, {"id": jid})
+        if u.path == "/vigia":
+            import time
+            horas = float(json.loads(self._body() or b"{}")["horas"])
+            VIGIA["limite"] = time.time() + horas * 3600
+            return self._send(200, {"vigia_horas_restantes": horas})
         if u.path.startswith("/kill/"):
             j = JOBS.get(u.path.split("/")[2])
             if j is None:
@@ -154,9 +217,17 @@ class H(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--vigia-horas", type=float, default=None, help="destruir la instancia pasadas N horas")
+    ap.add_argument("--url-file", default=None, help="publicar esta URL en la etiqueta de la instancia")
     a = ap.parse_args()
     if len(TOKEN) < 24:
         raise SystemExit("AGENTE_TOKEN ausente o demasiado corto")
+    if a.vigia_horas:
+        import time
+        VIGIA["limite"] = time.time() + a.vigia_horas * 3600
+        threading.Thread(target=vigia, daemon=True).start()
+    if a.url_file:
+        threading.Thread(target=etiqueta, args=(a.url_file,), daemon=True).start()
     # solo escucha en local: desde fuera se llega únicamente por el túnel
     ThreadingHTTPServer(("127.0.0.1", a.port), H).serve_forever()
 

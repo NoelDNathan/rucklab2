@@ -1,0 +1,56 @@
+# Notas para Claude (memoria del proyecto)
+
+Proyecto: análisis de partidos de rugby (detector + tracking que no pierda jugadores), con simulación
+sintética en Blender. Resultados y estado en `docs/informe_2.md`. El usuario escribe en español:
+responder en español.
+
+## GPU alquilada (vast.ai): decisiones tomadas
+
+### Conexión (la sesión en la nube solo sale por HTTPS 443: nada de SSH)
+- `scripts/gpu/vast.py` habla con la API de vast.ai. La clave está guardada como secreto de red del
+  entorno *Default* para `console.vast.ai`: el proxy la inyecta y Claude nunca ve su valor. Nunca
+  pedirla por el chat; si falta, usar `request_credential`.
+- `scripts/gpu/agente.py` corre en la instancia detrás de un túnel de Cloudflare sin cuenta
+  (`*.trycloudflare.com`), con un token aleatorio por instancia (guardado en `outputs/vast/`, que no
+  se sube a git). Por ahí se sube el código (`subir-repo`, con `git archive`), se ejecutan comandos y
+  se bajan los resultados. **Ningún token de GitHub en la máquina alquilada.**
+- La URL del túnel se lee en la etiqueta de la instancia o en sus logs (orden `url`).
+
+### Uso responsable (lo pidió el usuario)
+- **Preguntar antes de alquilar**, con precio por hora y horas estimadas. Primera tanda autorizada
+  el 2026-12-01 con un tope de 3 $.
+- **Vigía:** la instancia se destruye sola a las 8 h (`--vigia-horas`, ampliable con `vigia ID H`).
+- Destruir en cuanto acabe el trabajo. Informar siempre del **gasto real** (crédito antes/después)
+  y de la **aceleración medida** frente a CPU con las mismas órdenes (`scripts/gpu/bench.sh`).
+- Nada de vídeos privados del usuario en hosts de particulares: para eso, solo centros de datos
+  (`ofertas --datacenter`).
+
+### Qué máquina elegir
+- **RTX 4090**: la mejor relación potencia/precio del mercado (en 2026-12: unos 300 TFLOPS FP32
+  por $/h y 340 de DLPerf por $/h; precio de 0,27 a 0,45 $/h).
+- Filtros:
+  - preferir Europa (se sube código privado);
+  - fiabilidad ≥ 0,98;
+  - ≥ 16 vCPU: etiquetas, guardado de frames y aumentos de móvil van por CPU;
+  - `cuda_max_good` ≥ 12.8: el PyTorch de `setup.sh` trae CUDA 13;
+  - disco ≥ 120 GB.
+- **Precio real** = `dph_base + storage_cost × GB / 730`, más el tráfico. Ojo con hosts que cobran
+  39 $/TB de tráfico.
+- **No** A100/H100: caras y sin núcleos de *ray tracing* (Blender OptiX va peor). **5090** solo si
+  el render va justo de GPU y el tiempo importa más que el dinero. **3090** (≈ 0,15 $/h) si la GPU
+  pasa media vida esperando a la CPU: decidirlo con el uso medido en `outputs/bench/gpu_uso.csv`.
+- Las ofertas desaparecen en minutos: buscar y alquilar seguido.
+
+### Problemas ya resueltos
+- La API no filtra ofertas por `id` y devuelve como mucho 64: se busca dentro de las de esa GPU.
+- `/api/v0/instances/` (listado) está obsoleto: se usa `/api/v1/instances/`. El detalle, los logs y
+  el borrado siguen en v0.
+- **`security.ubuntu.com` colgaba `apt-get update`** en un host: `setup.sh` usa tiempos límite.
+- **`pkill -f` coincide con su propia orden** cuando se lanza por el agente: matar por PID.
+- El túnel da 502 sueltos: el cliente reintenta solo.
+- La imagen `pytorch/pytorch:*-runtime` solo aporta `python3`: `setup.sh` crea su propio entorno
+  (uv + Python 3.13 + bpy).
+
+### Medidas (RTX 4090, Finlandia, 0,42 $/h, 32 vCPU)
+- `setup.sh`: 1 min 52 s (Blender 5.3 con OptiX, PyTorch con CUDA, tests OK).
+- Aceleración frente a la CPU de la sesión (4 vCPU): ver la tabla de `docs/gpu_vastai.md` §5.

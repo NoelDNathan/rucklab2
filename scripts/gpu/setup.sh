@@ -4,8 +4,10 @@
 set -euo pipefail
 if command -v apt-get >/dev/null; then
   SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
-  $SUDO apt-get update -qq
-  $SUDO apt-get install -y -qq ffmpeg git curl libgl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 >/dev/null
+  # algunos hosts no llegan a security.ubuntu.com y apt se queda colgado: tiempo límite y sin abortar
+  APT_OPTS="-o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=1"
+  $SUDO apt-get $APT_OPTS update -qq || echo "aviso: apt-get update incompleto"
+  $SUDO apt-get $APT_OPTS install -y -qq ffmpeg git curl libgl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 >/dev/null
 fi
 # bpy 5.3 (Blender como módulo de Python) necesita Python 3.13: entorno propio con uv
 if ! command -v uv >/dev/null; then

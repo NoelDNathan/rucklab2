@@ -56,5 +56,5 @@ def test_agente(agente, tmp_path, capsys):
 
 def test_onstart_cabe_y_es_bash():
     s = _load_vast().onstart_script("x" * 43)
-    assert len(s) < 4000
+    assert len(s) < 6000   # vast.ai aceptó uno de 4,3 KB sin recortarlo (2026-12-01)
     assert subprocess.run(["bash", "-n"], input=s, text=True).returncode == 0

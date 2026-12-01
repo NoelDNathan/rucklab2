@@ -35,7 +35,7 @@ API = "https://console.vast.ai/api/v0"
 # el proxy de la sesión sustituye este valor por la clave real de vast.ai
 AUTH = {"Authorization": "Bearer proxy-injected"}
 ESTADO = Path("outputs/vast")
-IMAGEN = "pytorch/pytorch:2.5.1-cuda12.4-cudnn9-devel"
+IMAGEN = "pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime"   # solo aporta python3: setup.sh crea su entorno
 CLOUDFLARED = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64"
 
 
@@ -52,10 +52,12 @@ def vast(method, path, **kw):
 
 
 def offers(gpu="RTX 4090", min_cpu=16, min_ram_gb=32, min_disk=100, min_rel=0.98, datacenter=False, n=10):
-    q = {"gpu_name": {"eq": gpu}, "num_gpus": {"eq": 1}, "rentable": {"eq": True}, "rented": {"eq": False},
+    q = {"num_gpus": {"eq": 1}, "rentable": {"eq": True}, "rented": {"eq": False},
          "cpu_cores_effective": {"gte": min_cpu}, "cpu_ram": {"gte": min_ram_gb * 1024},
-         "disk_space": {"gte": min_disk}, "reliability2": {"gte": min_rel}, "cuda_max_good": {"gte": 12.4},
+         "disk_space": {"gte": min_disk}, "reliability2": {"gte": min_rel}, "cuda_max_good": {"gte": 12.8},
          "inet_down": {"gte": 200}, "type": "on-demand", "order": [["dph_total", "asc"]]}
+    if gpu:
+        q["gpu_name"] = {"eq": gpu}
     if datacenter:
         q["datacenter"] = {"eq": True}
     r = requests.get(API + "/bundles/", params={"q": json.dumps(q)}, timeout=60)
@@ -63,31 +65,30 @@ def offers(gpu="RTX 4090", min_cpu=16, min_ram_gb=32, min_disk=100, min_rel=0.98
     return sorted(r.json().get("offers", []), key=lambda o: o.get("dph_total", 9e9))[:n]
 
 
-def onstart_script(token: str) -> str:
+def onstart_script(token: str, vigia_horas: float = 8.0) -> str:
     """Arranque de la instancia: agente + túnel. La URL del túnel se escribe en el log del contenedor
-    y, si la clave de instancia de vast lo permite, en la etiqueta de la instancia."""
-    src = Path(__file__).with_name("agente.py").read_text()
-    agente = src[src.index("import argparse"):].encode()   # sin la documentación: el script cabe en ~3 KB
-    b64 = base64.b64encode(gzip.compress(agente, 9)).decode()
+    y en la etiqueta de la instancia. El agente destruye la instancia pasadas `vigia_horas`."""
+    import ast
+    tree = ast.parse(Path(__file__).with_name("agente.py").read_text())
+    for node in ast.walk(tree):   # sin docstrings ni comentarios: el script de arranque cabe en < 4 KB
+        body = getattr(node, "body", None)
+        if isinstance(body, list) and body and isinstance(body[0], ast.Expr) \
+                and isinstance(getattr(body[0], "value", None), ast.Constant) and isinstance(body[0].value.value, str):
+            node.body = body[1:] or [ast.Pass()]
+    agente = ast.unparse(tree).encode()
+    b64 = base64.b64encode(gzip.compress(agente, 9, mtime=0)).decode()
     return f"""#!/bin/bash
 mkdir -p /root/agente && cd /root/agente
+PY=$(command -v python3 || echo /opt/conda/bin/python3)
 echo '{b64}' | base64 -d | gunzip > agente.py
-python3 -c "import urllib.request as u; u.urlretrieve('{CLOUDFLARED}', '/usr/local/bin/cloudflared')"
+$PY -c "import urllib.request as u; u.urlretrieve('{CLOUDFLARED}', '/usr/local/bin/cloudflared')"
 chmod +x /usr/local/bin/cloudflared
 export AGENTE_TOKEN='{token}'
-nohup python3 agente.py --port 8765 > agente.log 2>&1 &
+nohup $PY agente.py --port 8765 --vigia-horas {vigia_horas} --url-file /root/agente/url > agente.log 2>&1 &
 nohup cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8765 > tunel.log 2>&1 &
 for i in $(seq 90); do U=$(grep -o 'https://[a-z0-9-]*\\.trycloudflare\\.com' tunel.log | head -1); [ -n "$U" ] && break; sleep 2; done
 echo "$U" > url
 echo "AGENTE_URL=$U"
-python3 - "$U" <<'PY' || true
-import json, os, sys, urllib.request as u
-k, i = os.environ.get("CONTAINER_API_KEY"), os.environ.get("CONTAINER_ID")
-if k and i and sys.argv[1]:
-    r = u.Request(f"{API}/instances/{{i}}/", data=json.dumps({{"label": "agente " + sys.argv[1]}}).encode(),
-                  method="PUT", headers={{"Authorization": "Bearer " + k, "Content-Type": "application/json"}})
-    u.urlopen(r, timeout=30)
-PY
 """
 
 
@@ -209,8 +210,10 @@ def main():
     c = sp.add_parser("crear")
     c.add_argument("oferta", type=int)
     c.add_argument("--disco", type=int, default=120)
+    c.add_argument("--gpu", default="RTX 4090")
     c.add_argument("--imagen", default=IMAGEN)
     c.add_argument("--max-dph", type=float, default=0.8, help="no alquilar si cuesta más de esto ($/h)")
+    c.add_argument("--vigia-horas", type=float, default=8.0, help="la instancia se destruye sola pasado esto")
     sp.add_parser("lista")
     for name in ("url", "salud", "destruir", "subir-repo"):
         sp.add_parser(name).add_argument("id", type=int)
@@ -219,6 +222,9 @@ def main():
     e.add_argument("cmd")
     e.add_argument("--cwd", default="/root")
     e.add_argument("--no-esperar", action="store_true")
+    vg = sp.add_parser("vigia", help="cambiar las horas que quedan antes de la autodestrucción")
+    vg.add_argument("id", type=int)
+    vg.add_argument("horas", type=float)
     s = sp.add_parser("seguir")
     s.add_argument("id", type=int)
     s.add_argument("job")
@@ -234,22 +240,29 @@ def main():
         print(json.dumps({k: u.get(k) for k in ("credit", "balance", "total_spend")}, indent=1))
     elif a.orden == "ofertas":
         for x in offers(a.gpu, a.min_cpu, datacenter=a.datacenter, n=a.n):
-            print(f"{x['id']:>9}  {x['dph_total']:.3f} $/h  {x['gpu_name']}  {x['cpu_cores_effective']:.0f} vCPU  "
+            print(f"{x['id']:>9}  {x['dph_base'] + x['storage_cost'] * 120 / 730:.3f} $/h (120 GB)  "
+                  f"tráfico {x['inet_down_cost'] * 1000:.0f} $/TB  {x['gpu_name']}  {x['cpu_cores_effective']:.0f} vCPU  "
                   f"{x['cpu_ram'] / 1024:.0f} GB  disco {x['disk_space']:.0f} GB  fiab {x['reliability2']:.3f}  "
                   f"{x.get('geolocation')}")
     elif a.orden == "crear":
-        ofs = requests.get(API + "/bundles/", params={"q": json.dumps({"id": {"eq": a.oferta}})}, timeout=60).json()
-        of = (ofs.get("offers") or [{}])[0]
-        if of.get("dph_total", 9e9) > a.max_dph:
-            raise SystemExit(f"la oferta cuesta {of.get('dph_total')} $/h > --max-dph {a.max_dph}")
+        # la API no filtra por id y pagina a 64: se busca entre las ofertas de esa GPU
+        of = next((x for x in offers(gpu=a.gpu, min_cpu=1, min_ram_gb=1, min_disk=a.disco, min_rel=0.9, n=10000)
+                   if x["id"] == a.oferta), None)
+        if of is None:
+            raise SystemExit(f"la oferta {a.oferta} ya no está disponible; vuelve a mirar `ofertas`")
+        coste = of["dph_base"] + of["storage_cost"] * a.disco / 730
+        if coste > a.max_dph:
+            raise SystemExit(f"la oferta cuesta {coste:.3f} $/h con {a.disco} GB > --max-dph {a.max_dph}")
         token = secrets.token_urlsafe(32)
         body = {"client_id": "me", "image": a.imagen, "disk": a.disco, "label": "rucksim",
-                "runtype": "ssh", "onstart": onstart_script(token)}
+                "runtype": "ssh", "onstart": onstart_script(token, a.vigia_horas)}
+        credito = vast("GET", "/users/current/").get("credit")
         res = vast("PUT", f"/asks/{a.oferta}/", json=body)
         iid = res.get("new_contract")
-        save_state({"id": iid, "token": token, "url": None, "oferta": a.oferta, "dph": of.get("dph_total"),
+        save_state({"id": iid, "token": token, "url": None, "oferta": a.oferta, "dph": coste,
+                    "credito_inicial": credito, "t0": time.time(),
                     "creada": time.strftime("%Y-%m-%d %H:%M:%S")})
-        print(f"instancia {iid} creada ({of.get('dph_total'):.3f} $/h). Recuerda destruirla al terminar.")
+        print(f"instancia {iid} creada ({coste:.3f} $/h; se destruye sola en {a.vigia_horas} h).")
     elif a.orden == "lista":
         for i in requests.get(API.replace("/v0", "/v1") + "/instances/", headers=AUTH, timeout=60).json().get(
                 "instances", []):
@@ -285,6 +298,11 @@ def main():
             print("trabajo", ag.exec(a.cmd, a.cwd, esperar=False))
         else:
             sys.exit(ag.exec(a.cmd, a.cwd) or 0)
+    elif a.orden == "vigia":
+        ag = Agente(load_state(a.id))
+        r = requests.post(ag.url + "/vigia", headers=ag.h, json={"horas": a.horas}, timeout=60)
+        r.raise_for_status()
+        print(r.json())
     elif a.orden == "seguir":
         sys.exit(Agente(load_state(a.id)).seguir(a.job) or 0)
     elif a.orden == "subir":
