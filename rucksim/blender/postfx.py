@@ -53,7 +53,10 @@ def _motion_blur(img, H_prev2cur, shutter, max_steps=24):
     return acc / n
 
 
-def apply_phone_look(frames_dir, out_dir, cam: CameraTrack, look: PhoneLook, rng: np.random.Generator):
+def apply_phone_look(frames_dir, out_dir, cam: CameraTrack, look: PhoneLook, rng: np.random.Generator,
+                     homographies=None):
+    """`homographies[k]`: movimiento de cámara entre el frame original anterior y el k-ésimo
+    renderizado (a la frecuencia real), para que el desenfoque no dependa del submuestreo."""
     frames_dir, out_dir = Path(frames_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     files = sorted(frames_dir.glob("*.png"))
@@ -61,8 +64,9 @@ def apply_phone_look(frames_dir, out_dir, cam: CameraTrack, look: PhoneLook, rng
     for k, fp in enumerate(files):
         img = cv2.imread(str(fp)).astype(np.float32)
         h, w = img.shape[:2]
-        if k > 0:
-            img = _motion_blur(img, cam.image_to_image(k - 1, k), look.shutter)
+        Hk = homographies[k] if homographies is not None else (cam.image_to_image(k - 1, k) if k > 0 else None)
+        if Hk is not None:
+            img = _motion_blur(img, Hk, look.shutter)
         if look.sharpen > 0:
             blur = cv2.GaussianBlur(img, (0, 0), 1.2)
             img = img + look.sharpen * (img - blur)

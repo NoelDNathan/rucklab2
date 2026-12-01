@@ -140,3 +140,20 @@ def write_frames_json(path, sim: SimResult, cam: CameraTrack, gt: BoxGT, schema:
         out.append({"frame": f, "phase": int(sim.phase[f]), "ball": [round(float(v), 3) for v in sim.ball[f]],
                     "camera": cam.per_frame_dict(f), "objects": objs})
     Path(path).write_text(json.dumps({"fps": sim.fps, "frames": out}))
+
+
+def write_yolo_labels(out_dir, sim: SimResult, gt: BoxGT, schema: LabelSchema, prefix=""):
+    """Un .txt por frame (formato YOLO): clase cx cy w h normalizados. Clase 0 = jugador."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    present = gt.present(schema.min_vis, schema.min_area)
+    boxes = _boxes(gt, schema)
+    players = [a["id"] for a in sim.agents if a["kind"] == Kind.PLAYER]
+    W, H = gt.width, gt.height
+    for k in range(gt.vis.shape[0]):
+        rows = []
+        for i in players:
+            if present[k, i]:
+                x1, y1, x2, y2 = boxes[k, i]
+                rows.append(f"0 {(x1 + x2) / 2 / W:.6f} {(y1 + y2) / 2 / H:.6f} {(x2 - x1) / W:.6f} {(y2 - y1) / H:.6f}")
+        (out / f"{prefix}{k:06d}.txt").write_text("\n".join(rows) + ("\n" if rows else ""))

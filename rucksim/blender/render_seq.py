@@ -25,7 +25,7 @@ import numpy as np
 from ..boxsim.render import BoxGT
 from ..camera.model import CameraTrack
 from ..export.schema import LabelSchema
-from ..export.writers import write_cvat_video, write_mot_gt, write_seqinfo
+from ..export.writers import write_cvat_video, write_mot_gt, write_seqinfo, write_yolo_labels
 from ..tactical.sim import SimResult
 
 
@@ -197,9 +197,11 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     write_mot_gt(out / "gt.txt", ssim, gt, schema)
     write_seqinfo(out / "seqinfo.ini", out.name, ssim, gt)
     write_cvat_video(out / "cvat_video.xml", ssim, gt, schema, task_name=out.name)
+    write_yolo_labels(out / "labels_yolo", ssim, gt, schema)
     from .postfx import PhoneLook, apply_phone_look, encode_video
     plook = PhoneLook.random(rng, overcast=look["overcast"], width=width)
-    apply_phone_look(out / "frames", out / "frames_movil", cam_sl, plook, rng)
+    homs = [cam.image_to_image(f - 1, f) if f > 0 else None for f in frames]
+    apply_phone_look(out / "frames", out / "frames_movil", cam_sl, plook, rng, homographies=homs)
     encode_video(out / "frames_movil", out / "video.mp4", ssim.fps, plook.bitrate)
     encode_video(out / "frames", out / "video_limpio.mp4", ssim.fps, "20M")
     meta = {"source": str(seq_dir), "frames": frames, "width": width, "height": height, "samples": samples,
