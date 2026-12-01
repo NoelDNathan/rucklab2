@@ -73,6 +73,8 @@ class CNNEmbedder:
         m = YOLO(model_name).model
         layers = list(m.model)
         self.backbone = torch.nn.Sequential(*layers[:-1])   # sin la cabeza de clasificación
+        for q in self.backbone.parameters():   # Ultralytics carga los pesos congelados (requires_grad=False)
+            q.requires_grad_(True)
         with torch.no_grad():
             f = self.backbone(torch.zeros(1, 3, H, W))
         self.feat_dim = f.shape[1]

@@ -86,6 +86,8 @@ class DorsalNet:
         from ultralytics import YOLO
         m = YOLO(model_name).model
         self.backbone = torch.nn.Sequential(*list(m.model)[:-1])
+        for q in self.backbone.parameters():   # Ultralytics carga los pesos congelados (requires_grad=False)
+            q.requires_grad_(True)
         with torch.no_grad():
             f = self.backbone(torch.zeros(1, 3, S, S))
         d = f.shape[1]

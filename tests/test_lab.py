@@ -40,3 +40,11 @@ def test_torso_crop_and_legibility():
     assert legible(p)
     assert not legible({**p, "angulo_espalda": 120})
     assert not legible({**p, "caja_dorsal": None})
+
+
+def test_backbones_entrenables():
+    """Ultralytics carga los pesos con requires_grad=False: el lector de dorsales y el Re-ID deben activarlos."""
+    from tracking_lab.dorsal import DorsalNet
+    from tracking_lab.reid import CNNEmbedder
+    assert all(p.requires_grad for p in DorsalNet().backbone.parameters())
+    assert all(p.requires_grad for p in CNNEmbedder().backbone.parameters())
