@@ -48,6 +48,8 @@ VARIANTS = {
     "pitch-sin-equipo-ni-dorsal": (lambda fps: PitchTracker(fps=fps, use_team=False, use_numbers=False), "default", "est"),
     "pitch-sin-dorsal": (lambda fps: PitchTracker(fps=fps, use_numbers=False), "default", "est"),
     "pitch@cam-gt": (lambda fps: PitchTracker(fps=fps), "default", "gt"),
+    "pitch-v2": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0), "default", "est"),
+    "pitch-v2@det-gt,cam-gt": (lambda fps: PitchTracker(fps=fps, nll_cost=True, lost_std_cap=4.0), "perfect", "gt"),
     "bytetrack@det-gt": (lambda fps: ByteTrack(fps=fps), "perfect", None),
     "bytetrack+cmc@det-gt": (lambda fps: ByteTrack(fps=fps, use_cmc=True), "perfect", "gt"),
     "pitch@det-gt,cam-gt": (lambda fps: PitchTracker(fps=fps), "perfect", "gt"),

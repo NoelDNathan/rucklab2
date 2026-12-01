@@ -22,7 +22,19 @@ from .eval.metrics import GAP_LABELS
 from .run import VARIANTS, evaluate_sequence
 
 SCENARIOS = ["partido", "rucks", "mele", "touche_maul", "patadas"]
+V2 = ["pitch-v2", "pitch-v2@det-gt,cam-gt"]
+V1 = [v for v in VARIANTS if v not in V2]
 MAIN_METRICS = ["HOTA", "AssA", "DetA", "IDF1", "MOTA", "IDSW", "ids_por_jugador"]
+
+
+def cached_eval(sd: Path, name: str, **kw):
+    """Evalúa una secuencia o reutiliza el resultado guardado (permite reanudar)."""
+    fp = sd / f"{name}.json"
+    if fp.exists():
+        return json.loads(fp.read_text())
+    r = evaluate_sequence(sd, **kw)
+    fp.write_text(json.dumps(r, default=float))
+    return json.loads(fp.read_text())
 
 
 def _mean(vals):
@@ -84,7 +96,8 @@ def main():
             sd = out / "seqs" / f"{scn_name}_s{seed}"
             if not (sd / "boxes.npz").exists():
                 generate_sequence(scn, seed, sd, export=False)
-            res[str(sd)] = evaluate_sequence(sd, seed=seed)
+            res[str(sd)] = cached_eval(sd, "metrics", variants=V1, seed=seed)
+            res[str(sd)].update(cached_eval(sd, "metrics_v2", variants=V2, seed=seed))
             print(f"[{time.time() - t0:6.0f}s] {scn_name} s{seed} ok", flush=True)
         allres[scn_name] = res
         (out / "resultados.json").write_text(json.dumps(allres, indent=1, default=float))
@@ -98,11 +111,13 @@ def main():
             for seed in a.seeds:
                 sd = out / "seqs" / f"partido_s{seed}"
                 sim, cam, gt, _ = load_sequence(sd)
-                d = simulate_detections(sim, cam, gt, DetectorNoise(level=lvl, seed=seed + 99))
-                np.save(sd / f"dets_lvl{lvl}.npy", d)
+                if not (sd / f"dets_lvl{lvl}.npy").exists():
+                    d = simulate_detections(sim, cam, gt, DetectorNoise(level=lvl, seed=seed + 99))
+                    np.save(sd / f"dets_lvl{lvl}.npy", d)
                 for var, det_name in (("bytetrack+cmc", f"lvl{lvl}"), ("pitch", f"lvl{lvl}")):
                     VARIANTS[f"{var}#{det_name}"] = (VARIANTS[var][0], det_name, VARIANTS[var][2])
-                r = evaluate_sequence(sd, variants=[f"bytetrack+cmc#lvl{lvl}", f"pitch#lvl{lvl}"], seed=seed)
+                r = cached_eval(sd, f"metrics_lvl{lvl}", variants=[f"bytetrack+cmc#lvl{lvl}", f"pitch#lvl{lvl}"],
+                                seed=seed)
                 rows[str(sd)] = r
             noise[lvl] = aggregate(rows)
             print(f"[{time.time() - t0:6.0f}s] ruido {lvl} ok", flush=True)
@@ -119,8 +134,8 @@ def main():
                 sd = out / "seqs" / f"ruckdur{dur}_s{seed}"
                 if not (sd / "boxes.npz").exists():
                     generate_sequence(scn, seed, sd, export=False)
-                rows[str(sd)] = evaluate_sequence(sd, variants=["bytetrack+cmc", "pitch", "pitch@det-gt,cam-gt"],
-                                                  seed=seed)
+                rows[str(sd)] = cached_eval(sd, "metrics_ruck", variants=["bytetrack+cmc", "pitch",
+                                                                          "pitch@det-gt,cam-gt"], seed=seed)
             ruck[dur] = aggregate(rows)
             print(f"[{time.time() - t0:6.0f}s] ruck {dur}s ok", flush=True)
         sweeps["ruck"] = ruck

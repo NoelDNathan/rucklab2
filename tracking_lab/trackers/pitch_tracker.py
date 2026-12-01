@@ -72,7 +72,8 @@ class PitchTracker:
     def __init__(self, fps=30, track_thresh=0.5, low_thresh=0.1, new_thresh=0.6, gate=13.8, gate_low=9.2,
                  max_lost_in_s=3.0, max_lost_out_s=20.0, use_team=True, use_numbers=True, n_init=2,
                  q_acc=4.0, lost_damp=0.9, r0=0.35, r_k=0.012, team_penalty=8.0, merge_max_age_s=15.0,
-                 iou_weight=6.0, use_head_hypothesis=True, short_ratio=0.65):
+                 iou_weight=6.0, use_head_hypothesis=True, short_ratio=0.65, cascade=False, cascade_iou=0.3,
+                 nll_cost=False, lost_std_cap=12.0):
         self.fps = fps
         self.kf = KalmanPitch(1.0 / fps, q_acc)
         self.track_thresh, self.low_thresh, self.new_thresh = track_thresh, low_thresh, new_thresh
@@ -88,6 +89,10 @@ class PitchTracker:
         self.iou_weight = iou_weight
         self.use_head = use_head_hypothesis
         self.short_ratio = short_ratio
+        self.cascade = cascade
+        self.cascade_cost = 1.0 - cascade_iou
+        self.nll = nll_cost
+        self.lost_std_cap = lost_std_cap
         self.tracks: list[_PTrack] = []
         self.next_id = 1
         self.out = []
@@ -143,6 +148,9 @@ class PitchTracker:
             use_t = short & (dt < db)
             d2 = np.where(use_t, dt, db)
             c = d2.copy()
+            if self.nll:   # -log-verosimilitud: penaliza tracks muy inciertos (evita que "roben" detecciones)
+                P = t.cov[:2, :2]
+                c = c + np.log((P[0, 0] + R ** 2) * (P[1, 1] + R ** 2) - P[0, 1] ** 2) + 10.0
             if self.use_team and t.team >= 0:
                 c += np.where((teams >= 0) & (teams != t.team), self.team_penalty, 0.0)
             if t.state == "lost":
@@ -163,7 +171,7 @@ class PitchTracker:
                 t.box = _warp_box(t.box, Hc)
             damp = self.lost_damp if t.state == "lost" else 1.0
             t.mean, t.cov = self.kf.predict(t.mean, t.cov, damp)
-            t.cov[:2, :2] = np.minimum(t.cov[:2, :2], 12.0 ** 2)
+            t.cov[:2, :2] = np.minimum(t.cov[:2, :2], self.lost_std_cap ** 2)
         self.boxes = dets[:, 1:5].astype(float) if len(dets) else np.zeros((0, 4))
         scores = dets[:, 5] if len(dets) else np.zeros(0)
         self.teams = dets[:, 6].astype(int) if len(dets) else np.zeros(0, int)
@@ -186,7 +194,26 @@ class PitchTracker:
             if t.state == "lost":
                 t.state = "tracked"
 
-        thr = self.gate + self.team_penalty + self.iou_weight + 1.0
+        thr = self.gate + self.team_penalty + self.iou_weight + 1.0 + (30.0 if self.nll else 0.0)
+        if self.cascade:
+            # 0) cascada: tracks vistos en el frame anterior, asociación por IoU en imagen (con CMC),
+            #    vetada si el salto en metros es imposible; los demás pasan a la asociación en metros.
+            fresh = [t for t in conf if t.state == "tracked" and t.last == frame - 1]
+            for stage_idx, stage_tracks in ((hi, fresh),):
+                if not len(stage_idx) or not stage_tracks:
+                    continue
+                Ci = 1.0 - iou_matrix([t.box for t in stage_tracks], self.boxes[stage_idx])
+                Cp, chp = self._cost(stage_tracks, stage_idx, self.gate)
+                for a, t in enumerate(stage_tracks):
+                    if self.use_team and t.team >= 0:
+                        tm = self.teams[stage_idx]
+                        Ci[a] += np.where((tm >= 0) & (tm != t.team), 0.3, 0.0)
+                Ci = np.where(Cp < 1e5, Ci, 1e6)
+                mc, _, udc = linear_assignment(Ci, self.cascade_cost)
+                for i, j in mc:
+                    upd(stage_tracks[i], stage_idx[j], chp[i, j])
+                hi = np.array([stage_idx[j] for j in udc], int)
+            conf = [t for t in conf if id(t) not in matched]
         # 1) confirmados vs alta confianza
         C, ch = self._cost(conf, hi, self.gate)
         m, ut, ud = linear_assignment(C, thr)
@@ -196,7 +223,8 @@ class PitchTracker:
         # 2) los que seguían activos vs baja confianza
         rest = [conf[i] for i in ut if conf[i].state == "tracked"]
         C, ch = self._cost(rest, lo, self.gate_low)
-        m2, _, _ = linear_assignment(C, self.gate_low + self.team_penalty + self.iou_weight + 1.0)
+        m2, _, _ = linear_assignment(C, self.gate_low + self.team_penalty + self.iou_weight + 1.0
+                                     + (30.0 if self.nll else 0.0))
         for i, j in m2:
             upd(rest[i], lo[j], ch[i, j])
         # 3) re-identificación por dorsal con tracks perdidos

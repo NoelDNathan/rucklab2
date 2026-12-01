@@ -85,6 +85,7 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     seq_dir, out = Path(seq_dir), Path(out_dir)
     (out / "frames").mkdir(parents=True, exist_ok=True)
     (out / "exr").mkdir(exist_ok=True)
+    (out / "gt_frames").mkdir(exist_ok=True)
     sim = SimResult.load(seq_dir)
     cam_full = CameraTrack.load(seq_dir / "camera.npz")
     cam = replace(cam_full, width=width, height=height)
@@ -122,6 +123,11 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
             v = sim.ball[f] - sim.ball[f - 1]
             if np.linalg.norm(v[:2]) > 1e-3:
                 ball.rotation_euler = (0.0, -np.arctan2(v[2], np.linalg.norm(v[:2])), np.arctan2(v[1], v[0]))
+        gtf = out / "gt_frames" / f"{k:06d}.npz"
+        if gtf.exists() and (out / "frames" / f"{k:06d}.png").exists():   # reanudación
+            z = np.load(gtf)
+            amodal[k], visible[k], vis[k], infr[k], area[k] = z["amodal"], z["visible"], z["vis"], z["infr"], z["area"]
+            continue
         B.set_camera(camobj, cam.R(f), cam.C(f), float(cam.hfov[f]))
         bpy.context.view_layer.update()
         exr_path = out / "exr" / f"{k:06d}.exr"
@@ -176,6 +182,7 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
             if nv:
                 ys, xs = np.nonzero(m)
                 visible[k, i] = (xs.min() + ix1, ys.min() + iy1, xs.max() + ix1 + 1, ys.max() + iy1 + 1)
+        np.savez(gtf, amodal=amodal[k], visible=visible[k], vis=vis[k], infr=infr[k], area=area[k])
         times.append(time.time() - t0)
         if k % 10 == 0:
             print(f"frame {k + 1}/{K} ({f}) {times[-1]:.1f}s/frame", flush=True)
@@ -190,12 +197,14 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     write_mot_gt(out / "gt.txt", ssim, gt, schema)
     write_seqinfo(out / "seqinfo.ini", out.name, ssim, gt)
     write_cvat_video(out / "cvat_video.xml", ssim, gt, schema, task_name=out.name)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", f"{ssim.fps}", "-i",
-                    str(out / "frames" / "%06d.png"), "-c:v", "libx264", "-b:v", bitrate, "-pix_fmt", "yuv420p",
-                    str(out / "video.mp4")], check=True)
+    from .postfx import PhoneLook, apply_phone_look, encode_video
+    plook = PhoneLook.random(rng, overcast=look["overcast"], width=width)
+    apply_phone_look(out / "frames", out / "frames_movil", cam_sl, plook, rng)
+    encode_video(out / "frames_movil", out / "video.mp4", ssim.fps, plook.bitrate)
+    encode_video(out / "frames", out / "video_limpio.mp4", ssim.fps, "20M")
     meta = {"source": str(seq_dir), "frames": frames, "width": width, "height": height, "samples": samples,
             "seed": seed, "look": look, "kits": [{"shirt": k.shirt, "pattern": k.pattern} for k in kits],
-            "sec_per_frame": float(np.mean(times)) if times else None}
+            "sec_per_frame": float(np.mean(times)) if times else None, "phone_look": plook.__dict__}
     (out / "render_meta.json").write_text(json.dumps(meta, indent=1, default=float))
     return gt
 
