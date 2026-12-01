@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 
 from rucksim.boxsim.noise import DetectorNoise, simulate_detections
+from rucksim.boxsim.render import BoxGT
 from rucksim.pipeline import generate_sequence, load_scenario, load_sequence
 
 from .eval.metrics import GAP_LABELS
@@ -78,17 +79,55 @@ def table(agg, variants, cols, headers=None):
     return s
 
 
+def height_sweep(out: Path, seeds, t0=None):
+    """Altura de la cámara (m) frente a calidad del tracking, mismo partido y misma semilla."""
+    t0 = t0 or time.time()
+    base = load_scenario("configs/scenarios/partido.yaml")
+    res = {}
+    for h in (3.0, 5.0, 8.0, 12.0):
+        rows, vis = {}, []
+        for seed in seeds:
+            scn = json.loads(json.dumps(base))
+            scn["camera"] = {**scn.get("camera", {}), "height_m": [h, h + 0.01], "setback": [8.0, 8.01]}
+            scn["tactical"]["duration_s"] = 90
+            sd = out / "seqs" / f"altura{h:g}_s{seed}"
+            if not (sd / "dets_perfect.npy").exists():
+                generate_sequence(scn, seed, sd, export=False)
+            rows[str(sd)] = cached_eval(sd, "metrics_altura", variants=["bytetrack+cmc", "pitch-v2",
+                                                                        "pitch-v2@det-gt,cam-gt"], seed=seed)
+            b = BoxGT.load(sd / "boxes.npz")
+            pres = b.present()[:, :30]
+            vis.append(float(b.vis[:, :30][pres].mean()))
+        agg = aggregate(rows)
+        agg["_vis_media"] = float(np.mean(vis))
+        res[h] = agg
+        print(f"[{time.time() - t0:6.0f}s] altura {h} m ok", flush=True)
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--scenarios", nargs="+", default=SCENARIOS)
     ap.add_argument("--skip-sweeps", action="store_true")
+    ap.add_argument("--only-height", action="store_true", help="solo el barrido de altura (+ informe)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     allres = {}
+    if a.only_height:
+        prev = json.loads((out / "barridos.json").read_text()) if (out / "barridos.json").exists() else {}
+        allres = json.loads((out / "resultados.json").read_text())
+        for scn, res in allres.items():
+            for sd in res:
+                res[sd].update(cached_eval(Path(sd), "metrics_v2", variants=V2))
+        prev["altura"] = height_sweep(out, a.seeds[:2], t0)
+        (out / "barridos.json").write_text(json.dumps(prev, indent=1, default=float))
+        (out / "resultados.json").write_text(json.dumps(allres, indent=1, default=float))
+        write_report(out, allres, prev)
+        return
     for scn_name in a.scenarios:
         scn = load_scenario(f"configs/scenarios/{scn_name}.yaml")
         res = {}
@@ -139,6 +178,8 @@ def main():
             ruck[dur] = aggregate(rows)
             print(f"[{time.time() - t0:6.0f}s] ruck {dur}s ok", flush=True)
         sweeps["ruck"] = ruck
+    if not a.skip_sweeps or a.only_height:
+        sweeps["altura"] = height_sweep(out, a.seeds[:2], t0)
     (out / "barridos.json").write_text(json.dumps(sweeps, indent=1, default=float))
     write_report(out, allres, sweeps)
     print(f"terminado en {time.time() - t0:.0f}s")
@@ -221,6 +262,17 @@ def write_report(out: Path, allres: dict, sweeps: dict):
         for dur, agg in sweeps["ruck"].items():
             vals = [agg.get(v, {}).get("ev_ruck") for v in ("bytetrack+cmc", "pitch", "pitch@det-gt,cam-gt")]
             lines.append(f"| {dur} | " + " | ".join(fmt(x) for x in vals) + " |\n")
+    if sweeps.get("altura"):
+        lines.append("\n## Barrido: altura de la cámara\n\nMismo partido y mismas semillas; cámara a 8 m de la banda, "
+                     "a la altura del medio campo.\n\n")
+        lines.append("| altura (m) | visibilidad media | HOTA bytetrack+cmc | HOTA pitch-v2 | IDF1 pitch-v2 | "
+                     "HOTA pitch-v2 (det+cam perfectas) | supervivencia ruck pitch-v2 |\n|---|---|---|---|---|---|---|\n")
+        for h, agg in sweeps["altura"].items():
+            b = agg.get("bytetrack+cmc", {})
+            p = agg.get("pitch-v2", {})
+            o = agg.get("pitch-v2@det-gt,cam-gt", {})
+            lines.append(f"| {float(h):g} | {fmt(agg.get('_vis_media'))} | {fmt(b.get('HOTA'))} | {fmt(p.get('HOTA'))} | "
+                         f"{fmt(p.get('IDF1'))} | {fmt(o.get('HOTA'))} | {fmt(p.get('ev_ruck'))} |\n")
     (out / "informe.md").write_text("".join(lines))
 
 

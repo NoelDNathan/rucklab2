@@ -70,4 +70,24 @@ python -m pytest -q
   visibilidad es menor del 50 %, y `outside=1` si es menor del 10 % o el jugador está fuera de plano.
   Se importa en una tarea de CVAT creada con el `video.mp4` del render.
 - **MOTChallenge** (`gt.txt`, con columna de visibilidad) para evaluar con TrackEval.
+
+### Ver un render sintético en CVAT
+
+1. Crea un proyecto o tarea con la etiqueta `jugador` y los atributos `equipo` (select: A, B) y
+   `dorsal` (number).
+2. Crea una tarea subiendo el `video.mp4` del render.
+3. En la tarea, usa *Actions → Upload annotations*, elige el formato **CVAT for video 1.1** y sube
+   `cvat_video.xml`.
+
+### Comparar tus etiquetas reales con las sintéticas
+
+Exporta tu tarea real en **CVAT for video 1.1** y ejecuta:
+
+```bash
+python -m tracking_lab.cvat_stats mi_partido.xml outputs/render/partido_s0_f840/cvat_video.xml
+```
+
+El script compara la altura de las cajas, los jugadores por frame, la fracción de cajas `occluded`,
+la longitud de los tramos visibles y el uso de los atributos. Con esas cifras se calibran el
+simulador y el modelo de ruido.
 - Todo se configura en la sección `labels:` del YAML del escenario (`rucksim/export/schema.py`).
