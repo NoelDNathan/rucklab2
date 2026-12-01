@@ -33,7 +33,8 @@ def system_fonts():
     out = []
     for p in pats:
         out += glob.glob(p, recursive=True)
-    bad = ("IPA", "Thin", "ExtraLight", "Light", "Italic", "Oblique")
+    bad = ("IPA", "Thin", "ExtraLight", "Light", "Italic", "Oblique", "Emoji", "Color", "Symbol", "Math",
+           "CJK", "Arabic", "Hebrew", "Devanagari", "Thai", "Mono", "unifont", "opens___", "Loma")
     return sorted(f for f in out if not any(b in Path(f).name for b in bad))
 
 
@@ -92,7 +93,10 @@ def render_dataset(out_dir, n_images=300, seed=0, width=960, height=540, samples
             if o is None:
                 continue
             if team_font[a["team"]]:
-                o.data.font = bpy.data.fonts.load(team_font[a["team"]], check_existing=True)
+                try:
+                    o.data.font = bpy.data.fonts.load(team_font[a["team"]], check_existing=True)
+                except RuntimeError:          # formato no soportado: fuente por defecto
+                    team_font[a["team"]] = None
             o.data.size = team_size[a["team"]] * ch.s
             o.pass_index = NUM_OFFSET + a["id"] + 1
             num_objs[a["id"]] = o
