@@ -85,7 +85,23 @@ Todas las secuencias usan cajas de la **parte visible** (tu política de etiquet
    distancia los jugadores miden ~100 px y la espalda solo se ve la mitad del tiempo. El equipo
    ayuda en cruces entre equipos, pero los cambios de ID ocurren sobre todo entre compañeros.
 
-<!-- ALTURA -->
+### La altura de la cámara es la palanca más grande (y no cuesta nada de código)
+
+Mismo partido y mismas semillas; solo cambia la altura del móvil (a 8 m de la banda, en el medio
+campo):
+
+| Altura | Visibilidad media | HOTA ByteTrack+CMC | HOTA campo v2 | IDF1 campo v2 | HOTA campo v2 con entradas perfectas | Supervivencia tras ruck |
+|---|---|---|---|---|---|---|
+| 3 m | 0.78 | 0.29 | 0.27 | 0.25 | 0.45 | 0.20 |
+| 5 m | 0.82 | 0.37 | 0.36 | 0.35 | 0.48 | 0.33 |
+| 8 m | 0.86 | 0.42 | 0.43 | 0.43 | 0.64 | 0.36 |
+| 12 m | 0.88 | 0.43 | 0.47 | 0.50 | 0.67 | 0.39 |
+
+**Recomendación práctica:** graba desde lo más alto posible. Con **8 m o más** el IDF1 casi se
+duplica respecto a 3 m, y a partir de esa altura el tracker de campo supera a ByteTrack. Si no hay
+grada alta, un mástil telescópico de 6–8 m para el móvil es probablemente la mejora más barata de
+todo el proyecto. Para la segunda cámara, una posición elevada detrás de una de las zonas de marca
+complementaría bien la vista lateral (falta simularlo).
 
 ## 4. Qué haría a continuación (por orden)
 
