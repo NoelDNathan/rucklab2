@@ -70,6 +70,8 @@ def main():
     ap.add_argument("--reid-weights", default=None, help="pesos .pt de reid.CNNEmbedder afinado")
     ap.add_argument("--dorsal-model", default=None, help="pesos .pt del lector de dorsales (tracking_lab.dorsal)")
     ap.add_argument("--dorsal-thr", type=float, default=0.9)
+    ap.add_argument("--dorsal-reads", default=None,
+                    help="lecturas ya hechas (npy de `tracking_lab.dorsal read`) en vez de leer de nuevo")
     ap.add_argument("--calib", type=float, default=None, help="σ de calibración en grados (tracker v3); sin él, v2")
     ap.add_argument("--solo-mejor", action="store_true",
                     help="solo equipo limpio + mejor apariencia + unión (más rápido)")
@@ -118,7 +120,8 @@ def main():
             embs["cnn"] = emb_cnn.embed(X, use_proj=True)
         if a.dorsal_model and src != "perfectas":
             from .dorsal import read_dets
-            P = read_dets(rd, next(n for n in a.dets if src in n), a.dorsal_model, a.frames)
+            P = np.load(rd / a.dorsal_reads) if a.dorsal_reads else \
+                read_dets(rd, next(n for n in a.dets if src in n), a.dorsal_model, a.frames)
             ok = (P[:, 1] >= 0.5) & (P[:, 2] >= a.dorsal_thr)
             d3 = variants["limpio"].copy()
             d3[:, 7] = np.where(ok, P[:, 0], -1)
@@ -134,9 +137,17 @@ def main():
                     key = f"{src}|equipo {tname}|apariencia {ename}|{'union' if union else 'online'}"
                     tracks = run_tracker(trk(E is not None, union), D, cam_est, T, emb=E)
                     res[key] = summarize(gt, present, tracks, T, sim)
-                    r = res[key]
-                    print(f"{key:70s} HOTA {r['HOTA']:.3f} AssA {r['AssA']:.3f} IDF1 {r['IDF1']:.3f} "
-                          f"IDs/jug {r['ids_por_jugador']:.2f}", flush=True)
+                    keys = [key]
+                    if tname.endswith("dorsal"):
+                        from .identidad_dorsal import relabel_by_numbers
+                        for modo, kw in (("partir", dict(merge=False)), ("unir", dict(split=False)), ("global", {})):
+                            k2 = f"{key}|identidad {modo}"
+                            res[k2] = summarize(gt, present, relabel_by_numbers(tracks, D, **kw), T, sim)
+                            keys.append(k2)
+                    for k2 in keys:
+                        r = res[k2]
+                        print(f"{k2:90s} HOTA {r['HOTA']:.3f} AssA {r['AssA']:.3f} IDF1 {r['IDF1']:.3f} "
+                              f"IDSW {r['IDSW']:.0f} IDs/jug {r['ids_por_jugador']:.2f}", flush=True)
     Path(a.out).write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
 

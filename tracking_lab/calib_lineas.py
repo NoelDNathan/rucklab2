@@ -45,6 +45,25 @@ def model_points(pitch, step=0.25, dash=(2.0, 4.0)):
     return np.concatenate(pts), np.concatenate(normals)
 
 
+def model_polylines(pitch, step=1.0, dash=(2.0, 4.0)):
+    """Polilíneas del modelo para dibujarlo: (puntos (M,3), inicio de cada polilínea). Las discontinuas,
+    un trozo por tramo pintado."""
+    pts, starts = [], []
+    n = 0
+    for sg in pitch.line_segments():
+        p0, p1 = sg["p0"], sg["p1"]
+        L = float(np.linalg.norm(p1 - p0))
+        u = (p1 - p0) / L
+        tramos = [(a, min(a + dash[0], L)) for a in np.arange(0.0, L, dash[1])] if sg["dashed"] else [(0.0, L)]
+        for a, b in tramos:
+            s = np.r_[np.arange(a, b, step), b]
+            starts.append(n)
+            pts.append(p0 + s[:, None] * u)
+            n += len(s)
+    P = np.concatenate(pts)
+    return np.concatenate([P, np.zeros((len(P), 1))], 1), np.array(starts)
+
+
 def line_thickness_px(theta, C, P3, N2, width, height):
     """Grosor aparente (px) de la línea en cada punto: las lejanas miden menos de 1 px y no se ven."""
     off = np.concatenate([N2 * LINE_W / 2, np.zeros((len(N2), 1))], 1)
@@ -128,10 +147,12 @@ def track_features(prev_gray, gray, boxes_prev=None, max_pts=500, pad=0.2, H_pre
 
 
 def fit_frame(dt, theta0, C, P3, width, height, boxes=None, N2=None, taus=(24.0, 10.0, 5.0), min_px=2.0,
-              flow=None, sigma_flow=1.5, w_lines=1.0):
+              flow=None, sigma_flow=1.5, w_lines=1.0, roll_sigma_deg=None, roll_ref=None):
     """Ajusta (yaw, tilt, roll, log f) alineando el modelo con las líneas y, si se da `flow`
     = (theta_prev, x_prev, x_cur), respetando el movimiento de los puntos del fondo entre frames.
-    Solo usa los puntos de línea con al menos `min_px` de grosor aparente (las demás no se detectan)."""
+    Solo usa los puntos de línea con al menos `min_px` de grosor aparente (las demás no se detectan).
+    `roll_sigma_deg`: *prior* suave del roll en torno a `roll_ref` (por defecto, el de partida). Con pocas líneas y casi paralelas
+    el roll queda mal fijado, y un móvil en trípode está casi nivelado."""
     uv0, z0 = _project(theta0, C, P3, width, height)
     m = 40
     vis = (z0 > 1.0) & (uv0[:, 0] > -m) & (uv0[:, 0] < width + m) & (uv0[:, 1] > -m) & (uv0[:, 1] < height + m)
@@ -153,6 +174,7 @@ def fit_frame(dt, theta0, C, P3, width, height, boxes=None, N2=None, taus=(24.0,
     wl = w_lines / np.sqrt(max(len(P), 1))
     wf = 1.0 / np.sqrt(max(len(flow[1]), 1)) if has_flow else 0.0
     theta = np.array(theta0, float)
+    r_ref = theta0[2] if roll_ref is None else roll_ref
     for tau in taus:
         D = np.minimum(dt, tau)
 
@@ -165,6 +187,8 @@ def fit_frame(dt, theta0, C, P3, width, height, boxes=None, N2=None, taus=(24.0,
             if has_flow:
                 q = xa_h @ homography_between(th_prev, th, width, height).T
                 out.append(wf * ((q[:, :2] / q[:, 2:3]) - xb).ravel() / sigma_flow)
+            if roll_sigma_deg:
+                out.append([(th[2] - r_ref) / np.radians(roll_sigma_deg)])
             return np.concatenate(out)
 
         sol = least_squares(res, theta, x_scale=[0.01, 0.01, 0.01, 0.01], diff_step=[2e-4] * 4,
@@ -182,7 +206,8 @@ def fit_frame(dt, theta0, C, P3, width, height, boxes=None, N2=None, taus=(24.0,
     return theta, info
 
 
-def init_search(dt, theta0, C, P3, N2, width, height, boxes=None, step_deg=1.0, step_zoom=0.03, top=4):
+def init_search(dt, theta0, C, P3, N2, width, height, boxes=None, step_deg=1.0, step_zoom=0.03, top=4,
+                scorer=None, roll_sigma_deg=1.0):
     """Primer frame: el ajuste por líneas tiene mínimos locales (líneas casi periódicas). Se prueban
     81 arranques alrededor de `theta0` y se queda el que más puntos del modelo pone sobre líneas."""
     import itertools
@@ -190,14 +215,17 @@ def init_search(dt, theta0, C, P3, N2, width, height, boxes=None, step_deg=1.0, 
     cands = []
     for dy, dt_, dr, dz in itertools.product((-d, 0, d), (-d, 0, d), (-d, 0, d), (-z, 0, z)):
         th = np.asarray(theta0, float) + [dy, dt_, dr, np.log1p(dz)]
-        t1, info = fit_frame(dt, th, C, P3, width, height, boxes, N2, taus=(24.0, 10.0))
+        t1, info = fit_frame(dt, th, C, P3, width, height, boxes, N2, taus=(24.0, 10.0), roll_sigma_deg=roll_sigma_deg,
+                             roll_ref=theta0[2])
         if info["ok"]:
             cands.append((info.get("inliers", 0) * info["n"], t1))
     cands.sort(key=lambda c: -c[0])
     best = None
     for _, t1 in cands[:top]:
-        t2, info = fit_frame(dt, t1, C, P3, width, height, boxes, N2, taus=(10.0, 5.0))
-        score = info.get("inliers", 0) * info["n"]
+        t2, info = fit_frame(dt, t1, C, P3, width, height, boxes, N2, taus=(10.0, 5.0), roll_sigma_deg=roll_sigma_deg,
+                             roll_ref=theta0[2])
+        # «puntos sobre líneas» favorece abrir el zoom (se ven más puntos): con `scorer`, F simétrica
+        score = scorer(t2) if scorer is not None else info.get("inliers", 0) * info["n"]
         if best is None or score > best[0]:
             best = (score, t2, info)
     if best is None:
@@ -205,11 +233,137 @@ def init_search(dt, theta0, C, P3, N2, width, height, boxes=None, step_deg=1.0, 
     return best[1], best[2]
 
 
-def calibrate_sequence(frames, C, theta_init, pitch, width, height, boxes_per_frame=None, damping=0.6,
-                       use_flow=True, w_lines=1.0, lost_inliers=0.12, lost_flow_px=2.0):
-    """Sigue la cámara a lo largo de una secuencia de imágenes. Devuelve thetas (T,4) e info por frame."""
+class Scorer:
+    """Puntuación global de una pose, sin optimizar: F1 entre «puntos del modelo que caen sobre líneas
+    detectadas» (precisión) y «píxeles de línea detectada que caen cerca del modelo dibujado»
+    (exhaustividad). La precisión sola premia los zooms cerrados sobre una única línea, y la
+    exhaustividad sola los planos abiertos con el modelo comprimido: juntas no."""
+
+    def __init__(self, mask, C, P3, N2, polys, width, height, scale=4, tol=3.0, boxes=None, max_px=3000):
+        self.C, self.P3, self.N2, self.w, self.h = C, P3, N2, width, height
+        self.s, self.tol = scale, tol
+        self.P3m, self.starts = polys
+        self.ws, self.hs = int(np.ceil(width / scale)), int(np.ceil(height / scale))
+        small = cv2.resize(mask.astype(np.float32), (self.ws, self.hs), interpolation=cv2.INTER_AREA) > 0
+        self.dt = np.minimum(distance_map(small), tol)
+        ys, xs = np.nonzero(small)
+        if len(xs) > max_px:
+            k = np.random.default_rng(0).choice(len(xs), max_px, replace=False)
+            xs, ys = xs[k], ys[k]
+        self.px = (ys, xs)
+        self.boxes = None if boxes is None or not len(boxes) else np.asarray(boxes).reshape(-1, 4)
+
+    def precision(self, theta):
+        uv, z = _project(theta, self.C, self.P3, self.w, self.h)
+        vis = (z > 1.0) & (uv[:, 0] >= 0) & (uv[:, 0] < self.w) & (uv[:, 1] >= 0) & (uv[:, 1] < self.h)
+        vis &= line_thickness_px(theta, self.C, self.P3, self.N2, self.w, self.h) >= 2.0
+        if self.boxes is not None:
+            b = self.boxes
+            inside = ((uv[:, None, 0] >= b[None, :, 0]) & (uv[:, None, 0] <= b[None, :, 2]) &
+                      (uv[:, None, 1] >= b[None, :, 1]) & (uv[:, None, 1] <= b[None, :, 3])).any(1)
+            vis &= ~inside
+        if vis.sum() < 30:
+            return 0.0, int(vis.sum())
+        q = uv[vis] / self.s
+        d = map_coordinates(self.dt, [q[:, 1], q[:, 0]], order=1, mode="nearest")
+        return float(np.mean(1 - d / self.tol)), int(vis.sum())
+
+    def recall(self, theta):
+        if not len(self.px[0]):
+            return 0.0
+        uv, z = _project(theta, self.C, self.P3m, self.w, self.h)
+        ok = z > 1.0
+        img = np.zeros((self.hs, self.ws), np.uint8)
+        q = np.round(np.clip(uv / self.s, -1e5, 1e5)).astype(np.int32)
+        lines = []
+        for a, b in zip(self.starts, np.r_[self.starts[1:], len(q)]):
+            seg_ok = ok[a:b]
+            if seg_ok.all():
+                lines.append(q[a:b])
+            elif seg_ok.any():
+                lines.append(q[a:b][seg_ok])
+        cv2.polylines(img, lines, False, 255, 1)
+        d = np.minimum(cv2.distanceTransform(255 - img, cv2.DIST_L2, 3)[self.px], self.tol)
+        return float(np.mean(1 - d / self.tol))
+
+    def __call__(self, theta):
+        p, n = self.precision(theta)
+        if p <= 0:
+            return 0.0
+        r = self.recall(theta)
+        return 2 * p * r / (p + r + 1e-9)
+
+
+def global_search(img_mask, theta_ref, C, P3, N2, polys, width, height, boxes=None, yaw_deg=30.0,
+                  tilt_deg=3.0, zoom=(0.6, 1.4), top=12, dt=None, roll_sigma_deg=1.0):
+    """Relocalización: rejilla amplia de yaw, tilt y zoom alrededor de `theta_ref` puntuada con `Scorer`
+    a 1/8 de resolución, y ajuste fino de los mejores. Para arrancar sin clic o tras perderse."""
+    sc = Scorer(img_mask, C, P3, N2, polys, width, height, scale=8, tol=3.0, boxes=boxes)
+    f = np.exp(theta_ref[3])
+    step = 8 * 3.0 / f                                   # un tol de la rejilla gruesa, en radianes
+    yaws = theta_ref[0] + np.arange(-np.radians(yaw_deg), np.radians(yaw_deg) + 1e-9, step)
+    tilts = theta_ref[1] + np.arange(-np.radians(tilt_deg), np.radians(tilt_deg) + 1e-9, step)
+    zs = theta_ref[3] + np.arange(np.log(zoom[0]), np.log(zoom[1]) + 1e-9, 8 * 3.0 / (width / 2))
+    cands = []
+    for y in yaws:
+        for t in tilts:
+            for z in zs:
+                th = np.array([y, t, theta_ref[2], z])
+                cands.append((sc(th), th))
+    cands.sort(key=lambda c: -c[0])
+    # diversidad: no refinar dos candidatos casi iguales
+    sel = []
+    for s, th in cands:
+        if s <= 0 or len(sel) >= top:
+            break
+        if all(np.abs(th[:2] - o[:2]).max() > 2 * step or abs(th[3] - o[3]) > 0.1 for _, o in sel):
+            sel.append((s, th))
+    if dt is None:
+        dt = distance_map(img_mask)
+    fine = Scorer(img_mask, C, P3, N2, polys, width, height, scale=2, tol=2.0, boxes=boxes)
+    best = None
+    for _, th in sel:
+        t1, info = fit_frame(dt, th, C, P3, width, height, boxes, N2, taus=(24.0, 10.0, 5.0), roll_sigma_deg=roll_sigma_deg,
+                             roll_ref=theta_ref[2])
+        if not info["ok"]:
+            continue
+        F = fine(t1)
+        if best is None or F > best[0]:
+            best = (F, t1, info)
+    if best is None:
+        return np.asarray(theta_ref, float), {"ok": False, "n": 0, "F": 0.0, "candidatos": len(cands)}
+    best[2].update(F=best[0], candidatos=len(cands))
+    return best[1], best[2]
+
+
+def calibrate_sequence(frames, C, theta_init, pitch, width, height, boxes_per_frame=None, work_width=960,
+                       **kw):
+    """Calibra a `work_width` px de ancho como mucho (los umbrales en píxeles del ajuste, del flujo y de
+    la detección de líneas están pensados para ~960 px) y devuelve la focal a la resolución original."""
+    s = min(1.0, work_width / width)
+    if s >= 1.0:
+        return _calibrate_sequence(frames, C, theta_init, pitch, width, height, boxes_per_frame, **kw)
+    ws, hs = int(round(width * s)), int(round(height * s))
+    small = (cv2.resize(img, (ws, hs), interpolation=cv2.INTER_AREA) for img in frames)
+    boxes = None if boxes_per_frame is None else [np.asarray(b, float) * s for b in boxes_per_frame]
+    th0 = np.array(theta_init, float)
+    th0[3] += np.log(ws / width)
+    thetas, infos = _calibrate_sequence(small, C, th0, pitch, ws, hs, boxes, **kw)
+    thetas = thetas.copy()
+    thetas[:, 3] -= np.log(ws / width)
+    return thetas, infos
+
+
+def _calibrate_sequence(frames, C, theta_init, pitch, width, height, boxes_per_frame=None, damping=0.6,
+                        use_flow=True, w_lines=1.0, lost_inliers=0.12, lost_flow_px=2.0, init="local",
+                        relocalize=True, lost_F=0.3, roll_sigma_deg=1.0):
+    """Sigue la cámara a lo largo de una secuencia de imágenes. Devuelve thetas (T,4) e info por frame.
+    `init="global"`: el primer frame se busca en ±30° de yaw y zoom ×0,6–1,4 (sin clic preciso).
+    `relocalize`: si tras la recuperación local la puntuación F sigue por debajo de `lost_F`, búsqueda
+    global alrededor de la predicción."""
     P2, N2 = model_points(pitch)
     P3 = np.concatenate([P2, np.zeros((len(P2), 1))], 1)
+    polys = model_polylines(pitch)
     thetas, infos = [], []
     prev, prev2, prev_gray, prev_boxes = np.array(theta_init, float), None, None, None
     for t, img in enumerate(frames):
@@ -220,20 +374,43 @@ def calibrate_sequence(frames, C, theta_init, pitch, width, height, boxes_per_fr
         if use_flow and prev_gray is not None:
             xa, xb = track_features(prev_gray, gray, prev_boxes, H_pred=homography_between(prev, pred, width, height))
             flow = (prev, xa, xb)
-        dt = distance_map(line_mask(img, boxes))
+        mask = line_mask(img, boxes)
+        dt = distance_map(mask)
+        scorer = Scorer(mask, C, P3, N2, polys, width, height, scale=2, tol=2.0, boxes=boxes)
         if t == 0:
-            th, info = init_search(dt, pred, C, P3, N2, width, height, boxes)
+            if init == "global":
+                th, info = global_search(mask, pred, C, P3, N2, polys, width, height, boxes, dt=dt,
+                                         roll_sigma_deg=roll_sigma_deg)
+                info["relocalizado"] = True
+            else:
+                th, info = init_search(dt, pred, C, P3, N2, width, height, boxes, scorer=scorer,
+                                       roll_sigma_deg=roll_sigma_deg)
         else:
             th, info = fit_frame(dt, pred, C, P3, width, height, boxes, N2, taus=(10.0, 5.0), flow=flow,
                                  w_lines=w_lines)
             perdido = (info.get("inliers", 0) < lost_inliers and info.get("n", 0) >= 60) or \
                       info.get("flujo_med_px", 0) > lost_flow_px or (use_flow and info.get("n_flujo", 0) < 15)
             if perdido:
+                motivo = [k for k, v in (("inliers", info.get("inliers", 0) < lost_inliers and info.get("n", 0) >= 60),
+                                         ("flujo", info.get("flujo_med_px", 0) > lost_flow_px),
+                                         ("pocos_puntos_flujo", use_flow and info.get("n_flujo", 0) < 15)) if v]
                 # recuperación: búsqueda amplia alrededor de la predicción, sin flujo
-                th2, info2 = init_search(dt, pred, C, P3, N2, width, height, boxes, step_deg=2.0, step_zoom=0.06)
-                if info2.get("inliers", 0) * info2.get("n", 0) > info.get("inliers", 0) * info.get("n", 0):
-                    th, info = th2, info2
+                th2, info2 = init_search(dt, pred, C, P3, N2, width, height, boxes, step_deg=2.0, step_zoom=0.06,
+                                         scorer=scorer, roll_sigma_deg=roll_sigma_deg)
+                F_loc = scorer(th) if info["ok"] else 0.0
+                F2 = scorer(th2) if info2.get("ok") else 0.0
+                if F2 > F_loc:
+                    th, info, F_loc = th2, info2, F2
                 info["recuperado"] = True
+                info["motivo"] = motivo
+                if relocalize and F_loc < lost_F:
+                    th3, info3 = global_search(mask, pred, C, P3, N2, polys, width, height, boxes, dt=dt,
+                                               roll_sigma_deg=roll_sigma_deg)
+                    if info3.get("F", 0) > F_loc + 0.05:
+                        th, info = th3, info3
+                        info["relocalizado"] = True
+        if info["ok"]:
+            info["F"] = scorer(th)
         if not info["ok"]:
             th = pred
             info["usado"] = "prediccion"
@@ -241,6 +418,34 @@ def calibrate_sequence(frames, C, theta_init, pitch, width, height, boxes_per_fr
         infos.append(info)
         prev2, prev, prev_gray, prev_boxes = prev, th, gray, boxes
     return np.array(thetas), infos
+
+
+def best_start_frame(load, boxes_per_frame, n_max=60, stride=5):
+    """Frame de arranque: el de más píxeles de línea entre los primeros `n_max` (cada `stride`). Un
+    frame con solo discontinuas paralelas deja la pose casi libre; uno con líneas cruzadas, no."""
+    best, k_best = -1, 0
+    for k in range(0, n_max, stride):
+        img = load(k)
+        if img is None:
+            break
+        b = boxes_per_frame[k] if boxes_per_frame is not None else None
+        n = int(line_mask(img, b).sum())
+        if n > best:
+            best, k_best = n, k
+    return k_best
+
+
+def calibrate_bidirectional(load, T, k0, C, theta_k0, pitch, width, height, boxes_per_frame=None, **kw):
+    """Arranca en el frame `k0` (pose aproximada `theta_k0`) y sigue hacia delante y hacia atrás."""
+    bx = (lambda idx: None) if boxes_per_frame is None else (lambda idx: [boxes_per_frame[i] for i in idx])
+    fwd = list(range(k0, T))
+    th_f, inf_f = calibrate_sequence((load(i) for i in fwd), C, theta_k0, pitch, width, height, bx(fwd), **kw)
+    if k0 == 0:
+        return th_f, inf_f
+    bwd = list(range(k0, -1, -1))
+    kw_b = {k: v for k, v in kw.items() if k != "init"}
+    th_b, inf_b = calibrate_sequence((load(i) for i in bwd), C, th_f[0], pitch, width, height, bx(bwd), **kw_b)
+    return np.concatenate([th_b[::-1][:-1], th_f]), inf_b[::-1][:-1] + inf_f
 
 
 def theta_from_cam(cam: CameraTrack, f):
@@ -274,6 +479,16 @@ def main():
     ap.add_argument("--dets", default=None, help="detecciones (npy) para tapar a los jugadores; por defecto las cajas GT")
     ap.add_argument("--center-err", type=float, default=0.5, help="error (m) del centro de la cámara")
     ap.add_argument("--init-err-deg", type=float, default=1.0, help="error del primer frame (como un clic a mano)")
+    ap.add_argument("--init-err-zoom", type=float, default=0.02, help="error relativo del zoom inicial (σ)")
+    ap.add_argument("--init-yaw-deg", type=float, default=0.0,
+                    help="error extra de yaw (σ) del arranque: hacia dónde apunta el móvil, sin clic")
+    ap.add_argument("--init", default="local", choices=["local", "global"],
+                    help="global: busca el primer frame en ±30° de yaw y zoom ×0,6–1,4 (sin clic preciso)")
+    ap.add_argument("--sin-relocalizar", action="store_true", help="sin búsqueda global al perderse")
+    ap.add_argument("--roll-sigma", type=float, default=1.0,
+                    help="prior del roll (grados) en arranque y recuperaciones; 0 = sin prior")
+    ap.add_argument("--frame-inicial", default="auto",
+                    help="frame del clic de arranque: número, o auto = el de más líneas de los primeros 2 s")
     ap.add_argument("--n", type=int, default=None, help="solo los primeros N frames")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
@@ -288,14 +503,23 @@ def main():
     T = len(files)
     rng = np.random.default_rng(0)
     C = np.asarray(cam.center, float) + rng.normal(0, a.center_err, 3) * [1, 1, 0.3]
-    th0 = theta_from_cam(cam, 0) + np.r_[np.radians(rng.normal(0, a.init_err_deg, 3)), rng.normal(0, 0.02)]
+    err0 = np.r_[np.radians(rng.normal(0, a.init_err_deg, 3)), np.log1p(rng.normal(0, a.init_err_zoom))]
+    err0[0] += np.radians(rng.normal(0, a.init_yaw_deg)) if a.init_yaw_deg else 0.0
     if a.dets:
         D = np.load(rd / a.dets)
         boxes = [D[D[:, 0] == f, 1:5] for f in range(T)]
     else:
         boxes = [gt.visible[f][np.isfinite(gt.visible[f, :, 0])] for f in range(T)]
-    frames = (cv2.imread(str(p)) for p in files)
-    thetas, infos = calibrate_sequence(frames, C, th0, sim.pitch, cam.width, cam.height, boxes)
+
+    def load(i):
+        return cv2.imread(str(files[i])) if 0 <= i < T else None
+
+    k0 = best_start_frame(load, boxes, n_max=min(T, int(2 * sim.fps))) if a.frame_inicial == "auto" \
+        else int(a.frame_inicial)
+    th0 = theta_from_cam(cam, k0) + err0
+    thetas, infos = calibrate_bidirectional(load, T, k0, C, th0, sim.pitch, cam.width, cam.height, boxes,
+                                            init=a.init, relocalize=not a.sin_relocalizar,
+                                            roll_sigma_deg=a.roll_sigma or None)
     est = cam_from_thetas(thetas, C, cam.width, cam.height)
     sim_err = perturb_camera(cam, seed=7)       # lo que suponía el laboratorio (σ 0,25°)
     gt_th = np.stack([theta_from_cam(cam, f) for f in range(T)])
@@ -312,6 +536,12 @@ def main():
            "error_suelo_m_ruido_simulado_lab": {"mediana": float(np.median(gs)), "p90": float(np.percentile(gs, 90))},
            "frames_con_prediccion": int(sum(i.get("usado") == "prediccion" for i in infos)),
            "frames_recuperados": int(sum(bool(i.get("recuperado")) for i in infos)),
+           "frames_relocalizados": int(sum(bool(i.get("relocalizado")) for i in infos)),
+           "F_mediana": float(np.median([i.get("F", 0) for i in infos])),
+           "frames_bien_1m": float(np.mean([np.median(e) < 1.0 if len(e) else True
+                                           for e in (ground_error(cam, est, sim, gt, f) for f in range(T))])),
+           "init": a.init, "frame_inicial": int(k0), "error_inicial_deg": float(np.degrees(np.abs(err0[:3]).max())),
+           "error_inicial_zoom": float(abs(np.exp(err0[3]) - 1)),
            "inliers_mediana": float(np.median([i.get("inliers", 0) for i in infos]))}
     print(json.dumps(res, indent=1))
     est.save(rd / "camera_lineas.npz")

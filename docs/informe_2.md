@@ -103,8 +103,25 @@ datos y validación que el n:
 
 El s encuentra más jugadores medio tapados, pero en el tracking queda **prácticamente igual** (§4).
 En CPU no compensa: es 2,3 veces más lento detectando. Ojo: la comparación mezcla dos cambios
-(tamaño del modelo y efectos de móvil); el lote en GPU (§11) entrena un YOLO11m a 1280 px con mucho
-más dato, que es la palanca que queda.
+(tamaño del modelo y efectos de móvil).
+
+**YOLO11m a 1280 px, entrenado en GPU** (§9): 48 clips nuevos a 1920×1080 (5.760 imágenes, 4 veces
+más que antes), 60 épocas sin congelar nada y con efectos de móvil. Los tres detectores se comparan
+sobre **el mismo clip de validación renderizado a 1080p** (600 frames, partido no visto):
+
+| Visibilidad | YOLO11n afinado (960 px) | YOLO11s afinado (960 px) | **YOLO11m GPU (1280 px)** |
+|---|---|---|---|
+| 10–30 % | 0.20 | 0.22 | **0.30** |
+| 30–50 % | 0.37 | 0.41 | **0.63** |
+| 50–80 % | 0.63 | 0.74 | **0.87** |
+| 80–100 % | 0.95 | 0.96 | **0.97** |
+| Precisión | 0.93 | 0.90 | **0.98** |
+| mAP50-95 (validación) | 0.68 | 0.71 | **0.89** |
+
+El YOLO11m es **mejor en todo a la vez**: encuentra muchos más jugadores tapados y se equivoca menos.
+La diferencia es de dato y de resolución más que de arquitectura. Coste: 1 h 50 min de RTX 4090
+(~0,77 $). Detectar a 1280 px en la CPU de la sesión cuesta ~0,7 s/frame (medido con otros procesos
+en marcha): para un partido entero, la detección irá en GPU.
 
 ## 4. Todo junto sobre el clip renderizado
 
@@ -120,6 +137,20 @@ Clip de 20 s (`partido_s0`, frames 840–1440), cámara estimada con error, trac
 
 La supervivencia tras ruck sale de muy pocos casos en un clip de 20 s (18–20 jugadores), así que es
 poco fiable; la del laboratorio (§2) usa miles.
+
+**El mismo clip renderizado a 1080p** (equipo limpio, histogramas de color, unión offline, cámara con
+el ruido simulado de siempre):
+
+| Detecciones | HOTA | IDF1 | Cambios de ID | IDs por jugador |
+|---|---|---|---|---|
+| YOLO11n afinado (960 px) | 0.55 | 0.66 | 282 | 1.1 |
+| YOLO11s afinado (960 px) | 0.53 | 0.61 | 332 | 1.2 |
+| **YOLO11m GPU (1280 px)** | **0.69** | **0.75** | **206** | 1.1 |
+| + dorsales (§7) | **0.70** | **0.76** | 210 | 1.2 |
+| *perfectas* | 0.86 | 0.86 | 148 | 1.1 |
+
+El YOLO11m sube el HOTA **de 0.55 a 0.69**: recorre algo más de la mitad del camino hasta las
+detecciones perfectas. Es el mayor salto de toda la sesión.
 
 ## 5. Segunda cámara
 
@@ -196,9 +227,84 @@ realistas, cuyas diferencias entre compañeros sí existirán.
 
 ![Conjunto de dorsales: número exacto y si se lee o no](img/dorsales_ejemplo.jpg)
 
-*Entrenamiento y evaluación: en curso.*
+**El lector.** 1.044 imágenes de grupos de jugadores (800 renderizadas en GPU), de las que salen
+5.437 recortes de entrenamiento (2.933 legibles) y 959 de prueba, de grupos no vistos.
+Primero había que arreglar el mismo fallo que el re-ID (§6): la red base no se entrenaba. Ya arreglado,
+el tamaño del recorte es lo que más pesa:
 
-## 8. Decisiones de esta sesión
+| Recorte del torso | Acierto del número (legibles) | Precisión / cobertura con confianza ≥ 0.9 |
+|---|---|---|
+| 64 px | 28 % | 83 % / 4 % |
+| **128 px** | **72 %** | **95 % / 52 %** |
+
+**Sobre el clip de validación**, con las detecciones reales:
+
+| Clip | Detecciones con lectura (conf. ≥ 0.9) | Lecturas correctas |
+|---|---|---|
+| 540p, YOLO11n | 7.8 % | — |
+| **1080p, YOLO11m** | **16 %** | **93 %** |
+
+A 540p casi no se lee nada y el tracking no cambia. A 1080p, con el detector grande, sale una lectura
+buena en una de cada seis cajas, que en un track de 10 s son decenas de lecturas.
+
+**Uso en el tracker.** Dos niveles:
+1. **Votos por track** (ya existía): el dorsal de un track es la mayoría de sus lecturas; sirve para
+   recuperar a un jugador perdido y para la unión offline.
+2. **Identidad global por dorsal** (`tracking_lab/identidad_dorsal.py`, nuevo): equipo + dorsal es
+   único en el partido. Se parte un track donde sus lecturas cambian de forma consistente de un dorsal
+   a otro (un intercambio que el tracker no vio), cortando en el frame en que dos cajas se cruzan, y se
+   encadenan los tramos con el mismo equipo y dorsal que no coinciden en el tiempo. Una lectura falsa
+   no rompe nada: si su dorsal ya lo lleva otro track a la vez, el corte se deshace.
+
+| Clip 1080p, YOLO11m | HOTA | AssA | IDF1 |
+|---|---|---|---|
+| Sin dorsales | 0.694 | 0.585 | 0.750 |
+| Votos por track | 0.698 | 0.592 | 0.750 |
+| **+ identidad global** | **0.704** | **0.601** | **0.757** |
+
+Ganancia real pero pequeña. El diagnóstico con la verdad explica por qué:
+- Los intercambios **largos** (dos jugadores que se cambian el track durante segundos) sí se corrigen.
+- La mayoría de los errores que quedan son **parpadeos de pocos frames dentro de un ruck**: un track
+  salta a otro jugador y vuelve. Ningún dorsal se lee ahí.
+- El **equipo** es el otro cuello de botella: con jugadores tapados el clasificador de color decide
+  menos (42–52 %) y acierta menos (85–91 %), y un tramo con el equipo mal no encuentra su identidad.
+
+En un partido entero, con dorsales leídos a lo largo de 80 minutos, este paso es el que mantendrá las
+identidades. En 20 s se ve poco.
+
+## 9. GPU alquilada (vast.ai)
+
+Claude se conecta solo, sin SSH. Por la API de vast.ai alquila, mira y destruye la máquina. Dentro de
+ella, un agente pequeño detrás de un túnel HTTPS recibe el código, ejecuta las órdenes y devuelve los
+resultados. La clave de la API la guardaste tú en un formulario seguro y Claude nunca la ve. La máquina
+alquilada no tiene ningún token de GitHub y se destruye sola a las 8 h. Detalles en
+`docs/gpu_vastai.md`.
+
+**Primera tanda** (RTX 4090 en Finlandia, 32 vCPU, 0,42 $/h): **3 h 55 min, 1,60 $** de un tope de 3 $.
+Se hizo:
+- el render a 1080p de 48 clips (6.360 frames);
+- el YOLO11m (§3);
+- la comparación de detectores (§4);
+- las imágenes de dorsales;
+- 6 clips a 30 fps para la calibración (§8).
+
+En la CPU de la sesión habrían sido más de 100 h.
+
+Aceleración medida con las mismas órdenes frente a la CPU de la sesión (4 vCPU):
+
+| Trabajo | Aceleración |
+|---|---|
+| Render 960×540 | ×7 |
+| Render 1920×1080, 5 procesos en paralelo | **×86** |
+| Imágenes de dorsales | ×14 |
+| Entrenar YOLO11s | **×145** |
+| Detectar con YOLO11n | ×6 |
+
+Dos lecciones:
+- el *denoise* de Blender iba por defecto en la CPU (con él en GPU, ×2,5);
+- un solo proceso de render no llena la GPU, y con 5 en paralelo llega al 97 %.
+
+## 10. Decisiones de esta sesión
 
 - **Realismo v2** (personas realistas con MPFB2, movimiento capturado, contacto entre cuerpos, entorno
   fotográfico) **después de lo inmediato**, en paralelo con la **calibración automática por las líneas
@@ -209,10 +315,11 @@ realistas, cuyas diferencias entre compañeros sí existirán.
 - **Movimiento real** en tres capas: captura de movimiento libre (CMU) para correr y andar; poses de
   contacto hechas a mano con restricciones; y, más adelante, movimientos de rugby extraídos de tus
   vídeos (mejor aún: una sesión grabada a propósito, de cerca y en 4K).
-- **GPU:** no hace falta todavía. Cuando haya realismo v2 y datos reales, unas horas de GPU permiten un
-  lote de render de 20–50 mil frames y un detector entrenado a fondo (×10–30 más rápido que en CPU).
+- **GPU alquilada** (§9): se usó ya en esta sesión, con tu autorización y un tope de 3 $. Gasto real
+  1,60 $. Queda como herramienta habitual para render, entrenamiento y detección a 1280 px, siempre
+  preguntando antes de alquilar.
 
-## 9. Siguientes pasos
+## 11. Siguientes pasos
 
 1. Cerrar este bloque: YOLO11s con efectos de móvil, lector de dorsales y su uso en el tracker, vídeo
    comparativo nuevo.
@@ -222,7 +329,7 @@ realistas, cuyas diferencias entre compañeros sí existirán.
 4. Seguimiento global del partido (15 por equipo, dorsales únicos, cambios), y después el análisis:
    posiciones, mapas de calor, eventos.
 
-## 10. Lo que necesito de ti
+## 12. Lo que necesito de ti
 
 1. **Vídeos de tus partidos** (calidad original, no por WhatsApp), con los minutos donde haya buenos
    ejemplos de placajes, rucks o touches cerca de la cámara.

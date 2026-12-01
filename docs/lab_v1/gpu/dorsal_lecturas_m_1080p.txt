@@ -1,0 +1,24 @@
+15962 detecciones; legibles (p>0.5): 0.28
+{
+ "detecciones_emparejadas": 15223,
+ "umbral_0.5": {
+  "lecturas": 3290,
+  "fraccion": 0.21612034421598897,
+  "precision": 0.788145896656535
+ },
+ "umbral_0.7": {
+  "lecturas": 2867,
+  "fraccion": 0.18833344281679038,
+  "precision": 0.8573421695151726
+ },
+ "umbral_0.9": {
+  "lecturas": 2429,
+  "fraccion": 0.15956119030414503,
+  "precision": 0.930835734870317
+ },
+ "umbral_0.97": {
+  "lecturas": 1994,
+  "fraccion": 0.13098600801418905,
+  "precision": 0.9623871614844534
+ }
+}
