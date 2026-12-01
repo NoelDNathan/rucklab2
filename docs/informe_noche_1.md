@@ -1,7 +1,8 @@
 # Informe de la noche 1 — RuckSim y laboratorio de tracking
 
-> Estado: 2026-12-01. Todo el código está en la rama `claude/adoring-davinci-p3w8ni`, con commits locales
-> **pendientes de subir** porque falta el acceso de GitHub al repositorio.
+> Estado: 2026-12-01. Todo el código está en la rama `claude/adoring-davinci-p3w8ni`. `main` apunta al
+> primer commit (el plan). El repositorio de GitHub usa formato **SHA-256**: si lo clonas en local,
+> necesitas git ≥ 2.29 (lo detecta solo al clonar).
 
 ## Resumen
 
@@ -164,11 +165,8 @@ complementaría bien la vista lateral (falta simularlo).
 
 ## 5. Lo que necesito de ti
 
-1. **GitHub:** el repositorio `rucklab2` está **vacío** y el primer push desde aquí falla (el
-   acceso ya está bien). ¿Creo una rama `main` inicial con un README para desbloquearlo, o la
-   creas tú desde la web?
-2. **Una exportación de CVAT de tus etiquetas reales** (CVAT for video 1.1), aunque sea de un
+1. **Una exportación de CVAT de tus etiquetas reales** (CVAT for video 1.1), aunque sea de un
    minuto. Sirve para calibrar y para tener el primer test real.
-3. **¿Desde qué altura podrías grabar en la práctica?** (grada, mástil, andamio). Es la variable
+2. **¿Desde qué altura podrías grabar en la práctica?** (grada, mástil, andamio). Es la variable
    que más pesa.
-4. **¿Rugby XV siempre**, o también 7s?
+3. **¿Rugby XV siempre**, o también 7s?
