@@ -96,6 +96,8 @@ def main():
     ap.add_argument("--freeze", type=int, default=0, help="capas iniciales congeladas (acelera en CPU)")
     ap.add_argument("--phone-aug", action="store_true", help="efectos de móvil como augmentation (Albumentations)")
     ap.add_argument("--name", default="run")
+    ap.add_argument("--device", default=None, help="cpu | 0 (GPU); por defecto RUCKSIM_TORCH_DEVICE o cpu")
+    ap.add_argument("--workers", type=int, default=2)
     a = ap.parse_args()
     out = Path(a.out)
     rds = sorted(p for p in Path(a.renders).iterdir() if (p / "render_meta.json").exists())
@@ -104,7 +106,9 @@ def main():
     from ultralytics import YOLO
     model = YOLO(a.model)
     extra = {"augmentations": phone_augmentations()} if a.phone_aug else {}
-    model.train(data=str(yaml_p), epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, device="cpu", workers=2,
+    import os
+    device = a.device or os.environ.get("RUCKSIM_TORCH_DEVICE", "cpu")
+    model.train(data=str(yaml_p), epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, device=device, workers=a.workers,
                 project=str(out.resolve()), name=a.name, exist_ok=True, single_cls=True, plots=False,
                 patience=50, verbose=False, freeze=a.freeze or None, **extra)
     best = out / a.name / "weights" / "best.pt"
@@ -113,7 +117,7 @@ def main():
     from rucksim.boxsim.render import BoxGT
     from rucksim.tactical.sim import SimResult
     vd = Path(a.val)
-    dets = run_yolo(vd / "frames_movil", str(best), imgsz=max(a.imgsz, 960))
+    dets = run_yolo(vd / "frames_movil", str(best), imgsz=max(a.imgsz, 960), device=device)
     dets[:, 6] = assign_teams_clean(vd / "frames_movil", dets)
     np.save(vd / f"dets_afinado_{Path(a.model).stem}_{a.name}_frames_movil.npy", dets)
     gt = BoxGT.load(vd / "boxes.npz")

@@ -95,10 +95,40 @@ def add_obj(name, data, coll, parent=None, loc=(0, 0, 0), mat=None):
 # ----------------------------------------------------------------------------- render
 
 
-def setup_render(scene, width, height, fps, samples=16, use_denoise=True):
+def _enable_gpu():
+    """Activa Cycles en GPU (OptiX o CUDA). Devuelve el tipo usado o None si no hay GPU."""
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+    except Exception:
+        return None
+    for dev_type in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+        try:
+            prefs.compute_device_type = dev_type
+            prefs.get_devices()
+        except Exception:
+            continue
+        gpus = [d for d in prefs.devices if d.type == dev_type]
+        if gpus:
+            for d in prefs.devices:
+                d.use = d.type == dev_type
+            return dev_type
+    return None
+
+
+def setup_render(scene, width, height, fps, samples=16, use_denoise=True, device=None):
+    """device: "CPU" | "GPU"; por defecto la variable de entorno RUCKSIM_RENDER_DEVICE (o CPU)."""
+    import os
     scene.render.engine = "CYCLES"
     cy = scene.cycles
+    device = (device or os.environ.get("RUCKSIM_RENDER_DEVICE", "CPU")).upper()
     cy.device = "CPU"
+    if device == "GPU":
+        kind = _enable_gpu()
+        if kind:
+            cy.device = "GPU"
+            print(f"render en GPU ({kind})", flush=True)
+        else:
+            print("aviso: no hay GPU para Cycles; se renderiza en CPU", flush=True)
     cy.samples = samples
     cy.use_adaptive_sampling = True
     cy.adaptive_threshold = 0.05

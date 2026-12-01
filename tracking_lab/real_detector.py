@@ -20,13 +20,16 @@ import numpy as np
 from .trackers.kalman import iou_matrix
 
 
-def run_yolo(frames_dir: Path, model_name="yolo11n.pt", conf=0.1, imgsz=960):
+def run_yolo(frames_dir: Path, model_name="yolo11n.pt", conf=0.1, imgsz=960, device=None):
+    """device: "cpu", "0" (primera GPU)…; por defecto RUCKSIM_TORCH_DEVICE o cpu."""
+    import os
     from ultralytics import YOLO
+    device = device or os.environ.get("RUCKSIM_TORCH_DEVICE", "cpu")
     model = YOLO(model_name)
     files = sorted(Path(frames_dir).glob("*.png"))
     rows = []
     for k, fp in enumerate(files):
-        r = model.predict(str(fp), classes=[0], conf=conf, imgsz=imgsz, verbose=False, device="cpu")[0]
+        r = model.predict(str(fp), classes=[0], conf=conf, imgsz=imgsz, verbose=False, device=device)[0]
         for b, s in zip(r.boxes.xyxy.cpu().numpy(), r.boxes.conf.cpu().numpy()):
             rows.append([k, *b, float(s), -1, -1, -1])
     return np.array(rows, np.float32).reshape(-1, 9)
