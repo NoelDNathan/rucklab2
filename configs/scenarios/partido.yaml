@@ -1,0 +1,13 @@
+# Partido completo: mezcla de todas las fases.
+tactical:
+  duration_s: 120
+  start_phase: kickoff
+camera: {}
+labels:
+  label: jugador
+  team_attr: equipo
+  number_attr: dorsal
+  box: visible
+detectors:
+  default: {level: 1.0}
+  perfect: {level: 0}

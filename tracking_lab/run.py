@@ -1,0 +1,110 @@
+"""Laboratorio de tracking: ejecuta variantes de trackers (incluidas las de oráculo) y mide.
+
+Variantes:
+  detector:  "default" (ruidoso) | "perfect" (oráculo)
+  cámara:    "est" (homografía/movimiento estimados con error) | "gt" (oráculo)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+
+from rucksim.camera.model import CameraTrack
+from rucksim.tactical.enums import Kind
+
+from .eval.metrics import event_survival, gap_survival, match_per_frame, trackeval_metrics
+from .trackers.bytetrack import ByteTrack, Sort
+from .trackers.pitch_tracker import PitchTracker
+
+
+def smooth_noise(rng, T, sigma, corr_frames=30):
+    x = rng.normal(0, 1, T + 4 * corr_frames)
+    k = np.exp(-0.5 * (np.arange(-2 * corr_frames, 2 * corr_frames + 1) / corr_frames) ** 2)
+    y = np.convolve(x, k / np.sqrt((k ** 2).sum()), mode="valid")[:T]
+    return y * sigma
+
+
+def perturb_camera(cam: CameraTrack, sigma_deg=0.25, sigma_zoom=0.015, sigma_pos=0.5, seed=0) -> CameraTrack:
+    """Cámara 'estimada': errores suaves de calibración (orientación, zoom y posición)."""
+    rng = np.random.default_rng(seed)
+    T = cam.n_frames
+    s = np.radians(sigma_deg)
+    C = np.asarray(cam.center, float) + rng.normal(0, sigma_pos, 3) * [1, 1, 0.3]
+    return CameraTrack(center=C, yaw=cam.yaw + smooth_noise(rng, T, s), tilt=cam.tilt + smooth_noise(rng, T, s),
+                       roll=cam.roll + smooth_noise(rng, T, s * 0.5),
+                       hfov=cam.hfov * (1 + smooth_noise(rng, T, sigma_zoom)), width=cam.width, height=cam.height)
+
+
+VARIANTS = {
+    # nombre: (constructor, detector, cámara)
+    "sort": (lambda fps: Sort(fps=fps), "default", None),
+    "bytetrack": (lambda fps: ByteTrack(fps=fps), "default", None),
+    "bytetrack+cmc": (lambda fps: ByteTrack(fps=fps, use_cmc=True), "default", "est"),
+    "pitch": (lambda fps: PitchTracker(fps=fps), "default", "est"),
+    "pitch-sin-equipo-ni-dorsal": (lambda fps: PitchTracker(fps=fps, use_team=False, use_numbers=False), "default", "est"),
+    "pitch-sin-dorsal": (lambda fps: PitchTracker(fps=fps, use_numbers=False), "default", "est"),
+    "pitch@cam-gt": (lambda fps: PitchTracker(fps=fps), "default", "gt"),
+    "bytetrack@det-gt": (lambda fps: ByteTrack(fps=fps), "perfect", None),
+    "bytetrack+cmc@det-gt": (lambda fps: ByteTrack(fps=fps, use_cmc=True), "perfect", "gt"),
+    "pitch@det-gt,cam-gt": (lambda fps: PitchTracker(fps=fps), "perfect", "gt"),
+}
+
+
+def run_tracker(tracker, dets, cam_used: CameraTrack | None, T: int):
+    by_f = {}
+    for d in dets:
+        by_f.setdefault(int(d[0]), []).append(d)
+    for f in range(T):
+        D = np.array(by_f.get(f, []), np.float64).reshape(-1, 9)
+        ctx = {"size": (cam_used.width, cam_used.height) if cam_used else None}
+        if cam_used is not None:
+            ctx["H_ground"] = cam_used.ground_homography(f)
+            ctx["P"] = cam_used.P(f)
+            ctx["cam_xy"] = cam_used.C(f)[:2]
+            ctx["H_prev2cur"] = cam_used.image_to_image(f - 1, f) if f > 0 else None
+        tracker.update(f, D, ctx)
+    return tracker.results()
+
+
+def evaluate_sequence(seq_dir, variants=None, min_vis=0.1, min_area=40.0, seed=0):
+    from rucksim.pipeline import load_sequence
+    sim, cam, gt, dets = load_sequence(seq_dir)
+    T = sim.n_frames
+    players = [a["id"] for a in sim.agents if a["kind"] == Kind.PLAYER]
+    present = gt.present(min_vis, min_area)
+    present[:, [a["id"] for a in sim.agents if a["kind"] != Kind.PLAYER]] = False
+    cam_est = perturb_camera(cam, seed=seed + 7)
+    rows = {}
+    for name in (variants or VARIANTS):
+        make, det_name, cam_mode = VARIANTS[name]
+        if det_name not in dets:
+            continue
+        cam_used = {"est": cam_est, "gt": cam, None: None}[cam_mode]
+        t0 = time.time()
+        tracks = run_tracker(make(sim.fps), dets[det_name], cam_used, T)
+        m = trackeval_metrics(gt.visible, present, tracks, T)
+        M = match_per_frame(gt.visible, present, tracks, T)
+        m["eventos"] = event_survival(M, sim.events, sim.fps, set(players))
+        m["huecos"] = gap_survival(M, present, gt.in_frame, sim.fps, players)
+        m["ids_por_jugador"] = m["n_tr_ids"] / max(1, m["n_gt_ids"])
+        m["segundos"] = round(time.time() - t0, 1)
+        rows[name] = m
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("seq_dirs", nargs="+")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--variants", nargs="*")
+    a = ap.parse_args()
+    res = {str(d): evaluate_sequence(d, a.variants) for d in a.seq_dirs}
+    Path(a.out).write_text(json.dumps(res, indent=1))
+
+
+if __name__ == "__main__":
+    main()
