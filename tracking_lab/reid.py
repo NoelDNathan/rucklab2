@@ -110,11 +110,15 @@ class CNNEmbedder:
                 outs.append(torch.nn.functional.normalize(f, dim=1).numpy())
         return np.concatenate(outs) if outs else np.zeros((0, self.feat_dim), np.float32)
 
-    def finetune(self, X, pid, team, seq, epochs=6, steps=60, P=8, K=4, lr=3e-4, margin=0.3, seed=0):
-        """Triplete batch-hard. Cada lote: P jugadores del mismo equipo y secuencia (negativos difíciles)."""
+    def finetune(self, X, pid, team, seq, epochs=6, steps=60, P=8, K=4, lr=1e-4, margin=0.3, seed=0, id_loss=True):
+        """Triplete batch-hard + clasificación por identidad (más estable que el triplete solo).
+        Cada lote: P jugadores del mismo equipo y secuencia (negativos difíciles). BatchNorm congelada:
+        los lotes son de un solo equipo y sesgarían sus estadísticas."""
         torch = self.torch
         rng = np.random.default_rng(seed)
-        params = list(self.backbone.parameters()) + list(self.proj.parameters())
+        ids = {k: n for n, k in enumerate(sorted(set(zip(seq.tolist(), pid.tolist()))))}
+        cls_head = torch.nn.Linear(self.proj.out_features, len(ids))
+        params = list(self.backbone.parameters()) + list(self.proj.parameters()) + list(cls_head.parameters())
         opt = torch.optim.Adam(params, lr=lr)
         groups = {}
         for n, (s, t, p) in enumerate(zip(seq, team, pid)):
@@ -123,6 +127,9 @@ class CNNEmbedder:
         log = []
         for ep in range(epochs):
             self.backbone.train()
+            for mod in self.backbone.modules():
+                if isinstance(mod, torch.nn.BatchNorm2d):
+                    mod.eval()
             tot = 0.0
             for _ in range(steps):
                 g = gkeys[int(rng.integers(len(gkeys)))]
@@ -132,6 +139,7 @@ class CNNEmbedder:
                 for p in sel:
                     idx += list(rng.choice(groups[g][p], size=K, replace=False))
                     lab += [p] * K
+                cls_lab = torch.tensor([ids[(g[0], p)] for p in lab])
                 xb = X[idx].copy()
                 # aumentos: efectos de móvil (resolución, desenfoque, ruido, compresión, exposición) y volteo
                 from .dorsal import degrade
@@ -142,17 +150,20 @@ class CNNEmbedder:
                 flip = rng.random(len(xb)) < 0.5
                 xb[flip] = xb[flip][:, :, ::-1]
                 x = torch.from_numpy(np.clip(xb, 0, 255)[..., ::-1].copy()).permute(0, 3, 1, 2) / 255.0
-                f = torch.nn.functional.normalize(self.proj(self._forward(x)), dim=1)
+                z = self.proj(self._forward(x))
+                f = torch.nn.functional.normalize(z, dim=1)
                 lab_t = torch.tensor(lab)
                 d = torch.cdist(f, f)
                 same = lab_t[:, None] == lab_t[None, :]
                 pos = (d * same).max(1).values
                 neg = (d + same * 10).min(1).values
                 loss = torch.relu(pos - neg + margin).mean()
+                if id_loss:
+                    loss = loss + torch.nn.functional.cross_entropy(cls_head(f * 16.0), cls_lab)
                 opt.zero_grad()
                 loss.backward()
                 opt.step()
-                tot += float(loss)
+                tot += loss.item()
             log.append(tot / steps)
             print(f"época {ep + 1}: pérdida {log[-1]:.3f}", flush=True)
         return log
