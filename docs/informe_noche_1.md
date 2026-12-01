@@ -49,7 +49,45 @@
 
 ## 2. El render
 
-<!-- RENDER -->
+Clip de 20 s (600 frames a 30 fps, 960×540) del partido sintético `partido_s0`. Tardó ~8 s por
+frame en 4 CPUs, compitiendo con el laboratorio (~5 s/frame con la CPU libre). Equipaciones,
+cielo y luz aleatorios, con postproceso de móvil: desenfoque por paneo, ruido, nitidez y H.264 a
+7.2 Mbps.
+
+![Frames renderizados con las cajas de verdad (amarillo: visibilidad ≥ 50 %, rojo: tapado)](img/render_ejemplo.jpg)
+
+**Validación del simulador rápido de cajas frente al render exacto** (mismos 600 frames):
+- Coinciden en qué jugadores llevan etiqueta en el 96 % de los casos.
+- Visibilidad media 0.79 en ambos, con una correlación de 0.84.
+- IoU mediana de 0.76 entre las cajas visibles de uno y otro.
+
+El simulador rápido exagera algo las oclusiones fuertes (21 % de cajas con visibilidad < 0.5,
+frente al 15 % del render): **las conclusiones del laboratorio son válidas y algo pesimistas**.
+
+**Detector real (YOLO11s preentrenado en COCO, sin entrenar con rugby) sobre el render:**
+- Precisión 0.92.
+- Recall por visibilidad: 0.96 si está casi entero (≥ 0.8), 0.63 entre 0.5 y 0.8, 0.23 entre 0.3 y
+  0.5, y 0.11 por debajo de 0.3.
+
+Que el render engañe a un detector real es buena señal de realismo. La caída con oclusión es en
+parte de definición: COCO aprende la caja del cuerpo completo y tu etiquetado usa la parte
+visible. **Afinar el detector con cajas visibles es justo lo que estos datos sintéticos permiten.**
+
+**Trackers sobre el clip renderizado** (20 s, así que las cifras salen más altas que en las
+secuencias de 120 s):
+
+| Detecciones | Tracker | HOTA | IDF1 | IDs por jugador | Supervivencia tras ruck |
+|---|---|---|---|---|---|
+| perfectas | ByteTrack | 0.61 | 0.69 | 2.3 | 0.45 |
+| perfectas | ByteTrack + CMC | 0.70 | 0.77 | 1.9 | 0.45 |
+| perfectas | campo v2 | **0.81** | **0.78** | 2.0 | **0.80** |
+| YOLO11s real | ByteTrack | 0.36 | 0.42 | 2.9 | 0.00 |
+| YOLO11s real | ByteTrack + CMC | 0.40 | **0.49** | 2.6 | 0.00 |
+| YOLO11s real | campo v2 | **0.42** | 0.48 | **1.8** | **0.39** |
+
+Con YOLO, el equipo se asigna por color del torso (k-means), que **solo acierta el 73 %**. Dos
+conclusiones: el detector real pierde casi la mitad de la calidad (DetA 0.58 frente a 0.97 con
+detecciones perfectas) y el tracker de campo es el único que conserva identidades tras los rucks.
 
 ## 3. Laboratorio de tracking (sin render)
 
@@ -105,8 +143,32 @@ complementaría bien la vista lateral (falta simularlo).
 
 ## 4. Qué haría a continuación (por orden)
 
-<!-- SIGUIENTES -->
+1. **Afinar el detector con cajas visibles.** Es la mayor pérdida medida: DetA de 0.97 a 0.58.
+   - Generar unos miles de frames renderizados variados: muchas semillas, equipaciones, luces,
+     alturas de cámara y 1–5 fps por secuencia para tener diversidad.
+   - Afinar un YOLO pequeño con sintético + tus imágenes reales de CVAT.
+   - Evaluar **solo en real**.
+   - En CPU, ~5 s/frame dan ~700 frames por hora de CPU, así que conviene repartir el render entre
+     esta máquina y la tuya.
+2. **Clasificador de equipo y re-ID por apariencia** entrenados con las identidades perfectas del
+   render (los compañeros de equipo sirven como negativos difíciles). El k-means de color se
+   queda en un 73 % de acierto.
+3. **Unir tracklets offline** (post-partido): equipo + posición en metros + dorsal como
+   restricciones globales, para reducir el parpadeo entre compañeros.
+4. **Segunda cámara** en el simulador (p. ej. elevada detrás de una zona de marca) y fusión en
+   coordenadas de campo.
+5. **Realismo de los maniquíes v2:** manos, pelo, caras, arrugas y barro; más poses de contacto
+   (placaje con dos cuerpos, salto en touche con levantadores).
+6. **Calibrar con tus datos:** `tracking_lab/cvat_stats.py` sobre tus etiquetas reales para ajustar
+   el operador de cámara, el tamaño de los jugadores y el ruido del detector.
 
 ## 5. Lo que necesito de ti
 
-<!-- PREGUNTAS -->
+1. **GitHub:** el repositorio `rucklab2` está **vacío** y el primer push desde aquí falla (el
+   acceso ya está bien). ¿Creo una rama `main` inicial con un README para desbloquearlo, o la
+   creas tú desde la web?
+2. **Una exportación de CVAT de tus etiquetas reales** (CVAT for video 1.1), aunque sea de un
+   minuto. Sirve para calibrar y para tener el primer test real.
+3. **¿Desde qué altura podrías grabar en la práctica?** (grada, mástil, andamio). Es la variable
+   que más pesa.
+4. **¿Rugby XV siempre**, o también 7s?

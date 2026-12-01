@@ -1,0 +1,13 @@
+{
+ "frames": 600,
+ "acuerdo_presencia": 0.9616666666666667,
+ "solo_en_render": 659,
+ "solo_en_boxsim": 31,
+ "vis_media_render": 0.7872748374938965,
+ "vis_media_boxsim": 0.7835745215415955,
+ "frac_vis<0.5_render": 0.15048811935899797,
+ "frac_vis<0.5_boxsim": 0.2115716201545437,
+ "corr_vis": 0.8377104324887625,
+ "iou_caja_visible_mediana": 0.7581227436823105,
+ "ratio_altura_completa_mediana": 0.9306566119194031
+}
