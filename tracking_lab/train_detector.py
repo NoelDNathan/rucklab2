@@ -65,6 +65,24 @@ def build_dataset(render_dirs, val_dir, out: Path, val_every=5, extra=()):
     return yaml_p, n_train, n_val
 
 
+def phone_augmentations():
+    """Efectos de cámara de móvil como data augmentation (Albumentations, solo fotométricos: no mueven cajas).
+    Zoom digital (pérdida de resolución), desenfoque y movimiento, ruido, compresión y exposición."""
+    import albumentations as A
+    return [
+        A.Downscale(scale_range=(0.4, 0.9), p=0.25),
+        A.MotionBlur(blur_limit=(3, 9), p=0.15),
+        A.Defocus(radius=(1, 3), p=0.1),
+        A.GaussNoise(std_range=(0.01, 0.05), p=0.2),
+        A.ISONoise(p=0.1),
+        A.ImageCompression(quality_range=(30, 90), p=0.4),
+        A.RandomBrightnessContrast(brightness_limit=0.25, contrast_limit=0.25, p=0.3),
+        A.RandomGamma(gamma_limit=(70, 140), p=0.2),
+        A.CLAHE(p=0.02),
+        A.ToGray(p=0.01),
+    ]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--renders", required=True)
@@ -76,6 +94,8 @@ def main():
     ap.add_argument("--out", default="outputs/det_train")
     ap.add_argument("--extra", nargs="*", default=[])
     ap.add_argument("--freeze", type=int, default=0, help="capas iniciales congeladas (acelera en CPU)")
+    ap.add_argument("--phone-aug", action="store_true", help="efectos de móvil como augmentation (Albumentations)")
+    ap.add_argument("--name", default="run")
     a = ap.parse_args()
     out = Path(a.out)
     rds = sorted(p for p in Path(a.renders).iterdir() if (p / "render_meta.json").exists())
@@ -83,10 +103,11 @@ def main():
     print(f"dataset: {n_tr} imágenes de entrenamiento ({len(rds)} secuencias), {n_va} de validación", flush=True)
     from ultralytics import YOLO
     model = YOLO(a.model)
+    extra = {"augmentations": phone_augmentations()} if a.phone_aug else {}
     model.train(data=str(yaml_p), epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, device="cpu", workers=2,
-                project=str(out.resolve()), name="run", exist_ok=True, single_cls=True, plots=False,
-                patience=50, verbose=False, freeze=a.freeze or None)
-    best = out / "run" / "weights" / "best.pt"
+                project=str(out.resolve()), name=a.name, exist_ok=True, single_cls=True, plots=False,
+                patience=50, verbose=False, freeze=a.freeze or None, **extra)
+    best = out / a.name / "weights" / "best.pt"
     # evaluación con nuestras métricas sobre todo el clip de validación
     from .real_detector import assign_teams_clean, detection_quality, run_yolo
     from rucksim.boxsim.render import BoxGT
@@ -94,7 +115,7 @@ def main():
     vd = Path(a.val)
     dets = run_yolo(vd / "frames_movil", str(best), imgsz=max(a.imgsz, 960))
     dets[:, 6] = assign_teams_clean(vd / "frames_movil", dets)
-    np.save(vd / "dets_afinado_frames_movil.npy", dets)
+    np.save(vd / f"dets_afinado_{Path(a.model).stem}_{a.name}_frames_movil.npy", dets)
     gt = BoxGT.load(vd / "boxes.npz")
     sim = SimResult.load(vd)
     present = gt.present(0.1, 40.0 * gt.width * gt.height / (1920 * 1080))
@@ -102,7 +123,7 @@ def main():
     q = detection_quality(dets, gt.visible, present, gt.vis)
     q["n_train"], q["n_val"], q["modelo"] = n_tr, n_va, a.model
     print(json.dumps(q, indent=1))
-    (out / "calidad_afinado.json").write_text(json.dumps(q, indent=1))
+    (out / f"calidad_afinado_{Path(a.model).stem}_{a.name}.json").write_text(json.dumps(q, indent=1))
 
 
 if __name__ == "__main__":
