@@ -81,6 +81,32 @@ cd ~/rucklab2 && claude
 Inicia sesión con tu cuenta y pídele: *"Lee docs/gpu_vastai.md y docs/informe_2.md y ejecuta el
 lote en GPU"*. Si quieres seguirlo desde la app del móvil, usa `/remote-control` dentro de esa sesión.
 
+## 3C. Claude se conecta solo (sin SSH)
+
+La sesión de Claude no puede abrir SSH, pero sí HTTPS. Con `scripts/gpu/vast.py` y
+`scripts/gpu/agente.py`:
+
+1. **API de vast.ai:** Claude busca ofertas, crea la instancia, mira su estado y la destruye. La
+   clave de la API la guardas tú en un **formulario seguro** de la sesión (no en el chat). El proxy
+   de la sesión la añade solo a las peticiones a `console.vast.ai`, y Claude nunca ve su valor.
+2. **Túnel HTTPS:** al arrancar, la instancia lanza un agente pequeño detrás de un túnel de
+   Cloudflare (`https://….trycloudflare.com`, sin cuenta). Cada petición necesita un token aleatorio
+   de 43 caracteres que Claude genera al crear la instancia.
+3. **Por ese túnel** Claude sube el código, ejecuta comandos (preparar, renderizar, entrenar), sigue
+   la salida en directo y baja los resultados. **No hace falta ningún token de GitHub** en la
+   máquina alquilada.
+
+Lo que haces tú, una sola vez:
+
+1. Cuenta en vast.ai con crédito (10–20 $).
+2. En la consola, sección de claves de la cuenta (*API Keys*), crea una clave. Si te deja limitar
+   permisos, basta con instancias (crear, ver, destruir) y lectura de la facturación.
+3. Dile a Claude que ya la tienes: te saldrá el formulario para guardarla.
+
+A partir de ahí Claude te propone la máquina (precio por hora y horas estimadas) y **solo la alquila
+si dices que sí**. Al terminar baja los resultados y la destruye. Para cortar el acceso en cualquier
+momento, borra la clave en vast.ai.
+
 ## 4. Al terminar
 
 - **Destruye la instancia** en vast.ai: mientras existe se cobra, aunque esté parada (al menos el disco).
