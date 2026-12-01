@@ -37,6 +37,9 @@ def main():
     ap.add_argument("render_dir")
     ap.add_argument("--out", required=True)
     ap.add_argument("--dets", default="dets_yolo11s_frames_movil.npy")
+    ap.add_argument("--calib", type=float, default=0.25, help="σ de calibración (tracker v3); negativo = v2")
+    ap.add_argument("--apariencia", action="store_true", help="usar histogramas de color en el tracker")
+    ap.add_argument("--titulo", default="Tracker: YOLO11n afinado + tracker de campo v3 + equipo por color")
     a = ap.parse_args()
     rd = Path(a.render_dir)
     gt = BoxGT.load(rd / "boxes.npz")
@@ -48,16 +51,17 @@ def main():
     files = sorted((rd / "frames_movil").glob("*.png"))
     crops = []
     cache = {}
-    for r in dets:
+    for r in (dets if a.apariencia else []):
         f = int(r[0])
         if f not in cache:
             cache = {f: cv2.imread(str(files[f]))}
         x1, y1, x2, y2 = [int(round(v)) for v in r[1:5]]
         c = cache[f][max(y1, 0):max(y2, y1 + 2), max(x1, 0):max(x2, x1 + 2)]
         crops.append(cv2.resize(c, (W, H), interpolation=cv2.INTER_AREA))
-    E = hist_embed(np.array(crops))
-    trk = PitchTracker(fps=sim.fps, nll_cost=True, lost_std_cap=4.0, app_weight=4.0, stitch=True,
-                       stitch_max_gap_s=15, stitch_app_min=0.5)
+    E = hist_embed(np.array(crops)) if a.apariencia else None
+    trk = PitchTracker(fps=sim.fps, nll_cost=True, lost_std_cap=4.0, app_weight=4.0 if a.apariencia else 0.0,
+                       stitch=True, stitch_max_gap_s=15, stitch_app_min=0.5 if a.apariencia else 0.0,
+                       calib_sigma_deg=a.calib if a.calib >= 0 else None)
     tracks = run_tracker(trk, dets, perturb_camera(cam, seed=7), T, emb=E)
     present = gt.present(0.1, 40.0 * gt.width * gt.height / (1920 * 1080))
     team_bgr = [(60, 60, 230), (230, 170, 40)]
@@ -88,7 +92,7 @@ def main():
         ph = PHASE_NAMES[int(sim.phase[k])]
         cv2.putText(bar, f"Verdad (CVAT: jugador + equipo + dorsal) | fase: {ph} | t={k / sim.fps:4.1f}s",
                     (8, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
-        cv2.putText(bar, "Tracker: YOLO11s real + tracker de campo v2 + apariencia + union offline",
+        cv2.putText(bar, a.titulo,
                     (Wd + 8, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
         frame = np.vstack([bar, np.hstack([left, right])])
         proc.stdin.write(frame.tobytes())
