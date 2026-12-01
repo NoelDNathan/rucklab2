@@ -111,7 +111,10 @@ def save_state(st):
 
 def instance(iid):
     d = vast("GET", f"/instances/{iid}/", params={"owner": "me"})
-    return d.get("instances", d)
+    inst = d.get("instances", d)
+    if not inst:
+        raise SystemExit(f"la instancia {iid} no existe (¿destruida?)")
+    return inst
 
 
 def find_url(iid, tries=40, wait=15):
@@ -248,7 +251,8 @@ def main():
                     "creada": time.strftime("%Y-%m-%d %H:%M:%S")})
         print(f"instancia {iid} creada ({of.get('dph_total'):.3f} $/h). Recuerda destruirla al terminar.")
     elif a.orden == "lista":
-        for i in vast("GET", "/instances/", params={"owner": "me"}).get("instances", []):
+        for i in requests.get(API.replace("/v0", "/v1") + "/instances/", headers=AUTH, timeout=60).json().get(
+                "instances", []):
             print(f"{i['id']:>9}  {i.get('actual_status')}  {i.get('gpu_name')}  {i.get('dph_total', 0):.3f} $/h  "
                   f"{i.get('label') or ''}")
     elif a.orden == "url":
