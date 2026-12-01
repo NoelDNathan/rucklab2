@@ -73,13 +73,17 @@ def main():
     ap.add_argument("--calib", type=float, default=None, help="σ de calibración en grados (tracker v3); sin él, v2")
     ap.add_argument("--solo-mejor", action="store_true",
                     help="solo equipo limpio + mejor apariencia + unión (más rápido)")
+    ap.add_argument("--cam", default="simulada", choices=["simulada", "lineas", "real"],
+                    help="cámara del tracker: la real con ruido simulado (σ 0,25°), la estimada por las líneas "
+                         "del campo (camera_lineas.npz, de tracking_lab.calib_lineas) o la real exacta")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rd = Path(a.render_dir)
     gt = BoxGT.load(rd / "boxes.npz")
     sim = SimResult.load(rd)
     cam = CameraTrack.load(rd / "camera.npz")
-    cam_est = perturb_camera(cam, seed=7)
+    cam_est = {"simulada": lambda: perturb_camera(cam, seed=7), "real": lambda: cam,
+               "lineas": lambda: CameraTrack.load(rd / "camera_lineas.npz")}[a.cam]()
     T = gt.vis.shape[0]
     present = gt.present(0.1, 40.0 * gt.width * gt.height / (1920 * 1080))
     present[:, [x["id"] for x in sim.agents if x["kind"] != 0]] = False

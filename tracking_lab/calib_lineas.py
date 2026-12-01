@@ -177,6 +177,27 @@ def fit_frame(dt, theta0, C, P3, width, height, boxes=None, N2=None, taus=(24.0,
     return theta, info
 
 
+def init_search(dt, theta0, C, P3, N2, width, height, boxes=None, step_deg=1.0, step_zoom=0.03, top=4):
+    """Primer frame: el ajuste por líneas tiene mínimos locales (líneas casi periódicas). Se prueban
+    81 arranques alrededor de `theta0` y se queda el que más puntos del modelo pone sobre líneas."""
+    import itertools
+    d, z = np.radians(step_deg), step_zoom
+    cands = []
+    for dy, dt_, dr, dz in itertools.product((-d, 0, d), (-d, 0, d), (-d, 0, d), (-z, 0, z)):
+        th = np.asarray(theta0, float) + [dy, dt_, dr, np.log1p(dz)]
+        t1, info = fit_frame(dt, th, C, P3, width, height, boxes, N2, taus=(24.0, 10.0))
+        if info["ok"]:
+            cands.append((info.get("inliers", 0) * info["n"], t1))
+    cands.sort(key=lambda c: -c[0])
+    best = None
+    for _, t1 in cands[:top]:
+        t2, info = fit_frame(dt, t1, C, P3, width, height, boxes, N2, taus=(10.0, 5.0))
+        score = info.get("inliers", 0) * info["n"]
+        if best is None or score > best[0]:
+            best = (score, t2, info)
+    return best[1], best[2]
+
+
 def calibrate_sequence(frames, C, theta_init, pitch, width, height, boxes_per_frame=None, damping=0.6,
                        use_flow=True, w_lines=1.0):
     """Sigue la cámara a lo largo de una secuencia de imágenes. Devuelve thetas (T,4) e info por frame."""
@@ -193,8 +214,11 @@ def calibrate_sequence(frames, C, theta_init, pitch, width, height, boxes_per_fr
             flow = (prev, xa, xb)
         pred = prev if prev2 is None else prev + damping * (prev - prev2)
         dt = distance_map(line_mask(img, boxes))
-        taus = (24.0, 10.0, 5.0) if t == 0 else (10.0, 5.0)
-        th, info = fit_frame(dt, pred, C, P3, width, height, boxes, N2, taus=taus, flow=flow, w_lines=w_lines)
+        if t == 0:
+            th, info = init_search(dt, pred, C, P3, N2, width, height, boxes)
+        else:
+            th, info = fit_frame(dt, pred, C, P3, width, height, boxes, N2, taus=(10.0, 5.0), flow=flow,
+                                 w_lines=w_lines)
         if not info["ok"]:
             th = pred
             info["usado"] = "prediccion"
