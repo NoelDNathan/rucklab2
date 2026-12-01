@@ -104,8 +104,9 @@ def homography_between(th0, th1, width, height):
     return _K(th1[3], width, height) @ R1 @ R0.T @ np.linalg.inv(_K(th0[3], width, height))
 
 
-def track_features(prev_gray, gray, boxes_prev=None, max_pts=500, pad=0.2):
-    """Puntos del fondo seguidos entre dos frames (LK con comprobación de ida y vuelta), sin jugadores."""
+def track_features(prev_gray, gray, boxes_prev=None, max_pts=500, pad=0.2, H_pred=None):
+    """Puntos del fondo seguidos entre dos frames (LK con comprobación de ida y vuelta), sin jugadores.
+    `H_pred` (homografía prevista) sirve de punto de partida: aguanta paneos rápidos."""
     mask = np.full(prev_gray.shape, 255, np.uint8)
     if boxes_prev is not None:
         for x1, y1, x2, y2 in np.asarray(boxes_prev).reshape(-1, 4):
@@ -116,7 +117,11 @@ def track_features(prev_gray, gray, boxes_prev=None, max_pts=500, pad=0.2):
     if p0 is None or len(p0) < 8:
         return np.zeros((0, 2)), np.zeros((0, 2))
     lk = dict(winSize=(21, 21), maxLevel=3, criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 0.01))
-    p1, st, _ = cv2.calcOpticalFlowPyrLK(prev_gray, gray, p0, None, **lk)
+    if H_pred is not None:
+        init = cv2.perspectiveTransform(p0.astype(np.float32), H_pred).astype(np.float32)
+        p1, st, _ = cv2.calcOpticalFlowPyrLK(prev_gray, gray, p0, init, flags=cv2.OPTFLOW_USE_INITIAL_FLOW, **lk)
+    else:
+        p1, st, _ = cv2.calcOpticalFlowPyrLK(prev_gray, gray, p0, None, **lk)
     p0r, st2, _ = cv2.calcOpticalFlowPyrLK(gray, prev_gray, p1, None, **lk)
     ok = (st[:, 0] == 1) & (st2[:, 0] == 1) & (np.linalg.norm(p0 - p0r, axis=2)[:, 0] < 0.8)
     return p0[ok, 0], p1[ok, 0]
@@ -195,11 +200,13 @@ def init_search(dt, theta0, C, P3, N2, width, height, boxes=None, step_deg=1.0, 
         score = info.get("inliers", 0) * info["n"]
         if best is None or score > best[0]:
             best = (score, t2, info)
+    if best is None:
+        return np.asarray(theta0, float), {"ok": False, "n": 0}
     return best[1], best[2]
 
 
 def calibrate_sequence(frames, C, theta_init, pitch, width, height, boxes_per_frame=None, damping=0.6,
-                       use_flow=True, w_lines=1.0):
+                       use_flow=True, w_lines=1.0, lost_inliers=0.12, lost_flow_px=2.0):
     """Sigue la cámara a lo largo de una secuencia de imágenes. Devuelve thetas (T,4) e info por frame."""
     P2, N2 = model_points(pitch)
     P3 = np.concatenate([P2, np.zeros((len(P2), 1))], 1)
@@ -208,17 +215,25 @@ def calibrate_sequence(frames, C, theta_init, pitch, width, height, boxes_per_fr
     for t, img in enumerate(frames):
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
         boxes = boxes_per_frame[t] if boxes_per_frame is not None else None
+        pred = prev if prev2 is None else prev + damping * (prev - prev2)
         flow = None
         if use_flow and prev_gray is not None:
-            xa, xb = track_features(prev_gray, gray, prev_boxes)
+            xa, xb = track_features(prev_gray, gray, prev_boxes, H_pred=homography_between(prev, pred, width, height))
             flow = (prev, xa, xb)
-        pred = prev if prev2 is None else prev + damping * (prev - prev2)
         dt = distance_map(line_mask(img, boxes))
         if t == 0:
             th, info = init_search(dt, pred, C, P3, N2, width, height, boxes)
         else:
             th, info = fit_frame(dt, pred, C, P3, width, height, boxes, N2, taus=(10.0, 5.0), flow=flow,
                                  w_lines=w_lines)
+            perdido = (info.get("inliers", 0) < lost_inliers and info.get("n", 0) >= 60) or \
+                      info.get("flujo_med_px", 0) > lost_flow_px or (use_flow and info.get("n_flujo", 0) < 15)
+            if perdido:
+                # recuperación: búsqueda amplia alrededor de la predicción, sin flujo
+                th2, info2 = init_search(dt, pred, C, P3, N2, width, height, boxes, step_deg=2.0, step_zoom=0.06)
+                if info2.get("inliers", 0) * info2.get("n", 0) > info.get("inliers", 0) * info.get("n", 0):
+                    th, info = th2, info2
+                info["recuperado"] = True
         if not info["ok"]:
             th = pred
             info["usado"] = "prediccion"
@@ -296,6 +311,7 @@ def main():
            "error_suelo_m": {"mediana": float(np.median(ge)), "p90": float(np.percentile(ge, 90))},
            "error_suelo_m_ruido_simulado_lab": {"mediana": float(np.median(gs)), "p90": float(np.percentile(gs, 90))},
            "frames_con_prediccion": int(sum(i.get("usado") == "prediccion" for i in infos)),
+           "frames_recuperados": int(sum(bool(i.get("recuperado")) for i in infos)),
            "inliers_mediana": float(np.median([i.get("inliers", 0) for i in infos]))}
     print(json.dumps(res, indent=1))
     est.save(rd / "camera_lineas.npz")

@@ -1,0 +1,21 @@
+{
+ "frames": 120,
+ "error_angular_deg": {
+  "yaw_mediana": 2.0959510514633317,
+  "tilt_mediana": 3.5383721395264933,
+  "roll_mediana": 0.8108219791704099,
+  "p90_max_ejes": 8.07417312165457
+ },
+ "error_zoom_mediana": 0.2987531299320859,
+ "error_suelo_m": {
+  "mediana": 43.27981890840878,
+  "p90": 104.16035144232197
+ },
+ "error_suelo_m_ruido_simulado_lab": {
+  "mediana": 0.9938799747627377,
+  "p90": 2.032132711123424
+ },
+ "frames_con_prediccion": 0,
+ "frames_recuperados": 14,
+ "inliers_mediana": 0.5089027826699541
+}

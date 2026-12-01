@@ -56,3 +56,7 @@ responder en español.
 ### Medidas (RTX 4090, Finlandia, 0,42 $/h, 32 vCPU)
 - `setup.sh`: 1 min 52 s (Blender 5.3 con OptiX, PyTorch con CUDA, tests OK).
 - Aceleración frente a la CPU de la sesión (4 vCPU): ver la tabla de `docs/gpu_vastai.md` §4.
+- Primera tanda (2026-12-01): unas 3 h 55 min de máquina por **1,60 $**, de un tope de 3 $. Se
+  hicieron el render 1080p de 6.360 frames, YOLO11m a 1280 px con 60 épocas, la comparación de
+  detectores y 6 clips a 30 fps para calibrar.
+- Lo que más tiempo perdió: esperar a mano entre pasos. Encadenar todo en un único script por tanda.

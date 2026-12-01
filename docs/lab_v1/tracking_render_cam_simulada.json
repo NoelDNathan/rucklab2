@@ -1,0 +1,69 @@
+{
+ "perfectas|equipo equipo verdadero|apariencia sin|union": {
+  "HOTA": 0.8661679324371875,
+  "AssA": 0.7706827820504323,
+  "DetA": 0.973485510160919,
+  "IDF1": 0.8560799385088393,
+  "IDSW": 142.0,
+  "ids_por_jugador": 1.1333333333333333,
+  "superv_lineout": [
+   NaN,
+   0
+  ],
+  "superv_ruck": [
+   0.7,
+   20
+  ]
+ },
+ "perfectas|equipo equipo verdadero|apariencia hist|union": {
+  "HOTA": 0.8791559163765349,
+  "AssA": 0.7848175513788743,
+  "DetA": 0.9848371401480569,
+  "IDF1": 0.8651806302843966,
+  "IDSW": 133.0,
+  "ids_por_jugador": 1.1,
+  "superv_lineout": [
+   NaN,
+   0
+  ],
+  "superv_ruck": [
+   0.7,
+   20
+  ]
+ },
+ "afinado_n|lecturas_dorsal": {
+  "fraccion": 0.07804469273743017
+ },
+ "afinado_n|equipo limpio|apariencia hist|union": {
+  "HOTA": 0.4919363710653935,
+  "AssA": 0.3680857804676279,
+  "DetA": 0.6621672670973393,
+  "IDF1": 0.5728898610396295,
+  "IDSW": 362.0,
+  "ids_por_jugador": 1.1333333333333333,
+  "superv_lineout": [
+   NaN,
+   0
+  ],
+  "superv_ruck": [
+   0.10526315789473684,
+   19
+  ]
+ },
+ "afinado_n|equipo limpio+dorsal|apariencia hist|union": {
+  "HOTA": 0.4921794734216986,
+  "AssA": 0.3684601612711156,
+  "DetA": 0.6621672670973393,
+  "IDF1": 0.5739835306227483,
+  "IDSW": 362.0,
+  "ids_por_jugador": 1.1666666666666667,
+  "superv_lineout": [
+   NaN,
+   0
+  ],
+  "superv_ruck": [
+   0.10526315789473684,
+   19
+  ]
+ }
+}

@@ -133,6 +133,15 @@ Lecciones:
 - El lote completo a 1080p (48 secuencias más la validación, 6.360 frames) tardó ~1 h 45 min. En la
   CPU de la sesión habrían sido ~76 h.
 
+**Coste real de la tanda:** unas 3 h 55 min de máquina, **1,60 $** (crédito de 15,00 $ a 13,40 $).
+Hizo:
+- el render 1080p;
+- YOLO11m a 1280 px, 60 épocas en 1 h 50 min (en CPU serían semanas);
+- la comparación de detectores;
+- 6 clips de 10 s a 30 fps para la calibración.
+
+Todo eso en la CPU de la sesión habría sido más de 100 h de cálculo.
+
 ## 5. Al terminar
 
 - **Destruye la instancia** en vast.ai: mientras existe se cobra, aunque esté parada (al menos el disco).
