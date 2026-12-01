@@ -107,7 +107,33 @@ A partir de ahí Claude te propone la máquina (precio por hora y horas estimada
 si dices que sí**. Al terminar baja los resultados y la destruye. Para cortar el acceso en cualquier
 momento, borra la clave en vast.ai.
 
-## 4. Al terminar
+## 4. Lo medido en la primera tanda (2026-12-01)
+
+RTX 4090 en Finlandia (32 vCPU, 0,42 $/h con 120 GB de disco) frente a la CPU de la sesión de Claude
+(4 vCPU), con las mismas órdenes y los mismos datos:
+
+| Trabajo | CPU (4 vCPU) | RTX 4090 | Aceleración |
+|---|---|---|---|
+| Render 960×540, 16 muestras, 1 proceso | 7,8 s/frame | 1,1 s/frame | ×7 |
+| Render 1920×1080, 32 muestras, 1 proceso | 43 s/frame | 1,7 s/frame | ×25 |
+| Render 1920×1080, 32 muestras, 5 procesos en paralelo | 43 s/frame | 0,5 s/frame | **×86** |
+| Imágenes del lector de dorsales (960×540) | 25 s/imagen | 1,8 s/imagen | ×14 |
+| Entrenar YOLO11s (960 px, lote 8, 10 capas congeladas) | 5 s/iteración | 0,034 s/iteración | **×145** |
+| Detectar con YOLO11n (960 px, frame a frame) | 85 ms/frame | 14 ms/frame | ×6 |
+| Preparar la máquina (`setup.sh`) | — | 1 min 52 s | — |
+| Bajar resultados por el túnel | — | 22 MB/s | — |
+
+Lecciones:
+- **El *denoise* de Cycles va por defecto en CPU** aunque el render sea en GPU. Con él en CPU, la GPU
+  estaba al 6 % y la CPU al 97 %. Pasarlo a GPU (`denoising_use_gpu`, ya en `build.py`) dio ×2,5 por
+  proceso.
+- **Un solo proceso de render no llena la GPU** (actualizar la escena, guardar el EXR y calcular las
+  etiquetas van por CPU). Con 5 procesos en paralelo la GPU llega al 97 %: `run_lote.sh` lo hace con
+  `P`.
+- El lote completo a 1080p (48 secuencias más la validación, 6.360 frames) tardó ~1 h 45 min. En la
+  CPU de la sesión habrían sido ~76 h.
+
+## 5. Al terminar
 
 - **Destruye la instancia** en vast.ai: mientras existe se cobra, aunque esté parada (al menos el disco).
 - Borra el token de GitHub que creaste para ella.

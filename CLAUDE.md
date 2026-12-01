@@ -55,4 +55,4 @@ responder en español.
 
 ### Medidas (RTX 4090, Finlandia, 0,42 $/h, 32 vCPU)
 - `setup.sh`: 1 min 52 s (Blender 5.3 con OptiX, PyTorch con CUDA, tests OK).
-- Aceleración frente a la CPU de la sesión (4 vCPU): ver la tabla de `docs/gpu_vastai.md` §5.
+- Aceleración frente a la CPU de la sesión (4 vCPU): ver la tabla de `docs/gpu_vastai.md` §4.
