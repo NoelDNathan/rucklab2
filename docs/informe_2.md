@@ -401,8 +401,11 @@ automática y vídeo comparativo v4 (`demos/clip_partido_comparativa_v4.mp4`).
    vídeo real, pre-anotación para CVAT y medir contra tus etiquetas.
 2. **Calibración:** elegir sola el frame de arranque por la geometría de las líneas (que haya líneas
    cruzadas), arranque sin clic fiable y relocalización con flujo cuando solo se ven líneas paralelas.
-3. **Realismo v2** (personas realistas, movimiento capturado, contacto) y un lote grande en GPU para
-   reentrenar el detector y entrenar a fondo el re-ID.
+3. **Realismo v2:** hecho en CPU (`docs/realismo_v2.md`). Personas MPFB con movimiento capturado
+   de CMU y posturas de contacto; el render cuesta un 45 % más por frame. El YOLO de COCO las
+   encuentra mejor que a los maniquíes, pero **el detector afinado con maniquíes las trocea**
+   (precisión 0,84 → 0,65). Falta un lote en GPU con personas MPFB para reentrenar el detector y el
+   lector de dorsales, y para entrenar a fondo el re-ID.
 4. **Equipo en rucks:** el clasificador de color decide poco con jugadores tapados, y eso frena a los
    dorsales (§7). Usar el track entero y el dorsal para fijar el equipo.
 5. Seguimiento global del partido (15 por equipo, dorsales únicos, cambios) y después el análisis:

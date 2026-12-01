@@ -55,7 +55,10 @@ def _read_exr_index(path: Path):
 
 
 class _MeshCache:
-    """Vértices locales y polígonos de cada malla de un personaje (para la silueta completa)."""
+    """Vértices locales y polígonos de cada malla de un personaje (para la silueta completa).
+
+    Las mallas rígidas (maniquí) se leen una vez; las deformadas por un esqueleto (personas MPFB) se
+    leen ya evaluadas en cada frame (la topología no cambia)."""
 
     def __init__(self, char):
         self.parts = []
@@ -63,21 +66,35 @@ class _MeshCache:
             if o.type != "MESH":
                 continue
             me = o.data
-            V = np.array([v.co[:] for v in me.vertices], np.float64)
+            deform = any(m.type == "ARMATURE" for m in o.modifiers)
+            V = None if deform else np.array([v.co[:] for v in me.vertices], np.float64)
             polys = [np.array(p.vertices[:], int) for p in me.polygons]
             self.parts.append((o, V, polys))
 
     def polygons_world(self):
+        import bpy
         out = []
+        dg = None
         for o, V, polys in self.parts:
-            M = np.array(o.matrix_world)
+            if V is None:
+                dg = dg or bpy.context.evaluated_depsgraph_get()
+                ev = o.evaluated_get(dg)
+                me = ev.to_mesh()
+                V = np.empty(len(me.vertices) * 3)
+                me.vertices.foreach_get("co", V)
+                V = V.reshape(-1, 3)
+                ev.to_mesh_clear()
+                M = np.array(ev.matrix_world)
+            else:
+                M = np.array(o.matrix_world)
             W = V @ M[:3, :3].T + M[:3, 3]
             out.append((W, polys))
         return out
 
 
 def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, height=540, samples=16,
-                    seed=0, schema: LabelSchema | None = None, keep_exr=False, bitrate="6M", denoise=True):
+                    seed=0, schema: LabelSchema | None = None, keep_exr=False, bitrate="6M", denoise=True,
+                    personas="maniqui"):
     import bpy
 
     from . import build as B
@@ -101,7 +118,9 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     B.setup_world(scene, rng, look["sun_elev"], look["sun_azim"], look["overcast"])
     B.build_pitch(coll, sim.pitch, rng)
     B.build_surroundings(coll, sim.pitch, rng)
-    chars, kits = B.build_players(coll, sim.agents, rng)
+    t_build = time.time()
+    chars, kits = B.build_players(coll, sim.agents, rng, personas=personas)
+    t_build = time.time() - t_build
     ball = B.build_ball(coll)
     camobj = B.build_camera(scene)
     caches = [_MeshCache(c) for c in chars]
@@ -205,7 +224,7 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     encode_video(out / "frames_movil", out / "video.mp4", ssim.fps, plook.bitrate)
     encode_video(out / "frames", out / "video_limpio.mp4", ssim.fps, "20M")
     meta = {"source": str(seq_dir), "frames": frames, "width": width, "height": height, "samples": samples,
-            "seed": seed, "look": look, "kits": [{"shirt": k.shirt, "pattern": k.pattern} for k in kits],
+            "seed": seed, "look": look, "personas": personas, "build_s": t_build, "kits": [{"shirt": k.shirt, "pattern": k.pattern} for k in kits],
             "sec_per_frame": float(np.mean(times)) if times else None, "phone_look": plook.__dict__}
     (out / "render_meta.json").write_text(json.dumps(meta, indent=1, default=float))
     return gt
@@ -224,9 +243,11 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--keep-exr", action="store_true")
     ap.add_argument("--no-denoise", action="store_true")
+    ap.add_argument("--personas", default="maniqui", choices=["maniqui", "mpfb"],
+                    help="maniquíes de primitivas o cuerpos MPFB con movimiento capturado")
     a = ap.parse_args()
     render_sequence(a.seq_dir, a.out, a.start, a.end, a.step, a.width, a.height, a.samples, a.seed,
-                    keep_exr=a.keep_exr, denoise=not a.no_denoise)
+                    keep_exr=a.keep_exr, denoise=not a.no_denoise, personas=a.personas)
 
 
 if __name__ == "__main__":

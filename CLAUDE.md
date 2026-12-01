@@ -61,6 +61,24 @@ responder en español.
   detectores y 6 clips a 30 fps para calibrar.
 - Lo que más tiempo perdió: esperar a mano entre pasos. Encadenar todo en un único script por tanda.
 
+## Realismo v2 (personas): decisiones
+- `--personas mpfb` en `render_seq`, `batch` y `dorsal_dataset` (por defecto siguen los maniquíes).
+- Cuerpos **MPFB2 2.0.18** (MakeHuman; mallas CC0, código GPL usado como herramienta, no copiado):
+  `rucksim/blender/humans.py`. Esqueleto `game_engine` (nombres de UE). Se borran las mallas de ayuda
+  menos los ojos y se aplican las *shape keys*. La equipación se pinta por zonas según el hueso
+  dominante de cada vértice, con unos milímetros de volumen. El dorsal es texto hijo de `spine_03`
+  con *shrinkwrap*.
+- Movimiento: **CMU** vía Hugging Face `codepawl/cmu-mocap-glb` (nivel `engine/`, nombres de UE;
+  mocap.cs.cmu.edu está bloqueado por la red).
+  - Ciclos en el sitio en `rucksim/blender/data/cmu_ciclos.npz` (0,4 MB, en git), regenerables con
+    `python -m rucksim.blender.mocap preparar`.
+  - Retarget propio en numpy: alinear con la postura T del fuente y copiar la rotación delta en el mundo.
+  - Las posturas de contacto son procedurales, con un convenio de ejes descrito en `humans.py`.
+- Instalar en una máquina nueva: `bash scripts/assets_realismo.sh` (ya lo llama `setup.sh`).
+- Las «carreras» de CMU van como mucho a ~7 m/s; por encima, la zancada crece un 25 % y el resto es cadencia.
+- Lección: la variación por jugador de las poses es **aditiva**. Multiplicar los ángulos locales de
+  una cadena (pelvis → muslo → pierna) descuadra la suma y salen posturas raras.
+
 ## Lecciones de trabajo (no de GPU)
 - **No editar un módulo mientras un lote lanza procesos con él**: cada proceso nuevo carga el código
   del momento y los resultados quedan mezclados. Me pasó con `calib_lineas.py`: parar el lote (por PID),

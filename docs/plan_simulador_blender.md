@@ -124,6 +124,10 @@ Cuesta segundos por minuto de partido, así que permite **miles de experimentos 
 
 ## 5. Capas B y C: personajes, animación y escena en Blender
 
+> **Estado (2026-12-01):** hechos 5.1 (cuerpos MPFB2), la equipación por zonas de 5.2 y la locomoción
+> de 5.3 con ciclos de CMU. Las posturas de contacto son estáticas, sin escenas de grupo animadas.
+> Ver `docs/realismo_v2.md`.
+
 ### 5.1 Personajes
 - **Base:** MPFB2 (MakeHuman para Blender; los modelos exportados son CC0). Se crean de 10 a 20 cuerpos base con variación de complexión según el puesto (primera línea pesada, alas ligeros), altura, tono de piel, pelo y barba.
 - **Equipación:** camiseta ajustada, pantalón, medias y botas; opcionalmente casco de melé y cinta.

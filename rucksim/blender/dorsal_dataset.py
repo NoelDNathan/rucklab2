@@ -47,7 +47,8 @@ def look_at(C, target):
     return np.stack([r, d, f])
 
 
-def render_dataset(out_dir, n_images=300, seed=0, width=960, height=540, samples=16, n_players=8):
+def render_dataset(out_dir, n_images=300, seed=0, width=960, height=540, samples=16, n_players=8,
+                   personas="maniqui"):
     import bpy
 
     from . import build as B
@@ -84,7 +85,7 @@ def render_dataset(out_dir, n_images=300, seed=0, width=960, height=540, samples
             agents.append({"id": i, "kind": Kind.PLAYER, "team": t, "number": int(nums[t][i // 2]),
                            "height": float(rng.uniform(1.80, 1.97) if fwd else rng.uniform(1.70, 1.90)),
                            "build": float(rng.uniform(0.6, 1.0) if fwd else rng.uniform(0.0, 0.5))})
-        chars, kits = B.build_players(coll, agents, rng)
+        chars, kits = B.build_players(coll, agents, rng, personas=personas)
         team_font = [fonts[int(rng.integers(len(fonts)))] if fonts else None for _ in range(2)]
         team_size = [float(rng.uniform(0.17, 0.27)) for _ in range(2)]
         num_objs = {}
@@ -97,7 +98,10 @@ def render_dataset(out_dir, n_images=300, seed=0, width=960, height=540, samples
                     o.data.font = bpy.data.fonts.load(team_font[a["team"]], check_existing=True)
                 except RuntimeError:          # formato no soportado: fuente por defecto
                     team_font[a["team"]] = None
-            o.data.size = team_size[a["team"]] * ch.s
+            if hasattr(ch, "set_number_size"):
+                ch.set_number_size(team_size[a["team"]] * ch.s)
+            else:
+                o.data.size = team_size[a["team"]] * ch.s
             o.pass_index = NUM_OFFSET + a["id"] + 1
             num_objs[a["id"]] = o
         # disposición: rejilla con jitter alrededor de un punto del campo
@@ -180,8 +184,9 @@ def main():
     ap.add_argument("--width", type=int, default=960)
     ap.add_argument("--height", type=int, default=540)
     ap.add_argument("--samples", type=int, default=16)
+    ap.add_argument("--personas", default="maniqui", choices=["maniqui", "mpfb"])
     a = ap.parse_args()
-    render_dataset(a.out, a.n, a.seed, a.width, a.height, a.samples)
+    render_dataset(a.out, a.n, a.seed, a.width, a.height, a.samples, personas=a.personas)
 
 
 if __name__ == "__main__":

@@ -24,5 +24,7 @@ import rucksim.blender.build as B
 print("Blender", bpy.app.version_string, "| torch", torch.__version__, "| CUDA", torch.cuda.is_available())
 print("Cycles GPU:", B._enable_gpu())
 PY
+# personas realistas (MPFB2): opcional, no bloquea si falla la descarga
+bash scripts/assets_realismo.sh || echo "aviso: sin personas realistas (MPFB)"
 python -m pytest -q
 echo "Listo. Activa el entorno con: source .venv/bin/activate"

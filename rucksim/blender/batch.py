@@ -29,6 +29,7 @@ def main():
     ap.add_argument("--height", type=int, default=540)
     ap.add_argument("--samples", type=int, default=16)
     ap.add_argument("--seed0", type=int, default=100)
+    ap.add_argument("--personas", default="maniqui", choices=["maniqui", "mpfb"])
     a = ap.parse_args()
     out = Path(a.out)
     rng = np.random.default_rng(a.seed0)
@@ -53,7 +54,7 @@ def main():
             generate_sequence(scn, p["seed"], sd, export=False)
         step = max(1, int(round(30 / a.fps_out)))
         render_sequence(sd, rd, start=0, end=None, step=step, width=a.width, height=a.height,
-                        samples=a.samples, seed=p["seed"])
+                        samples=a.samples, seed=p["seed"], personas=a.personas)
         print(f"listo {name}", flush=True)
 
 
