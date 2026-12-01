@@ -25,7 +25,7 @@ S = 64                      # lado del recorte del torso
 TORSO = (0.12, 0.62)        # franja vertical de la caja del jugador
 
 
-def torso_crop(img, box, jitter=None, rng=None):
+def torso_crop(img, box, jitter=None, rng=None, size=S):
     x1, y1, x2, y2 = [float(v) for v in box]
     h, w = y2 - y1, x2 - x1
     a, b = TORSO
@@ -36,8 +36,9 @@ def torso_crop(img, box, jitter=None, rng=None):
         cx += rng.normal(0, jitter) * side
         cy += rng.normal(0, jitter) * side
         side *= rng.uniform(1 - jitter * 2, 1 + jitter * 2)
-    M = np.array([[S / side, 0, S / 2 - cx * S / side], [0, S / side, S / 2 - cy * S / side]], np.float32)
-    return cv2.warpAffine(img, M, (S, S), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
+    M = np.array([[size / side, 0, size / 2 - cx * size / side], [0, size / side, size / 2 - cy * size / side]],
+                 np.float32)
+    return cv2.warpAffine(img, M, (size, size), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
 
 
 def legible(p, min_px=18, min_h=6, max_ang=75):
@@ -81,7 +82,7 @@ def degrade(img, rng):
 
 
 class DorsalNet:
-    def __init__(self, model_name="yolo11n-cls.pt"):
+    def __init__(self, model_name="yolo11n-cls.pt", size=S):
         import torch
         from ultralytics import YOLO
         m = YOLO(model_name).model
@@ -89,7 +90,8 @@ class DorsalNet:
         for q in self.backbone.parameters():   # Ultralytics carga los pesos congelados (requires_grad=False)
             q.requires_grad_(True)
         with torch.no_grad():
-            f = self.backbone(torch.zeros(1, 3, S, S))
+            f = self.backbone(torch.zeros(1, 3, size, size))
+        self.size = size
         d = f.shape[1]
         self.heads = torch.nn.ModuleDict({"leg": torch.nn.Linear(d, 2), "dec": torch.nn.Linear(d, 3),
                                           "uni": torch.nn.Linear(d, 10)})
@@ -121,19 +123,20 @@ class DorsalNet:
         return np.concatenate(out) if out else np.zeros((0, 3))
 
     def save(self, path):
-        self.torch.save({"backbone": self.backbone.state_dict(), "heads": self.heads.state_dict()}, str(path))
+        self.torch.save({"backbone": self.backbone.state_dict(), "heads": self.heads.state_dict(), "size": self.size},
+                        str(path))
 
     @classmethod
     def load(cls, path):
         import torch
         st = torch.load(str(path), map_location="cpu")
-        n = cls()
+        n = cls(size=st.get("size", S))
         n.backbone.load_state_dict(st["backbone"])
         n.heads.load_state_dict(st["heads"])
         return n
 
 
-def build_arrays(samples, rng, augment, cache):
+def build_arrays(samples, rng, augment, cache, size=S):
     X, leg, dec, uni = [], [], [], []
     for s in samples:
         img = cache.get(s["img"])
@@ -141,12 +144,12 @@ def build_arrays(samples, rng, augment, cache):
             img = cv2.imread(s["img"])
             cache.clear() if len(cache) > 64 else None
             cache[s["img"]] = img
-        c = torso_crop(img, s["box"], jitter=0.06 if augment else None, rng=rng)
+        c = torso_crop(img, s["box"], jitter=0.06 if augment else None, rng=rng, size=size)
         lg = s["leg"]
         if augment:
             c, sc = degrade(c, rng)
             # al reducir, un dorsal pequeño deja de ser legible: altura efectiva de las cifras en píxeles
-            eff = min(s["num_h"], s["num_h"] * S / max(0.5 * s["h"], 1)) * sc
+            eff = min(s["num_h"], s["num_h"] * size / max(0.5 * s["h"], 1)) * sc
             if lg and eff < 5:
                 lg = False
         X.append(c)
@@ -169,8 +172,8 @@ def evaluate(net, X, leg, num):
     return res
 
 
-def train(data_dir, out_dir, epochs=12, steps=150, bs=64, lr=5e-4, seed=0):
-    torch_net = DorsalNet()
+def train(data_dir, out_dir, epochs=12, steps=150, bs=64, lr=5e-4, seed=0, size=S):
+    torch_net = DorsalNet(size=size)
     torch = torch_net.torch
     rng = np.random.default_rng(seed)
     samples = load_samples(data_dir)
@@ -181,7 +184,7 @@ def train(data_dir, out_dir, epochs=12, steps=150, bs=64, lr=5e-4, seed=0):
     print(f"{len(tr)} recortes de entrenamiento ({sum(s['leg'] for s in tr)} legibles), {len(va)} de validación",
           flush=True)
     cache = {}
-    Xv, lv, dv, uv = build_arrays(va, rng, False, cache)
+    Xv, lv, dv, uv = build_arrays(va, rng, False, cache, size)
     opt = torch.optim.AdamW(torch_net.params(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs * steps)
     ce = torch.nn.CrossEntropyLoss(reduction="none")
@@ -193,7 +196,7 @@ def train(data_dir, out_dir, epochs=12, steps=150, bs=64, lr=5e-4, seed=0):
         tot = 0.0
         for _ in range(steps):
             batch = [tr[i] for i in rng.integers(0, len(tr), bs)]
-            X, lg, dc, un = build_arrays(batch, rng, True, full)
+            X, lg, dc, un = build_arrays(batch, rng, True, full, size)
             o = torch_net.forward(torch_net._to_t(X))
             lg_t, dc_t, un_t = (torch.from_numpy(v).long() for v in (lg, dc, un))
             w = lg_t.float()
@@ -227,7 +230,7 @@ def read_dets(render_dir, dets_name, model_path, frames="frames_movil"):
         if int(r[0]) != cur:
             cur = int(r[0])
             img = cv2.imread(str(files[cur]))
-        X.append(torso_crop(img, r[1:5]))
+        X.append(torso_crop(img, r[1:5], size=net.size))
     return net.predict(np.array(X))
 
 
@@ -270,6 +273,7 @@ def main():
     t.add_argument("--data", required=True)
     t.add_argument("--out", required=True)
     t.add_argument("--epochs", type=int, default=12)
+    t.add_argument("--size", type=int, default=S, help="lado del recorte del torso (px)")
     r = sub.add_parser("read")
     r.add_argument("render_dir")
     r.add_argument("--dets", required=True)
@@ -277,7 +281,7 @@ def main():
     r.add_argument("--out", default=None)
     a = ap.parse_args()
     if a.cmd == "train":
-        train(a.data, a.out, epochs=a.epochs)
+        train(a.data, a.out, epochs=a.epochs, size=a.size)
     else:
         P = read_dets(a.render_dir, a.dets, a.model)
         np.save(Path(a.render_dir) / (a.out or f"dorsal_{Path(a.dets).stem}.npy"), P)

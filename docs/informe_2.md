@@ -158,17 +158,25 @@ Media de 5 escenarios (tracker v3, cámaras estimadas con error):
 Ve la cara oculta de rucks y mauls, y la espalda de quien te da la cara. Falta en el simulador:
 sincronizar los dos vídeos (palmada o audio) y calibrar cada cámara.
 
-## 6. Re-ID por apariencia: resultado negativo (por ahora)
+## 6. Re-ID por apariencia: todavía no aporta
 
 Objetivo: distinguir compañeros de equipo, con la misma equipación, por su aspecto (piel, pelo,
 botas, complexión). Prueba: 15 candidatos del mismo equipo, azar = 7 %.
 
-| Método | Acierto en el primer candidato |
-|---|---|
-| Histogramas de color por franjas | **48 %** |
-| CNN de ImageNet sin afinar | 24 % |
-| CNN afinada, triplete | 22 % (colapsó) |
-| CNN afinada, identidad + triplete, BatchNorm congelada | 26 % |
+> **Corrección.** Las primeras versiones afinadas tenían un fallo: Ultralytics carga los pesos de la
+> red con `requires_grad=False` y solo se entrenaban las capas finales. Ya está arreglado y cubierto
+> por un test. Las filas marcadas con † se hicieron con el fallo.
+
+| Método | Acierto en el primer candidato | mAP |
+|---|---|---|
+| Histogramas de color por franjas | **48 %** | **0.65** |
+| CNN de ImageNet sin afinar | 24 % | 0.44 |
+| CNN afinada, triplete † | 22 % (colapsó) | — |
+| CNN afinada, identidad + triplete, BatchNorm congelada † | 26 % | 0.47 |
+| CNN afinada, identidad + triplete, **red entera** (8 épocas, 480 pasos) | 33 % | 0.53 |
+
+Arreglado mejora, pero la pérdida apenas baja en 480 pasos: hace falta un entrenamiento mucho más
+largo, mejor en GPU, para saber hasta dónde llega.
 
 Dentro del tracker v3, con el detector afinado, los histogramas **no mejoran** (HOTA 0.52 sin
 apariencia, 0.49 con ella, 0.52 usándola solo con detecciones aisladas). Los recortes de jugadores
