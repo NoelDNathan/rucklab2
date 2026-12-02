@@ -1,0 +1,95 @@
+# El sistema en vídeo real: `prueba1-80s` (2026-12-02)
+
+Clip real del usuario, etiquetado a mano en CVAT. Está en R2: `cvat/prueba1-80s/`.
+
+- 30 s, 300 frames a 10 fps, 1280×720.
+- 31 identidades (jugadores + árbitro), unas 26 personas por frame.
+
+`python -m tracking_lab.eval_real` mide cada componente con el mismo protocolo que en un clip sintético MPFB
+submuestreado a 10 fps (`partido_s0_f840`). Resultados: `docs/tracking/real_prueba1.json`.
+
+## 1. Detector
+
+| | real MPFB | real maniquíes | real COCO | sintético MPFB |
+|---|---|---|---|---|
+| recuperación de jugadores | 0,83 | 0,85 | 0,75 | 0,92 |
+| — solos | 0,90 | 0,92 | 0,91 | 0,99 |
+| — agrupados | 0,76 | 0,79 | 0,61 | 0,88 |
+| precisión aprox.* | 0,64 | 0,54 | 0,78 | 0,96 |
+| detecciones por frame (personas etiquetadas) | 33,5 (25,9) | 40,8 | 25,2 | 26,1 (27,2) |
+
+\* En el real, las personas de fuera del campo (público, banquillo) no están etiquetadas: cuentan como falsos
+positivos. Hace falta una máscara del campo (calibración) para separarlas.
+
+**Tamaño de los jugadores: la diferencia más grande con la simulación.**
+
+| altura de caja | < 40 px | 40–60 | 60–90 | ≥ 90 |
+|---|---|---|---|---|
+| real: fracción de jugadores | **20 %** | **43 %** | 36 % | 1 % |
+| real: recuperación (MPFB) | 0,54 | 0,88 | 0,93 | 0,94 |
+| sintético: fracción de jugadores | 2 % | 7 % | 17 % | **74 %** |
+
+En el vídeo real los jugadores salen mucho más pequeños: la cámara está más lejos o más abierta. Los
+pequeños (< 40 px) son un 20 % y el detector solo encuentra la mitad.
+
+## 2. Equipo (color, sin entrenar)
+
+| | real | sintético |
+|---|---|---|
+| detecciones «desconocido» | 25 % | 27 % |
+| pureza por jugador (mismo equipo en todo el clip) | **0,94** | 0,71 |
+| jugadores con pureza < 0,9 | 5 de 30 | 27 de 30 |
+| reparto de jugadores | 15 / 15 | 14 / 16 |
+
+En el real funciona **mejor** que en la simulación. Las equipaciones reales contrastan más que las del render
+de este clip.
+
+## 3. Re-ID (rank-1, recortes limpios de las cajas verdaderas)
+
+| | real: todos | real: entre compañeros | sintético: todos | sintético: entre compañeros |
+|---|---|---|---|---|
+| histogramas de color | **0,62** | **0,63** | 0,78 | 0,79 |
+| re-ID MPFB | 0,17 | 0,24 | **0,85** | **0,91** |
+| re-ID MPFB centrado | 0,18 | 0,25 | 0,85 | 0,91 |
+
+**El re-ID entrenado con el render no sirve en el vídeo real.** Pasa de 0,91 a 0,24, y queda por debajo
+de unos simples histogramas de color. Se ha aprendido detalles del render que no existen en el vídeo real:
+cuerpos MPFB, texturas y luz de Blender. Es la mayor brecha entre simulación y realidad.
+
+## 4. Tracking en el plano de la imagen
+
+ByteTrack con compensación de cámara por flujo óptico, el mismo tracker en ambos casos. El tracker en metros
+(PitchTracker) necesita calibrar la cámara del clip real: pendiente.
+
+| | HOTA | IDF1 | ids/jugador | cambios de id/jugador |
+|---|---|---|---|---|
+| real, detector MPFB | 0,358 | 0,443 | 2,87 | 9,8 |
+| real, detector COCO | 0,398 | 0,453 | 2,32 | 6,2 |
+| real, COCO + re-ID + equipo | **0,410** | **0,473** | 2,77 | 7,8 |
+| sintético, MPFB | 0,425 | 0,435 | 2,60 | 10,7 |
+| sintético, MPFB + re-ID | 0,454 | 0,469 | 2,43 | 9,9 |
+
+- En el real gana el detector COCO: tiene menos detecciones fuera del campo.
+- El re-ID no ayuda en el real, como era de esperar con un rank-1 de 0,24.
+- La puerta por equipo ayuda algo en el real, al contrario que en el render: el equipo es más fiable.
+- ByteTrack en imagen a 10 fps es mucho peor que el tracker en metros a 30 fps del render (HOTA 0,78). Estos
+  números sirven para comparar simulación y realidad, no como resultado final.
+
+## Conclusiones
+
+1. **La simulación engaña en tres cosas:**
+   - el **tamaño de los jugadores**: la cámara del render está demasiado cerca;
+   - la **apariencia**: el re-ID no se transfiere;
+   - la gente **fuera del campo**: en el render no hay público ni banquillo.
+2. **Lo que sí se transfiere:** el detector, con algo menos de recuperación, sobre todo en pequeños y
+   agrupados, y el clasificador de equipo por color.
+3. **Siguientes pasos, por orden:**
+   1. **Render con la cámara como en el vídeo real**: más lejos y más abierta, con jugadores de 30 a 80 px.
+      Más **público, banquillo y staff** junto al campo, como negativos.
+   2. **Re-ID que se transfiera**:
+      - mucha más variedad de apariencia en el render (equipaciones, luz, desenfoque, compresión);
+      - o un modelo preentrenado general (DINOv2 o similar, ya probado en octubre según el bucket);
+      - o afinar con recortes reales sin etiquetas (pseudoetiquetas de tramos seguros).
+   3. **Calibrar la cámara del clip real** con las líneas del campo:
+      - permite usar el tracker en metros;
+      - permite descartar las detecciones fuera del campo.

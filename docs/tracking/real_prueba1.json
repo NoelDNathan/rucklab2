@@ -1,0 +1,343 @@
+{
+ "real | mpfb": {
+  "detector": {
+   "recall": 0.8299627461415646,
+   "recall_solos": 0.9045312054716443,
+   "recall_agrupados": 0.7646618417768904,
+   "frac_agrupados": 0.5331293241085684,
+   "precision_aprox": 0.6423176306897237,
+   "dets_por_frame": 33.54,
+   "personas_por_frame": 25.93,
+   "recall_h0-40": 0.5447860962566845,
+   "frac_h0-40": 0.19904204364023417,
+   "recall_h40-60": 0.8761310452418096,
+   "frac_h40-60": 0.4264236295902076,
+   "recall_h60-90": 0.928754110339788,
+   "frac_h60-90": 0.3641564662054284,
+   "recall_h90-999": 0.9358974358974359,
+   "frac_h90-999": 0.010377860564129857
+  },
+  "equipo": {
+   "desconocido": 0.25305685698402286,
+   "pureza_por_jugador": 0.9417211608604971,
+   "jugadores_pureza<0,9": 5,
+   "n_jugadores": 30,
+   "reparto_equipos": {
+    "0": 15,
+    "1": 15
+   }
+  },
+  "reid": {
+   "recortes": 1000,
+   "jugadores": 30,
+   "histogramas": {
+    "rank1_todos": 0.6177957532861477,
+    "n_todos": 989,
+    "rank1_companeros": 0.6289180990899899,
+    "n_companeros": 989
+   },
+   "re-ID MPFB": {
+    "rank1_todos": 0.16683518705763398,
+    "n_todos": 989,
+    "rank1_companeros": 0.243680485338726,
+    "n_companeros": 989
+   },
+   "re-ID MPFB centrado": {
+    "rank1_todos": 0.1769464105156724,
+    "n_todos": 989,
+    "rank1_companeros": 0.24772497472194135,
+    "n_companeros": 989
+   }
+  },
+  "tracking": {
+   "ByteTrack + CMC": {
+    "HOTA": 0.3581770382937628,
+    "AssA": 0.27781002905446905,
+    "DetA": 0.46558555311878946,
+    "IDF1": 0.4426292770774376,
+    "ids_por_jugador": 2.870967741935484,
+    "cambios_id_por_jugador": 9.838709677419354
+   },
+   "+ puerta por equipo": {
+    "HOTA": 0.3485317288385395,
+    "AssA": 0.2640845909903188,
+    "DetA": 0.46365884413927283,
+    "IDF1": 0.41743208911471563,
+    "ids_por_jugador": 3.774193548387097,
+    "cambios_id_por_jugador": 11.096774193548388
+   },
+   "+ re-ID": {
+    "HOTA": 0.3485827438380099,
+    "AssA": 0.26535456887248454,
+    "DetA": 0.4624498755050138,
+    "IDF1": 0.42984151526865094,
+    "ids_por_jugador": 2.838709677419355,
+    "cambios_id_por_jugador": 11.290322580645162
+   },
+   "+ re-ID + equipo": {
+    "HOTA": 0.3490830730234788,
+    "AssA": 0.26603617091208653,
+    "DetA": 0.46150477609199253,
+    "IDF1": 0.42722608300318243,
+    "ids_por_jugador": 3.4838709677419355,
+    "cambios_id_por_jugador": 13.67741935483871
+   }
+  }
+ },
+ "real | maniquies": {
+  "detector": {
+   "recall": 0.8512506652474721,
+   "recall_solos": 0.9165004274722143,
+   "recall_agrupados": 0.794110306962815,
+   "frac_agrupados": 0.5331293241085684,
+   "precision_aprox": 0.5416632594652057,
+   "dets_por_frame": 40.763333333333335,
+   "personas_por_frame": 25.93,
+   "recall_h0-40": 0.6196524064171123,
+   "frac_h0-40": 0.19904204364023417,
+   "recall_h40-60": 0.8895475819032761,
+   "frac_h40-60": 0.4264236295902076,
+   "recall_h60-90": 0.9298502009499452,
+   "frac_h60-90": 0.3641564662054284,
+   "recall_h90-999": 0.9615384615384616,
+   "frac_h90-999": 0.010377860564129857
+  },
+  "equipo": {
+   "desconocido": 0.2570574801662625,
+   "pureza_por_jugador": 0.8441032318421999,
+   "jugadores_pureza<0,9": 13,
+   "n_jugadores": 30,
+   "reparto_equipos": {
+    "0": 17,
+    "1": 13
+   }
+  },
+  "reid": {
+   "recortes": 1000,
+   "jugadores": 30,
+   "histogramas": {
+    "rank1_todos": 0.6177957532861477,
+    "n_todos": 989,
+    "rank1_companeros": 0.627906976744186,
+    "n_companeros": 989
+   },
+   "re-ID MPFB": {
+    "rank1_todos": 0.16683518705763398,
+    "n_todos": 989,
+    "rank1_companeros": 0.24469160768452983,
+    "n_companeros": 989
+   },
+   "re-ID MPFB centrado": {
+    "rank1_todos": 0.1769464105156724,
+    "n_todos": 989,
+    "rank1_companeros": 0.24974721941354905,
+    "n_companeros": 989
+   }
+  },
+  "tracking": {
+   "ByteTrack + CMC": {
+    "HOTA": 0.3259422850063299,
+    "AssA": 0.2522200689515498,
+    "DetA": 0.42655814418381344,
+    "IDF1": 0.40193319466536154,
+    "ids_por_jugador": 3.870967741935484,
+    "cambios_id_por_jugador": 11.709677419354838
+   },
+   "+ puerta por equipo": {
+    "HOTA": 0.31218367225501054,
+    "AssA": 0.23520432470764757,
+    "DetA": 0.417711318144375,
+    "IDF1": 0.38667163993534753,
+    "ids_por_jugador": 5.709677419354839,
+    "cambios_id_por_jugador": 18.870967741935484
+   },
+   "+ re-ID": {
+    "HOTA": 0.33007235215771563,
+    "AssA": 0.2594379858185933,
+    "DetA": 0.4250177301499517,
+    "IDF1": 0.4089967085212727,
+    "ids_por_jugador": 3.903225806451613,
+    "cambios_id_por_jugador": 13.451612903225806
+   },
+   "+ re-ID + equipo": {
+    "HOTA": 0.3067215030296781,
+    "AssA": 0.2309370549202085,
+    "DetA": 0.41182845224242925,
+    "IDF1": 0.38017659495087675,
+    "ids_por_jugador": 5.741935483870968,
+    "cambios_id_por_jugador": 21.967741935483872
+   }
+  }
+ },
+ "real | coco": {
+  "detector": {
+   "recall": 0.7502660989888238,
+   "recall_solos": 0.9068110572812768,
+   "recall_agrupados": 0.6131769403543799,
+   "frac_agrupados": 0.5331293241085684,
+   "precision_aprox": 0.7766168496230658,
+   "dets_por_frame": 25.203333333333333,
+   "personas_por_frame": 25.93,
+   "recall_h0-40": 0.49064171122994654,
+   "frac_h0-40": 0.19904204364023417,
+   "recall_h40-60": 0.7379095163806553,
+   "frac_h40-60": 0.4264236295902076,
+   "recall_h60-90": 0.9006211180124224,
+   "frac_h60-90": 0.3641564662054284,
+   "recall_h90-999": 0.9615384615384616,
+   "frac_h90-999": 0.010377860564129857
+  },
+  "equipo": {
+   "desconocido": 0.2547585658288965,
+   "pureza_por_jugador": 0.9447089210410271,
+   "jugadores_pureza<0,9": 5,
+   "n_jugadores": 30,
+   "reparto_equipos": {
+    "0": 15,
+    "1": 15
+   }
+  },
+  "reid": {
+   "recortes": 1000,
+   "jugadores": 30,
+   "histogramas": {
+    "rank1_todos": 0.6177957532861477,
+    "n_todos": 989,
+    "rank1_companeros": 0.6289180990899899,
+    "n_companeros": 989
+   },
+   "re-ID MPFB": {
+    "rank1_todos": 0.16683518705763398,
+    "n_todos": 989,
+    "rank1_companeros": 0.243680485338726,
+    "n_companeros": 989
+   },
+   "re-ID MPFB centrado": {
+    "rank1_todos": 0.1769464105156724,
+    "n_todos": 989,
+    "rank1_companeros": 0.24772497472194135,
+    "n_companeros": 989
+   }
+  },
+  "tracking": {
+   "ByteTrack + CMC": {
+    "HOTA": 0.39762978683037864,
+    "AssA": 0.32637193955939986,
+    "DetA": 0.4867322113379334,
+    "IDF1": 0.4528065660429853,
+    "ids_por_jugador": 2.3225806451612905,
+    "cambios_id_por_jugador": 6.225806451612903
+   },
+   "+ puerta por equipo": {
+    "HOTA": 0.40489092786140857,
+    "AssA": 0.34547625208798255,
+    "DetA": 0.4758411575409902,
+    "IDF1": 0.4634969756646504,
+    "ids_por_jugador": 2.7419354838709675,
+    "cambios_id_por_jugador": 7.354838709677419
+   },
+   "+ re-ID": {
+    "HOTA": 0.39985270023030767,
+    "AssA": 0.33091717550009625,
+    "DetA": 0.4854001121258193,
+    "IDF1": 0.4600749895847799,
+    "ids_por_jugador": 2.3225806451612905,
+    "cambios_id_por_jugador": 6.645161290322581
+   },
+   "+ re-ID + equipo": {
+    "HOTA": 0.40987046801757426,
+    "AssA": 0.35620010057355767,
+    "DetA": 0.47339263948379784,
+    "IDF1": 0.47279628848587096,
+    "ids_por_jugador": 2.774193548387097,
+    "cambios_id_por_jugador": 7.806451612903226
+   }
+  }
+ },
+ "sintetico | mpfb": {
+  "detector": {
+   "recall": 0.9193815571507454,
+   "recall_solos": 0.9886148007590133,
+   "recall_agrupados": 0.8754887218045113,
+   "frac_agrupados": 0.6120007362414872,
+   "precision_aprox": 0.955249569707401,
+   "dets_por_frame": 26.145,
+   "personas_por_frame": 27.165,
+   "recall_h0-40": 0.4157303370786517,
+   "frac_h0-40": 0.016381373090373644,
+   "recall_h40-60": 0.9467005076142132,
+   "frac_h40-60": 0.07251978648996871,
+   "recall_h60-90": 0.9374337221633086,
+   "frac_h60-90": 0.17356893060923984,
+   "recall_h90-999": 0.9236336411280259,
+   "frac_h90-999": 0.7375299098104178
+  },
+  "equipo": {
+   "desconocido": 0.26830166389842375,
+   "pureza_por_jugador": 0.7064220927103506,
+   "jugadores_pureza<0,9": 27,
+   "n_jugadores": 30,
+   "reparto_equipos": {
+    "0": 14,
+    "1": 16
+   },
+   "acierto_mayoria_por_jugador": 0.9
+  },
+  "reid": {
+   "recortes": 780,
+   "jugadores": 30,
+   "histogramas": {
+    "rank1_todos": 0.7835051546391752,
+    "n_todos": 776,
+    "rank1_companeros": 0.7899484536082474,
+    "n_companeros": 776
+   },
+   "re-ID MPFB": {
+    "rank1_todos": 0.854381443298969,
+    "n_todos": 776,
+    "rank1_companeros": 0.9110824742268041,
+    "n_companeros": 776
+   },
+   "re-ID MPFB centrado": {
+    "rank1_todos": 0.8479381443298969,
+    "n_todos": 776,
+    "rank1_companeros": 0.9123711340206185,
+    "n_companeros": 776
+   }
+  },
+  "tracking": {
+   "ByteTrack + CMC": {
+    "HOTA": 0.4250018048109812,
+    "AssA": 0.2617359808352818,
+    "DetA": 0.6914346961381339,
+    "IDF1": 0.43493185259969713,
+    "ids_por_jugador": 2.6,
+    "cambios_id_por_jugador": 10.7
+   },
+   "+ puerta por equipo": {
+    "HOTA": 0.31538841713646515,
+    "AssA": 0.15419802382657707,
+    "DetA": 0.6468363543193157,
+    "IDF1": 0.2890608659276302,
+    "ids_por_jugador": 4.866666666666666,
+    "cambios_id_por_jugador": 16.133333333333333
+   },
+   "+ re-ID": {
+    "HOTA": 0.4538712321176938,
+    "AssA": 0.2979075359127408,
+    "DetA": 0.6931336954891026,
+    "IDF1": 0.46905865752872405,
+    "ids_por_jugador": 2.433333333333333,
+    "cambios_id_por_jugador": 9.933333333333334
+   },
+   "+ re-ID + equipo": {
+    "HOTA": 0.32131066520433615,
+    "AssA": 0.15802778041080098,
+    "DetA": 0.654761344106395,
+    "IDF1": 0.29624986942442283,
+    "ids_por_jugador": 4.733333333333333,
+    "cambios_id_por_jugador": 16.3
+   }
+  }
+ }
+}
