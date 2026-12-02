@@ -12,7 +12,7 @@ Evaluación: `python -m tracking_lab.eval_mpfb` → `docs/tracking/mpfb_clips.js
 | Aceleración | MPFB a 960×540, un proceso: 2,1 s/frame en GPU frente a 9,0 s en la CPU de la sesión (×4,3). |
 | Detector | YOLO11m a 1280 px, 40 épocas con el lote MPFB. En el clip de validación: precisión **0,96**; recall por visibilidad 0,33 / 0,76 / 0,95 / 0,98. El detector de maniquíes, en estos cuerpos: precisión 0,65. |
 | re-ID | Solo triplete entre compañeros, margen blando, lr 3e-4, 30×200 lotes (≈3 min de GPU). **Rank-1 entre compañeros 0,84** (mAP 0,91) en el clip de validación. Referencias: histogramas 0,53; red sin afinar 0,27; re-ID de maniquíes 0,33. |
-| Lector de dorsales MPFB | Parado: iba en CPU y tardaba horas. Pendiente (en la sesión o con `DorsalNet` en GPU). |
+| Lector de dorsales MPFB | Entrenado en la CPU de la sesión (12 épocas, unos 40 min): acierto en dorsales legibles 0,44; con confianza ≥ 0,9 lee el 10 % y acierta el 85 %. En los clips lee el 2–8 % de las detecciones y **no cambia el tracking** (HOTA 0,664 → 0,664). Hacen falta muchas más imágenes que 400. |
 
 **Lecciones del re-ID**
 - Con la pérdida de clasificación por identidad (1.440 identidades), el modelo se estropea: rank-1 0,08.
