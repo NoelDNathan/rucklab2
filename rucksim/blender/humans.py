@@ -369,6 +369,16 @@ def _smooth(w):
     return w * w * (3 - 2 * w)
 
 
+# articulaciones exportadas como etiqueta (nombre, hueso del esqueleto game_engine, extremo)
+KEYPOINTS = [("cabeza", "head", "tail"), ("cuello", "neck_01", "head"),
+             ("hombro_i", "upperarm_l", "head"), ("hombro_d", "upperarm_r", "head"),
+             ("codo_i", "lowerarm_l", "head"), ("codo_d", "lowerarm_r", "head"),
+             ("muneca_i", "hand_l", "head"), ("muneca_d", "hand_r", "head"),
+             ("cadera_i", "thigh_l", "head"), ("cadera_d", "thigh_r", "head"),
+             ("rodilla_i", "calf_l", "head"), ("rodilla_d", "calf_r", "head"),
+             ("tobillo_i", "foot_l", "head"), ("tobillo_d", "foot_r", "head")]
+
+
 class RealCharacter:
     """Jugador realista con la interfaz de `build.Character`: `set_pose(pose, speed, dt, pos3, heading)`."""
 
@@ -489,6 +499,15 @@ class RealCharacter:
     def set_number_size(self, size_m):
         if self.num is not None:
             self.num.data.size = size_m / self.body.scale
+
+    def keypoints_world(self) -> np.ndarray:
+        """(14, 3) posiciones en el mundo de KEYPOINTS (tras `view_layer.update()`)."""
+        M = self.rig.matrix_world
+        out = np.zeros((len(KEYPOINTS), 3))
+        for k, (_, bone, end) in enumerate(KEYPOINTS):
+            pb = self.rig.pose.bones[bone]
+            out[k] = tuple(M @ (pb.tail if end == "tail" else pb.head))
+        return out
 
 
 def build_real_players(coll, agents, rng, kits, rkit):

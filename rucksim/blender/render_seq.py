@@ -131,6 +131,10 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     vis = np.zeros((K, N), np.float32)
     infr = np.zeros((K, N), np.float32)
     area = np.zeros((K, N), np.float32)
+    # articulaciones 2D (solo personas MPFB): u, v, visible (1 = el píxel es del propio jugador)
+    has_kp = all(hasattr(c, "keypoints_world") for c in chars)
+    nkp = 14
+    kp = np.full((K, N, nkp, 3), np.nan, np.float32)
     dt = step / sim.fps
     times = []
     for k, f in enumerate(frames):
@@ -146,6 +150,8 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
         if gtf.exists() and (out / "frames" / f"{k:06d}.png").exists():   # reanudación
             z = np.load(gtf)
             amodal[k], visible[k], vis[k], infr[k], area[k] = z["amodal"], z["visible"], z["vis"], z["infr"], z["area"]
+            if "kp" in z:
+                kp[k] = z["kp"]
             continue
         B.set_camera(camobj, cam.R(f), cam.C(f), float(cam.hfov[f]))
         bpy.context.view_layer.update()
@@ -201,12 +207,30 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
             if nv:
                 ys, xs = np.nonzero(m)
                 visible[k, i] = (xs.min() + ix1, ys.min() + iy1, xs.max() + ix1 + 1, ys.max() + iy1 + 1)
-        np.savez(gtf, amodal=amodal[k], visible=visible[k], vis=vis[k], infr=infr[k], area=area[k])
+        if has_kp:
+            for i, ch in enumerate(chars):
+                uv, dep = cam.project(f, ch.keypoints_world())
+                ok = dep > 0.3
+                kp[k, i, :, :2] = np.where(ok[:, None], uv, np.nan)
+                u = np.clip(np.rint(uv[:, 0]).astype(int), 0, width - 1)
+                v = np.clip(np.rint(uv[:, 1]).astype(int), 0, height - 1)
+                inside = ok & (uv[:, 0] >= 0) & (uv[:, 0] < width) & (uv[:, 1] >= 0) & (uv[:, 1] < height)
+                own = np.zeros(nkp, bool)
+                for d in ((0, 0), (3, 0), (-3, 0), (0, 3), (0, -3)):   # tolerancia: la articulación cae dentro del cuerpo
+                    uu = np.clip(u + d[0], 0, width - 1)
+                    vv = np.clip(v + d[1], 0, height - 1)
+                    own |= idx[vv, uu] == (i + 1)
+                kp[k, i, :, 2] = (inside & own).astype(np.float32)
+        np.savez(gtf, amodal=amodal[k], visible=visible[k], vis=vis[k], infr=infr[k], area=area[k],
+                 **({"kp": kp[k]} if has_kp else {}))
         times.append(time.time() - t0)
         if k % 10 == 0:
             print(f"frame {k + 1}/{K} ({f}) {times[-1]:.1f}s/frame", flush=True)
     gt = BoxGT(amodal=amodal, visible=visible, vis=vis, in_frame=infr, area=area, width=width, height=height)
     gt.save(out / "boxes.npz")
+    if has_kp:
+        from .humans import KEYPOINTS
+        np.savez_compressed(out / "keypoints.npz", kp=kp, names=np.array([n for n, _, _ in KEYPOINTS]))
     ssim = slice_sim(sim, frames)
     ssim.save(out)
     cam_sl = CameraTrack(center=cam.center, yaw=cam.yaw[frames], tilt=cam.tilt[frames], roll=cam.roll[frames],
