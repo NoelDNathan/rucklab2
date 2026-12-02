@@ -81,6 +81,12 @@ class CNNEmbedder:
         self.feat_dim = f.shape[1]
         self.proj = torch.nn.Linear(self.feat_dim, dim)
         self.torch = torch
+        # GPU si RUCKSIM_TORCH_DEVICE lo pide y hay CUDA (en CPU, el entrenamiento tarda horas)
+        import os
+        want = os.environ.get("RUCKSIM_TORCH_DEVICE", "cpu")
+        self.dev = torch.device(f"cuda:{want}" if want.isdigit() and torch.cuda.is_available() else "cpu")
+        self.backbone.to(self.dev)
+        self.proj.to(self.dev)
 
     def _forward(self, x):
         f = self.backbone(x)
@@ -88,7 +94,8 @@ class CNNEmbedder:
         return f
 
     def save(self, path):
-        self.torch.save({"backbone": self.backbone.state_dict(), "proj": self.proj.state_dict(),
+        self.torch.save({"backbone": {k: v.cpu() for k, v in self.backbone.state_dict().items()},
+                         "proj": {k: v.cpu() for k, v in self.proj.state_dict().items()},
                          "dim": self.proj.out_features}, str(path))
 
     @classmethod
@@ -106,11 +113,11 @@ class CNNEmbedder:
         outs = []
         with torch.no_grad():
             for s in range(0, len(X), bs):
-                x = torch.from_numpy(X[s:s + bs][..., ::-1].copy()).permute(0, 3, 1, 2).float() / 255.0
+                x = torch.from_numpy(X[s:s + bs][..., ::-1].copy()).permute(0, 3, 1, 2).float().to(self.dev) / 255.0
                 f = self._forward(x)
                 if use_proj:
                     f = self.proj(f)
-                outs.append(torch.nn.functional.normalize(f, dim=1).numpy())
+                outs.append(torch.nn.functional.normalize(f, dim=1).cpu().numpy())
         return np.concatenate(outs) if outs else np.zeros((0, self.feat_dim), np.float32)
 
     def finetune(self, X, pid, team, seq, epochs=6, steps=60, P=8, K=4, lr=1e-4, margin=0.3, seed=0, id_loss=True):
@@ -120,7 +127,7 @@ class CNNEmbedder:
         torch = self.torch
         rng = np.random.default_rng(seed)
         ids = {k: n for n, k in enumerate(sorted(set(zip(seq.tolist(), pid.tolist()))))}
-        cls_head = torch.nn.Linear(self.proj.out_features, len(ids))
+        cls_head = torch.nn.Linear(self.proj.out_features, len(ids)).to(self.dev)
         params = list(self.backbone.parameters()) + list(self.proj.parameters()) + list(cls_head.parameters())
         opt = torch.optim.Adam(params, lr=lr)
         groups = {}
@@ -142,7 +149,7 @@ class CNNEmbedder:
                 for p in sel:
                     idx += list(rng.choice(groups[g][p], size=K, replace=False))
                     lab += [p] * K
-                cls_lab = torch.tensor([ids[(g[0], p)] for p in lab])
+                cls_lab = torch.tensor([ids[(g[0], p)] for p in lab], device=self.dev)
                 xb = X[idx].copy()
                 # aumentos: efectos de móvil (resolución, desenfoque, ruido, compresión, exposición) y volteo
                 from .dorsal import degrade
@@ -152,10 +159,10 @@ class CNNEmbedder:
                 xb = xb.astype(np.float32)
                 flip = rng.random(len(xb)) < 0.5
                 xb[flip] = xb[flip][:, :, ::-1]
-                x = torch.from_numpy(np.clip(xb, 0, 255)[..., ::-1].copy()).permute(0, 3, 1, 2) / 255.0
+                x = torch.from_numpy(np.clip(xb, 0, 255)[..., ::-1].copy()).permute(0, 3, 1, 2).to(self.dev) / 255.0
                 z = self.proj(self._forward(x))
                 f = torch.nn.functional.normalize(z, dim=1)
-                lab_t = torch.tensor(lab)
+                lab_t = torch.tensor(lab, device=self.dev)
                 d = torch.cdist(f, f)
                 same = lab_t[:, None] == lab_t[None, :]
                 pos = (d * same).max(1).values
@@ -203,6 +210,7 @@ def main():
     ap.add_argument("--train", nargs="*", default=[])
     ap.add_argument("--out", default="docs/lab_v1/reid.json")
     ap.add_argument("--epochs", type=int, default=6)
+    ap.add_argument("--steps", type=int, default=60, help="lotes por época")
     ap.add_argument("--weights", default="outputs/reid/cnn_ft.pt", help="dónde guardar el modelo afinado")
     a = ap.parse_args()
     Xt, pt, tt, ft = extract_crops(a.test)
@@ -224,7 +232,7 @@ def main():
         X, p, t, s = map(np.concatenate, (Xs, ps, ts, ss))
         print(f"entrenamiento: {len(X)} recortes de {len(a.train)} secuencias")
         res["n_train"] = int(len(X))
-        res["loss"] = emb.finetune(X, p, t, s, epochs=a.epochs)
+        res["loss"] = emb.finetune(X, p, t, s, epochs=a.epochs, steps=a.steps)
         res["cnn_finetune"] = eval_teammates(emb.embed(Xt, use_proj=True), pt, tt, ft)
         print("cnn-ft", res["cnn_finetune"])
         if a.weights:
