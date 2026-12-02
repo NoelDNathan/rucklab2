@@ -18,6 +18,13 @@ from pathlib import Path
 import numpy as np
 
 
+
+def frame_files(rd, sub="frames_movil"):
+    """Frames de un render: PNG en `sub/` o, en los lotes empaquetados para bajar, JPEG en `sub_jpg/`."""
+    rd = Path(rd)
+    f = sorted((rd / sub).glob("*.png"))
+    return f if f else sorted((rd / f"{sub}_jpg").glob("*.jpg"))
+
 def build_dataset(render_dirs, val_dir, out: Path, val_every=5, extra=()):
     from rucksim.boxsim.render import BoxGT
     from rucksim.export.schema import LabelSchema
@@ -31,9 +38,9 @@ def build_dataset(render_dirs, val_dir, out: Path, val_every=5, extra=()):
         rd = Path(rd)
         if not (rd / "labels_yolo").exists():
             continue
-        for img in sorted((rd / "frames_movil").glob("*.png")):
+        for img in frame_files(rd, "frames_movil"):
             name = f"{rd.name}_{img.stem}"
-            dst = out / "images" / "train" / f"{name}.png"
+            dst = out / "images" / "train" / f"{name}{img.suffix}"
             if not dst.exists():
                 os.symlink(img.resolve(), dst)
             lab = rd / "labels_yolo" / f"{img.stem}.txt"
@@ -54,8 +61,8 @@ def build_dataset(render_dirs, val_dir, out: Path, val_every=5, extra=()):
         sim = SimResult.load(vd)
         write_yolo_labels(vd / "labels_yolo", sim, gt, LabelSchema(min_area=40.0 * gt.width * gt.height / (1920 * 1080)))
     n_val = 0
-    for img in sorted((vd / "frames_movil").glob("*.png"))[::val_every]:
-        dst = out / "images" / "val" / f"{vd.name}_{img.stem}.png"
+    for img in frame_files(vd, "frames_movil")[::val_every]:
+        dst = out / "images" / "val" / f"{vd.name}_{img.stem}{img.suffix}"
         if not dst.exists():
             os.symlink(img.resolve(), dst)
         (out / "labels" / "val" / f"{vd.name}_{img.stem}.txt").write_text((vd / "labels_yolo" / f"{img.stem}.txt").read_text())

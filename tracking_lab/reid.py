@@ -27,7 +27,8 @@ def extract_crops(render_dir, frames_sub="frames_movil", min_vis=0.6, min_h=40, 
     rd = Path(render_dir)
     gt = BoxGT.load(rd / "boxes.npz")
     sim = SimResult.load(rd)
-    files = sorted((rd / frames_sub).glob("*.png"))
+    from .train_detector import frame_files
+    files = frame_files(rd, frames_sub)
     X, pid, team, frm = [], [], [], []
     for k in range(0, len(files), every):
         img = None

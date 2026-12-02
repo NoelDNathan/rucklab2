@@ -55,7 +55,10 @@ def load_samples(data_dir):
             x1, y1, x2, y2 = p["caja"]
             if (y2 - y1) < 24:
                 continue
-            S_.append({"img": str(data_dir / "images" / r["imagen"]), "box": p["caja"], "num": p["dorsal"],
+            im_path = data_dir / "images" / r["imagen"]
+            if not im_path.exists():                       # lotes empaquetados: PNG → JPEG
+                im_path = im_path.with_suffix(".jpg")
+            S_.append({"img": str(im_path), "box": p["caja"], "num": p["dorsal"],
                        "leg": legible(p), "h": y2 - y1, "num_h": (p["caja_dorsal"][3] - p["caja_dorsal"][1])
                        if p.get("caja_dorsal") else 0})
     return S_
@@ -222,7 +225,8 @@ def read_dets(render_dir, dets_name, model_path, frames="frames_movil"):
     """Lee el dorsal de cada detección. Devuelve (num, p_legible, conf) por fila de dets."""
     rd = Path(render_dir)
     dets = np.load(rd / dets_name)
-    files = sorted((rd / frames).glob("*.png"))
+    from .train_detector import frame_files
+    files = frame_files(rd, frames)
     net = DorsalNet.load(model_path)
     X = []
     cur, img = -1, None
