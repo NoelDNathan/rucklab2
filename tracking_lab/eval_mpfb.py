@@ -79,6 +79,7 @@ def evaluate_clip(rd: Path, prep: dict, configs: dict):
     present[:, [a["id"] for a in sim.agents if a["kind"] != 0]] = False
     eps = crossing_episodes(gt, present, sim, T)
     rows = {}
+    cache: dict = {}
     for name, (dkey, ekey, kw) in configs.items():
         if dkey not in prep or (ekey and ekey not in prep):
             continue
@@ -86,8 +87,17 @@ def evaluate_clip(rd: Path, prep: dict, configs: dict):
         E = prep[ekey] if ekey else None
         if E is not None and dkey == "perfectas":
             continue
-        tr = PitchTracker(fps=sim.fps, **dict(BASE_TRK, **NEW, **kw))
-        out, _ = run(tr, d, cam_est, T, E, cmc_cam=cam)
+        kw = dict(kw)
+        dif = kw.pop("_diferido", None)
+        tkey = json.dumps([dkey, ekey, kw], sort_keys=True)
+        if tkey not in cache:
+            tr = PitchTracker(fps=sim.fps, **dict(BASE_TRK, **NEW, **kw))
+            cache[tkey] = run(tr, d, cam_est, T, E, cmc_cam=cam)[0]
+        out = cache[tkey]
+        if dif is not None:
+            from .cruce_diferido import deferred_fix
+            dif = dict(dif)
+            out = deferred_fix(out, d, prep[dif.pop("emb", "reid_c")], sim.fps, **dif)
         out = relabel_by_numbers(out, d)
         m = trackeval_metrics(gt.visible, present, out, T)
         M = match_per_frame(gt.visible, present, out, T)
@@ -114,6 +124,10 @@ CONFIGS = {
     "+ re-ID MPFB centrado (peso 4)": ("dets_dorsal", "reid_c", dict(app_weight=4.0, stitch_app_min=0.3)),
     "+ re-ID MPFB centrado (peso 8)": ("dets_dorsal", "reid_c", dict(app_weight=8.0, stitch_app_min=0.3)),
     "+ re-ID MPFB centrado (peso 12)": ("dets_dorsal", "reid_c", dict(app_weight=12.0, stitch_app_min=0.3)),
+    "+ re-ID centrado 12 + diferido (margen 0,3)": ("dets_dorsal", "reid_c", dict(
+        app_weight=12.0, stitch_app_min=0.3, _diferido=dict(margen=0.3))),
+    "+ re-ID centrado 20": ("dets_dorsal", "reid_c", dict(app_weight=20.0, stitch_app_min=0.3)),
+    "sin apariencia + diferido (margen 0,15)": ("dets_dorsal", None, dict(_diferido=dict(margen=0.15))),
     "cajas perfectas (referencia)": ("perfectas", None, {}),
 }
 
@@ -124,6 +138,7 @@ def main():
     ap.add_argument("--res", default="outputs/vast/tanda2/resultados_gpu")
     ap.add_argument("--out", default="docs/tracking/mpfb_clips.json")
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--solo", default=None, help="subcadena: evaluar solo las configuraciones que la contengan")
     a = ap.parse_args()
     res = Path(a.res)
     reid = res / "reid_mpfb_soft.pt"
@@ -134,7 +149,8 @@ def main():
     for rd in sorted(Path(a.clips).iterdir()):
         prep = prep_clip(rd, res, reid if reid.exists() else None, str(dm) if dm.exists() else None,
                          cache=not a.no_cache)
-        allr[rd.name] = evaluate_clip(rd, prep, CONFIGS)
+        cf = {k: v for k, v in CONFIGS.items() if not a.solo or a.solo in k or k == "base nueva"}
+        allr[rd.name] = evaluate_clip(rd, prep, cf)
     # medias
     mean = {}
     for name in CONFIGS:

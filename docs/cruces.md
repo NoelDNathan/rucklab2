@@ -70,3 +70,50 @@ El re-ID afinado con maniquíes da 0,33 (`outputs/reid_v3.log`); al azar sería 
 1. Entrenar un re-ID con el lote MPFB (tanda 2): identidades de 48 partidos, con pérdida contrastiva
    **entre compañeros** (negativos del mismo equipo) y solo con recortes limpios.
 2. Medir su rank-1 entre compañeros y llevarlo al tracker con peso alto.
+
+## Decisión diferida (2026-12-02): revisar el cruce cuando los jugadores se separan
+
+`tracking_lab/cruce_diferido.py`, post-proceso sobre la salida del tracker y sin etiquetas:
+
+1. episodio = pareja de tracks con cajas solapadas (IoU > 0,1), más quien toque a uno de los dos mientras
+   dura;
+2. prototipo de apariencia de cada track 1,5 s antes y 1,5 s después, solo con recortes limpios;
+3. húngaro antes → después; si mejora a «nadie cambia» en más de un margen, se reetiqueta.
+
+**No funciona.** En el clip de validación MPFB (re-ID centrado, peso 12):
+
+| | HOTA | ids/jugador | cruces bien |
+|---|---|---|---|
+| sin corregir | 0,747 | 1,20 | 70 % |
+| diferido, margen 0,05 | 0,696 | 1,53 | 62 % |
+| diferido, margen 0,3 | 0,719 | 1,43 | 65 % |
+
+**Con apariencia perfecta (oráculo) tampoco:** sobre la base sin apariencia, solo hace 7–10 cambios. HOTA
+pasa de 0,612 a 0,631 y los cruces bien del 52 % al 53 %.
+
+### Por qué: las identidades «parpadean», y es culpa del detector
+
+Medido en los 6 clips, se cuenta cada cambio de identidad de un jugador. Se clasifica según si vuelve a
+su id anterior en menos de medio segundo («parpadeo») o no:
+
+| | cambios de id | parpadeos |
+|---|---|---|
+| detector MPFB, sin apariencia | 1.488 | 31 % |
+| detector MPFB + re-ID centrado (peso 12) | 1.327 | 46 % |
+| cajas perfectas | **158** | 28 % |
+
+- Todos los cambios ocurren en frames en los que la caja del tracker tiene detección: no son predicciones
+  a ciegas.
+- En los grupos, el detector junta a dos jugadores en una caja o pierde al tapado. La recuperación con
+  visibilidad baja es del 0,33. La caja de un vecino «se queda» un rato con su identidad.
+- Con cajas perfectas hay **nueve veces menos** cambios de identidad.
+- Así no hay un instante limpio de intercambio A↔B que corregir después: los tramos antes y después del
+  contacto ya vienen mezclados.
+
+**Conclusión:** el cuello de botella de los cruces está ahora en **detectar bien a los jugadores
+agrupados**, no en asociar. Siguiente palanca:
+
+- detector con más ejemplos de tapados (el render da la caja completa del tapado);
+- detección por articulaciones (el render ya exporta 14 puntos por jugador) para separar a los que se
+  solapan;
+- caja completa (amodal) en vez de la visible.
