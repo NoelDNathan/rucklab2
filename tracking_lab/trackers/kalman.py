@@ -114,13 +114,30 @@ def iou_matrix(A, B):
     return inter / np.maximum(aa[:, None] + ab[None, :] - inter, 1e-9)
 
 
-def linear_assignment(cost, thresh):
-    """Hungarian con umbral: devuelve (matches, filas sin asignar, columnas sin asignar)."""
+def linear_assignment(cost, thresh, unmatched=None):
+    """Hungarian con umbral: devuelve (matches, filas sin asignar, columnas sin asignar).
+
+    unmatched: coste de dejar una fila o una columna sin pareja (como `lap.lapjv(extend_cost=True,
+    cost_limit=2·unmatched)` en ByteTrack). Sin él, el húngaro empareja todo lo que puede, aunque
+    sea a base de una cadena de emparejamientos malos (A roba la detección de B y B coge otra peor).
+    """
     from scipy.optimize import linear_sum_assignment
     if cost.size == 0:
         return [], list(range(cost.shape[0])), list(range(cost.shape[1]))
-    c = np.where(cost > thresh, thresh + 1e5, cost)
-    r, k = linear_sum_assignment(c)
+    if unmatched is not None:
+        n, m = cost.shape
+        big = 1e9
+        c = np.full((n + m, m + n), big)
+        c[:n, :m] = np.where(cost > thresh, big, cost)
+        c[:n, m:] = np.where(np.eye(n), unmatched, big)
+        c[n:, :m] = np.where(np.eye(m), unmatched, big)
+        c[n:, m:] = 0.0
+        r, k = linear_sum_assignment(c)
+        sel = (r < n) & (k < m)
+        r, k = r[sel], k[sel]
+    else:
+        c = np.where(cost > thresh, thresh + 1e5, cost)
+        r, k = linear_sum_assignment(c)
     matches = [(i, j) for i, j in zip(r, k) if cost[i, j] <= thresh]
     mr = {i for i, _ in matches}
     mc = {j for _, j in matches}

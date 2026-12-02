@@ -91,7 +91,8 @@ class PitchTracker:
                  iou_weight=6.0, use_head_hypothesis=True, short_ratio=0.65, cascade=False, cascade_iou=0.3,
                  nll_cost=False, lost_std_cap=12.0, stitch=False, stitch_max_gap_s=8.0,
                  stitch_speed=6.0, stitch_margin=2.5, app_weight=0.0, app_alpha=0.9, stitch_app_min=0.0,
-                 expected_box_after_s=None, cam_bias_alpha=None, calib_sigma_deg=None, app_clean_iou=None):
+                 expected_box_after_s=None, cam_bias_alpha=None, calib_sigma_deg=None, app_clean_iou=None,
+                 oc_reupdate=False, oc_vmax=8.0, unmatched_cost=None):
         self.fps = fps
         self.kf = KalmanPitch(1.0 / fps, q_acc)
         self.track_thresh, self.low_thresh, self.new_thresh = track_thresh, low_thresh, new_thresh
@@ -129,6 +130,11 @@ class PitchTracker:
         self.calib_sigma = None if calib_sigma_deg is None else np.radians(calib_sigma_deg)
         if self.calib_sigma is not None:
             self.kf.joseph = True
+        # OC-SORT: al recuperar un track perdido, su velocidad sale del desplazamiento entre la última
+        # observación y la nueva (no de la predicción que derivó durante el hueco)
+        self.oc_reupdate, self.oc_vmax = oc_reupdate, oc_vmax
+        # coste de dejar un track o una detección sin pareja en el húngaro (None = emparejar todo lo posible)
+        self.unmatched = unmatched_cost
         self.E = None
         self.hist: dict[int, list] = {}      # id -> [(frame, x, y)]
         self.track_objs: dict[int, _PTrack] = {}
@@ -317,9 +323,22 @@ class PitchTracker:
 
         def upd(t, k, use_top=False):
             z = self.Zt[k] if use_top else self.Zb[k]
+            gap = frame - t.last
+            z_prev = getattr(t, "z_last", None)
             if use_bias and id(t) in seen_ref and not self.short[k] and scores[k] >= self.track_thresh:
                 resid.append(self.Zb[k] + bias - t.mean[:2])
             t.mean, t.cov = self.kf.update(t.mean, t.cov, z, self.Rm[k])
+            if self.oc_reupdate and t.state == "lost" and gap > 2 and z_prev is not None:
+                v = (np.asarray(z) - z_prev) / (gap / self.fps)
+                sp = np.linalg.norm(v)
+                if sp > self.oc_vmax:
+                    v *= self.oc_vmax / sp
+                t.mean = t.mean.copy()
+                t.mean[2:] = 0.5 * v
+                t.cov = t.cov.copy()
+                t.cov[2:, 2:] = np.eye(2) * 2.0 ** 2
+                t.cov[:2, 2:] = t.cov[2:, :2] = 0.0
+            t.z_last = np.asarray(z, float).copy()
             t.box = self.boxes[k].copy()
             t.seen[cam] = frame
             t.last = frame
@@ -356,7 +375,7 @@ class PitchTracker:
             conf = [t for t in conf if id(t) not in matched]
         # 1) confirmados vs alta confianza
         C, ch = self._cost(conf, hi, self.gate)
-        m, ut, ud = linear_assignment(C, thr)
+        m, ut, ud = linear_assignment(C, thr, self.unmatched)
         for i, j in m:
             upd(conf[i], hi[j], ch[i, j])
         rem_hi = [hi[j] for j in ud]
@@ -364,7 +383,7 @@ class PitchTracker:
         rest = [conf[i] for i in ut if conf[i].state == "tracked"]
         C, ch = self._cost(rest, lo, self.gate_low)
         m2, _, _ = linear_assignment(C, self.gate_low + self.team_penalty + self.iou_weight + 1.0
-                                     + (30.0 if self.nll else 0.0))
+                                     + (30.0 if self.nll else 0.0), self.unmatched)
         for i, j in m2:
             upd(rest[i], lo[j], ch[i, j])
         # 3) re-identificación por dorsal con tracks perdidos

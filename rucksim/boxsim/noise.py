@@ -36,11 +36,19 @@ class DetectorNoise:
     p_number_read: float = 0.35
     number_min_h: float = 70.0  # altura (px) mínima para poder leer un dorsal
     number_misread: float = 0.1
+    team_unknown: float = 0.0   # fracción de cajas sin equipo (clasificador con rechazo)
     seed: int = 0
 
     @property
     def perfect(self) -> bool:
         return self.level <= 0
+
+
+# Ajustado (2026-12-02) a YOLO11m a 1280 px sobre el clip de validación a 1080p: recall por visibilidad
+# 0.30 / 0.63 / 0.87 / 0.97, precisión 0.98; equipo limpio con rechazo (decide ~74 %, acierta 98 %);
+# dorsal leído en ~15 % de las cajas con un 93 % de acierto.
+YOLO11M_1080 = dict(vis50=0.55, vis_slope=12.0, h_slope=0.03, fp_rate=0.25, p_ref_detect=0.15, jitter=0.03,
+                    team_err=0.0, team_unknown=0.25, p_number_read=0.45, number_misread=0.07)
 
 
 def noise_from_dict(d: dict) -> DetectorNoise:
@@ -117,6 +125,8 @@ def simulate_detections(sim: SimResult, cam: CameraTrack, gt: BoxGT, cfg: Detect
             if kinds[i] == Kind.PLAYER:
                 err = cfg.team_err + 0.3 * (1 - gt.vis[f, i])
                 team = teams[i] if rng.random() > err * L else 1 - teams[i]
+                if rng.random() < cfg.team_unknown * (1.5 - 0.5 * gt.vis[f, i]):
+                    team = -1
             else:
                 team = int(rng.integers(0, 2))
             num = -1

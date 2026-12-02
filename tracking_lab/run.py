@@ -39,6 +39,24 @@ def perturb_camera(cam: CameraTrack, sigma_deg=0.25, sigma_zoom=0.015, sigma_pos
                        hfov=cam.hfov * (1 + smooth_noise(rng, T, sigma_zoom)), width=cam.width, height=cam.height)
 
 
+def perturb_camera_lineas(cam: CameraTrack, seed=0, rate_s=1 / 12, dur_s=(0.7, 2.5), jump_deg=1.0, fps=30.0):
+    """Cámara como la calibrada por las líneas del campo: deriva suave (como `perturb_camera`) más
+    episodios en los que la calibración se va (relocalización fallida): un desvío fijo de orientación y
+    zoom durante 0,7–2,5 s, que en el suelo son varios metros. Medido en el clip de validación a 1080p:
+    error mediano 0,56 m, con tramos de 4–5 m al perderse."""
+    base = perturb_camera(cam, seed=seed)
+    rng = np.random.default_rng(seed + 1000)
+    T = cam.n_frames
+    off = np.zeros((T, 3))
+    f = int(rng.exponential(1 / rate_s) * fps)
+    while f < T:
+        d = int(rng.uniform(*dur_s) * fps)
+        off[f:f + d] = rng.normal(0, 1, 3) * [np.radians(jump_deg), np.radians(jump_deg), 0.04]
+        f += d + int(rng.exponential(1 / rate_s) * fps)
+    return CameraTrack(center=base.center, yaw=base.yaw + off[:, 0], tilt=base.tilt + off[:, 1], roll=base.roll,
+                       hfov=base.hfov * (1 + off[:, 2]), width=cam.width, height=cam.height)
+
+
 VARIANTS = {
     # nombre: (constructor, detector, cámara)
     "sort": (lambda fps: Sort(fps=fps), "default", None),
