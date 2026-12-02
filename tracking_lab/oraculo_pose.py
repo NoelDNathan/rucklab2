@@ -104,6 +104,19 @@ def fill(dets, gt, present, kp, who, sim, k_min, rng, solo_grupos=False, sigma_p
     return out[order], order, len(dets)
 
 
+def fix_boxes(dets, gt, who, snap=True, drop=True):
+    """Oráculo de calidad de caja: `snap` ajusta las encontradas a la caja verdadera; `drop` quita las que no
+    son de ningún jugador presente (falsos, cajas que juntan a dos y quedan con IoU < 0,5, duplicadas)."""
+    d = dets.copy()
+    keep = np.zeros(len(d), bool)
+    for f, p in zip(*np.nonzero(who >= 0)):
+        n = who[f, p]
+        keep[n] = True
+        if snap:
+            d[n, 1:5] = gt.visible[f, p]
+    return (d[keep], keep) if drop else (d, np.ones(len(d), bool))
+
+
 def evaluate(rd, d, E, gt, sim, present, T, kw):
     cam = CameraTrack.load(rd / "camera.npz")
     tr = PitchTracker(fps=sim.fps, **dict(BASE_TRK, **NEW, **kw))
@@ -128,6 +141,7 @@ def main():
     ap.add_argument("--clips", default="outputs/tanda2/clips")
     ap.add_argument("--res", default="outputs/vast/tanda2/resultados_gpu")
     ap.add_argument("--out", default="docs/tracking/oraculo_pose.json")
+    ap.add_argument("--solo", default=None, help="subcadena: solo esas variantes (más la base)")
     a = ap.parse_args()
     from .eval_render import crops_for
     from .reid import CNNEmbedder
@@ -143,10 +157,26 @@ def main():
         rng = np.random.default_rng(0)
         rows = {}
         variants = {"detector MPFB": None, "+ agrupados con ≥ 3 articulaciones": (3, True),
-                    "+ todos con ≥ 3 articulaciones": (3, False), "+ todos con ≥ 1 articulación": (1, False)}
+                    "+ todos con ≥ 3 articulaciones": (3, False), "+ todos con ≥ 1 articulación": (1, False),
+                    "A: cajas ajustadas": ("caja", True, False), "B: sin cajas sobrantes": ("caja", False, True),
+                    "A+B": ("caja", True, True), "A+B + todos con ≥ 3 articulaciones": ("caja+", True, True)}
+        if a.solo:
+            variants = {k: v for k, v in variants.items() if k == "detector MPFB" or a.solo in k}
         for name, opt in variants.items():
             if opt is None:
                 d, Er = dets, R
+            elif opt[0] in ("caja", "caja+"):
+                d, keep = fix_boxes(dets, gt, who, snap=opt[1], drop=opt[2])
+                Er = R[keep]
+                if opt[0] == "caja+":
+                    who2 = match_dets(gt, present, d, T)
+                    d2, order, n0 = fill(d, gt, present, kp, who2, sim, 3, rng)
+                    add_idx = np.nonzero(order >= n0)[0]
+                    E2 = np.zeros((len(d2), R.shape[1]), np.float32)
+                    E2[order < n0] = Er[order[order < n0]]
+                    if len(add_idx):
+                        E2[add_idx] = reid.embed(crops_for(rd / "frames_movil_jpg", d2[add_idx]), use_proj=True)
+                    d, Er = d2, E2
             else:
                 d, order, n0 = fill(dets, gt, present, kp, who, sim, opt[0], rng, solo_grupos=opt[1])
                 # re-ID de las añadidas (sobre el recorte de la caja), las demás ya calculadas
