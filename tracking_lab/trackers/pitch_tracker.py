@@ -92,7 +92,7 @@ class PitchTracker:
                  nll_cost=False, lost_std_cap=12.0, stitch=False, stitch_max_gap_s=8.0,
                  stitch_speed=6.0, stitch_margin=2.5, app_weight=0.0, app_alpha=0.9, stitch_app_min=0.0,
                  expected_box_after_s=None, cam_bias_alpha=None, calib_sigma_deg=None, app_clean_iou=None,
-                 oc_reupdate=False, oc_vmax=8.0, unmatched_cost=None):
+                 oc_reupdate=False, oc_vmax=8.0, unmatched_cost=None, app_reid_thr=None):
         self.fps = fps
         self.kf = KalmanPitch(1.0 / fps, q_acc)
         self.track_thresh, self.low_thresh, self.new_thresh = track_thresh, low_thresh, new_thresh
@@ -135,6 +135,8 @@ class PitchTracker:
         self.oc_reupdate, self.oc_vmax = oc_reupdate, oc_vmax
         # coste de dejar un track o una detección sin pareja en el húngaro (None = emparejar todo lo posible)
         self.unmatched = unmatched_cost
+        # reenganche por apariencia de detecciones sin pareja con tracks perdidos (None = no)
+        self.app_reid_thr = app_reid_thr
         self.E = None
         self.hist: dict[int, list] = {}      # id -> [(frame, x, y)]
         self.track_objs: dict[int, _PTrack] = {}
@@ -402,6 +404,30 @@ class PitchTracker:
                 else:
                     still.append(k)
             rem_hi = still
+        # 3b) re-identificación por apariencia con tracks perdidos (reenganche tras un cruce u oclusión):
+        #     parecido ≥ app_reid_thr, equipo compatible y alcanzable corriendo desde donde se perdió
+        if self.app_reid_thr is not None and self.E is not None and rem_hi:
+            lost = [t for t in self.tracks if t.state == "lost" and id(t) not in matched and t.emb is not None]
+            if lost:
+                Cr = np.full((len(lost), len(rem_hi)), 1e6)
+                for a, t in enumerate(lost):
+                    reach = 8.0 * (frame - t.last) / self.fps + 5.0
+                    for b, k in enumerate(rem_hi):
+                        if t.team >= 0 and self.teams[k] >= 0 and t.team != self.teams[k]:
+                            continue
+                        if np.linalg.norm(t.mean[:2] - self.Zb[k]) > reach:
+                            continue
+                        sim = float(self.E[k] @ t.emb)
+                        if sim >= self.app_reid_thr:
+                            Cr[a, b] = 1.0 - sim
+                mr, _, udr = linear_assignment(Cr, 1.0)
+                for a, b in mr:
+                    t, k = lost[a], rem_hi[b]
+                    t.mean = t.mean.copy()
+                    t.mean[:2] = self.Zb[k]
+                    t.mean[2:] = 0
+                    upd(t, k)
+                rem_hi = [rem_hi[b] for b in udr]
         # 4) tentativos (los no emparejados se eliminan al final, si ninguna cámara los ve)
         C = np.full((len(tent), len(rem_hi)), 1e6)
         for a, t in enumerate(tent):
