@@ -1,0 +1,1402 @@
+{
+ "mele_s502": {
+  "detector MPFB | sin apariencia": {
+   "HOTA": 0.6684212090026653,
+   "AssA": 0.5138822412853902,
+   "DetA": 0.8715150248717976,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.5263157894736842,
+   "cruces_intercambio": 0.11513157894736842,
+   "cambios_id": 253
+  },
+  "detector MPFB | re-ID centrado 12": {
+   "HOTA": 0.856252029081442,
+   "AssA": 0.8277323451120953,
+   "DetA": 0.8860907226420102,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.805921052631579,
+   "cruces_intercambio": 0.009868421052631578,
+   "cambios_id": 157
+  },
+  "or\u00e1culo completo | sin apariencia": {
+   "HOTA": 0.9193450241580358,
+   "AssA": 0.8570290779387354,
+   "DetA": 0.9861927796916075,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.9415584415584416,
+   "cruces_intercambio": 0.016233766233766232,
+   "cambios_id": 26
+  },
+  "or\u00e1culo completo | re-ID centrado 12": {
+   "HOTA": 0.9749474689964647,
+   "AssA": 0.9609422941499727,
+   "DetA": 0.9891567637316949,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.9707792207792207,
+   "cruces_intercambio": 0.0,
+   "cambios_id": 46
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | sin apariencia": {
+   "HOTA": 0.7619802555580506,
+   "AssA": 0.6945691147840619,
+   "DetA": 0.8363965263635605,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.8733766233766234,
+   "cruces_intercambio": 0.025974025974025976,
+   "cambios_id": 71
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | re-ID centrado 12": {
+   "HOTA": 0.8118637507776588,
+   "AssA": 0.7863508409173093,
+   "DetA": 0.8384791720184536,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.9188311688311688,
+   "cruces_intercambio": 0.0,
+   "cambios_id": 211
+  },
+  "completo sin \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.8342815580161519,
+   "AssA": 0.7496072211731667,
+   "DetA": 0.929139628148905,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.827922077922078,
+   "cruces_intercambio": 0.02922077922077922,
+   "cambios_id": 53
+  },
+  "completo sin \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.9250230271243098,
+   "AssA": 0.9147201609448836,
+   "DetA": 0.935611324132541,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.9415584415584416,
+   "cruces_intercambio": 0.0,
+   "cambios_id": 66
+  },
+  "completo sin \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.9166259331144522,
+   "AssA": 0.8552113963843192,
+   "DetA": 0.9824519378201766,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.9415584415584416,
+   "cruces_intercambio": 0.016233766233766232,
+   "cambios_id": 30
+  },
+  "completo sin \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.9653638932824237,
+   "AssA": 0.9450849297099793,
+   "DetA": 0.9860780966036558,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.9577922077922078,
+   "cruces_intercambio": 0.0,
+   "cambios_id": 47
+  },
+  "completo sin \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.7214036621815737,
+   "AssA": 0.542264043609802,
+   "DetA": 0.9598328033090577,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.6266233766233766,
+   "cruces_intercambio": 0.08116883116883117,
+   "cambios_id": 284
+  },
+  "completo sin \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.9050427554893805,
+   "AssA": 0.8470818996158719,
+   "DetA": 0.9670114039981693,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.7662337662337663,
+   "cruces_intercambio": 0.016233766233766232,
+   "cambios_id": 216
+  },
+  "completo sin \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.7744838484517512,
+   "AssA": 0.6478797768416283,
+   "DetA": 0.9258705522845793,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.6339869281045751,
+   "cruces_intercambio": 0.08169934640522876,
+   "cambios_id": 129
+  },
+  "completo sin \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.9153154351517472,
+   "AssA": 0.8876851784398441,
+   "DetA": 0.9438061110882416,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.8618421052631579,
+   "cruces_intercambio": 0.006578947368421052,
+   "cambios_id": 124
+  },
+  "solo \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.6730314856353965,
+   "AssA": 0.4937411972295596,
+   "DetA": 0.9175877367775067,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.5032679738562091,
+   "cruces_intercambio": 0.10784313725490197,
+   "cambios_id": 245
+  },
+  "solo \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.9016614216463256,
+   "AssA": 0.8731682745174475,
+   "DetA": 0.9310876879514162,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.8125,
+   "cruces_intercambio": 0.009868421052631578,
+   "cambios_id": 157
+  },
+  "solo \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.6667478532337899,
+   "AssA": 0.5116493712405423,
+   "DetA": 0.8710529824028326,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.5361842105263158,
+   "cruces_intercambio": 0.11842105263157894,
+   "cambios_id": 238
+  },
+  "solo \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8359507748421996,
+   "AssA": 0.7879033733749966,
+   "DetA": 0.8874989248513689,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.7763157894736842,
+   "cruces_intercambio": 0.01644736842105263,
+   "cambios_id": 161
+  },
+  "solo \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.7505493287885685,
+   "AssA": 0.6376298460605205,
+   "DetA": 0.8845429999158916,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.6644736842105263,
+   "cruces_intercambio": 0.07236842105263158,
+   "cambios_id": 140
+  },
+  "solo \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8661073680124342,
+   "AssA": 0.8393493342918533,
+   "DetA": 0.8940850238298124,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.8552631578947368,
+   "cruces_intercambio": 0.006578947368421052,
+   "cambios_id": 133
+  },
+  "solo \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.711779881488274,
+   "AssA": 0.5738404493071863,
+   "DetA": 0.8848525827857833,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.5700325732899023,
+   "cruces_intercambio": 0.10097719869706841,
+   "cambios_id": 350
+  },
+  "solo \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8300599688223285,
+   "AssA": 0.746347883351806,
+   "DetA": 0.9238715390955339,
+   "ids_por_jugador": 1.3333333333333333,
+   "cruces_bien": 0.7272727272727273,
+   "cruces_intercambio": 0.02922077922077922,
+   "cambios_id": 273
+  }
+ },
+ "partido_s0_f840": {
+  "detector MPFB | sin apariencia": {
+   "HOTA": 0.6116159235335311,
+   "AssA": 0.4834989995926238,
+   "DetA": 0.7742290117665951,
+   "ids_por_jugador": 1.1333333333333333,
+   "cruces_bien": 0.5169491525423728,
+   "cruces_intercambio": 0.1384180790960452,
+   "cambios_id": 295
+  },
+  "detector MPFB | re-ID centrado 12": {
+   "HOTA": 0.7472889364203567,
+   "AssA": 0.6907491264942053,
+   "DetA": 0.8089890033632581,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.6968838526912181,
+   "cruces_intercambio": 0.039660056657223795,
+   "cambios_id": 211
+  },
+  "or\u00e1culo completo | sin apariencia": {
+   "HOTA": 0.8821634686983556,
+   "AssA": 0.8066375595808646,
+   "DetA": 0.9647726221138996,
+   "ids_por_jugador": 1.1333333333333333,
+   "cruces_bien": 0.8715083798882681,
+   "cruces_intercambio": 0.01675977653631285,
+   "cambios_id": 90
+  },
+  "or\u00e1culo completo | re-ID centrado 12": {
+   "HOTA": 0.9433829433697808,
+   "AssA": 0.9171606513502004,
+   "DetA": 0.9703553969866255,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.8935574229691877,
+   "cruces_intercambio": 0.0028011204481792717,
+   "cambios_id": 88
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | sin apariencia": {
+   "HOTA": 0.7531595261961991,
+   "AssA": 0.6948830852627552,
+   "DetA": 0.8187390612134976,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.8519553072625698,
+   "cruces_intercambio": 0.0223463687150838,
+   "cambios_id": 127
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | re-ID centrado 12": {
+   "HOTA": 0.8147032663821117,
+   "AssA": 0.8010376466109673,
+   "DetA": 0.8314582202380825,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.88268156424581,
+   "cruces_intercambio": 0.00558659217877095,
+   "cambios_id": 183
+  },
+  "completo sin \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.7503967553232631,
+   "AssA": 0.6351943614829026,
+   "DetA": 0.8868790516359828,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.7541899441340782,
+   "cruces_intercambio": 0.04189944134078212,
+   "cambios_id": 150
+  },
+  "completo sin \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8535137341082436,
+   "AssA": 0.8141418374387431,
+   "DetA": 0.8950064896676252,
+   "ids_por_jugador": 1.1666666666666667,
+   "cruces_bien": 0.8547486033519553,
+   "cruces_intercambio": 0.008379888268156424,
+   "cambios_id": 155
+  },
+  "completo sin \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.84584945337122,
+   "AssA": 0.7738256476118935,
+   "DetA": 0.9245878146526736,
+   "ids_por_jugador": 1.1666666666666667,
+   "cruces_bien": 0.8240223463687151,
+   "cruces_intercambio": 0.01675977653631285,
+   "cambios_id": 107
+  },
+  "completo sin \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.9155471807717459,
+   "AssA": 0.8863767603100203,
+   "DetA": 0.9456788165919745,
+   "ids_por_jugador": 1.3333333333333333,
+   "cruces_bien": 0.8519553072625698,
+   "cruces_intercambio": 0.008379888268156424,
+   "cambios_id": 126
+  },
+  "completo sin \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.7397401677660997,
+   "AssA": 0.5840398447517745,
+   "DetA": 0.9370723216909144,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.6787709497206704,
+   "cruces_intercambio": 0.0670391061452514,
+   "cambios_id": 244
+  },
+  "completo sin \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.9326598315875035,
+   "AssA": 0.8969536165540416,
+   "DetA": 0.9697939207132263,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.8687150837988827,
+   "cruces_intercambio": 0.008379888268156424,
+   "cambios_id": 120
+  },
+  "completo sin \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.7365926607931056,
+   "AssA": 0.6043929028282768,
+   "DetA": 0.897717327072147,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.6535211267605634,
+   "cruces_intercambio": 0.04507042253521127,
+   "cambios_id": 158
+  },
+  "completo sin \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8174944019124902,
+   "AssA": 0.7407293468794651,
+   "DetA": 0.9022177014437327,
+   "ids_por_jugador": 1.2333333333333334,
+   "cruces_bien": 0.780281690140845,
+   "cruces_intercambio": 0.016901408450704224,
+   "cambios_id": 107
+  },
+  "solo \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.7066566100753273,
+   "AssA": 0.5790429692968244,
+   "DetA": 0.8624431888624533,
+   "ids_por_jugador": 1.1666666666666667,
+   "cruces_bien": 0.5875706214689266,
+   "cruces_intercambio": 0.06497175141242938,
+   "cambios_id": 262
+  },
+  "solo \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8022912880275127,
+   "AssA": 0.7398933080609227,
+   "DetA": 0.8699668756889519,
+   "ids_por_jugador": 1.3333333333333333,
+   "cruces_bien": 0.7337110481586402,
+   "cruces_intercambio": 0.0226628895184136,
+   "cambios_id": 171
+  },
+  "solo \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.6346941491148925,
+   "AssA": 0.503151201703831,
+   "DetA": 0.8013414074016079,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.5621468926553672,
+   "cruces_intercambio": 0.12994350282485875,
+   "cambios_id": 262
+  },
+  "solo \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7671254769800718,
+   "AssA": 0.7039376947477589,
+   "DetA": 0.8364739639450102,
+   "ids_por_jugador": 1.2333333333333334,
+   "cruces_bien": 0.6912181303116147,
+   "cruces_intercambio": 0.036827195467422094,
+   "cambios_id": 205
+  },
+  "solo \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.6540329627940648,
+   "AssA": 0.535722261005694,
+   "DetA": 0.7990270855767676,
+   "ids_por_jugador": 1.1333333333333333,
+   "cruces_bien": 0.6045197740112994,
+   "cruces_intercambio": 0.06779661016949153,
+   "cambios_id": 199
+  },
+  "solo \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7729028791169729,
+   "AssA": 0.7324192457492329,
+   "DetA": 0.8159893721073811,
+   "ids_por_jugador": 1.2333333333333334,
+   "cruces_bien": 0.7655367231638418,
+   "cruces_intercambio": 0.011299435028248588,
+   "cambios_id": 154
+  },
+  "solo \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.6313433541306853,
+   "AssA": 0.47924945370307365,
+   "DetA": 0.8326379885119134,
+   "ids_por_jugador": 1.1666666666666667,
+   "cruces_bien": 0.5558659217877095,
+   "cruces_intercambio": 0.10614525139664804,
+   "cambios_id": 384
+  },
+  "solo \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7956940247591616,
+   "AssA": 0.740057868211912,
+   "DetA": 0.8558239798123192,
+   "ids_por_jugador": 1.3333333333333333,
+   "cruces_bien": 0.7653631284916201,
+   "cruces_intercambio": 0.019553072625698324,
+   "cambios_id": 258
+  }
+ },
+ "partido_s503": {
+  "detector MPFB | sin apariencia": {
+   "HOTA": 0.6898030437414402,
+   "AssA": 0.5995989377821588,
+   "DetA": 0.7997597466947292,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.39692307692307693,
+   "cruces_intercambio": 0.11384615384615385,
+   "cambios_id": 263
+  },
+  "detector MPFB | re-ID centrado 12": {
+   "HOTA": 0.7623007644140711,
+   "AssA": 0.7212774474808864,
+   "DetA": 0.8088744427943751,
+   "ids_por_jugador": 1.2222222222222223,
+   "cruces_bien": 0.6030769230769231,
+   "cruces_intercambio": 0.033846153846153845,
+   "cambios_id": 343
+  },
+  "or\u00e1culo completo | sin apariencia": {
+   "HOTA": 0.9076166580998324,
+   "AssA": 0.8498552979405328,
+   "DetA": 0.9693089296764105,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.8825301204819277,
+   "cruces_intercambio": 0.02108433734939759,
+   "cambios_id": 29
+  },
+  "or\u00e1culo completo | re-ID centrado 12": {
+   "HOTA": 0.9067541376832203,
+   "AssA": 0.83671653452765,
+   "DetA": 0.9826623701877352,
+   "ids_por_jugador": 1.1111111111111112,
+   "cruces_bien": 0.8614457831325302,
+   "cruces_intercambio": 0.015060240963855422,
+   "cambios_id": 220
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | sin apariencia": {
+   "HOTA": 0.6663451034278215,
+   "AssA": 0.5358065955225142,
+   "DetA": 0.8307429325515217,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.75,
+   "cruces_intercambio": 0.08734939759036145,
+   "cambios_id": 120
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | re-ID centrado 12": {
+   "HOTA": 0.772551925713036,
+   "AssA": 0.7093257578015596,
+   "DetA": 0.8424230743416062,
+   "ids_por_jugador": 1.1851851851851851,
+   "cruces_bien": 0.7530120481927711,
+   "cruces_intercambio": 0.012048192771084338,
+   "cambios_id": 644
+  },
+  "completo sin \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.7856534914355727,
+   "AssA": 0.6885449820994266,
+   "DetA": 0.8993906353761609,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.7921686746987951,
+   "cruces_intercambio": 0.04216867469879518,
+   "cambios_id": 101
+  },
+  "completo sin \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8483873282028199,
+   "AssA": 0.7939412837284312,
+   "DetA": 0.9085752972975428,
+   "ids_por_jugador": 1.1111111111111112,
+   "cruces_bien": 0.8313253012048193,
+   "cruces_intercambio": 0.018072289156626505,
+   "cambios_id": 259
+  },
+  "completo sin \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.8938652744455079,
+   "AssA": 0.8310564014889433,
+   "DetA": 0.9614252662260547,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.8554216867469879,
+   "cruces_intercambio": 0.02710843373493976,
+   "cambios_id": 41
+  },
+  "completo sin \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8930670046417449,
+   "AssA": 0.8238826190832407,
+   "DetA": 0.9680933582465571,
+   "ids_por_jugador": 1.2962962962962963,
+   "cruces_bien": 0.8433734939759037,
+   "cruces_intercambio": 0.012048192771084338,
+   "cambios_id": 205
+  },
+  "completo sin \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.7317132949695356,
+   "AssA": 0.5877112590308056,
+   "DetA": 0.9115339206367324,
+   "ids_por_jugador": 1.037037037037037,
+   "cruces_bien": 0.4367469879518072,
+   "cruces_intercambio": 0.09939759036144578,
+   "cambios_id": 436
+  },
+  "completo sin \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8534352427824415,
+   "AssA": 0.7538729999101975,
+   "DetA": 0.9661851139958983,
+   "ids_por_jugador": 1.2962962962962963,
+   "cruces_bien": 0.6114457831325302,
+   "cruces_intercambio": 0.04216867469879518,
+   "cambios_id": 480
+  },
+  "completo sin \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.7368637259062486,
+   "AssA": 0.6203236625427401,
+   "DetA": 0.8753659972158595,
+   "ids_por_jugador": 1.037037037037037,
+   "cruces_bien": 0.52,
+   "cruces_intercambio": 0.11384615384615385,
+   "cambios_id": 183
+  },
+  "completo sin \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8411534908998998,
+   "AssA": 0.7989704153575996,
+   "DetA": 0.8855942916102073,
+   "ids_por_jugador": 1.1111111111111112,
+   "cruces_bien": 0.6953846153846154,
+   "cruces_intercambio": 0.018461538461538463,
+   "cambios_id": 226
+  },
+  "solo \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.7215941490130157,
+   "AssA": 0.5991738490290449,
+   "DetA": 0.8691284169201995,
+   "ids_por_jugador": 1.1111111111111112,
+   "cruces_bien": 0.47384615384615386,
+   "cruces_intercambio": 0.11076923076923077,
+   "cambios_id": 209
+  },
+  "solo \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8040251043247826,
+   "AssA": 0.7420383378404204,
+   "DetA": 0.8712304378147359,
+   "ids_por_jugador": 1.1851851851851851,
+   "cruces_bien": 0.5938461538461538,
+   "cruces_intercambio": 0.03076923076923077,
+   "cambios_id": 299
+  },
+  "solo \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.6915125676270188,
+   "AssA": 0.5941552813527385,
+   "DetA": 0.8110924022119921,
+   "ids_por_jugador": 1.1111111111111112,
+   "cruces_bien": 0.38461538461538464,
+   "cruces_intercambio": 0.12307692307692308,
+   "cambios_id": 237
+  },
+  "solo \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7624780515844697,
+   "AssA": 0.7086837664171339,
+   "DetA": 0.8243530179083338,
+   "ids_por_jugador": 1.2222222222222223,
+   "cruces_bien": 0.5938461538461538,
+   "cruces_intercambio": 0.04,
+   "cambios_id": 337
+  },
+  "solo \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.7022974063518259,
+   "AssA": 0.6190437224357037,
+   "DetA": 0.8028700900989671,
+   "ids_por_jugador": 1.037037037037037,
+   "cruces_bien": 0.4523076923076923,
+   "cruces_intercambio": 0.11384615384615385,
+   "cambios_id": 187
+  },
+  "solo \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7666438677737031,
+   "AssA": 0.722459393627876,
+   "DetA": 0.8174613583205848,
+   "ids_por_jugador": 1.1851851851851851,
+   "cruces_bien": 0.6123076923076923,
+   "cruces_intercambio": 0.04,
+   "cambios_id": 281
+  },
+  "solo \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.6871599810668378,
+   "AssA": 0.5490404871723243,
+   "DetA": 0.8677359506045936,
+   "ids_por_jugador": 1.1851851851851851,
+   "cruces_bien": 0.35240963855421686,
+   "cruces_intercambio": 0.13253012048192772,
+   "cambios_id": 498
+  },
+  "solo \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7896585968353707,
+   "AssA": 0.7156577299196683,
+   "DetA": 0.8746361531524197,
+   "ids_por_jugador": 1.3703703703703705,
+   "cruces_bien": 0.5662650602409639,
+   "cruces_intercambio": 0.0391566265060241,
+   "cambios_id": 601
+  }
+ },
+ "patadas_s504": {
+  "detector MPFB | sin apariencia": {
+   "HOTA": 0.6489869543982512,
+   "AssA": 0.5259396519957579,
+   "DetA": 0.8023633064507507,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.5497076023391813,
+   "cruces_intercambio": 0.07017543859649122,
+   "cambios_id": 279
+  },
+  "detector MPFB | re-ID centrado 12": {
+   "HOTA": 0.7882536879412892,
+   "AssA": 0.7436069466653534,
+   "DetA": 0.8361422572424224,
+   "ids_por_jugador": 1.2333333333333334,
+   "cruces_bien": 0.804093567251462,
+   "cruces_intercambio": 0.02046783625730994,
+   "cambios_id": 211
+  },
+  "or\u00e1culo completo | sin apariencia": {
+   "HOTA": 0.9119419285425987,
+   "AssA": 0.8641083869236189,
+   "DetA": 0.9624363464399476,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.8953488372093024,
+   "cruces_intercambio": 0.01744186046511628,
+   "cambios_id": 17
+  },
+  "or\u00e1culo completo | re-ID centrado 12": {
+   "HOTA": 0.9650913748448998,
+   "AssA": 0.9481091669417027,
+   "DetA": 0.9823778043264703,
+   "ids_por_jugador": 1.1333333333333333,
+   "cruces_bien": 0.9447674418604651,
+   "cruces_intercambio": 0.005813953488372093,
+   "cambios_id": 110
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | sin apariencia": {
+   "HOTA": 0.6417895388500957,
+   "AssA": 0.5349587132738837,
+   "DetA": 0.7709491153540042,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.7906976744186046,
+   "cruces_intercambio": 0.040697674418604654,
+   "cambios_id": 120
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | re-ID centrado 12": {
+   "HOTA": 0.7398416784970747,
+   "AssA": 0.691416429057714,
+   "DetA": 0.7920372454599482,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.8372093023255814,
+   "cruces_intercambio": 0.011627906976744186,
+   "cambios_id": 446
+  },
+  "completo sin \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.854742154525828,
+   "AssA": 0.8172416050215969,
+   "DetA": 0.8941808897581588,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.875,
+   "cruces_intercambio": 0.014534883720930232,
+   "cambios_id": 55
+  },
+  "completo sin \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8866397140283037,
+   "AssA": 0.8671902637558394,
+   "DetA": 0.9066849992683739,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.9215116279069767,
+   "cruces_intercambio": 0.005813953488372093,
+   "cambios_id": 161
+  },
+  "completo sin \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.9119675528238126,
+   "AssA": 0.8719098708389607,
+   "DetA": 0.9538796722362447,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.9011627906976745,
+   "cruces_intercambio": 0.014534883720930232,
+   "cambios_id": 30
+  },
+  "completo sin \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.9233857258486671,
+   "AssA": 0.8733485503958063,
+   "DetA": 0.9762902462349587,
+   "ids_por_jugador": 1.1666666666666667,
+   "cruces_bien": 0.9215116279069767,
+   "cruces_intercambio": 0.011627906976744186,
+   "cambios_id": 118
+  },
+  "completo sin \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.7176129418376274,
+   "AssA": 0.5518753472560519,
+   "DetA": 0.9332371504656854,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.688953488372093,
+   "cruces_intercambio": 0.055232558139534885,
+   "cambios_id": 218
+  },
+  "completo sin \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8109394265458468,
+   "AssA": 0.6867323119777933,
+   "DetA": 0.9576777211293878,
+   "ids_por_jugador": 1.5,
+   "cruces_bien": 0.6802325581395349,
+   "cruces_intercambio": 0.01744186046511628,
+   "cambios_id": 340
+  },
+  "completo sin \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.7088312749264968,
+   "AssA": 0.5630523492372099,
+   "DetA": 0.8924037595351411,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.6198830409356725,
+   "cruces_intercambio": 0.07017543859649122,
+   "cambios_id": 144
+  },
+  "completo sin \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8830612649087702,
+   "AssA": 0.8566426037190964,
+   "DetA": 0.9102947169374972,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.8947368421052632,
+   "cruces_intercambio": 0.014619883040935672,
+   "cambios_id": 119
+  },
+  "solo \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.6722152706518701,
+   "AssA": 0.5188139110315827,
+   "DetA": 0.8711282200802097,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.5497076023391813,
+   "cruces_intercambio": 0.08771929824561403,
+   "cambios_id": 268
+  },
+  "solo \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.830276696856235,
+   "AssA": 0.7645070830779115,
+   "DetA": 0.901706756822143,
+   "ids_por_jugador": 1.1666666666666667,
+   "cruces_bien": 0.8245614035087719,
+   "cruces_intercambio": 0.017543859649122806,
+   "cambios_id": 172
+  },
+  "solo \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.6069549062090717,
+   "AssA": 0.4509211205828697,
+   "DetA": 0.8182258499731987,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.5555555555555556,
+   "cruces_intercambio": 0.08771929824561403,
+   "cambios_id": 247
+  },
+  "solo \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8221624584708157,
+   "AssA": 0.8048159860590048,
+   "DetA": 0.8402496885579133,
+   "ids_por_jugador": 1.1666666666666667,
+   "cruces_bien": 0.8362573099415205,
+   "cruces_intercambio": 0.014619883040935672,
+   "cambios_id": 199
+  },
+  "solo \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.6421174223911292,
+   "AssA": 0.5007079108910503,
+   "DetA": 0.8253973528891865,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.6549707602339181,
+   "cruces_intercambio": 0.07017543859649122,
+   "cambios_id": 164
+  },
+  "solo \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8190526908160326,
+   "AssA": 0.8000634917659127,
+   "DetA": 0.8387774735661192,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.8830409356725146,
+   "cruces_intercambio": 0.014619883040935672,
+   "cambios_id": 126
+  },
+  "solo \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.6667286343167672,
+   "AssA": 0.5242412336785742,
+   "DetA": 0.8496597564162723,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.561046511627907,
+   "cruces_intercambio": 0.06395348837209303,
+   "cambios_id": 392
+  },
+  "solo \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7681985583227662,
+   "AssA": 0.6685274100380582,
+   "DetA": 0.8835365142441218,
+   "ids_por_jugador": 1.5333333333333334,
+   "cruces_bien": 0.6976744186046512,
+   "cruces_intercambio": 0.020348837209302327,
+   "cambios_id": 431
+  }
+ },
+ "rucks_s500": {
+  "detector MPFB | sin apariencia": {
+   "HOTA": 0.6833760256163005,
+   "AssA": 0.545936833506552,
+   "DetA": 0.8581410302459616,
+   "ids_por_jugador": 1.0714285714285714,
+   "cruces_bien": 0.44047619047619047,
+   "cruces_intercambio": 0.09821428571428571,
+   "cambios_id": 186
+  },
+  "detector MPFB | re-ID centrado 12": {
+   "HOTA": 0.8121357744227495,
+   "AssA": 0.7631189280710657,
+   "DetA": 0.8655078549702556,
+   "ids_por_jugador": 1.1071428571428572,
+   "cruces_bien": 0.6586826347305389,
+   "cruces_intercambio": 0.029940119760479042,
+   "cambios_id": 188
+  },
+  "or\u00e1culo completo | sin apariencia": {
+   "HOTA": 0.9050248304482039,
+   "AssA": 0.8232168399988623,
+   "DetA": 0.9949628211679292,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.8431952662721893,
+   "cruces_intercambio": 0.020710059171597635,
+   "cambios_id": 18
+  },
+  "or\u00e1culo completo | re-ID centrado 12": {
+   "HOTA": 0.9701356340774264,
+   "AssA": 0.9493915290339828,
+   "DetA": 0.9913332170466729,
+   "ids_por_jugador": 1.0357142857142858,
+   "cruces_bien": 0.9289940828402367,
+   "cruces_intercambio": 0.005917159763313609,
+   "cambios_id": 79
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | sin apariencia": {
+   "HOTA": 0.6580185759799292,
+   "AssA": 0.5287801443314866,
+   "DetA": 0.8193401256349842,
+   "ids_por_jugador": 1.0357142857142858,
+   "cruces_bien": 0.6923076923076923,
+   "cruces_intercambio": 0.06804733727810651,
+   "cambios_id": 66
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | re-ID centrado 12": {
+   "HOTA": 0.8078856858824507,
+   "AssA": 0.7877227338853409,
+   "DetA": 0.8289313648439323,
+   "ids_por_jugador": 1.0714285714285714,
+   "cruces_bien": 0.8106508875739645,
+   "cruces_intercambio": 0.020710059171597635,
+   "cambios_id": 243
+  },
+  "completo sin \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.799736810560993,
+   "AssA": 0.6887283955649495,
+   "DetA": 0.9296683798009651,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.7514792899408284,
+   "cruces_intercambio": 0.038461538461538464,
+   "cambios_id": 46
+  },
+  "completo sin \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.9175050505051419,
+   "AssA": 0.9055071487067267,
+   "DetA": 0.9300067769623677,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.9378698224852071,
+   "cruces_intercambio": 0.005917159763313609,
+   "cambios_id": 87
+  },
+  "completo sin \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.8884985500793501,
+   "AssA": 0.7951154566514461,
+   "DetA": 0.992849658805756,
+   "ids_por_jugador": 1.0357142857142858,
+   "cruces_bien": 0.8224852071005917,
+   "cruces_intercambio": 0.020710059171597635,
+   "cambios_id": 24
+  },
+  "completo sin \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.9568902489258228,
+   "AssA": 0.9269073393957423,
+   "DetA": 0.9878439661968637,
+   "ids_por_jugador": 1.0357142857142858,
+   "cruces_bien": 0.9023668639053254,
+   "cruces_intercambio": 0.005917159763313609,
+   "cambios_id": 99
+  },
+  "completo sin \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.8055603263358962,
+   "AssA": 0.6901711654733043,
+   "DetA": 0.9404172531760774,
+   "ids_por_jugador": 1.0357142857142858,
+   "cruces_bien": 0.5177514792899408,
+   "cruces_intercambio": 0.09171597633136094,
+   "cambios_id": 272
+  },
+  "completo sin \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8806712690136741,
+   "AssA": 0.7930447950184764,
+   "DetA": 0.977997773600227,
+   "ids_por_jugador": 1.1785714285714286,
+   "cruces_bien": 0.6923076923076923,
+   "cruces_intercambio": 0.020710059171597635,
+   "cambios_id": 285
+  },
+  "completo sin \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.732147190695486,
+   "AssA": 0.5808956837861571,
+   "DetA": 0.9227972563549599,
+   "ids_por_jugador": 1.0714285714285714,
+   "cruces_bien": 0.5449101796407185,
+   "cruces_intercambio": 0.0658682634730539,
+   "cambios_id": 114
+  },
+  "completo sin \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8916814552946126,
+   "AssA": 0.8558257580406989,
+   "DetA": 0.9290397733063964,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.8203592814371258,
+   "cruces_intercambio": 0.008982035928143712,
+   "cambios_id": 112
+  },
+  "solo \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.7155619701345813,
+   "AssA": 0.5604241224623969,
+   "DetA": 0.9136955839488605,
+   "ids_por_jugador": 1.0714285714285714,
+   "cruces_bien": 0.4491017964071856,
+   "cruces_intercambio": 0.09281437125748503,
+   "cambios_id": 157
+  },
+  "solo \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8601993879631697,
+   "AssA": 0.8042130077181764,
+   "DetA": 0.9201001326124933,
+   "ids_por_jugador": 1.0714285714285714,
+   "cruces_bien": 0.7023809523809523,
+   "cruces_intercambio": 0.03571428571428571,
+   "cambios_id": 175
+  },
+  "solo \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.6831898766276332,
+   "AssA": 0.5496710217082041,
+   "DetA": 0.8516127221165436,
+   "ids_por_jugador": 1.0357142857142858,
+   "cruces_bien": 0.4255952380952381,
+   "cruces_intercambio": 0.10416666666666667,
+   "cambios_id": 182
+  },
+  "solo \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8466355981965987,
+   "AssA": 0.8247915611133909,
+   "DetA": 0.8699600112104853,
+   "ids_por_jugador": 1.0714285714285714,
+   "cruces_bien": 0.7514970059880239,
+   "cruces_intercambio": 0.020958083832335328,
+   "cambios_id": 185
+  },
+  "solo \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.6795332759397784,
+   "AssA": 0.5371946302337657,
+   "DetA": 0.8623828969760283,
+   "ids_por_jugador": 1.0357142857142858,
+   "cruces_bien": 0.49702380952380953,
+   "cruces_intercambio": 0.09821428571428571,
+   "cambios_id": 135
+  },
+  "solo \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8568792749713582,
+   "AssA": 0.84113409101621,
+   "DetA": 0.8736040700720613,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.8263473053892215,
+   "cruces_intercambio": 0.008982035928143712,
+   "cambios_id": 125
+  },
+  "solo \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.7356925093876542,
+   "AssA": 0.6139003675671845,
+   "DetA": 0.8842345304183045,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.4437869822485207,
+   "cruces_intercambio": 0.12130177514792899,
+   "cambios_id": 294
+  },
+  "solo \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8686327366892576,
+   "AssA": 0.8289413161127797,
+   "DetA": 0.9107633905658261,
+   "ids_por_jugador": 1.1428571428571428,
+   "cruces_bien": 0.7159763313609467,
+   "cruces_intercambio": 0.011834319526627219,
+   "cambios_id": 281
+  }
+ },
+ "touche_maul_s501": {
+  "detector MPFB | sin apariencia": {
+   "HOTA": 0.6840125482958049,
+   "AssA": 0.603196503268225,
+   "DetA": 0.7781494373468307,
+   "ids_por_jugador": 1.037037037037037,
+   "cruces_bien": 0.38571428571428573,
+   "cruces_intercambio": 0.09047619047619047,
+   "cambios_id": 213
+  },
+  "detector MPFB | re-ID centrado 12": {
+   "HOTA": 0.7183135152428323,
+   "AssA": 0.6569375969576762,
+   "DetA": 0.7871571184802774,
+   "ids_por_jugador": 1.1111111111111112,
+   "cruces_bien": 0.5534883720930233,
+   "cruces_intercambio": 0.06511627906976744,
+   "cambios_id": 225
+  },
+  "or\u00e1culo completo | sin apariencia": {
+   "HOTA": 0.8774703950222014,
+   "AssA": 0.7784976683131714,
+   "DetA": 0.9890266257615875,
+   "ids_por_jugador": 1.037037037037037,
+   "cruces_bien": 0.663594470046083,
+   "cruces_intercambio": 0.027649769585253458,
+   "cambios_id": 53
+  },
+  "or\u00e1culo completo | re-ID centrado 12": {
+   "HOTA": 0.9135318087923847,
+   "AssA": 0.8578041523591301,
+   "DetA": 0.9729041289480823,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.7096774193548387,
+   "cruces_intercambio": 0.013824884792626729,
+   "cambios_id": 165
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | sin apariencia": {
+   "HOTA": 0.6963388532585677,
+   "AssA": 0.584744153144774,
+   "DetA": 0.8297053008849614,
+   "ids_por_jugador": 1.037037037037037,
+   "cruces_bien": 0.5576036866359447,
+   "cruces_intercambio": 0.06912442396313365,
+   "cambios_id": 70
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | re-ID centrado 12": {
+   "HOTA": 0.7403649499208798,
+   "AssA": 0.6718260626755687,
+   "DetA": 0.8161343350527847,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.6359447004608295,
+   "cruces_intercambio": 0.03686635944700461,
+   "cambios_id": 384
+  },
+  "completo sin \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.7028573279061717,
+   "AssA": 0.5825911559330244,
+   "DetA": 0.8503286003640432,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.5714285714285714,
+   "cruces_intercambio": 0.07834101382488479,
+   "cambios_id": 107
+  },
+  "completo sin \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8512205102754858,
+   "AssA": 0.8174496035669873,
+   "DetA": 0.8870134050238385,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.7557603686635944,
+   "cruces_intercambio": 0.004608294930875576,
+   "cambios_id": 219
+  },
+  "completo sin \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.8754961127900636,
+   "AssA": 0.7785451382866075,
+   "DetA": 0.9845227365163755,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.7050691244239631,
+   "cruces_intercambio": 0.018433179723502304,
+   "cambios_id": 56
+  },
+  "completo sin \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.924195883181653,
+   "AssA": 0.8792030830090427,
+   "DetA": 0.971497793218257,
+   "ids_por_jugador": 1.1111111111111112,
+   "cruces_bien": 0.6851851851851852,
+   "cruces_intercambio": 0.018518518518518517,
+   "cambios_id": 188
+  },
+  "completo sin \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.7437071814949094,
+   "AssA": 0.585702464791371,
+   "DetA": 0.9446754753785347,
+   "ids_por_jugador": 1.1111111111111112,
+   "cruces_bien": 0.423963133640553,
+   "cruces_intercambio": 0.055299539170506916,
+   "cambios_id": 322
+  },
+  "completo sin \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7751438522664427,
+   "AssA": 0.6346772619350487,
+   "DetA": 0.946942053869836,
+   "ids_por_jugador": 1.2222222222222223,
+   "cruces_bien": 0.5509259259259259,
+   "cruces_intercambio": 0.027777777777777776,
+   "cambios_id": 395
+  },
+  "completo sin \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.7074095797155724,
+   "AssA": 0.5819644170674375,
+   "DetA": 0.8599527955591468,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.4372093023255814,
+   "cruces_intercambio": 0.11162790697674418,
+   "cambios_id": 155
+  },
+  "completo sin \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8019140520221718,
+   "AssA": 0.7431244717022701,
+   "DetA": 0.8653635144276484,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.6056338028169014,
+   "cruces_intercambio": 0.051643192488262914,
+   "cambios_id": 152
+  },
+  "solo \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.7006476713377141,
+   "AssA": 0.5691021198686508,
+   "DetA": 0.8626770090418795,
+   "ids_por_jugador": 1.037037037037037,
+   "cruces_bien": 0.35648148148148145,
+   "cruces_intercambio": 0.11574074074074074,
+   "cambios_id": 182
+  },
+  "solo \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7514734166970803,
+   "AssA": 0.6585059325437469,
+   "DetA": 0.8576497760507944,
+   "ids_por_jugador": 1.1111111111111112,
+   "cruces_bien": 0.5627906976744186,
+   "cruces_intercambio": 0.05116279069767442,
+   "cambios_id": 201
+  },
+  "solo \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.6763520356656886,
+   "AssA": 0.5884724076450255,
+   "DetA": 0.7797961051206276,
+   "ids_por_jugador": 1.037037037037037,
+   "cruces_bien": 0.3349282296650718,
+   "cruces_intercambio": 0.11004784688995216,
+   "cambios_id": 202
+  },
+  "solo \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.6967006478605151,
+   "AssA": 0.6183160542180393,
+   "DetA": 0.7870140743099325,
+   "ids_por_jugador": 1.1851851851851851,
+   "cruces_bien": 0.5255813953488372,
+   "cruces_intercambio": 0.05116279069767442,
+   "cambios_id": 233
+  },
+  "solo \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.6476079007822945,
+   "AssA": 0.535032348725483,
+   "DetA": 0.7879138488273169,
+   "ids_por_jugador": 1.037037037037037,
+   "cruces_bien": 0.3148148148148148,
+   "cruces_intercambio": 0.1388888888888889,
+   "cambios_id": 165
+  },
+  "solo \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7078672479603738,
+   "AssA": 0.6324234019325208,
+   "DetA": 0.794381018056502,
+   "ids_por_jugador": 1.1851851851851851,
+   "cruces_bien": 0.5488372093023256,
+   "cruces_intercambio": 0.05116279069767442,
+   "cambios_id": 179
+  },
+  "solo \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.6546041318024773,
+   "AssA": 0.5226079141493937,
+   "DetA": 0.8233246407821518,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.3317972350230415,
+   "cruces_intercambio": 0.1336405529953917,
+   "cambios_id": 415
+  },
+  "solo \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7065333844074196,
+   "AssA": 0.6075633652396298,
+   "DetA": 0.824245497657942,
+   "ids_por_jugador": 1.2962962962962963,
+   "cruces_bien": 0.48847926267281105,
+   "cruces_intercambio": 0.055299539170506916,
+   "cambios_id": 543
+  }
+ },
+ "media": {
+  "detector MPFB | sin apariencia": {
+   "HOTA": 0.6643692840979988,
+   "AssA": 0.5453421945717846,
+   "DetA": 0.8140262595627775,
+   "ids_por_jugador": 1.0693121693121694,
+   "cruces_bien": 0.46934768291146517,
+   "cruces_intercambio": 0.10437695444608915,
+   "cambios_id": 1489.0
+  },
+  "detector MPFB | re-ID centrado 12": {
+   "HOTA": 0.7807574512537901,
+   "AssA": 0.7339037317968803,
+   "DetA": 0.8321268999154331,
+   "ids_por_jugador": 1.1623015873015872,
+   "cruces_bien": 0.6870244004124574,
+   "cruces_intercambio": 0.03314981110726094,
+   "cambios_id": 1335.0
+  },
+  "or\u00e1culo completo | sin apariencia": {
+   "HOTA": 0.9005937174948713,
+   "AssA": 0.8298908051159642,
+   "DetA": 0.9777833541418969,
+   "ids_por_jugador": 1.028395061728395,
+   "cruces_bien": 0.8496225859093687,
+   "cruces_intercambio": 0.019979928223574007,
+   "cambios_id": 233.0
+  },
+  "or\u00e1culo completo | re-ID centrado 12": {
+   "HOTA": 0.9456405612940295,
+   "AssA": 0.9116873880604399,
+   "DetA": 0.9814649468712134,
+   "ids_por_jugador": 1.103483245149912,
+   "cruces_bien": 0.8848702284894133,
+   "cruces_intercambio": 0.0072362265760578534,
+   "cambios_id": 708.0
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | sin apariencia": {
+   "HOTA": 0.6962719755451108,
+   "AssA": 0.5956236343865793,
+   "DetA": 0.817645510333755,
+   "ids_por_jugador": 1.0522486772486772,
+   "cruces_bien": 0.7526568306669058,
+   "cruces_intercambio": 0.05225653798988602,
+   "cambios_id": 574.0
+  },
+  "or\u00e1culo completo, cajas con 3 px de error | re-ID centrado 12": {
+   "HOTA": 0.7812018761955354,
+   "AssA": 0.7412799118247433,
+   "DetA": 0.8249105686591345,
+   "ids_por_jugador": 1.1551146384479718,
+   "cruces_bien": 0.8063882786050209,
+   "cruces_intercambio": 0.014473185090866952,
+   "cambios_id": 2111.0
+  },
+  "completo sin \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.78794468296133,
+   "AssA": 0.6936512868791778,
+   "DetA": 0.8982645308473692,
+   "ids_por_jugador": 1.0166666666666666,
+   "cruces_bien": 0.7620314263540585,
+   "cruces_intercambio": 0.040771055211285,
+   "cambios_id": 512.0
+  },
+  "completo sin \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.880381560707384,
+   "AssA": 0.8521583830236019,
+   "DetA": 0.9104830487253815,
+   "ids_por_jugador": 1.0808641975308644,
+   "cruces_bien": 0.8737956941951657,
+   "cruces_intercambio": 0.00713193093455737,
+   "cambios_id": 947.0
+  },
+  "completo sin \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.8887171461040677,
+   "AssA": 0.8176106518770284,
+   "DetA": 0.9666195143762134,
+   "ids_por_jugador": 1.0695326278659614,
+   "cruces_bien": 0.8416199328160623,
+   "cruces_intercambio": 0.01896334985350817,
+   "cambios_id": 288.0
+  },
+  "completo sin \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.9297416561086763,
+   "AssA": 0.8891338803173053,
+   "DetA": 0.9725803795153777,
+   "ids_por_jugador": 1.1738536155202821,
+   "cruces_bien": 0.8603641143380282,
+   "cruces_intercambio": 0.009415277716302847,
+   "cambios_id": 783.0
+  },
+  "completo sin \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.7432895957642737,
+   "AssA": 0.5902940208188515,
+   "DetA": 0.9377948207761669,
+   "ids_por_jugador": 1.0473104056437388,
+   "cruces_bien": 0.5621349025997402,
+   "cruces_intercambio": 0.07497560021948851,
+   "cambios_id": 1776.0
+  },
+  "completo sin \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8596487296142149,
+   "AssA": 0.7687271475019047,
+   "DetA": 0.9642679978844574,
+   "ids_por_jugador": 1.2661816578483245,
+   "cruces_bien": 0.6949768015897221,
+   "cruces_intercambio": 0.02211867110253492,
+   "cambios_id": 1836.0
+  },
+  "completo sin \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.7327213800814434,
+   "AssA": 0.5997514653839083,
+   "DetA": 0.8956846146703056,
+   "ids_por_jugador": 1.0347442680776013,
+   "cruces_bien": 0.5682517629611851,
+   "cruces_intercambio": 0.08138125530548053,
+   "cambios_id": 883.0
+  },
+  "completo sin \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8584366833649485,
+   "AssA": 0.8138296290231622,
+   "DetA": 0.9060526848022873,
+   "ids_por_jugador": 1.08641975308642,
+   "cruces_bien": 0.7763730561913181,
+   "cruces_intercambio": 0.019531167623001004,
+   "cambios_id": 840.0
+  },
+  "solo \u00abcaja\u00bb | sin apariencia": {
+   "HOTA": 0.6982845261413174,
+   "AssA": 0.5533830281530099,
+   "DetA": 0.8827766926051849,
+   "ids_por_jugador": 1.0810405643738978,
+   "cruces_bien": 0.4866626048998563,
+   "cruces_intercambio": 0.096643088280067,
+   "cambios_id": 1323.0
+  },
+  "solo \u00abcaja\u00bb | re-ID centrado 12": {
+   "HOTA": 0.8249878859191843,
+   "AssA": 0.7637209906264375,
+   "DetA": 0.8919569444900892,
+   "ids_por_jugador": 1.155731922398589,
+   "cruces_bien": 0.7049650425948227,
+   "cruces_intercambio": 0.02795357956689315,
+   "cambios_id": 1175.0
+  },
+  "solo \u00absobrantes\u00bb | sin apariencia": {
+   "HOTA": 0.6599085647463491,
+   "AssA": 0.5330034007055352,
+   "DetA": 0.8221869115378005,
+   "ids_por_jugador": 1.047310405643739,
+   "cruces_bien": 0.46650425185215555,
+   "cruces_intercambio": 0.11222921505593227,
+   "cambios_id": 1368.0
+  },
+  "solo \u00absobrantes\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7885088346557785,
+   "AssA": 0.7414080726550539,
+   "DetA": 0.8409249467971741,
+   "ids_por_jugador": 1.1631393298059964,
+   "cruces_bien": 0.695785964151639,
+   "cruces_intercambio": 0.03000255357657002,
+   "cambios_id": 1320.0
+  },
+  "solo \u00abequipo\u00bb | sin apariencia": {
+   "HOTA": 0.6793563828412768,
+   "AssA": 0.5608884532253695,
+   "DetA": 0.8270223790473596,
+   "ids_por_jugador": 1.05163139329806,
+   "cruces_bien": 0.5313517558503434,
+   "cruces_intercambio": 0.09354829971132379,
+   "cambios_id": 990.0
+  },
+  "solo \u00abequipo\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7982422214418126,
+   "AssA": 0.761308159730601,
+   "DetA": 0.8390497193254101,
+   "ids_por_jugador": 1.1339506172839506,
+   "cruces_bien": 0.7485555039550554,
+   "cruces_intercambio": 0.022107182010570575,
+   "cambios_id": 998.0
+  },
+  "solo \u00abperdidos\u00bb | sin apariencia": {
+   "HOTA": 0.681218082032116,
+   "AssA": 0.5438133175962895,
+   "DetA": 0.8570742415865031,
+   "ids_por_jugador": 1.0876543209876544,
+   "cruces_bien": 0.46915647708854963,
+   "cruces_intercambio": 0.10975806451517629,
+   "cambios_id": 2333.0
+  },
+  "solo \u00abperdidos\u00bb | re-ID centrado 12": {
+   "HOTA": 0.7931295449727175,
+   "AssA": 0.7178492621456423,
+   "DetA": 0.8788128457546938,
+   "ids_por_jugador": 1.3349206349206348,
+   "cruces_bien": 0.6601718214406199,
+   "cruces_intercambio": 0.029235529043156353,
+   "cambios_id": 2387.0
+  }
+ }
+}

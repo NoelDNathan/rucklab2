@@ -117,3 +117,55 @@ agrupados**, no en asociar. Siguiente palanca:
 - detección por articulaciones (el render ya exporta 14 puntos por jugador) para separar a los que se
   solapan;
 - caja completa (amodal) en vez de la visible.
+
+## ¿Qué parte del detector frena el tracking? (2026-12-02)
+
+`tracking_lab/escalera_det.py`, sobre los 6 clips MPFB. Oráculo con la verdad del render; cuatro factores:
+
+- **caja:** caja visible exacta;
+- **sobrantes:** sin detecciones que no son de nadie;
+- **equipo:** equipo verdadero;
+- **perdidos:** se añaden los jugadores con ≥ 3 articulaciones visibles que el detector no encuentra, lo
+  que daría un detector de pose.
+
+Media de los 6 clips, con re-ID centrado (peso 12):
+
+| | HOTA | cruces bien | cambios de id |
+|---|---|---|---|
+| detector MPFB | 0,781 | 69 % | 1.335 |
+| oráculo completo | **0,946** | **88 %** | 708 |
+| completo sin «equipo» | 0,860 | **69 %** | 1.836 |
+| completo sin «perdidos» | 0,858 | 78 % | 840 |
+| completo sin «sobrantes» | 0,930 | 86 % | 783 |
+| completo sin «caja» | 0,880 | 87 % | 947 |
+| solo «equipo» | 0,798 | 75 % | 998 |
+| solo «perdidos» | 0,793 | 66 % | 2.387 |
+| solo «caja» | 0,825 | 70 % | 1.175 |
+
+Sin apariencia: detector 0,664 y 47 %; oráculo completo 0,901 y 85 %.
+
+### Lectura
+
+1. **El equipo es el factor que más pesa.** Quitarlo del oráculo completo devuelve los cruces al 69 % del
+   detector. El clasificador de color (`team_classifier.fit_assign`) en los clips MPFB:
+   - acierta el 91 % de las que decide, con un 71 % en el peor clip;
+   - **deja sin decidir el 28 %**, el 24 % incluso de los jugadores solos.
+   - Con equipo dudoso, la puerta por equipo del tracker no separa a los rivales y la unión de tramos se
+     equivoca.
+2. **Los perdidos son el segundo factor**, y es lo que aportaría un detector por articulaciones: +9 puntos
+   de cruces dentro del oráculo completo.
+   - Solo, empeora: más detecciones de tapados con equipo dudoso y recorte contaminado multiplican los
+     parpadeos.
+   - Sirve cuando el equipo ya está bien.
+3. **La caja no es problema.**
+   - El detector ya ajusta muy bien: IoU mediana con la verdad 0,96 y cuartil inferior 0,91.
+   - La variante «cajas con 3 px de error» es peor que el detector real: las cajas miden unos 46 × 106 px.
+     Además las métricas castigan mucho la localización en cajas tan pequeñas.
+4. **El re-ID no sirve para el equipo**: k-means sobre él da un 53 % de acierto. Se entrenó para separar
+   compañeros, así que ignora la equipación. Juntarlo con el color tampoco ayuda (81 %).
+
+### Siguiente paso
+
+1. **Clasificador de equipo mejor** (CPU): embedding de equipación entrenado con triplete «mismo equipo /
+   otro equipo» en el lote MPFB, agrupado por clip, más voto por track.
+2. Después, el **detector de pose**, para recuperar a los tapados, que ya rinde cuando el equipo es fiable.
