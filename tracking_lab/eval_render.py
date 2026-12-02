@@ -29,7 +29,8 @@ from .trackers.pitch_tracker import PitchTracker
 
 def crops_for(frames_dir: Path, dets: np.ndarray):
     from .reid import H, W
-    files = sorted(Path(frames_dir).glob("*.png"))
+    files = (sorted(Path(frames_dir).glob("*.png")) or sorted(Path(frames_dir).glob("*.jpg"))
+             or sorted(Path(str(frames_dir) + "_jpg").glob("*.jpg")))
     out = np.zeros((len(dets), H, W, 3), np.uint8)
     cur, img = -1, None
     for n, r in enumerate(dets):

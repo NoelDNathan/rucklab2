@@ -29,7 +29,8 @@ REGIONS = {"torso": (0.18, 0.48), "pantalon": (0.50, 0.66)}
 
 def region_features(frames_dir: Path, dets: np.ndarray, regions=REGIONS):
     """Mediana Lab (sin césped) de cada zona → vector (len(regions)*3). NaN si no hay píxeles."""
-    files = sorted(Path(frames_dir).glob("*.png"))
+    files = (sorted(Path(frames_dir).glob("*.png")) or sorted(Path(frames_dir).glob("*.jpg"))
+             or sorted(Path(str(frames_dir) + "_jpg").glob("*.jpg")))
     feats = np.full((len(dets), 3 * len(regions)), np.nan, np.float32)
     by_f: dict[int, list[int]] = {}
     for n, d in enumerate(dets):

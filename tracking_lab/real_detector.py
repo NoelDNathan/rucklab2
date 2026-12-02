@@ -26,7 +26,8 @@ def run_yolo(frames_dir: Path, model_name="yolo11n.pt", conf=0.1, imgsz=960, dev
     from ultralytics import YOLO
     device = device or os.environ.get("RUCKSIM_TORCH_DEVICE", "cpu")
     model = YOLO(model_name)
-    files = sorted(Path(frames_dir).glob("*.png"))
+    files = (sorted(Path(frames_dir).glob("*.png")) or sorted(Path(frames_dir).glob("*.jpg"))
+             or sorted(Path(str(frames_dir) + "_jpg").glob("*.jpg")))
     rows = []
     for k, fp in enumerate(files):
         r = model.predict(str(fp), classes=[0], conf=conf, imgsz=imgsz, verbose=False, device=device)[0]
@@ -37,7 +38,8 @@ def run_yolo(frames_dir: Path, model_name="yolo11n.pt", conf=0.1, imgsz=960, dev
 
 def torso_colors(frames_dir: Path, dets: np.ndarray):
     """Color medio (Lab) de la zona del torso de cada detección, ignorando píxeles de césped."""
-    files = sorted(Path(frames_dir).glob("*.png"))
+    files = (sorted(Path(frames_dir).glob("*.png")) or sorted(Path(frames_dir).glob("*.jpg"))
+             or sorted(Path(str(frames_dir) + "_jpg").glob("*.jpg")))
     feats = np.full((len(dets), 3), np.nan, np.float32)
     by_f = {}
     for n, d in enumerate(dets):
