@@ -60,6 +60,14 @@ responder en español.
   hicieron el render 1080p de 6.360 frames, YOLO11m a 1280 px con 60 épocas, la comparación de
   detectores y 6 clips a 30 fps para calibrar.
 - Lo que más tiempo perdió: esperar a mano entre pasos. Encadenar todo en un único script por tanda.
+- Segunda tanda (2026-12-02, Finlandia 0,42 $/h, `run_tanda2.sh` + `run_entreno2.sh`): render MPFB
+  (6 clips de 20 s a 30 fps, 48 secuencias a 2 fps, 400 imágenes de dorsales) en 2 h 11 min con 6
+  procesos, más detector YOLO11m (40 épocas) y re-ID: unas 4 h 25 min, **1,54 $**. MPFB en GPU:
+  2,1 s/frame frente a 9,0 s en CPU (un proceso, 960×540).
+- El lote empaquetado en JPEG ocupa 10 GB; por el túnel bajan unos 24 MB/s (7 min).
+- **Entrenar con PyTorch en la GPU**: el re-ID y el lector de dorsales iban en CPU (`CNNEmbedder` ya
+  usa `RUCKSIM_TORCH_DEVICE`; `DorsalNet` todavía no). En CPU tardaban horas pagando la máquina.
+- `vast.py crear`: buscar la oferta con filtros de vCPU (la API devuelve solo las 64 más baratas).
 
 ## Realismo v2 (personas): decisiones
 - `--personas mpfb` en `render_seq`, `batch` y `dorsal_dataset` (por defecto siguen los maniquíes).
@@ -93,3 +101,7 @@ responder en español.
   (por parejas o global) no ayuda todavía. Ojo con HOTA: trocear tramos impuros la sube sin servir de nada
   (mirar siempre identidades por jugador).
 - `milp` de scipy con restricciones densas puede comerse >8 GB: usar matrices dispersas y podar enlaces.
+- **re-ID**: la pérdida de clasificación por identidad lo arruina (rank-1 0,08). Solo triplete entre
+  compañeros con margen blando: rank-1 entre compañeros 0,84 con personas MPFB. Ojo: con margen duro
+  los embeddings colapsan (todas las similitudes ≈ 1) aunque el ranking sea bueno; centrar ayuda.
+- Oráculos de cruces (`docs/cruces.md`): la geometría casi no ayuda; la apariencia sí, con peso alto.
