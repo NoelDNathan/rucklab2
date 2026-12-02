@@ -69,6 +69,15 @@ responder en español.
   usa `RUCKSIM_TORCH_DEVICE`; `DorsalNet` todavía no). En CPU tardaban horas pagando la máquina.
 - `vast.py crear`: buscar la oferta con filtros de vCPU (la API devuelve solo las 64 más baratas).
 
+## Almacenamiento (Cloudflare R2, bucket `rucklab`)
+- El token de `api.cloudflare.com` es un secreto de red del entorno (lo inyecta el proxy). `scripts/r2.py`
+  sube/baja/lista por la API: trozos de 90 MB (`.partNNN`) e `INDICE.json` con SHA-256 por prefijo.
+- Lo de este repo va bajo `rucklab2/` (modelos, tandas de GPU). Lo demás del bucket es de antes (vídeos
+  propios, CVAT, datasets): no tocarlo.
+- `outputs/` no está en git y la sesión es efímera: **subir a R2 todo lo que cueste generar** (GPU, horas).
+- Vídeo real etiquetado bien: `cvat/prueba1-80s/` (30 s, 10 fps, 1280×720, 31 ids, `gt_final_mot.zip`).
+  El otro vídeo que tiene el usuario no está bien etiquetado.
+
 ## Realismo v2 (personas): decisiones
 - `--personas mpfb` en `render_seq`, `batch` y `dorsal_dataset` (por defecto siguen los maniquíes).
 - Cuerpos **MPFB2 2.0.18** (MakeHuman; mallas CC0, código GPL usado como herramienta, no copiado):
