@@ -120,7 +120,8 @@ class CNNEmbedder:
                 outs.append(torch.nn.functional.normalize(f, dim=1).cpu().numpy())
         return np.concatenate(outs) if outs else np.zeros((0, self.feat_dim), np.float32)
 
-    def finetune(self, X, pid, team, seq, epochs=6, steps=60, P=8, K=4, lr=1e-4, margin=0.3, seed=0, id_loss=True):
+    def finetune(self, X, pid, team, seq, epochs=6, steps=60, P=8, K=4, lr=1e-4, margin=0.3, seed=0, id_loss=True,
+                 soft=False):
         """Triplete batch-hard + clasificación por identidad (más estable que el triplete solo).
         Cada lote: P jugadores del mismo equipo y secuencia (negativos difíciles). BatchNorm congelada:
         los lotes son de un solo equipo y sesgarían sus estadísticas."""
@@ -167,7 +168,9 @@ class CNNEmbedder:
                 same = lab_t[:, None] == lab_t[None, :]
                 pos = (d * same).max(1).values
                 neg = (d + same * 10).min(1).values
-                loss = torch.relu(pos - neg + margin).mean()
+                # margen blando (softplus): sigue empujando aunque el margen se cumpla y evita el colapso
+                # de todos los embeddings a un punto, que con el margen duro deja la pérdida clavada en `margin`
+                loss = torch.nn.functional.softplus(pos - neg).mean() if soft else torch.relu(pos - neg + margin).mean()
                 if id_loss:
                     loss = loss + torch.nn.functional.cross_entropy(cls_head(f * 16.0), cls_lab)
                 opt.zero_grad()
@@ -211,6 +214,9 @@ def main():
     ap.add_argument("--out", default="docs/lab_v1/reid.json")
     ap.add_argument("--epochs", type=int, default=6)
     ap.add_argument("--steps", type=int, default=60, help="lotes por época")
+    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--sin-id-loss", action="store_true", help="solo triplete (sin clasificación por identidad)")
+    ap.add_argument("--margen-blando", action="store_true", help="triplete con softplus en vez de margen fijo")
     ap.add_argument("--weights", default="outputs/reid/cnn_ft.pt", help="dónde guardar el modelo afinado")
     a = ap.parse_args()
     Xt, pt, tt, ft = extract_crops(a.test)
@@ -232,7 +238,8 @@ def main():
         X, p, t, s = map(np.concatenate, (Xs, ps, ts, ss))
         print(f"entrenamiento: {len(X)} recortes de {len(a.train)} secuencias")
         res["n_train"] = int(len(X))
-        res["loss"] = emb.finetune(X, p, t, s, epochs=a.epochs, steps=a.steps)
+        res["loss"] = emb.finetune(X, p, t, s, epochs=a.epochs, steps=a.steps, lr=a.lr,
+                                   id_loss=not a.sin_id_loss, soft=a.margen_blando)
         res["cnn_finetune"] = eval_teammates(emb.embed(Xt, use_proj=True), pt, tt, ft)
         print("cnn-ft", res["cnn_finetune"])
         if a.weights:

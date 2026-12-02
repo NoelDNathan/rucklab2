@@ -55,6 +55,10 @@ def prep_clip(rd: Path, res: Path, reid=None, dorsal_model=None, cache=True):
     out["hist"] = hist_embed(X)
     if reid:
         out["reid"] = CNNEmbedder.load(reid).embed(X, use_proj=True)
+        # centrado: el re-ID deja los embeddings apiñados (mismo jugador 0,97, compañero 0,79); restar la
+        # media del clip (sin etiquetas) y renormalizar abre el reparto de similitudes para el tracker
+        Ec = out["reid"] - out["reid"].mean(0)
+        out["reid_c"] = Ec / (np.linalg.norm(Ec, axis=1, keepdims=True) + 1e-9)
     # referencia: cajas de verdad con equipo verdadero (asociación pura)
     gt = BoxGT.load(rd / "boxes.npz")
     sim = SimResult.load(rd)
@@ -107,6 +111,9 @@ CONFIGS = {
     "+ re-ID MPFB (peso 8)": ("dets_dorsal", "reid", dict(app_weight=8.0, stitch_app_min=0.3)),
     "+ re-ID MPFB (peso 12)": ("dets_dorsal", "reid", dict(app_weight=12.0, stitch_app_min=0.3)),
     "+ re-ID MPFB (peso 20)": ("dets_dorsal", "reid", dict(app_weight=20.0, stitch_app_min=0.3)),
+    "+ re-ID MPFB centrado (peso 4)": ("dets_dorsal", "reid_c", dict(app_weight=4.0, stitch_app_min=0.3)),
+    "+ re-ID MPFB centrado (peso 8)": ("dets_dorsal", "reid_c", dict(app_weight=8.0, stitch_app_min=0.3)),
+    "+ re-ID MPFB centrado (peso 12)": ("dets_dorsal", "reid_c", dict(app_weight=12.0, stitch_app_min=0.3)),
     "cajas perfectas (referencia)": ("perfectas", None, {}),
 }
 
@@ -119,7 +126,7 @@ def main():
     ap.add_argument("--no-cache", action="store_true")
     a = ap.parse_args()
     res = Path(a.res)
-    reid = res / "reid_mpfb.pt"
+    reid = res / "reid_mpfb_soft.pt"
     dm = res / "dorsal_mpfb" / "dorsal.pt"
     allr = {}
     for rd in sorted(Path(a.clips).iterdir()):
