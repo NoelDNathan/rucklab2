@@ -1,0 +1,786 @@
+{
+ "mele_s502": {
+  "base nueva": {
+   "HOTA": 0.6684212090026653,
+   "AssA": 0.5138822412853902,
+   "DetA": 0.8715150248717976,
+   "IDSW": 194.0,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.5263157894736842,
+   "cruces_intercambio": 0.11513157894736842,
+   "cruces_n": 304
+  },
+  "+ dorsal MPFB": {
+   "HOTA": 0.6835740626771739,
+   "AssA": 0.5390671166714494,
+   "DetA": 0.8686610327572382,
+   "IDSW": 197.0,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.5263157894736842,
+   "cruces_intercambio": 0.09868421052631579,
+   "cruces_n": 304
+  },
+  "+ histogramas (peso 8)": {
+   "HOTA": 0.7005956837982437,
+   "AssA": 0.5649049073792402,
+   "DetA": 0.8707031244662954,
+   "IDSW": 185.0,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.5197368421052632,
+   "cruces_intercambio": 0.08552631578947369,
+   "cruces_n": 304
+  },
+  "+ re-ID MPFB (peso 4)": {
+   "HOTA": 0.7054286685019907,
+   "AssA": 0.5744317965406353,
+   "DetA": 0.8679081275244156,
+   "IDSW": 177.0,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.565359477124183,
+   "cruces_intercambio": 0.0915032679738562,
+   "cruces_n": 306
+  },
+  "+ re-ID MPFB (peso 8)": {
+   "HOTA": 0.7256396650920972,
+   "AssA": 0.6008587589595464,
+   "DetA": 0.8776998542007034,
+   "IDSW": 150.0,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.6535947712418301,
+   "cruces_intercambio": 0.06862745098039216,
+   "cruces_n": 306
+  },
+  "+ re-ID MPFB (peso 12)": {
+   "HOTA": 0.764336676868921,
+   "AssA": 0.6700305584512823,
+   "DetA": 0.8729568986498393,
+   "IDSW": 152.0,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.6535947712418301,
+   "cruces_intercambio": 0.05555555555555555,
+   "cruces_n": 306
+  },
+  "+ re-ID MPFB (peso 20)": {
+   "HOTA": 0.762092729537709,
+   "AssA": 0.6591713161006657,
+   "DetA": 0.8822113014046847,
+   "IDSW": 129.0,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.6993464052287581,
+   "cruces_intercambio": 0.0457516339869281,
+   "cruces_n": 306
+  },
+  "+ re-ID MPFB centrado (peso 4)": {
+   "HOTA": 0.7397912981507865,
+   "AssA": 0.6197558778694066,
+   "DetA": 0.8841987563450605,
+   "IDSW": 126.0,
+   "ids_por_jugador": 1.1333333333333333,
+   "cruces_bien": 0.6830065359477124,
+   "cruces_intercambio": 0.03594771241830065,
+   "cruces_n": 306
+  },
+  "+ re-ID MPFB centrado (peso 8)": {
+   "HOTA": 0.821479664048248,
+   "AssA": 0.7629493253100673,
+   "DetA": 0.8850967861230936,
+   "IDSW": 122.0,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.743421052631579,
+   "cruces_intercambio": 0.029605263157894735,
+   "cruces_n": 304
+  },
+  "+ re-ID MPFB centrado (peso 12)": {
+   "HOTA": 0.856252029081442,
+   "AssA": 0.8277323451120953,
+   "DetA": 0.8860907226420102,
+   "IDSW": 109.0,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.805921052631579,
+   "cruces_intercambio": 0.009868421052631578,
+   "cruces_n": 304
+  },
+  "cajas perfectas (referencia)": {
+   "HOTA": 0.9251935340793794,
+   "AssA": 0.8611608195445382,
+   "DetA": 0.9939877454405488,
+   "IDSW": 13.0,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.9391025641025641,
+   "cruces_intercambio": 0.01282051282051282,
+   "cruces_n": 312
+  }
+ },
+ "partido_s0_f840": {
+  "base nueva": {
+   "HOTA": 0.6116159235335311,
+   "AssA": 0.4834989995926238,
+   "DetA": 0.7742290117665951,
+   "IDSW": 243.0,
+   "ids_por_jugador": 1.1333333333333333,
+   "cruces_bien": 0.5169491525423728,
+   "cruces_intercambio": 0.1384180790960452,
+   "cruces_n": 354
+  },
+  "+ dorsal MPFB": {
+   "HOTA": 0.607169452537314,
+   "AssA": 0.473542917613584,
+   "DetA": 0.7790438066889102,
+   "IDSW": 246.0,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.5141242937853108,
+   "cruces_intercambio": 0.13559322033898305,
+   "cruces_n": 354
+  },
+  "+ histogramas (peso 8)": {
+   "HOTA": 0.6234477521620914,
+   "AssA": 0.4997267768781477,
+   "DetA": 0.7786075713380899,
+   "IDSW": 232.0,
+   "ids_por_jugador": 1.1333333333333333,
+   "cruces_bien": 0.4858757062146893,
+   "cruces_intercambio": 0.12429378531073447,
+   "cruces_n": 354
+  },
+  "+ re-ID MPFB (peso 4)": {
+   "HOTA": 0.6565181353919102,
+   "AssA": 0.5549577590912746,
+   "DetA": 0.7772932899950785,
+   "IDSW": 235.0,
+   "ids_por_jugador": 1.1666666666666667,
+   "cruces_bien": 0.5282485875706214,
+   "cruces_intercambio": 0.11299435028248588,
+   "cruces_n": 354
+  },
+  "+ re-ID MPFB (peso 8)": {
+   "HOTA": 0.650722461526986,
+   "AssA": 0.5379013743383723,
+   "DetA": 0.7878741032928689,
+   "IDSW": 219.0,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.5480225988700564,
+   "cruces_intercambio": 0.0847457627118644,
+   "cruces_n": 354
+  },
+  "+ re-ID MPFB (peso 12)": {
+   "HOTA": 0.6560090174367271,
+   "AssA": 0.5469894870658164,
+   "DetA": 0.7875426999986782,
+   "IDSW": 196.0,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.576271186440678,
+   "cruces_intercambio": 0.07062146892655367,
+   "cruces_n": 354
+  },
+  "+ re-ID MPFB (peso 20)": {
+   "HOTA": 0.6627495215421545,
+   "AssA": 0.5572751877209806,
+   "DetA": 0.7889809354484474,
+   "IDSW": 183.0,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.576271186440678,
+   "cruces_intercambio": 0.08192090395480225,
+   "cruces_n": 354
+  },
+  "+ re-ID MPFB centrado (peso 4)": {
+   "HOTA": 0.6888922667812153,
+   "AssA": 0.5970234693055445,
+   "DetA": 0.795492806133738,
+   "IDSW": 184.0,
+   "ids_por_jugador": 1.3,
+   "cruces_bien": 0.6101694915254238,
+   "cruces_intercambio": 0.07062146892655367,
+   "cruces_n": 354
+  },
+  "+ re-ID MPFB centrado (peso 8)": {
+   "HOTA": 0.7515012300891118,
+   "AssA": 0.7086433903100836,
+   "DetA": 0.7974232794846887,
+   "IDSW": 156.0,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.6836158192090396,
+   "cruces_intercambio": 0.05084745762711865,
+   "cruces_n": 354
+  },
+  "+ re-ID MPFB centrado (peso 12)": {
+   "HOTA": 0.7472889364203567,
+   "AssA": 0.6907491264942053,
+   "DetA": 0.8089890033632581,
+   "IDSW": 166.0,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.6968838526912181,
+   "cruces_intercambio": 0.039660056657223795,
+   "cruces_n": 353
+  },
+  "cajas perfectas (referencia)": {
+   "HOTA": 0.916009670748525,
+   "AssA": 0.8542748619265188,
+   "DetA": 0.9822090130547595,
+   "IDSW": 83.0,
+   "ids_por_jugador": 1.1333333333333333,
+   "cruces_bien": 0.8913649025069638,
+   "cruces_intercambio": 0.008356545961002786,
+   "cruces_n": 359
+  }
+ },
+ "partido_s503": {
+  "base nueva": {
+   "HOTA": 0.6898030437414402,
+   "AssA": 0.5995989377821588,
+   "DetA": 0.7997597466947292,
+   "IDSW": 198.0,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.39692307692307693,
+   "cruces_intercambio": 0.11384615384615385,
+   "cruces_n": 325
+  },
+  "+ dorsal MPFB": {
+   "HOTA": 0.6778993715071994,
+   "AssA": 0.5809715788749216,
+   "DetA": 0.7971958389964054,
+   "IDSW": 207.0,
+   "ids_por_jugador": 1.2222222222222223,
+   "cruces_bien": 0.39384615384615385,
+   "cruces_intercambio": 0.10153846153846154,
+   "cruces_n": 325
+  },
+  "+ histogramas (peso 8)": {
+   "HOTA": 0.6716496668090167,
+   "AssA": 0.5682331685673385,
+   "DetA": 0.8012877724006165,
+   "IDSW": 166.0,
+   "ids_por_jugador": 1.1851851851851851,
+   "cruces_bien": 0.4123076923076923,
+   "cruces_intercambio": 0.12615384615384614,
+   "cruces_n": 325
+  },
+  "+ re-ID MPFB (peso 4)": {
+   "HOTA": 0.6709279605654243,
+   "AssA": 0.5688848864134327,
+   "DetA": 0.7981947892667055,
+   "IDSW": 182.0,
+   "ids_por_jugador": 1.2222222222222223,
+   "cruces_bien": 0.4307692307692308,
+   "cruces_intercambio": 0.12307692307692308,
+   "cruces_n": 325
+  },
+  "+ re-ID MPFB (peso 8)": {
+   "HOTA": 0.6863741572881051,
+   "AssA": 0.5881090536336624,
+   "DetA": 0.8074055310955144,
+   "IDSW": 150.0,
+   "ids_por_jugador": 1.2222222222222223,
+   "cruces_bien": 0.47692307692307695,
+   "cruces_intercambio": 0.10153846153846154,
+   "cruces_n": 325
+  },
+  "+ re-ID MPFB (peso 12)": {
+   "HOTA": 0.6909787941227572,
+   "AssA": 0.5919590173036395,
+   "DetA": 0.8130048927795893,
+   "IDSW": 134.0,
+   "ids_por_jugador": 1.1481481481481481,
+   "cruces_bien": 0.5107692307692308,
+   "cruces_intercambio": 0.08923076923076922,
+   "cruces_n": 325
+  },
+  "+ re-ID MPFB (peso 20)": {
+   "HOTA": 0.7175764350530404,
+   "AssA": 0.6404526390095558,
+   "DetA": 0.8088337669516167,
+   "IDSW": 142.0,
+   "ids_por_jugador": 1.1851851851851851,
+   "cruces_bien": 0.5261538461538462,
+   "cruces_intercambio": 0.07692307692307693,
+   "cruces_n": 325
+  },
+  "+ re-ID MPFB centrado (peso 4)": {
+   "HOTA": 0.7533152346197034,
+   "AssA": 0.6919148579881971,
+   "DetA": 0.8241155019084933,
+   "IDSW": 146.0,
+   "ids_por_jugador": 1.1851851851851851,
+   "cruces_bien": 0.5784615384615385,
+   "cruces_intercambio": 0.06153846153846154,
+   "cruces_n": 325
+  },
+  "+ re-ID MPFB centrado (peso 8)": {
+   "HOTA": 0.7666507178482019,
+   "AssA": 0.7226774328056861,
+   "DetA": 0.8165627861088599,
+   "IDSW": 230.0,
+   "ids_por_jugador": 1.2222222222222223,
+   "cruces_bien": 0.6276923076923077,
+   "cruces_intercambio": 0.018461538461538463,
+   "cruces_n": 325
+  },
+  "+ re-ID MPFB centrado (peso 12)": {
+   "HOTA": 0.7465921630126868,
+   "AssA": 0.6912384115470358,
+   "DetA": 0.8097414159344263,
+   "IDSW": 262.0,
+   "ids_por_jugador": 1.2592592592592593,
+   "cruces_bien": 0.6061538461538462,
+   "cruces_intercambio": 0.033846153846153845,
+   "cruces_n": 325
+  },
+  "cajas perfectas (referencia)": {
+   "HOTA": 0.9876905358304986,
+   "AssA": 0.9877176685291584,
+   "DetA": 0.9876673443147024,
+   "IDSW": 4.0,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.9909638554216867,
+   "cruces_intercambio": 0.0,
+   "cruces_n": 332
+  }
+ },
+ "patadas_s504": {
+  "base nueva": {
+   "HOTA": 0.6489869543982512,
+   "AssA": 0.5259396519957579,
+   "DetA": 0.8023633064507507,
+   "IDSW": 217.0,
+   "ids_por_jugador": 1.0333333333333334,
+   "cruces_bien": 0.5497076023391813,
+   "cruces_intercambio": 0.07017543859649122,
+   "cruces_n": 342
+  },
+  "+ dorsal MPFB": {
+   "HOTA": 0.6469771643436061,
+   "AssA": 0.5207217312773766,
+   "DetA": 0.8054815908029064,
+   "IDSW": 219.0,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.543859649122807,
+   "cruces_intercambio": 0.07017543859649122,
+   "cruces_n": 342
+  },
+  "+ histogramas (peso 8)": {
+   "HOTA": 0.6339580382556306,
+   "AssA": 0.4978799682498617,
+   "DetA": 0.8087940802283963,
+   "IDSW": 198.0,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.5789473684210527,
+   "cruces_intercambio": 0.05847953216374269,
+   "cruces_n": 342
+  },
+  "+ re-ID MPFB (peso 4)": {
+   "HOTA": 0.6490527213124505,
+   "AssA": 0.5194139124143428,
+   "DetA": 0.8127892705799901,
+   "IDSW": 219.0,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.5584795321637427,
+   "cruces_intercambio": 0.06140350877192982,
+   "cruces_n": 342
+  },
+  "+ re-ID MPFB (peso 8)": {
+   "HOTA": 0.6606795145868309,
+   "AssA": 0.5318013190036243,
+   "DetA": 0.8222513679687212,
+   "IDSW": 151.0,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.6111111111111112,
+   "cruces_intercambio": 0.03508771929824561,
+   "cruces_n": 342
+  },
+  "+ re-ID MPFB (peso 12)": {
+   "HOTA": 0.648283261600863,
+   "AssA": 0.5188567660235516,
+   "DetA": 0.8111765058116204,
+   "IDSW": 143.0,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.6403508771929824,
+   "cruces_intercambio": 0.04093567251461988,
+   "cruces_n": 342
+  },
+  "+ re-ID MPFB (peso 20)": {
+   "HOTA": 0.6863365313974689,
+   "AssA": 0.5770084837222139,
+   "DetA": 0.8173591719426682,
+   "IDSW": 110.0,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.7017543859649122,
+   "cruces_intercambio": 0.03508771929824561,
+   "cruces_n": 342
+  },
+  "+ re-ID MPFB centrado (peso 4)": {
+   "HOTA": 0.7297787129775339,
+   "AssA": 0.6515884821130691,
+   "DetA": 0.8180699574984848,
+   "IDSW": 122.0,
+   "ids_por_jugador": 1.0666666666666667,
+   "cruces_bien": 0.7251461988304093,
+   "cruces_intercambio": 0.04093567251461988,
+   "cruces_n": 342
+  },
+  "+ re-ID MPFB centrado (peso 8)": {
+   "HOTA": 0.7336402921644907,
+   "AssA": 0.6433137302226195,
+   "DetA": 0.8372196008105095,
+   "IDSW": 124.0,
+   "ids_por_jugador": 1.1,
+   "cruces_bien": 0.7690058479532164,
+   "cruces_intercambio": 0.029239766081871343,
+   "cruces_n": 342
+  },
+  "+ re-ID MPFB centrado (peso 12)": {
+   "HOTA": 0.7829660707202398,
+   "AssA": 0.7313686614569807,
+   "DetA": 0.838749449510919,
+   "IDSW": 157.0,
+   "ids_por_jugador": 1.2,
+   "cruces_bien": 0.8011695906432749,
+   "cruces_intercambio": 0.017543859649122806,
+   "cruces_n": 342
+  },
+  "cajas perfectas (referencia)": {
+   "HOTA": 0.9308161740462136,
+   "AssA": 0.8841368958930962,
+   "DetA": 0.9799621209385917,
+   "IDSW": 16.0,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.8982558139534884,
+   "cruces_intercambio": 0.01744186046511628,
+   "cruces_n": 344
+  }
+ },
+ "rucks_s500": {
+  "base nueva": {
+   "HOTA": 0.6814544228377233,
+   "AssA": 0.5432795341630513,
+   "DetA": 0.8574780721151072,
+   "IDSW": 130.0,
+   "ids_por_jugador": 1.0357142857142858,
+   "cruces_bien": 0.44047619047619047,
+   "cruces_intercambio": 0.09821428571428571,
+   "cruces_n": 336
+  },
+  "+ dorsal MPFB": {
+   "HOTA": 0.6943889926949107,
+   "AssA": 0.5643633084599278,
+   "DetA": 0.857199626050168,
+   "IDSW": 132.0,
+   "ids_por_jugador": 1.1071428571428572,
+   "cruces_bien": 0.44047619047619047,
+   "cruces_intercambio": 0.09226190476190477,
+   "cruces_n": 336
+  },
+  "+ histogramas (peso 8)": {
+   "HOTA": 0.680691159418489,
+   "AssA": 0.5470565584567258,
+   "DetA": 0.8498831480353566,
+   "IDSW": 142.0,
+   "ids_por_jugador": 1.1071428571428572,
+   "cruces_bien": 0.41916167664670656,
+   "cruces_intercambio": 0.09580838323353294,
+   "cruces_n": 334
+  },
+  "+ re-ID MPFB (peso 4)": {
+   "HOTA": 0.7357199429830612,
+   "AssA": 0.6313760452732933,
+   "DetA": 0.8592425403972614,
+   "IDSW": 137.0,
+   "ids_por_jugador": 1.1071428571428572,
+   "cruces_bien": 0.44642857142857145,
+   "cruces_intercambio": 0.09523809523809523,
+   "cruces_n": 336
+  },
+  "+ re-ID MPFB (peso 8)": {
+   "HOTA": 0.7544791031637614,
+   "AssA": 0.6637687810854236,
+   "DetA": 0.8590783211792008,
+   "IDSW": 123.0,
+   "ids_por_jugador": 1.1071428571428572,
+   "cruces_bien": 0.4880952380952381,
+   "cruces_intercambio": 0.08035714285714286,
+   "cruces_n": 336
+  },
+  "+ re-ID MPFB (peso 12)": {
+   "HOTA": 0.779038016619786,
+   "AssA": 0.7018904951272372,
+   "DetA": 0.86607828026192,
+   "IDSW": 107.0,
+   "ids_por_jugador": 1.1428571428571428,
+   "cruces_bien": 0.5714285714285714,
+   "cruces_intercambio": 0.05952380952380952,
+   "cruces_n": 336
+  },
+  "+ re-ID MPFB (peso 20)": {
+   "HOTA": 0.8042074974194048,
+   "AssA": 0.7465343034329911,
+   "DetA": 0.8674498078122506,
+   "IDSW": 99.0,
+   "ids_por_jugador": 1.0357142857142858,
+   "cruces_bien": 0.6377245508982036,
+   "cruces_intercambio": 0.038922155688622756,
+   "cruces_n": 334
+  },
+  "+ re-ID MPFB centrado (peso 4)": {
+   "HOTA": 0.8118786307653674,
+   "AssA": 0.7603130592766114,
+   "DetA": 0.8681252869221158,
+   "IDSW": 95.0,
+   "ids_por_jugador": 1.1071428571428572,
+   "cruces_bien": 0.6179104477611941,
+   "cruces_intercambio": 0.04477611940298507,
+   "cruces_n": 335
+  },
+  "+ re-ID MPFB centrado (peso 8)": {
+   "HOTA": 0.7778512555736321,
+   "AssA": 0.7044961088833127,
+   "DetA": 0.8601912156081764,
+   "IDSW": 119.0,
+   "ids_por_jugador": 1.1071428571428572,
+   "cruces_bien": 0.6156156156156156,
+   "cruces_intercambio": 0.042042042042042045,
+   "cruces_n": 333
+  },
+  "+ re-ID MPFB centrado (peso 12)": {
+   "HOTA": 0.8166387286993397,
+   "AssA": 0.7703609189424516,
+   "DetA": 0.8668767497550863,
+   "IDSW": 141.0,
+   "ids_por_jugador": 1.1071428571428572,
+   "cruces_bien": 0.6526946107784432,
+   "cruces_intercambio": 0.02694610778443114,
+   "cruces_n": 334
+  },
+  "cajas perfectas (referencia)": {
+   "HOTA": 0.936595804606821,
+   "AssA": 0.881062604017124,
+   "DetA": 0.9956294709207798,
+   "IDSW": 14.0,
+   "ids_por_jugador": 1.0,
+   "cruces_bien": 0.9023668639053254,
+   "cruces_intercambio": 0.011834319526627219,
+   "cruces_n": 338
+  }
+ },
+ "touche_maul_s501": {
+  "base nueva": {
+   "HOTA": 0.6840125482958049,
+   "AssA": 0.603196503268225,
+   "DetA": 0.7781494373468307,
+   "IDSW": 150.0,
+   "ids_por_jugador": 1.037037037037037,
+   "cruces_bien": 0.38571428571428573,
+   "cruces_intercambio": 0.09047619047619047,
+   "cruces_n": 210
+  },
+  "+ dorsal MPFB": {
+   "HOTA": 0.6827779887427607,
+   "AssA": 0.6000377406263432,
+   "DetA": 0.7794941985844809,
+   "IDSW": 152.0,
+   "ids_por_jugador": 1.1111111111111112,
+   "cruces_bien": 0.3904761904761905,
+   "cruces_intercambio": 0.08571428571428572,
+   "cruces_n": 210
+  },
+  "+ histogramas (peso 8)": {
+   "HOTA": 0.6719978666844293,
+   "AssA": 0.5827762284485968,
+   "DetA": 0.777442926699007,
+   "IDSW": 150.0,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.3492822966507177,
+   "cruces_intercambio": 0.10047846889952153,
+   "cruces_n": 209
+  },
+  "+ re-ID MPFB (peso 4)": {
+   "HOTA": 0.6607167061807399,
+   "AssA": 0.5698876214179996,
+   "DetA": 0.7694890850846332,
+   "IDSW": 150.0,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.4,
+   "cruces_intercambio": 0.0761904761904762,
+   "cruces_n": 210
+  },
+  "+ re-ID MPFB (peso 8)": {
+   "HOTA": 0.6934377404889309,
+   "AssA": 0.6231374905697705,
+   "DetA": 0.7740370583993915,
+   "IDSW": 146.0,
+   "ids_por_jugador": 1.1481481481481481,
+   "cruces_bien": 0.42105263157894735,
+   "cruces_intercambio": 0.07177033492822966,
+   "cruces_n": 209
+  },
+  "+ re-ID MPFB (peso 12)": {
+   "HOTA": 0.6621691921134858,
+   "AssA": 0.5680009363860984,
+   "DetA": 0.7745654002928443,
+   "IDSW": 129.0,
+   "ids_por_jugador": 1.1481481481481481,
+   "cruces_bien": 0.37142857142857144,
+   "cruces_intercambio": 0.10952380952380952,
+   "cruces_n": 210
+  },
+  "+ re-ID MPFB (peso 20)": {
+   "HOTA": 0.7166381668811725,
+   "AssA": 0.6532860760125367,
+   "DetA": 0.7879273442832397,
+   "IDSW": 127.0,
+   "ids_por_jugador": 1.0740740740740742,
+   "cruces_bien": 0.4095238095238095,
+   "cruces_intercambio": 0.05714285714285714,
+   "cruces_n": 210
+  },
+  "+ re-ID MPFB centrado (peso 4)": {
+   "HOTA": 0.7109974598935742,
+   "AssA": 0.6403016785196544,
+   "DetA": 0.7913665137165657,
+   "IDSW": 126.0,
+   "ids_por_jugador": 1.1111111111111112,
+   "cruces_bien": 0.49047619047619045,
+   "cruces_intercambio": 0.05714285714285714,
+   "cruces_n": 210
+  },
+  "+ re-ID MPFB centrado (peso 8)": {
+   "HOTA": 0.7176017598850521,
+   "AssA": 0.65139078365593,
+   "DetA": 0.7924887102693191,
+   "IDSW": 155.0,
+   "ids_por_jugador": 1.1851851851851851,
+   "cruces_bien": 0.48372093023255813,
+   "cruces_intercambio": 0.05116279069767442,
+   "cruces_n": 215
+  },
+  "+ re-ID MPFB centrado (peso 12)": {
+   "HOTA": 0.7114022742450171,
+   "AssA": 0.6481043173267468,
+   "DetA": 0.7826040521185877,
+   "IDSW": 170.0,
+   "ids_por_jugador": 1.1851851851851851,
+   "cruces_bien": 0.5488372093023256,
+   "cruces_intercambio": 0.05116279069767442,
+   "cruces_n": 215
+  },
+  "cajas perfectas (referencia)": {
+   "HOTA": 0.9133357541374675,
+   "AssA": 0.836675203201899,
+   "DetA": 0.9970204336361966,
+   "IDSW": 23.0,
+   "ids_por_jugador": 1.037037037037037,
+   "cruces_bien": 0.8348623853211009,
+   "cruces_intercambio": 0.013761467889908258,
+   "cruces_n": 218
+  }
+ },
+ "media": {
+  "base nueva": {
+   "HOTA": 0.6640490169682359,
+   "AssA": 0.5448993113478678,
+   "DetA": 0.8139157665409683,
+   "IDSW": 188.66666666666666,
+   "ids_por_jugador": 1.0633597883597885,
+   "cruces_bien": 0.46934768291146517,
+   "cruces_intercambio": 0.10437695444608915,
+   "cruces_n": 311.8333333333333
+  },
+  "+ dorsal MPFB": {
+   "HOTA": 0.6654645054171607,
+   "AssA": 0.5464507322539338,
+   "DetA": 0.8145126823133516,
+   "IDSW": 192.16666666666666,
+   "ids_por_jugador": 1.1345238095238095,
+   "cruces_bien": 0.4681830445300561,
+   "cruces_intercambio": 0.09732792024607367,
+   "cruces_n": 311.8333333333333
+  },
+  "+ histogramas (peso 8)": {
+   "HOTA": 0.6637233611879835,
+   "AssA": 0.5434296013299852,
+   "DetA": 0.8144531038612937,
+   "IDSW": 178.83333333333334,
+   "ids_por_jugador": 1.111067019400353,
+   "cruces_bien": 0.4608852637243537,
+   "cruces_intercambio": 0.09845672192514189,
+   "cruces_n": 311.3333333333333
+  },
+  "+ re-ID MPFB (peso 4)": {
+   "HOTA": 0.679727355822596,
+   "AssA": 0.5698253368584963,
+   "DetA": 0.8141528504746806,
+   "IDSW": 183.33333333333334,
+   "ids_por_jugador": 1.1061287477954147,
+   "cruces_bien": 0.4882142331760582,
+   "cruces_intercambio": 0.09340110358896107,
+   "cruces_n": 312.1666666666667
+  },
+  "+ re-ID MPFB (peso 8)": {
+   "HOTA": 0.6952221070244519,
+   "AssA": 0.5909294629317332,
+   "DetA": 0.8213910393560667,
+   "IDSW": 156.5,
+   "ids_por_jugador": 1.1184744268077602,
+   "cruces_bien": 0.5331332379700434,
+   "cruces_intercambio": 0.07368781205238938,
+   "cruces_n": 312.0
+  },
+  "+ re-ID MPFB (peso 12)": {
+   "HOTA": 0.7001358264604233,
+   "AssA": 0.5996212100596042,
+   "DetA": 0.820887446299082,
+   "IDSW": 143.5,
+   "ids_por_jugador": 1.1120811287477952,
+   "cruces_bien": 0.553973868083644,
+   "cruces_intercambio": 0.07089851421251957,
+   "cruces_n": 312.1666666666667
+  },
+  "+ re-ID MPFB (peso 20)": {
+   "HOTA": 0.7249334803051584,
+   "AssA": 0.6389546676664907,
+   "DetA": 0.825460387973818,
+   "IDSW": 131.66666666666666,
+   "ids_por_jugador": 1.0936067019400353,
+   "cruces_bien": 0.5917956973683679,
+   "cruces_intercambio": 0.05595805783242214,
+   "cruces_n": 311.8333333333333
+  },
+  "+ re-ID MPFB centrado (peso 4)": {
+   "HOTA": 0.7391089338646969,
+   "AssA": 0.6601495708454138,
+   "DetA": 0.8302281370874095,
+   "IDSW": 133.16666666666666,
+   "ids_por_jugador": 1.150573192239859,
+   "cruces_bien": 0.6175284005004114,
+   "cruces_intercambio": 0.051827048657296336,
+   "cruces_n": 312.0
+  },
+  "+ re-ID MPFB centrado (peso 8)": {
+   "HOTA": 0.7614541532681228,
+   "AssA": 0.6989117951979499,
+   "DetA": 0.8314970630674412,
+   "IDSW": 151.0,
+   "ids_por_jugador": 1.1524250440917108,
+   "cruces_bien": 0.6538452622223861,
+   "cruces_intercambio": 0.036893143011356606,
+   "cruces_n": 312.1666666666667
+  },
+  "+ re-ID MPFB centrado (peso 12)": {
+   "HOTA": 0.7768567003631804,
+   "AssA": 0.7265922968132527,
+   "DetA": 0.8321752322207145,
+   "IDSW": 167.5,
+   "ids_por_jugador": 1.1752645502645505,
+   "cruces_bien": 0.6852766937001146,
+   "cruces_intercambio": 0.029837898281206265,
+   "cruces_n": 312.1666666666667
+  },
+  "cajas perfectas (referencia)": {
+   "HOTA": 0.9349402455748175,
+   "AssA": 0.8841713421853892,
+   "DetA": 0.9894126880509297,
+   "IDSW": 25.5,
+   "ids_por_jugador": 1.028395061728395,
+   "cruces_bien": 0.9094860642018548,
+   "cruces_intercambio": 0.010702451110527894,
+   "cruces_n": 317.1666666666667
+  }
+ }
+}

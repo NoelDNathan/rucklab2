@@ -128,6 +128,8 @@ def main():
     res = Path(a.res)
     reid = res / "reid_mpfb_soft.pt"
     dm = res / "dorsal_mpfb" / "dorsal.pt"
+    if not dm.exists():                       # lector MPFB sin entrenar: el de maniquíes
+        dm = Path("outputs/dorsal_model_s128/dorsal.pt")
     allr = {}
     for rd in sorted(Path(a.clips).iterdir()):
         prep = prep_clip(rd, res, reid if reid.exists() else None, str(dm) if dm.exists() else None,
