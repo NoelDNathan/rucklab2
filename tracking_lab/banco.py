@@ -61,6 +61,11 @@ VARIANTS = {
     "+OC (corrección tras hueco)": ({"oc_reupdate": True}, {}),
     "+cámara suavizada": ({}, {"cam": "suave"}),
     "+CMC por imagen": ({}, {"cmc": "real"}),
+    # combinaciones de lo que ayuda por separado
+    "combinada: no emparejar + CMC": ({"unmatched_cost": 16.0}, {"cmc": "real"}),
+    "combinada: no emparejar + CMC + cámara suavizada": ({"unmatched_cost": 16.0}, {"cmc": "real", "cam": "suave"}),
+    "combinada: no emparejar + CMC + cámara suavizada - unión": ({"unmatched_cost": 16.0, "stitch": False},
+                                                                 {"cmc": "real", "cam": "suave"}),
     # unión global (sustituye a la unión por parejas; la identidad por dorsal se aplica después)
     "unión global": ({"stitch": False}, {"glob": {"beta": 8.0}}),
     "unión global + tramos puros": ({"stitch": False}, {"glob": dict(PUROS, beta=8.0)}),

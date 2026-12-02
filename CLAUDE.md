@@ -87,3 +87,9 @@ responder en español.
   cámara (las líneas no la fijan: el coste es casi plano en ±10 cm). Elegir entre hipótesis con la
   puntuación F simétrica, nunca con «puntos sobre líneas» (favorece abrir el zoom).
 
+- **Tracking (banco `tracking_lab/banco.py`, `docs/tecnicas_tracking.md`)**: el húngaro necesita la opción
+  de «no emparejar» (`unmatched_cost=16`); sin ella hay cadenas de robos de detecciones. Los tramos son
+  impuros (80–89 % de los cambios son intercambios en agrupamientos y cruces), así que la unión de tramos
+  (por parejas o global) no ayuda todavía. Ojo con HOTA: trocear tramos impuros la sube sin servir de nada
+  (mirar siempre identidades por jugador).
+- `milp` de scipy con restricciones densas puede comerse >8 GB: usar matrices dispersas y podar enlaces.
