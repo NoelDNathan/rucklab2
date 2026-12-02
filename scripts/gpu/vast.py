@@ -245,9 +245,13 @@ def main():
                   f"{x['cpu_ram'] / 1024:.0f} GB  disco {x['disk_space']:.0f} GB  fiab {x['reliability2']:.3f}  "
                   f"{x.get('geolocation')}")
     elif a.orden == "crear":
-        # la API no filtra por id y pagina a 64: se busca entre las ofertas de esa GPU
-        of = next((x for x in offers(gpu=a.gpu, min_cpu=1, min_ram_gb=1, min_disk=a.disco, min_rel=0.9, n=10000)
-                   if x["id"] == a.oferta), None)
+        # la API no filtra por id y devuelve como mucho 64 (las más baratas): se busca con los mismos
+        # filtros que `ofertas` (con filtros amplios, las baratas de pocas vCPU tapan la elegida)
+        of = None
+        for kw in [{"min_cpu": c} for c in (16, 24, 32, 48, 64)] + [{"datacenter": True}]:
+            of = next((x for x in offers(gpu=a.gpu, min_disk=a.disco, n=10000, **kw) if x["id"] == a.oferta), None)
+            if of is not None:
+                break
         if of is None:
             raise SystemExit(f"la oferta {a.oferta} ya no está disponible; vuelve a mirar `ofertas`")
         coste = of["dph_base"] + of["storage_cost"] * a.disco / 730
