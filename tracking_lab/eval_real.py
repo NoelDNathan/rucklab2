@@ -60,12 +60,17 @@ def load_sim(rd: Path, step=3):
     present[:, kind != 0] = False
     vis = np.where(present[..., None], gt.visible, np.nan)[keep]
     files = sorted((rd / "frames_movil_jpg").glob("*.jpg"))
+    sub = rd / f"frames_10fps"                       # enlaces a los frames elegidos, numerados de nuevo
+    if not sub.exists():
+        sub.mkdir()
+        for k, f in enumerate(keep):
+            (sub / f"{k:06d}.jpg").symlink_to(files[f].resolve())
     d = np.load(rd / "prep_mpfb.npz")["dets"]
     d = d[np.isin(d[:, 0].astype(int), keep)].copy()
     remap = {f: k for k, f in enumerate(keep)}
     d[:, 0] = [remap[int(f)] for f in d[:, 0]]
     return {"T": len(keep), "visible": vis.astype(np.float32), "cls": np.where(kind == 0, 1, 0),
-            "frames": [files[f] for f in keep], "fps": 10, "dets": {"mpfb": d},
+            "frames": sorted(sub.glob("*.jpg")), "fps": 10, "dets": {"mpfb": d},
             "team_gt": np.array([a["team"] for a in sim.agents]), "present": present[keep]}
 
 
@@ -219,7 +224,7 @@ def image_cmc(files, step_cache=None):
 
 def run_bytetrack(c, dets, Hs, E=None, **kw):
     from .trackers.bytetrack import ByteTrack
-    tr = ByteTrack(fps=c["fps"], use_cmc=True, buffer_s=kw.pop("buffer_s", 3.0), **kw)
+    tr = ByteTrack(fps=c["fps"], use_cmc=True, buffer_s=kw.pop("buffer_s", 3.0), out_det_box=True, **kw)
     by_f: dict = {}
     for n, f in enumerate(dets[:, 0].astype(int)):
         by_f.setdefault(f, []).append(n)

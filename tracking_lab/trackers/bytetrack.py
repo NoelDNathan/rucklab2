@@ -23,6 +23,7 @@ class _Track:
         self.state = "new"   # new | tracked | lost
         self.emb = None      # apariencia (media exponencial), si se usa
         self.team_votes = np.zeros(2)
+        self.det_box = np.asarray(box, float)
 
     @property
     def box(self):
@@ -67,7 +68,7 @@ class ByteTrack:
 
     def __init__(self, fps=30, track_thresh=0.5, low_thresh=0.1, new_thresh=0.6, match_iou=0.2,
                  second_iou=0.5, buffer_s=1.0, use_cmc=False, use_low=True, emb_thr=None, proximity=0.5,
-                 emb_ema=0.9, team_gate=False):
+                 emb_ema=0.9, team_gate=False, out_det_box=False):
         """emb_thr: si no es None, apariencia al estilo BoT-SORT: coste = min(1 − IoU, distancia de apariencia),
         con la apariencia solo cuando está por debajo de `emb_thr` (distancia coseno / 2) y la caja cerca
         (1 − IoU < `proximity`). team_gate: no emparejar con una detección del otro equipo (votos del track)."""
@@ -79,6 +80,7 @@ class ByteTrack:
         self.use_cmc = use_cmc
         self.use_low = use_low
         self.emb_thr, self.proximity, self.emb_ema, self.team_gate = emb_thr, proximity, emb_ema, team_gate
+        self.out_det_box = out_det_box   # sacar la caja de la detección emparejada en vez del estado de Kalman
         self.tracks: list[_Track] = []
         self.out = []
         _Track._next = 1
@@ -136,7 +138,7 @@ class ByteTrack:
         self.tracks = [t for t in self.tracks if t.state != "removed"]
         for t in self.tracks:
             if t.state == "tracked" and t.last_frame == frame and t.id is not None:
-                self.out.append([frame, t.id, *t.box])
+                self.out.append([frame, t.id, *(t.det_box if self.out_det_box else t.box)])
 
     def _cost(self, tracks, boxes, idx, app=True):
         idx = np.asarray(idx, int)
@@ -170,6 +172,7 @@ class ByteTrack:
 
     def _upd(self, t, box, score, frame, d=None):
         self._feat(t, d)
+        t.det_box = np.asarray(box, float)
         t.mean, t.cov = self.kf.update(t.mean, t.cov, xyxy_to_xyah(box))
         t.hits += 1
         t.score = score
