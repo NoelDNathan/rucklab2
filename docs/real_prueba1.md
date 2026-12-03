@@ -122,3 +122,51 @@ No se ha seguido afinando a ojo sobre este clip para no sobreajustar.
 
 **Conclusión:** para saber qué es campo hace falta **calibrar la cámara con el modelo del campo** (dimensiones
 conocidas), no reglas sobre la imagen.
+
+## Mejoras sin datos reales (noche del 2026-12-02 al 03)
+
+Regla: **nada se entrena ni se ajusta con el clip real**. Cada decisión se toma a priori o en la
+simulación; el clip real solo mide.
+
+### Re-ID con modelos generales (`tracking_lab/reid_general.py`)
+
+| rank-1 (todos) | sintético | real |
+|---|---|---|
+| histogramas de color (actual) | **0,79** | **0,62** |
+| DINOv2-S | 0,59 | 0,43 |
+| DINOv2-B | 0,58 | 0,40 |
+| CLIP ViT-B/16 | 0,61 | 0,41 |
+| DINOv2-S + color | 0,66 | 0,53 |
+| re-ID MPFB (entrenado con el render) | **0,85** | 0,17 |
+
+Los modelos generales no superan a los histogramas, ni en la simulación ni en el real. Así que el re-ID
+transferible hoy son los histogramas. Con ellos, en el tracker de imagen, el umbral de apariencia se fijó en
+la simulación (0,2) y aporta +0,01–0,02 de HOTA.
+
+### Tracking
+
+| paso (detector COCO, puerta por equipo) | HOTA | IDF1 | ids/jugador |
+|---|---|---|---|
+| ByteTrack a 10 fps (punto de partida) | 0,405 | 0,463 | 2,74 |
+| + quitar pistas «sin equipo» (banquillo, staff; umbral a priori 60 %) | 0,416 | 0,490 | 2,23 |
+| **trackear con el vídeo original a 30 fps** (medido en los frames etiquetados) | 0,445 | 0,504 | 2,97 |
+| + unión de pistas en imagen estabilizada (`stitch_img.py`) | 0,443 | **0,507** | **1,87** |
+
+La unión de pistas se validó antes en los 6 clips sintéticos:
+- HOTA de 0,588 a 0,600;
+- IDF1 de 0,573 a 0,602;
+- ids/jugador de 3,4 a 2,1.
+
+En el real reduce mucho los trozos (2,97 → 1,87 ids/jugador), pero no los cambios dentro de los grupos.
+
+### ¿Merece la pena calibrar la cámara?
+
+Comparación en la simulación a 30 fps, con las mismas detecciones:
+- tracker en metros: HOTA 0,664 y 1,07 ids/jugador;
+- ByteTrack en imagen: HOTA 0,588 y 3,4 ids/jugador.
+
+**Sí:** sobre todo evita partir identidades.
+
+Problema en el vídeo real: el campo es de césped artificial **multideporte**, con líneas de rugby blancas,
+líneas azules de fútbol, porterías de fútbol detrás de los palos y unas marcas en «X». Antes de calibrar
+hay que confirmar con el usuario qué líneas son de rugby y las medidas del campo.
