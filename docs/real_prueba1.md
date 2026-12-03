@@ -217,3 +217,25 @@ mejores cifras publicadas usan umbrales elegidos con este mismo etiquetado; aqu�
 
 RF-DETR detecta mejor (DetA +0,09) pero asocia algo peor; el mejor re-ID casi no cambia la unión (pocas uniones).
 `python -m tracking_lab.eval_real_octubre`.
+
+## Calibración por las líneas blancas y tracking en metros (2026-12-03)
+
+- `tracking_lab/banda.py`: la banda de octubre portada (cualquier vídeo). En este clip coincide con la de octubre
+  (diferencia mediana 1,9 px en los 185 frames comunes) y además la da en más frames (30 fps).
+- `tracking_lab/calib_real.py`: arranque a mano en el frame 0 (qué trazo es qué línea; las medidas del campo salen del
+  ajuste: ~90 × 62,6 m, cruces en la línea de 10 m; cámara en el medio campo, 4,0 m tras la banda, 4,3 m de altura).
+  Por frame: segmentos blancos asociados a las líneas del modelo con la predicción del movimiento de cámara y ajuste de
+  la homografía. Error mediano 1,3 px por frame; las líneas cuadran a ojo en todo el clip.
+- `tracking_lab/eval_real_metric.py`, PitchTracker con la configuración de la simulación:
+
+| 30 fps + banda, en metros | HOTA | DetA | AssA | IDF1 | ids/jugador |
+|---|---|---|---|---|---|
+| RF-DETR, sin apariencia | 0,384 | 0,634 | 0,237 | 0,416 | 1,42 |
+| RF-DETR, histogramas | 0,398 | 0,642 | 0,252 | 0,425 | 1,32 |
+| RF-DETR, re-ID rucklab | 0,402 | 0,643 | 0,255 | 0,428 | 1,52 |
+| COCO, sin apariencia | 0,372 | 0,588 | 0,237 | 0,406 | 1,03 |
+| COCO, histogramas | 0,399 | 0,577 | 0,278 | 0,458 | 1,00 |
+
+Peor que en el plano de la imagen (0,497). Pureza media por identidad 0,57. Causa: cámara baja (4,3 m); al fondo 1 px
+vertical = 0,55 m (cerca 0,02 m). El temblor del pie es pequeño (σ 0,2 % de la altura de caja, medido sin etiquetas);
+lo que falla es el sesgo de las cajas parciales en los montones (pie demasiado alto ⇒ metros de error al fondo).

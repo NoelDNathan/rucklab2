@@ -1,0 +1,42 @@
+{
+ "rfdetr 30 fps + banda | metros | sin apariencia": {
+  "HOTA": 0.3841967605508098,
+  "AssA": 0.23705984854275566,
+  "DetA": 0.6342154784341151,
+  "IDF1": 0.4156742220514791,
+  "ids_por_jugador": 1.4193548387096775,
+  "cambios_id_por_jugador": 23.225806451612904
+ },
+ "rfdetr 30 fps + banda | metros | apariencia histogramas": {
+  "HOTA": 0.39810204268795835,
+  "AssA": 0.25158256490675185,
+  "DetA": 0.6415896620364913,
+  "IDF1": 0.42512640995721507,
+  "ids_por_jugador": 1.3225806451612903,
+  "cambios_id_por_jugador": 22.032258064516128
+ },
+ "rfdetr 30 fps + banda | metros | apariencia re-ID rucklab": {
+  "HOTA": 0.4016325540327987,
+  "AssA": 0.255451545553754,
+  "DetA": 0.6431631830333239,
+  "IDF1": 0.427768082218344,
+  "ids_por_jugador": 1.5161290322580645,
+  "cambios_id_por_jugador": 21.387096774193548
+ },
+ "coco 30 fps + banda | metros | sin apariencia": {
+  "HOTA": 0.3717293923482473,
+  "AssA": 0.23731975272869477,
+  "DetA": 0.5882752099825225,
+  "IDF1": 0.4061458182345267,
+  "ids_por_jugador": 1.032258064516129,
+  "cambios_id_por_jugador": 13.03225806451613
+ },
+ "coco 30 fps + banda | metros | apariencia histogramas": {
+  "HOTA": 0.39944097724867195,
+  "AssA": 0.278424973834336,
+  "DetA": 0.5774061986919466,
+  "IDF1": 0.4578102189781022,
+  "ids_por_jugador": 1.0,
+  "cambios_id_por_jugador": 12.580645161290322
+ }
+}
