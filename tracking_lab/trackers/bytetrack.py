@@ -68,10 +68,11 @@ class ByteTrack:
 
     def __init__(self, fps=30, track_thresh=0.5, low_thresh=0.1, new_thresh=0.6, match_iou=0.2,
                  second_iou=0.5, buffer_s=1.0, use_cmc=False, use_low=True, emb_thr=None, proximity=0.5,
-                 emb_ema=0.9, team_gate=False, out_det_box=False):
+                 emb_ema=0.9, team_gate=False, out_det_box=False, emb_gate=None):
         """emb_thr: si no es None, apariencia al estilo BoT-SORT: coste = min(1 − IoU, distancia de apariencia),
         con la apariencia solo cuando está por debajo de `emb_thr` (distancia coseno / 2) y la caja cerca
-        (1 − IoU < `proximity`). team_gate: no emparejar con una detección del otro equipo (votos del track)."""
+        (1 − IoU < `proximity`). emb_gate: además, vetar la pareja si la distancia de apariencia supera este valor
+        (sirve en los cruces, donde el IoU favorece al equivocado). team_gate: no emparejar con una detección del otro equipo (votos del track)."""
         self.kf = KalmanXYAH()
         self.track_thresh, self.low_thresh, self.new_thresh = track_thresh, low_thresh, new_thresh
         self.match_cost = 1 - match_iou
@@ -80,6 +81,7 @@ class ByteTrack:
         self.use_cmc = use_cmc
         self.use_low = use_low
         self.emb_thr, self.proximity, self.emb_ema, self.team_gate = emb_thr, proximity, emb_ema, team_gate
+        self.emb_gate = emb_gate
         self.out_det_box = out_det_box   # sacar la caja de la detección emparejada en vez del estado de Kalman
         self.tracks: list[_Track] = []
         self.out = []
@@ -149,9 +151,14 @@ class ByteTrack:
             T = [k for k, t in enumerate(tracks) if t.emb is not None]
             if T:
                 d = (1 - np.stack([tracks[k].emb for k in T]) @ self._E[idx].T) / 2
+                veto = d > self.emb_gate if self.emb_gate is not None else None
                 d[d > self.emb_thr] = 1.0
                 d[cost[T] > self.proximity] = 1.0
                 cost[T] = np.minimum(cost[T], d)
+                if veto is not None:
+                    sub = cost[T]
+                    sub[veto] = 1.0
+                    cost[T] = sub
         if self.team_gate:
             for k, t in enumerate(tracks):
                 if t.team_votes.sum() >= 3:
