@@ -47,5 +47,28 @@ def main(src="outputs/real/prueba1-corte", real="outputs/real/prueba1-80s",
     Path(out).write_text(json.dumps(res, indent=1))
 
 
+
+def align_scores(raw, ref_raw, ref_final, t_new, t_ref):
+    """Confianzas del detector nuevo en la escala del de referencia, sin etiquetas reales: lineal a trozos que lleva su
+    umbral de mejor F1 en la validación sintética (t_new) al de la referencia (t_ref), y después la misma función de
+    cuantiles que llevó las confianzas brutas de la referencia (ref_raw) a las finales (ref_final)."""
+    s = raw[:, 5]
+    m = np.where(s <= t_new, s * t_ref / t_new, t_ref + (s - t_new) * (1 - t_ref) / (1 - t_new))
+    qr, qf = np.sort(ref_raw[:, 5]), np.sort(ref_final[:, 5])
+    o = raw.copy()
+    o[:, 5] = np.interp(m, qr, qf)
+    return o
+
+
+def main_alineado(src="outputs/real/prueba1-corte", umbral="outputs/tanda3/umbral_sim.json"):
+    src = Path(src)
+    u = json.loads(Path(umbral).read_text())
+    d = align_scores(np.load(src / "dets30_rfdetrveo_bruto.npy"), np.load(src / "dets30_rfdetr_bruto.npy"),
+                     np.load(src / "dets30_rfdetr.npy"), u["veo"]["mejor"][0], u["coco"]["mejor"][0])
+    np.save(src / "dets30_rfdetrveoal.npy", d)
+    main(dets=("rfdetrveoal",), out="docs/tracking/real_prueba1_veo_alineado.json")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    main_alineado() if "--alineado" in sys.argv else main()
