@@ -1,0 +1,66 @@
+{
+ "coco | ByteTrack + CMC | memoria 3 s": {
+  "HOTA": 0.4228116859921716,
+  "AssA": 0.3534100978560494,
+  "DetA": 0.5087391386158273,
+  "IDF1": 0.4758917001977767,
+  "ids_por_jugador": 2.806451612903226,
+  "cambios_id_por_jugador": 5.516129032258065
+ },
+ "coco | ByteTrack + CMC + sin pistas sin equipo | memoria 3 s": {
+  "HOTA": 0.434646875098239,
+  "AssA": 0.3546224348161667,
+  "DetA": 0.5359178803532201,
+  "IDF1": 0.49377299745258985,
+  "ids_por_jugador": 2.5161290322580645,
+  "cambios_id_por_jugador": 5.354838709677419
+ },
+ "coco | + puerta por equipo | memoria 3 s": {
+  "HOTA": 0.43487779838232193,
+  "AssA": 0.37725960990654694,
+  "DetA": 0.5035037963824611,
+  "IDF1": 0.48563218390804597,
+  "ids_por_jugador": 3.5161290322580645,
+  "cambios_id_por_jugador": 7.451612903225806
+ },
+ "coco | + puerta por equipo + sin pistas sin equipo | memoria 3 s": {
+  "HOTA": 0.4454638931147578,
+  "AssA": 0.3859423027539586,
+  "DetA": 0.5164246366774892,
+  "IDF1": 0.5044863972435575,
+  "ids_por_jugador": 2.967741935483871,
+  "cambios_id_por_jugador": 6.548387096774194
+ },
+ "mpfb | ByteTrack + CMC | memoria 3 s": {
+  "HOTA": 0.3454860244594562,
+  "AssA": 0.2554904555978476,
+  "DetA": 0.4726053426328618,
+  "IDF1": 0.3956746129270091,
+  "ids_por_jugador": 4.129032258064516,
+  "cambios_id_por_jugador": 11.419354838709678
+ },
+ "mpfb | ByteTrack + CMC + sin pistas sin equipo | memoria 3 s": {
+  "HOTA": 0.3570985437519367,
+  "AssA": 0.2577003738819587,
+  "DetA": 0.5008437269986584,
+  "IDF1": 0.41438774853613025,
+  "ids_por_jugador": 3.4516129032258065,
+  "cambios_id_por_jugador": 11.129032258064516
+ },
+ "mpfb | + puerta por equipo | memoria 3 s": {
+  "HOTA": 0.33175578901204544,
+  "AssA": 0.23431561916637378,
+  "DetA": 0.474933865317271,
+  "IDF1": 0.38312288266091776,
+  "ids_por_jugador": 5.870967741935484,
+  "cambios_id_por_jugador": 16.419354838709676
+ },
+ "mpfb | + puerta por equipo + sin pistas sin equipo | memoria 3 s": {
+  "HOTA": 0.33600630875740073,
+  "AssA": 0.24226396391070817,
+  "DetA": 0.4711283787628982,
+  "IDF1": 0.39402353563400766,
+  "ids_por_jugador": 4.774193548387097,
+  "cambios_id_por_jugador": 13.806451612903226
+ }
+}
