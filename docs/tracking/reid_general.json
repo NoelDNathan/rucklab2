@@ -1,0 +1,102 @@
+{
+ "sintetico": {
+  "histogramas (actual)": {
+   "rank1_todos": 0.7912371134020618,
+   "n_todos": 776,
+   "rank1_companeros": 0.7963917525773195,
+   "n_companeros": 776
+  },
+  "histograma camiseta/pantal\u00f3n": {
+   "rank1_todos": 0.5515463917525774,
+   "n_todos": 776,
+   "rank1_companeros": 0.5554123711340206,
+   "n_companeros": 776
+  },
+  "DINOv2-S": {
+   "rank1_todos": 0.5850515463917526,
+   "n_todos": 776,
+   "rank1_companeros": 0.6134020618556701,
+   "n_companeros": 776
+  },
+  "DINOv2-B": {
+   "rank1_todos": 0.5773195876288659,
+   "n_todos": 776,
+   "rank1_companeros": 0.6108247422680413,
+   "n_companeros": 776
+  },
+  "CLIP ViT-B/16": {
+   "rank1_todos": 0.6082474226804123,
+   "n_todos": 776,
+   "rank1_companeros": 0.6185567010309279,
+   "n_companeros": 776
+  },
+  "DINOv2-S + color": {
+   "rank1_todos": 0.6610824742268041,
+   "n_todos": 776,
+   "rank1_companeros": 0.6675257731958762,
+   "n_companeros": 776
+  },
+  "DINOv2-B + color": {
+   "rank1_todos": 0.6597938144329897,
+   "n_todos": 776,
+   "rank1_companeros": 0.6662371134020618,
+   "n_companeros": 776
+  },
+  "CLIP ViT-B/16 + color": {
+   "rank1_todos": 0.6353092783505154,
+   "n_todos": 776,
+   "rank1_companeros": 0.645618556701031,
+   "n_companeros": 776
+  }
+ },
+ "real": {
+  "histogramas (actual)": {
+   "rank1_todos": 0.621840242669363,
+   "n_todos": 989,
+   "rank1_companeros": 0.6400404448938322,
+   "n_companeros": 989
+  },
+  "histograma camiseta/pantal\u00f3n": {
+   "rank1_todos": 0.4115267947421638,
+   "n_todos": 989,
+   "rank1_companeros": 0.4236602628918099,
+   "n_companeros": 989
+  },
+  "DINOv2-S": {
+   "rank1_todos": 0.43377148634984836,
+   "n_todos": 989,
+   "rank1_companeros": 0.44590495449949447,
+   "n_companeros": 989
+  },
+  "DINOv2-B": {
+   "rank1_todos": 0.3993933265925177,
+   "n_todos": 989,
+   "rank1_companeros": 0.41456016177957533,
+   "n_companeros": 989
+  },
+  "CLIP ViT-B/16": {
+   "rank1_todos": 0.40950455005055614,
+   "n_todos": 989,
+   "rank1_companeros": 0.42264914054600605,
+   "n_companeros": 989
+  },
+  "DINOv2-S + color": {
+   "rank1_todos": 0.531850353892821,
+   "n_todos": 989,
+   "rank1_companeros": 0.5358948432760364,
+   "n_companeros": 989
+  },
+  "DINOv2-B + color": {
+   "rank1_todos": 0.5005055611729019,
+   "n_todos": 989,
+   "rank1_companeros": 0.5035389282103134,
+   "n_companeros": 989
+  },
+  "CLIP ViT-B/16 + color": {
+   "rank1_todos": 0.49342770475227504,
+   "n_todos": 989,
+   "rank1_companeros": 0.49443882709807885,
+   "n_companeros": 989
+  }
+ }
+}
