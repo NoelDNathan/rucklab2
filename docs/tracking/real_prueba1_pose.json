@@ -1,0 +1,34 @@
+{
+ "imagen | cajas del detector": {
+  "HOTA": 0.5237816046636147,
+  "AssA": 0.43072307720142267,
+  "DetA": 0.64530949595748,
+  "IDF1": 0.5370269534440512,
+  "ids_por_jugador": 2.193548387096774,
+  "cambios_id_por_jugador": 12.838709677419354
+ },
+ "metros | cajas del detector": {
+  "HOTA": 0.4016325540327987,
+  "AssA": 0.255451545553754,
+  "DetA": 0.6431631830333239,
+  "IDF1": 0.427768082218344,
+  "ids_por_jugador": 1.5161290322580645,
+  "cambios_id_por_jugador": 21.387096774193548
+ },
+ "imagen | cajas completadas con pose": {
+  "HOTA": 0.5171686503216938,
+  "AssA": 0.41842407768924644,
+  "DetA": 0.6476502134388867,
+  "IDF1": 0.5433581223988538,
+  "ids_por_jugador": 2.2580645161290325,
+  "cambios_id_por_jugador": 12.774193548387096
+ },
+ "metros | cajas completadas con pose": {
+  "HOTA": 0.4128561078934563,
+  "AssA": 0.2731729965348125,
+  "DetA": 0.6335831998182219,
+  "IDF1": 0.45034224460803307,
+  "ids_por_jugador": 1.4516129032258065,
+  "cambios_id_por_jugador": 22.838709677419356
+ }
+}
