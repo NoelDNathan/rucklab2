@@ -170,3 +170,16 @@ Comparación en la simulación a 30 fps, con las mismas detecciones:
 Problema en el vídeo real: el campo es de césped artificial **multideporte**, con líneas de rugby blancas,
 líneas azules de fútbol, porterías de fútbol detrás de los palos y unas marcas en «X». Antes de calibrar
 hay que confirmar con el usuario qué líneas son de rugby y las medidas del campo.
+
+### Detectores combinados (COCO + MPFB, NMS a IoU 0,6, a priori)
+
+| | recuperación | agrupados | precisión aprox. | HOTA (completo) | IDF1 |
+|---|---|---|---|---|---|
+| COCO | 0,75 | 0,61 | 0,78 | 0,443 | 0,507 |
+| combinado | **0,86** | **0,80** | 0,58 | 0,353 | 0,418 |
+
+Encuentra muchos más jugadores, sobre todo agrupados, pero los falsos positivos (gente de fuera del campo y
+duplicados) hunden el tracking.
+
+Conclusión: **el cuello de botella en real es la precisión**, es decir, saber qué es campo. Con una máscara
+del campo fiable (calibración) se podría usar el detector de más recuperación. Es otra razón para calibrar.

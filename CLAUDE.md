@@ -115,4 +115,8 @@ responder en español.
 - **re-ID**: la pérdida de clasificación por identidad lo arruina (rank-1 0,08). Solo triplete entre
   compañeros con margen blando: rank-1 entre compañeros 0,84 con personas MPFB. Ojo: con margen duro
   los embeddings colapsan (todas las similitudes ≈ 1) aunque el ranking sea bueno; centrar ayuda.
+- **Vídeo real (`docs/real_prueba1.md`)**: el re-ID entrenado con el render no transfiere (rank-1 0,17); los
+  histogramas de color sí (0,62) y superan a DINOv2/CLIP sin afinar. Trackear con el vídeo original a 30 fps
+  y medir en los frames etiquetados (k ↔ 3k). En real manda la precisión: sin máscara del campo, más recall
+  (detectores combinados) empeora el tracking. El campo real es multideporte: confirmar líneas antes de calibrar.
 - Oráculos de cruces (`docs/cruces.md`): la geometría casi no ayuda; la apariencia sí, con peso alto.
