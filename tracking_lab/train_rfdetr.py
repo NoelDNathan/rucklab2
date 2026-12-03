@@ -19,7 +19,21 @@ from pathlib import Path
 import cv2
 
 
-def build_coco(render_dirs, out, n_val=6, seed=0, quality=90):
+def relabel(d, min_vis, tmp):
+    """Etiquetas YOLO regeneradas desde `boxes.npz` con otro umbral de visibilidad (fracción del cuerpo que se ve). El
+    etiquetado real no marca a quien no se ve claro: en la simulación, los jugadores por debajo de `min_vis` dejan de
+    ser cajas (y pasan a ser fondo para el detector)."""
+    from rucksim.boxsim.render import BoxGT
+    from rucksim.export.schema import LabelSchema
+    from rucksim.export.writers import write_yolo_labels
+    from rucksim.tactical.sim import SimResult
+    gt = BoxGT.load(d / "boxes.npz")
+    schema = LabelSchema(min_vis=min_vis, min_area=40.0 * (gt.width * gt.height) / (1920 * 1080))
+    write_yolo_labels(tmp, SimResult.load(d), gt, schema)
+    return tmp
+
+
+def build_coco(render_dirs, out, n_val=6, seed=0, quality=90, min_vis=None):
     out = Path(out)
     dirs = sorted(Path(d) for d in render_dirs if (Path(d) / "labels_yolo").exists())
     random.Random(seed).shuffle(dirs)
@@ -31,7 +45,10 @@ def build_coco(render_dirs, out, n_val=6, seed=0, quality=90):
         images, anns = [], []
         for d in ds:
             fdir = d / "frames_movil"
-            for lab in sorted((d / "labels_yolo").glob("*.txt")):
+            ldir = d / "labels_yolo"
+            if min_vis is not None:
+                ldir = relabel(d, min_vis, out / "_labels" / d.name)
+            for lab in sorted(ldir.glob("*.txt")):
                 src = next((fdir / (lab.stem + e) for e in (".png", ".jpg") if (fdir / (lab.stem + e)).exists()), None)
                 if src is None:
                     continue
@@ -71,9 +88,11 @@ def main():
     ap.add_argument("--accum", type=int, default=2)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--n-val", type=int, default=6)
+    ap.add_argument("--min-vis", type=float, default=None,
+                    help="regenerar las etiquetas con este mínimo de fracción visible (por defecto, las del render: 0,1)")
     a = ap.parse_args()
     dirs = [d for pat in a.renders for d in glob.glob(pat)]
-    stats = build_coco(dirs, a.data, a.n_val)
+    stats = build_coco(dirs, a.data, a.n_val, min_vis=a.min_vis)
     print("conjunto:", stats, flush=True)
     import rfdetr
     cls = {"small": rfdetr.RFDETRSmall, "medium": rfdetr.RFDETRMedium, "base": rfdetr.RFDETRBase}[a.size]
