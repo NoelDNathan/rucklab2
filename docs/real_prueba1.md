@@ -93,3 +93,32 @@ ByteTrack con compensación de cámara por flujo óptico, el mismo tracker en am
    3. **Calibrar la cámara del clip real** con las líneas del campo:
       - permite usar el tracker en metros;
       - permite descartar las detecciones fuera del campo.
+
+## Quitar a la gente de fuera del campo sin calibrar (`tracking_lab/campo.py`)
+
+Pruebas sin entrenar, con umbrales fijados a priori. El etiquetado solo se usa para medir.
+
+Filtros:
+- **Césped:** pies sobre la mancha verde mayor.
+- **Líneas límite:** rectas blancas largas con todas las demás líneas a un lado.
+
+Tracker: ByteTrack + CMC + puerta por equipo.
+
+| detector | filtro | recuperación | precisión aprox. | HOTA | IDF1 |
+|---|---|---|---|---|---|
+| COCO | ninguno | 0,75 | 0,78 | 0,405 | 0,463 |
+| COCO | césped | 0,68 | 0,83 | 0,404 | 0,484 |
+| COCO | césped + líneas límite | 0,36 | 0,99 | 0,239 | 0,310 |
+| MPFB | ninguno | 0,83 | 0,64 | 0,349 | 0,417 |
+| MPFB | césped | 0,74 | 0,72 | 0,346 | 0,453 |
+
+**El filtro de césped** quita público y gente tras la valla, pero también a jugadores con los pies en
+sombra o sobre una línea. El HOTA queda igual y el IDF1 sube 0,02.
+
+**Las líneas límite** encuentran bien la banda. Pero las líneas lejanas apenas se ven, así que una línea del
+medio del campo parece «la última» y se descarta a los jugadores del fondo.
+
+No se ha seguido afinando a ojo sobre este clip para no sobreajustar.
+
+**Conclusión:** para saber qué es campo hace falta **calibrar la cámara con el modelo del campo** (dimensiones
+conocidas), no reglas sobre la imagen.

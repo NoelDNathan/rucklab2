@@ -77,6 +77,8 @@ responder en español.
 - `outputs/` no está en git y la sesión es efímera: **subir a R2 todo lo que cueste generar** (GPU, horas).
 - Vídeo real etiquetado bien: `cvat/prueba1-80s/` (30 s, 10 fps, 1280×720, 31 ids, `gt_final_mot.zip`).
   El otro vídeo que tiene el usuario no está bien etiquetado.
+- **Regla del usuario: los datos reales etiquetados son solo para medir.** Nada de entrenar ni ajustar
+  parámetros o umbrales mirando ese GT (sobreajuste). Lo que se ajuste, con la simulación o sin etiquetas.
 
 ## Realismo v2 (personas): decisiones
 - `--personas mpfb` en `render_seq`, `batch` y `dorsal_dataset` (por defecto siguen los maniquíes).
