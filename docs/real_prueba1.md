@@ -257,3 +257,29 @@ en el mismo frame; se toma el punto de igual error (EER 1 %). Veto = percentil 9
 
 El veto es demasiado estricto (las parejas «misma» de frames seguidos se parecen mucho más que tras un contacto) y
 rompe pistas. Ojo: un solo clip; diferencias de ±1 punto son ruido.
+
+## Mejoras 1, 2 y 5 y oráculos (2026-12-03)
+
+Sobre el mejor sistema (RF-DETR 30 fps + banda + equipo + re-ID en el tracker + unión): HOTA 0,524 / IDF1 0,537.
+
+| Mejora | HOTA | DetA | AssA | IDF1 |
+|---|---|---|---|---|
+| 1. rellenar huecos ≤ 1 s (`rellenar.py`; en simulación +0,003) | 0,522 | 0,637 | 0,434 | 0,533 |
+| 2. detección por trozos 2×2 (recall 0,879 → 0,924, pequeños 0,674 → 0,815, precisión 0,645 → 0,593) | 0,495 | 0,642 | 0,385 | 0,541 |
+| 5. cajas en grupo completadas con pose (YOLO11m-pose sobre recortes; 12,8 % alargadas), imagen | 0,517 | 0,648 | 0,418 | 0,543 |
+| 5. ídem, tracking en metros (antes 0,402) | 0,413 | 0,634 | 0,273 | 0,450 |
+
+Oráculos (`oraculo_real.py`; el etiquetado como entrada solo para medir techos):
+
+| | HOTA | DetA | AssA | IDF1 |
+|---|---|---|---|---|
+| sistema actual | 0,524 | 0,645 | 0,431 | 0,537 |
+| nuestras detecciones + equipo perfecto | 0,542 | 0,665 | 0,448 | 0,595 |
+| nuestras detecciones + asociación perfecta | 0,787 | 0,771 | 0,804 | 0,958 |
+| detecciones perfectas + sistema actual (equipo por color) | 0,455 | 0,602 | 0,343 | 0,423 |
+| detecciones perfectas + equipo perfecto | **0,837** | 0,955 | 0,734 | 0,812 |
+
+Lectura: con cajas perfectas el tracker asocia mucho mejor (AssA 0,73 frente a 0,45): las cajas limpias en los montones
+(sin duplicadas ni falsas, enteras) son la clave. Pero el clasificador de equipos por color falla con esas cajas
+(recortes de jugadores tapados) y la regla «sin pistas sin equipo» tira pistas buenas: con detecciones perfectas y el
+equipo por color se queda en 0,455. El equipo tiene que decidirse por pista y no tirar pistas por recortes mezclados.

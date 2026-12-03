@@ -1,0 +1,34 @@
+{
+ "sistema actual (RF-DETR)": {
+  "HOTA": 0.5237816046636147,
+  "AssA": 0.43072307720142267,
+  "DetA": 0.64530949595748,
+  "IDF1": 0.5370269534440512,
+  "ids_por_jugador": 2.193548387096774,
+  "cambios_id_por_jugador": 12.838709677419354
+ },
+ "nuestras detecciones + asociaci\u00f3n perfecta": {
+  "HOTA": 0.7866803583181317,
+  "AssA": 0.8037176097726584,
+  "DetA": 0.7712506929988088,
+  "IDF1": 0.9575879396984924,
+  "ids_por_jugador": 1.0,
+  "cambios_id_por_jugador": 0.22580645161290322
+ },
+ "detecciones perfectas + sistema actual": {
+  "HOTA": 0.45473419483671956,
+  "AssA": 0.34349057198551153,
+  "DetA": 0.6020091165171501,
+  "IDF1": 0.4230277866496327,
+  "ids_por_jugador": 2.193548387096774,
+  "cambios_id_por_jugador": 14.129032258064516
+ },
+ "detecciones perfectas + equipo perfecto": {
+  "HOTA": 0.8371118382886253,
+  "AssA": 0.7336224362160898,
+  "DetA": 0.9552001172791611,
+  "IDF1": 0.8119371590087425,
+  "ids_por_jugador": 1.5483870967741935,
+  "cambios_id_por_jugador": 1.3225806451612903
+ }
+}
