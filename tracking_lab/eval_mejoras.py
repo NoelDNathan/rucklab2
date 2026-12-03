@@ -161,5 +161,25 @@ def run_pose_eval(src="outputs/real/prueba1-corte", real="outputs/real/prueba1-8
     Path(out).write_text(json.dumps(res, indent=1))
 
 
+
+def best_pipeline_v3(c30, d, Ec, Hh, thr, Hs):
+    """Sistema actual (2026-12-03): equipo solo de cajas aisladas y solo en la unión de pistas; sin puerta por equipo en
+    el tracker ni descarte de pistas sin equipo (con el filtro de banda ya no hacen falta, y con cajas perfectas el
+    clasificador de color tiraba jugadores reales: HOTA 0,562 → 0,766 sin ellos)."""
+    from .equipo_pista import clean_team
+    dc, _ = clean_team(d)
+    out = run_bytetrack(c30, dc, Hs, Ec, team_gate=False, emb_thr=thr)
+    return stitch(out, dc, Hh, Hs, 30)
+
+
+def best_pipeline_v2(c30, d, Ec, Hh, thr, Hs):
+    """Como `best_pipeline`, con el equipo decidido solo con cajas aisladas (`equipo_pista`)."""
+    from .equipo_pista import clean_team, drop_non_players_clean
+    dc, iso = clean_team(d)
+    out = run_bytetrack(c30, dc, Hs, Ec, team_gate=True, emb_thr=thr)
+    # la unión de pistas usa el equipo de las cajas originales solo si es de una caja aislada (dc)
+    return drop_non_players_clean(stitch(out, dc, Hh, Hs, 30), d, iso)
+
+
 if __name__ == "__main__":
     main()

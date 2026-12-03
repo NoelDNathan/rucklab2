@@ -283,3 +283,19 @@ Lectura: con cajas perfectas el tracker asocia mucho mejor (AssA 0,73 frente a 0
 (sin duplicadas ni falsas, enteras) son la clave. Pero el clasificador de equipos por color falla con esas cajas
 (recortes de jugadores tapados) y la regla «sin pistas sin equipo» tira pistas buenas: con detecciones perfectas y el
 equipo por color se queda en 0,455. El equipo tiene que decidirse por pista y no tirar pistas por recortes mezclados.
+
+## Equipo por pista (2026-12-03)
+
+El clasificador de color falla en los montones (recortes mezclados) y rechaza a jugadores reales. Con cajas perfectas:
+tracker + unión 0,688; + quitar pistas sin equipo 0,562 (DetA 0,98 → 0,70); sin la puerta por equipo en el tracker
+0,766. Con RF-DETR (equipo solo de cajas aisladas, `equipo_pista.py`):
+
+| RF-DETR + re-ID en tracker + unión | HOTA | DetA | AssA | IDF1 | ids/jugador |
+|---|---|---|---|---|---|
+| antes (puerta + quitar sin equipo, equipo por caja) | 0,524 | 0,645 | 0,431 | 0,537 | 2,19 |
+| puerta + quitar (cajas aisladas) | 0,515 | 0,616 | 0,436 | 0,551 | 1,61 |
+| puerta, sin quitar | 0,523 | 0,660 | 0,418 | 0,552 | 1,81 |
+| **sin puerta, sin quitar** (`best_pipeline_v3`) | **0,532** | 0,660 | 0,433 | **0,583** | 1,77 |
+| sin puerta, quitar (cajas aisladas) | 0,523 | 0,612 | 0,452 | 0,576 | 1,61 |
+
+Coincide con el oráculo: se adopta el sistema más simple (el equipo solo para no unir pistas de equipos distintos).
