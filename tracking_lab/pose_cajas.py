@@ -42,6 +42,85 @@ def run_pose(frames, weights="outputs/pose/yolo11m-pose.pt", imgsz=1280, conf=0.
     return np.array(rows, np.float64)
 
 
+def grouped(dets, min_iou=0.05):
+    """Detecciones que tocan a otra en el mismo frame (las que pueden estar tapadas)."""
+    g = np.zeros(len(dets), bool)
+    for f in np.unique(dets[:, 0]):
+        idx = np.nonzero(dets[:, 0] == f)[0]
+        A = iou_matrix(dets[idx, 1:5], dets[idx, 1:5])
+        np.fill_diagonal(A, 0)
+        g[idx] = A.max(1) >= min_iou
+    return g
+
+
+def run_pose_crops(frames, dets, sel, weights="outputs/pose/yolo11m-pose.pt", imgsz=320, conf=0.1, bs=32):
+    """Pose de arriba abajo: un recorte por detección seleccionada, con margen a los lados y espacio debajo para las
+    piernas tapadas. Devuelve filas [índice de la detección, x1, y1, x2, y2, score, 17 × (x, y, conf)] en píxeles
+    del frame (la pose del recorte cuya parte de arriba se parece más a la caja)."""
+    import cv2
+    from ultralytics import YOLO
+    model = YOLO(weights)
+    idx = np.nonzero(sel)[0]
+    by_f: dict = {}
+    for n in idx:
+        by_f.setdefault(int(dets[n, 0]), []).append(n)
+    rows, batch, meta, t0 = [], [], [], time.time()
+
+    def flush():
+        if not batch:
+            return
+        res = model.predict(batch, imgsz=imgsz, conf=conf, verbose=False)
+        for r, (n, x0, y0) in zip(res, meta):
+            if r.keypoints is None or not len(r.boxes):
+                continue
+            B = r.boxes.xyxy.cpu().numpy() + [x0, y0, x0, y0]
+            K = r.keypoints.data.cpu().numpy().reshape(len(B), 17, 3)
+            K[:, :, 0] += x0
+            K[:, :, 1] += y0
+            b = dets[n, 1:5]
+            # la parte de arriba de la pose (hasta la caja del detector) frente a la caja
+            top = np.c_[B[:, :3], np.minimum(B[:, 3], b[3])]
+            j = int(iou_matrix(top, b[None])[:, 0].argmax())
+            if iou_matrix(top[j:j + 1], b[None])[0, 0] >= 0.3:
+                rows.append([n, *B[j], float(r.boxes.conf[j]), *K[j].ravel()])
+        batch.clear()
+        meta.clear()
+
+    for k, f in enumerate(sorted(by_f)):
+        img = cv2.imread(str(frames[f]))
+        Hh, Ww = img.shape[:2]
+        for n in by_f[f]:
+            x1, y1, x2, y2 = dets[n, 1:5]
+            w, h = x2 - x1, y2 - y1
+            X0, Y0 = int(max(0, x1 - 0.3 * w)), int(max(0, y1 - 0.1 * h))
+            X1, Y1 = int(min(Ww, x2 + 0.3 * w)), int(min(Hh, y2 + 0.8 * h))
+            batch.append(img[Y0:Y1, X0:X1])
+            meta.append((n, X0, Y0))
+            if len(batch) >= bs:
+                flush()
+        if k % 100 == 0:
+            print(f"{k}/{len(by_f)} frames, {len(rows)} poses, {time.time() - t0:.0f} s", flush=True)
+    flush()
+    return np.array(rows, np.float64)
+
+
+def complete_boxes_crops(dets, pose_rows, margin=0.03):
+    """Como `complete_boxes`, con la pose ya emparejada a cada detección (salida de `run_pose_crops`)."""
+    out = dets.copy()
+    changed = np.zeros(len(dets), bool)
+    for r in pose_rows:
+        i = int(r[0])
+        y, seen = foot_estimate(r[6:].reshape(17, 3))
+        if y is None:
+            continue
+        h = dets[i, 4] - dets[i, 2]
+        y = y + margin * h
+        if y > dets[i, 4] + 0.05 * h:
+            out[i, 4] = y
+            changed[i] = True
+    return out, changed
+
+
 def foot_estimate(kp):
     """y estimada de los pies a partir de los puntos (17, 3), o None si no hay con qué."""
     def mean_y(idx):

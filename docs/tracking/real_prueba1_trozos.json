@@ -1,0 +1,18 @@
+{
+ "rfdetr2x2_iou0.5 | re-ID en tracker + uni\u00f3n": {
+  "HOTA": 0.49506026639005785,
+  "AssA": 0.38522458176941493,
+  "DetA": 0.642402300204623,
+  "IDF1": 0.5414943123061013,
+  "ids_por_jugador": 2.096774193548387,
+  "cambios_id_por_jugador": 10.96774193548387
+ },
+ "rfdetr2x2_iou0.5 | re-ID en tracker + uni\u00f3n + rellenar 1 s": {
+  "HOTA": 0.4878715174423401,
+  "AssA": 0.3842005789561295,
+  "DetA": 0.6259782168279027,
+  "IDF1": 0.5328521652563465,
+  "ids_por_jugador": 2.096774193548387,
+  "cambios_id_por_jugador": 11.0
+ }
+}

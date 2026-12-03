@@ -115,13 +115,50 @@ def main():
     ap.add_argument("--reid", default="outputs/real/octubre/reid/clean.pt")
     ap.add_argument("--dets", nargs="*", default=["rfdetr"])
     ap.add_argument("--out", default=None)
+    ap.add_argument("--pose", action="store_true", help="(5) cajas completadas con la pose")
     a = ap.parse_args()
+    if a.pose:
+        run_pose_eval()
     if a.sim:
         clips = [p for p in sorted(Path("outputs/tanda2/clips").iterdir()) if (p / "prep_mpfb.npz").exists()]
         run_sim(clips, a.out or "docs/tracking/sim_rellenar.json")
     if a.real:
         a.out = a.out or "docs/tracking/real_prueba1_mejoras.json"
         run_real(a)
+
+
+
+def run_pose_eval(src="outputs/real/prueba1-corte", real="outputs/real/prueba1-80s",
+                  lines_p="outputs/real/prueba1-corte-equipos/lines.json", reid="outputs/real/octubre/reid/clean.pt",
+                  out="docs/tracking/real_prueba1_pose.json"):
+    """(5) Cajas de los jugadores en grupo alargadas hasta los pies estimados con la pose; en la imagen y en metros."""
+    from .eval_real_metric import run_metric
+    from .pose_cajas import complete_boxes_crops
+    src = Path(src)
+    c10 = load_real(Path(real))
+    fr = sorted((src / "frames30").glob("*.jpg"))
+    c30 = {"T": len(fr), "frames": fr, "fps": 30}
+    Hs = image_cmc(fr)
+    d, Ec, Hh, thr = prepare_real(src, "rfdetr", json.loads(Path(lines_p).read_text()), reid)
+    P = np.load(src / "pose30_recortes_rfdetr.npy")
+    dp, changed = complete_boxes_crops(d, P)
+    print(f"poses {len(P)}, cajas alargadas {changed.sum()} ({changed.mean():.1%})", flush=True)
+    cal = np.load(src / "calib.npz")
+    res = {}
+    for name, dd in (("cajas del detector", d), ("cajas completadas con pose", dp)):
+        o = best_pipeline(c30, dd, Ec, Hh, thr, Hs)
+        r = track_quality(c10, to10(o))
+        res[f"imagen | {name}"] = r
+        print(f"imagen | {name:28s} HOTA {r['HOTA']:.3f} DetA {r['DetA']:.3f} AssA {r['AssA']:.3f} "
+              f"IDF1 {r['IDF1']:.3f} ids/j {r['ids_por_jugador']:.2f}", flush=True)
+        dm = dd.copy()
+        dm[:, 7] = -1
+        om = run_metric(dm, cal["H_ground"], Hs, cal["C"], (1280, 720), Ec, app_weight=4.0, stitch_app_min=0.5)
+        r = track_quality(c10, to10(drop_non_players(om, dm)))
+        res[f"metros | {name}"] = r
+        print(f"metros | {name:28s} HOTA {r['HOTA']:.3f} DetA {r['DetA']:.3f} AssA {r['AssA']:.3f} "
+              f"IDF1 {r['IDF1']:.3f} ids/j {r['ids_por_jugador']:.2f}", flush=True)
+    Path(out).write_text(json.dumps(res, indent=1))
 
 
 if __name__ == "__main__":
