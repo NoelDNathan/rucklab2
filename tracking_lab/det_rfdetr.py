@@ -35,6 +35,63 @@ def detect(frames, size="medium", resolution=960, threshold=0.1):
     return np.array(rows, np.float64)
 
 
+def tiles(width, height, nx=2, ny=2, overlap=0.2):
+    """Recortes solapados (x0, y0, x1, y1) que cubren la imagen."""
+    tw, th = int(width / (nx - (nx - 1) * overlap)), int(height / (ny - (ny - 1) * overlap))
+    xs = np.linspace(0, width - tw, nx).astype(int)
+    ys = np.linspace(0, height - th, ny).astype(int)
+    return [(x, y, x + tw, y + th) for y in ys for x in xs]
+
+
+def detect_tiles(frames, size="medium", resolution=960, threshold=0.1, nx=2, ny=2):
+    """Solo los recortes (el frame completo ya está en las detecciones normales). Cada recorte se amplía al
+    tamaño de entrada del modelo: un 2×2 da ~1,7 veces más píxeles por jugador. Se quitan las cajas cortadas por un
+    borde interior del recorte (las verá entera otro recorte o el frame completo)."""
+    import rfdetr
+    cls = {"small": rfdetr.RFDETRSmall, "medium": rfdetr.RFDETRMedium, "base": rfdetr.RFDETRBase}[size]
+    model = cls(resolution=resolution)
+    rows, t0 = [], time.time()
+    for f, p in enumerate(frames):
+        img = cv2.imread(str(p))[:, :, ::-1]
+        H, W = img.shape[:2]
+        for x0, y0, x1, y1 in tiles(W, H, nx, ny):
+            pred = model.predict(img[y0:y1, x0:x1].copy(), threshold=threshold)
+            for b, s, c in zip(pred.xyxy, pred.confidence, pred.class_id):
+                if int(c) != PERSON:
+                    continue
+                inner = ((b[0] < 2 and x0 > 0) or (b[1] < 2 and y0 > 0) or
+                         (b[2] > x1 - x0 - 2 and x1 < W) or (b[3] > y1 - y0 - 2 and y1 < H))
+                if not inner:
+                    rows.append([f, b[0] + x0, b[1] + y0, b[2] + x0, b[3] + y0, s, -1, 0, 0])
+        if f % 50 == 0:
+            print(f"{f}/{len(frames)} {time.time() - t0:.0f} s", flush=True)
+    return np.array(rows, np.float64)
+
+
+def merge(a, b, iou_thr=0.5, ios_thr=0.8):
+    """NMS por frame sobre la unión: fuera la caja si solapa (IoU) con otra de más confianza o está casi entera
+    dentro de ella (IoS)."""
+    D = np.concatenate([a, b])
+    keep = []
+    for f in np.unique(D[:, 0]):
+        idx = np.nonzero(D[:, 0] == f)[0]
+        idx = idx[np.argsort(-D[idx, 5])]
+        B = D[idx, 1:5]
+        area = (B[:, 2] - B[:, 0]) * (B[:, 3] - B[:, 1])
+        sup = np.zeros(len(idx), bool)
+        for i in range(len(idx)):
+            if sup[i]:
+                continue
+            keep.append(idx[i])
+            ix = np.maximum(0, np.minimum(B[i, 2], B[:, 2]) - np.maximum(B[i, 0], B[:, 0]))
+            iy = np.maximum(0, np.minimum(B[i, 3], B[:, 3]) - np.maximum(B[i, 1], B[:, 1]))
+            inter = ix * iy
+            iou = inter / (area[i] + area - inter + 1e-9)
+            ios = inter / (np.minimum(area[i], area) + 1e-9)
+            sup |= (iou >= iou_thr) | (ios >= ios_thr)
+    return D[np.sort(keep)]
+
+
 def match_scores(d, ref):
     """Confianza por cuantiles: el rango de cada detección se lleva a la distribución de `ref`."""
     q = np.sort(ref[:, 5])
