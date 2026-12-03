@@ -183,3 +183,17 @@ duplicados) hunden el tracking.
 
 Conclusión: **el cuello de botella en real es la precisión**, es decir, saber qué es campo. Con una máscara
 del campo fiable (calibración) se podría usar el detector de más recuperación. Es otra razón para calibrar.
+
+## Filtro con la línea de banda de octubre (2026-12-03)
+
+Se usa la recta de banda por frame que generó la sesión de octubre (`tracking/2026-10-21/prueba1-corte-equipos/lines.json`
+en R2; frame del vídeo original = 2400 + frame a 30 fps). Se quitan las detecciones cuyos pies quedan más de media altura
+de caja por fuera de la banda (margen fijado a priori; el lado del campo es el de la mayoría de detecciones). Después,
+el mismo sistema: 30 fps, puerta por equipo, unión de pistas y sin pistas sin equipo. El GT solo mide.
+
+| Detector | Detecciones | HOTA | DetA | AssA | IDF1 | ids/jugador |
+|---|---|---|---|---|---|---|
+| COCO sin filtro (referencia) | 28.325 | 0,443 | — | — | 0,507 | 1,87 |
+| **COCO + banda** | 22.521 | **0,470** | 0,557 | 0,398 | **0,553** | **1,71** |
+| MPFB + banda | 40.375 | 0,365 | 0,525 | 0,256 | 0,465 | 2,35 |
+| COCO+MPFB + banda | 44.705 | 0,369 | 0,545 | 0,252 | 0,442 | 2,65 |
