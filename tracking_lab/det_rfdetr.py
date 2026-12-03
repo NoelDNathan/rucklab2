@@ -24,12 +24,13 @@ def detect(frames, size="medium", resolution=960, threshold=0.1, weights=None):
     import rfdetr
     cls = {"small": rfdetr.RFDETRSmall, "medium": rfdetr.RFDETRMedium, "base": rfdetr.RFDETRBase}[size]
     model = cls(resolution=resolution, **({"pretrain_weights": weights} if weights else {}))
+    person = 0 if weights else PERSON        # los pesos afinados tienen una sola clase (id 0 al predecir)
     rows, t0 = [], time.time()
     for f, p in enumerate(frames):
         img = cv2.imread(str(p))[:, :, ::-1].copy()
         pred = model.predict(img, threshold=threshold)
         for b, s, c in zip(pred.xyxy, pred.confidence, pred.class_id):
-            if int(c) == PERSON:
+            if int(c) == person:
                 rows.append([f, *b, s, -1, 0, 0])
         if f % 50 == 0:
             print(f"{f}/{len(frames)} {time.time() - t0:.0f} s", flush=True)
