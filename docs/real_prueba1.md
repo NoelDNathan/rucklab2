@@ -239,3 +239,21 @@ RF-DETR detecta mejor (DetA +0,09) pero asocia algo peor; el mejor re-ID casi no
 Peor que en el plano de la imagen (0,497). Pureza media por identidad 0,57. Causa: cámara baja (4,3 m); al fondo 1 px
 vertical = 0,55 m (cerca 0,02 m). El temblor del pie es pequeño (σ 0,2 % de la altura de caja, medido sin etiquetas);
 lo que falla es el sesgo de las cajas parciales en los montones (pie demasiado alto ⇒ metros de error al fondo).
+
+## Re-ID dentro del tracker (2026-12-03)
+
+`tracking_lab/eval_real_reidtrack.py`. ByteTrack con apariencia al estilo BoT-SORT (re-ID `clean` de rucklab). Umbral
+sin etiquetas: parejas «misma persona» = misma caja en frames seguidos sin nadie cerca; «distintas» = cajas que se tocan
+en el mismo frame; se toma el punto de igual error (EER 1 %). Veto = percentil 95 de las «misma».
+
+| 30 fps + banda + equipo + unión | HOTA | DetA | AssA | IDF1 | ids/jugador |
+|---|---|---|---|---|---|
+| RF-DETR, sin apariencia | 0,497 | 0,645 | 0,389 | 0,518 | 2,03 |
+| **RF-DETR, apariencia (umbral EER 0,096)** | **0,524** | 0,645 | **0,431** | 0,537 | 2,19 |
+| RF-DETR, apariencia + veto | 0,376 | 0,552 | 0,260 | 0,415 | 1,68 |
+| COCO, sin apariencia | 0,470 | 0,557 | 0,398 | **0,553** | 1,71 |
+| COCO, apariencia (umbral EER 0,110) | 0,461 | 0,548 | 0,389 | 0,540 | 1,52 |
+| COCO, apariencia + veto | 0,352 | 0,482 | 0,259 | 0,409 | 1,39 |
+
+El veto es demasiado estricto (las parejas «misma» de frames seguidos se parecen mucho más que tras un contacto) y
+rompe pistas. Ojo: un solo clip; diferencias de ±1 punto son ruido.

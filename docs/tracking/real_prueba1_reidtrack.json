@@ -1,0 +1,82 @@
+{
+ "rfdetr 30 fps + banda | sin apariencia + uni\u00f3n": {
+  "HOTA": 0.4974812469340894,
+  "AssA": 0.3886618197766352,
+  "DetA": 0.6450713456385608,
+  "IDF1": 0.517982665665734,
+  "ids_por_jugador": 2.032258064516129,
+  "cambios_id_por_jugador": 12.96774193548387,
+  "umbral": 0.096,
+  "veto": 0.05877721309661865
+ },
+ "rfdetr 30 fps + banda | apariencia (EER) + uni\u00f3n": {
+  "HOTA": 0.5237816046636147,
+  "AssA": 0.43072307720142267,
+  "DetA": 0.64530949595748,
+  "IDF1": 0.5370269534440512,
+  "ids_por_jugador": 2.193548387096774,
+  "cambios_id_por_jugador": 12.838709677419354,
+  "umbral": 0.096,
+  "veto": 0.05877721309661865
+ },
+ "rfdetr 30 fps + banda | apariencia (EER) + veto p95 + uni\u00f3n": {
+  "HOTA": 0.37616695021373814,
+  "AssA": 0.25992354236943094,
+  "DetA": 0.5515225951731437,
+  "IDF1": 0.4146231382578607,
+  "ids_por_jugador": 1.6774193548387097,
+  "cambios_id_por_jugador": 22.870967741935484,
+  "umbral": 0.096,
+  "veto": 0.05877721309661865
+ },
+ "rfdetr 30 fps + banda | solo veto p95 + uni\u00f3n": {
+  "HOTA": 0.3666640676757263,
+  "AssA": 0.24894822827188925,
+  "DetA": 0.5466589120929739,
+  "IDF1": 0.40976197649894547,
+  "ids_por_jugador": 1.6451612903225807,
+  "cambios_id_por_jugador": 23.870967741935484,
+  "umbral": 0.096,
+  "veto": 0.05877721309661865
+ },
+ "coco 30 fps + banda | sin apariencia + uni\u00f3n": {
+  "HOTA": 0.4700723228950627,
+  "AssA": 0.397972266359234,
+  "DetA": 0.5574718184836943,
+  "IDF1": 0.553414798710548,
+  "ids_por_jugador": 1.7096774193548387,
+  "cambios_id_por_jugador": 6.741935483870968,
+  "umbral": 0.11,
+  "veto": 0.07343532890081406
+ },
+ "coco 30 fps + banda | apariencia (EER) + uni\u00f3n": {
+  "HOTA": 0.4610156535890448,
+  "AssA": 0.38911185687973393,
+  "DetA": 0.5481909313965323,
+  "IDF1": 0.5400741693786423,
+  "ids_por_jugador": 1.5161290322580645,
+  "cambios_id_por_jugador": 5.806451612903226,
+  "umbral": 0.11,
+  "veto": 0.07343532890081406
+ },
+ "coco 30 fps + banda | apariencia (EER) + veto p95 + uni\u00f3n": {
+  "HOTA": 0.35240024011089627,
+  "AssA": 0.25891321271925,
+  "DetA": 0.4818560078389755,
+  "IDF1": 0.4087826929286406,
+  "ids_por_jugador": 1.3870967741935485,
+  "cambios_id_por_jugador": 13.35483870967742,
+  "umbral": 0.11,
+  "veto": 0.07343532890081406
+ },
+ "coco 30 fps + banda | solo veto p95 + uni\u00f3n": {
+  "HOTA": 0.3634885170518526,
+  "AssA": 0.2776489821765378,
+  "DetA": 0.4777370338286212,
+  "IDF1": 0.4295638126009693,
+  "ids_por_jugador": 1.3225806451612903,
+  "cambios_id_por_jugador": 13.290322580645162,
+  "umbral": 0.11,
+  "veto": 0.07343532890081406
+ }
+}
