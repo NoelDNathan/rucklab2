@@ -34,6 +34,8 @@ def main():
     ap.add_argument("--reid", default="outputs/vast/tanda2/resultados_gpu/reid_mpfb_soft.pt")
     ap.add_argument("--out", default=None)
     ap.add_argument("--escala", type=float, default=0.75)
+    ap.add_argument("--fps30", default=None, help="carpeta con frames30/ y dets30_<det>.npy: el mejor sistema "
+                    "(30 fps + puerta por equipo + unión de pistas + sin pistas sin equipo)")
     a = ap.parse_args()
     rd = Path(a.real)
     c = load_real(rd)
@@ -41,10 +43,29 @@ def main():
     dteam, _, _, _ = team_quality(c, dets)
     from .eval_render import crops_for
     from .reid import CNNEmbedder
-    E = CNNEmbedder.load(a.reid).embed(crops_for(c["frames"][0].parent, dteam), use_proj=True)
-    E = E - E.mean(0)
-    E /= np.linalg.norm(E, axis=1, keepdims=True) + 1e-9
-    out = run_bytetrack(c, dteam, image_cmc(c["frames"]), E, emb_thr=0.25, team_gate=True)
+    titulo = f"{a.det} + re-ID + equipo"
+    if a.fps30:
+        from .eval_real import drop_non_players
+        from .eval_real30 import to10
+        from .reid import hist_embed
+        from .stitch_img import stitch
+        from .team_classifier import fit_assign, region_features
+        src = Path(a.fps30)
+        fr = sorted((src / "frames30").glob("*.jpg"))
+        d30 = np.load(src / f"dets30_{a.det}.npy").copy()
+        d30[:, 6], _ = fit_assign(d30, region_features(src / "frames30", d30))
+        Hs = image_cmc(fr)
+        o30 = run_bytetrack({"T": len(fr), "frames": fr, "fps": 30}, d30, Hs, None, team_gate=True)
+        o30 = drop_non_players(stitch(o30, d30, hist_embed(crops_for(src / "frames30", d30)), Hs, 30), d30)
+        out = to10(o30)
+        dteam = d30[np.isclose(d30[:, 0] % 3, 0)].copy()
+        dteam[:, 0] //= 3
+        titulo = f"{a.det} 30 fps + equipo + union"
+    else:
+        E = CNNEmbedder.load(a.reid).embed(crops_for(c["frames"][0].parent, dteam), use_proj=True)
+        E = E - E.mean(0)
+        E /= np.linalg.norm(E, axis=1, keepdims=True) + 1e-9
+        out = run_bytetrack(c, dteam, image_cmc(c["frames"]), E, emb_thr=0.25, team_gate=True)
     r = track_quality(c, out)
     print({k: round(v, 3) for k, v in r.items()}, flush=True)
     M = match_per_frame(c["visible"], c["present"], out, c["T"])
@@ -99,7 +120,7 @@ def main():
             cv2.rectangle(R, (x1, y1), (x2, y2), col, 2 if found else 1)
             lab = ("A" if c["cls"][p] == 2 else "") + str(p)
             cv2.putText(R, lab, (x1, y1 - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.5, col, 2, cv2.LINE_AA)
-        for im, txt in ((L, f"PREDICCION ({a.det} + re-ID + equipo)  ids nuevas/cambiadas: {n_sw}"),
+        for im, txt in ((L, f"PREDICCION ({titulo})  ids nuevas/cambiadas: {n_sw}"),
                         (R, "ETIQUETADO A MANO (blanco = no encontrado)")):
             cv2.rectangle(im, (0, 0), (im.shape[1], 30), (0, 0, 0), -1)
             cv2.putText(im, txt, (8, 21), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
