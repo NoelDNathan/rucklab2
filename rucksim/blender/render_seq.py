@@ -94,7 +94,8 @@ class _MeshCache:
 
 def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, height=540, samples=16,
                     seed=0, schema: LabelSchema | None = None, keep_exr=False, bitrate="6M", denoise=True,
-                    personas="maniqui"):
+                    personas="maniqui", estilo=None):
+    """estilo="veo": como el vídeo real de Veo (720p muy comprimido, césped artificial casi siempre)."""
     import bpy
 
     from . import build as B
@@ -116,7 +117,7 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     sun_elev = float(rng.uniform(8, 60))
     look = {"sun_elev": sun_elev, "sun_azim": float(rng.uniform(0, 360)), "overcast": float(rng.random() ** 1.5)}
     B.setup_world(scene, rng, look["sun_elev"], look["sun_azim"], look["overcast"])
-    B.build_pitch(coll, sim.pitch, rng)
+    B.build_pitch(coll, sim.pitch, rng, artificial_p=0.8 if estilo == "veo" else 0.15)
     B.build_surroundings(coll, sim.pitch, rng)
     t_build = time.time()
     chars, kits = B.build_players(coll, sim.agents, rng, personas=personas)
@@ -243,12 +244,15 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     write_yolo_labels(out / "labels_yolo", ssim, gt, schema)
     from .postfx import PhoneLook, apply_phone_look, encode_video
     plook = PhoneLook.random(rng, overcast=look["overcast"], width=width)
+    if estilo == "veo":                      # Veo a 720p: poco caudal, sin temblor de mano
+        plook.bitrate = f"{rng.uniform(2.0, 4.5):.1f}M"
+        plook.shutter = float(rng.uniform(0.05, 0.15))
     homs = [cam.image_to_image(f - 1, f) if f > 0 else None for f in frames]
     apply_phone_look(out / "frames", out / "frames_movil", cam_sl, plook, rng, homographies=homs)
     encode_video(out / "frames_movil", out / "video.mp4", ssim.fps, plook.bitrate)
     encode_video(out / "frames", out / "video_limpio.mp4", ssim.fps, "20M")
     meta = {"source": str(seq_dir), "frames": frames, "width": width, "height": height, "samples": samples,
-            "seed": seed, "look": look, "personas": personas, "build_s": t_build, "kits": [{"shirt": k.shirt, "pattern": k.pattern} for k in kits],
+            "seed": seed, "look": look, "personas": personas, "estilo": estilo, "build_s": t_build, "kits": [{"shirt": k.shirt, "pattern": k.pattern} for k in kits],
             "sec_per_frame": float(np.mean(times)) if times else None, "phone_look": plook.__dict__}
     (out / "render_meta.json").write_text(json.dumps(meta, indent=1, default=float))
     return gt

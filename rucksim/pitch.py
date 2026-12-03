@@ -26,7 +26,11 @@ class Pitch:
         return self.width / 2
 
     @classmethod
-    def random(cls, rng: np.random.Generator) -> "Pitch":
+    def random(cls, rng: np.random.Generator, small: bool = False) -> "Pitch":
+        """small: campos municipales y multideporte (p. ej. el del vídeo real: ~90 × 62,6 m)."""
+        if small:
+            return cls(length=float(rng.uniform(84, 100)), width=float(rng.uniform(58, 70)),
+                       in_goal=float(rng.uniform(5, 10)))
         return cls(length=float(rng.uniform(94, 100)), width=float(rng.uniform(66, 70)),
                    in_goal=float(rng.uniform(6, 12)))
 

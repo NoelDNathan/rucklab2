@@ -282,8 +282,8 @@ def grass_material(rng, artificial=False):
     return m
 
 
-def build_pitch(coll, pitch: Pitch, rng):
-    gm = grass_material(rng, artificial=rng.random() < 0.15)
+def build_pitch(coll, pitch: Pitch, rng, artificial_p=0.15):
+    gm = grass_material(rng, artificial=rng.random() < artificial_p)
     add_obj("Ground", mesh_box("ground", 260, 200, 0.02, origin=(0, 0, -0.01)), coll, mat=gm)
     # líneas: una sola malla con todos los segmentos (discontinuas troceadas)
     bm = bmesh.new()

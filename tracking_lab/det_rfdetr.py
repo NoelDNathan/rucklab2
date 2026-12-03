@@ -19,10 +19,11 @@ import numpy as np
 PERSON = 1        # RF-DETR usa los ids originales de COCO
 
 
-def detect(frames, size="medium", resolution=960, threshold=0.1):
+def detect(frames, size="medium", resolution=960, threshold=0.1, weights=None):
+    """weights: pesos afinados (`train_rfdetr`); por defecto, los de COCO."""
     import rfdetr
     cls = {"small": rfdetr.RFDETRSmall, "medium": rfdetr.RFDETRMedium, "base": rfdetr.RFDETRBase}[size]
-    model = cls(resolution=resolution)
+    model = cls(resolution=resolution, **({"pretrain_weights": weights} if weights else {}))
     rows, t0 = [], time.time()
     for f, p in enumerate(frames):
         img = cv2.imread(str(p))[:, :, ::-1].copy()
@@ -107,9 +108,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--size", default="medium")
     ap.add_argument("--resolucion", type=int, default=960)
+    ap.add_argument("--pesos", default=None, help="pesos afinados (por defecto, COCO)")
     ap.add_argument("--igualar", default=None, help="dets_*.npy de referencia para reescalar las confianzas")
     a = ap.parse_args()
-    d = detect(sorted(Path(a.frames).glob("*.jpg")), a.size, a.resolucion)
+    d = detect(sorted(Path(a.frames).glob("*.jpg")), a.size, a.resolucion, weights=a.pesos)
     np.save(Path(a.out).with_name(Path(a.out).stem + "_bruto.npy"), d)
     if a.igualar:
         d = match_scores(d, np.load(a.igualar))

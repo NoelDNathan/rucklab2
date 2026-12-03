@@ -23,6 +23,7 @@ class TacticalConfig:
     amateur_factor: float = 0.9           # escala de velocidades máximas
     include_officials: bool = True
     random_pitch: bool = True
+    pitch_small: bool = False             # campos pequeños (estilo Veo, multideporte)
     # juego abierto
     pass_interval: tuple = (1.2, 3.5)
     p_kick_per_s: float = 0.05

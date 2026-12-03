@@ -30,16 +30,27 @@ def main():
     ap.add_argument("--samples", type=int, default=16)
     ap.add_argument("--seed0", type=int, default=100)
     ap.add_argument("--personas", default="maniqui", choices=["maniqui", "mpfb"])
+    ap.add_argument("--estilo", default=None, choices=[None, "veo"],
+                    help="veo: cámara del vídeo real (medio campo, 3,5–6 m de alto, 2,5–6 m tras la banda, plano "
+                         "abierto), 720p muy comprimido, césped artificial, campos pequeños")
+    ap.add_argument("--worker", default="0/1", help="i/n: este proceso hace los elementos k con k %% n == i")
     a = ap.parse_args()
     out = Path(a.out)
     rng = np.random.default_rng(a.seed0)
     plan = []
     for k in range(a.n):
-        plan.append({"scn": SCN[k % len(SCN)], "seed": a.seed0 + k, "height": float(rng.uniform(3, 12)),
-                     "setback": float(rng.uniform(3, 15))})
+        if a.estilo == "veo":
+            plan.append({"scn": SCN[k % len(SCN)], "seed": a.seed0 + k, "height": float(rng.uniform(3.5, 6)),
+                         "setback": float(rng.uniform(2.5, 6))})
+        else:
+            plan.append({"scn": SCN[k % len(SCN)], "seed": a.seed0 + k, "height": float(rng.uniform(3, 12)),
+                         "setback": float(rng.uniform(3, 15))})
+    wi, wn = (int(v) for v in a.worker.split("/"))
     (out).mkdir(parents=True, exist_ok=True)
     (out / "plan.json").write_text(json.dumps(plan, indent=1))
-    for p in plan:
+    for k, p in enumerate(plan):
+        if k % wn != wi:
+            continue
         name = f"{p['scn']}_s{p['seed']}"
         sd = out / "seqs" / name
         rd = out / "renders" / name
@@ -51,10 +62,15 @@ def main():
             scn["camera"] = {**scn.get("camera", {}), "height_m": [p["height"], p["height"] + 0.01],
                              "setback": [p["setback"], p["setback"] + 0.01]}
             scn["detectors"] = {}
+            if a.estilo == "veo":
+                scn["camera"].update({"side": "lateral", "cam_x": [-3.0, 3.0], "hfov_deg": [35.0, 80.0],
+                                      "zoom_style": [1.15, 1.5], "jitter_deg": [0.0, 0.03],
+                                      "width": a.width, "height": a.height})
+                scn["tactical"]["pitch_small"] = True
             generate_sequence(scn, p["seed"], sd, export=False)
         step = max(1, int(round(30 / a.fps_out)))
         render_sequence(sd, rd, start=0, end=None, step=step, width=a.width, height=a.height,
-                        samples=a.samples, seed=p["seed"], personas=a.personas)
+                        samples=a.samples, seed=p["seed"], personas=a.personas, estilo=a.estilo)
         print(f"listo {name}", flush=True)
 
 
