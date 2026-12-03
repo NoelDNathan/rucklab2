@@ -299,3 +299,30 @@ tracker + unión 0,688; + quitar pistas sin equipo 0,562 (DetA 0,98 → 0,70); s
 | sin puerta, quitar (cajas aisladas) | 0,523 | 0,612 | 0,452 | 0,576 | 1,61 |
 
 Coincide con el oráculo: se adopta el sistema más simple (el equipo solo para no unir pistas de equipos distintos).
+
+## RF-DETR afinado con la simulación estilo Veo (tanda 3, 2026-12-03)
+
+Tanda en GPU (RTX 4090 en Alemania, 0,466 $/h, `run_tanda3.sh`): 53 secuencias de 30 s a 2 fps, 1280×720, personas
+MPFB, cámara tipo Veo (medio campo, 3,5–6 m de alto), en 21 min con 7 procesos (con 8, uno se quedó sin memoria de
+GPU). RF-DETR-M a 960 px, 15 épocas desde COCO sobre 2.820 imágenes (47 secuencias), unos 20 min. Validación
+sintética (6 secuencias apartadas): mAP50 0,98, F1 0,96 con umbral 0,45. **Gasto: 0,54 $** (unas 1 h 10 min).
+Pesos y conjunto COCO en R2 `rucklab2/tanda3/`.
+
+Clip real, mismo sistema (`best_pipeline_v3`), `eval_veo.py`:
+
+| Detector | recall (banda) | en montones | precisión≈ | cajas/frame | HOTA | DetA | AssA | IDF1 |
+|---|---|---|---|---|---|---|---|---|
+| RF-DETR COCO (actual) | 0,877 | 0,813 | **0,817** | 28 | **0,532** | 0,660 | 0,433 | **0,583** |
+| afinado, confianzas por cuantiles | **0,918** | **0,894** | 0,525 | 45 | 0,365 | 0,443 | 0,306 | 0,402 |
+| afinado, confianzas alineadas con la simulación | 0,895 | 0,858 | 0,757 | 30 | 0,454 | 0,554 | 0,377 | 0,523 |
+
+«Alineadas»: el umbral de mejor F1 en la validación sintética del afinado (0,45) se lleva al del de COCO (0,20) y
+luego a la escala YOLO con la misma función de cuantiles que el de COCO; nada se ajusta con el real.
+
+El afinado encuentra más jugadores, sobre todo en los montones, pero sus falsos positivos suben (2.180 frente a 1.536
+con confianza ≥ 0,3 en los frames etiquetados) y **el 74 % están encima de un jugador** (más de la mitad de la caja
+dentro de una persona etiquetada): cajas parciales o partidas, no espectadores. Hipótesis: las etiquetas del render
+son la parte *visible* de cada persona (en un ruck, a veces solo el torso) y el GT real se dibujó con el cuerpo
+entero; el modelo aprende a dar cajas recortadas y el tracker las trata como jugadores distintos. Siguiente prueba:
+entrenar con las cajas *amodales* (`boxes.npz` ya las guarda) y quitar las de visibilidad muy baja. Por ahora se queda
+el RF-DETR de COCO.

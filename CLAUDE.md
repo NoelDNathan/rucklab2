@@ -68,6 +68,10 @@ responder en español.
 - **Entrenar con PyTorch en la GPU**: el re-ID y el lector de dorsales iban en CPU (`CNNEmbedder` ya
   usa `RUCKSIM_TORCH_DEVICE`; `DorsalNet` todavía no). En CPU tardaban horas pagando la máquina.
 - `vast.py crear`: buscar la oferta con filtros de vCPU (la API devuelve solo las 64 más baratas).
+- Tercera tanda (2026-12-03, Alemania 0,466 $/h, `run_tanda3.sh`): render estilo Veo 720p (53 secuencias en 21 min)
+  + RF-DETR-M afinado (15 épocas, ~20 min): **0,54 $**. En una 4090, **como mucho 7 renders MPFB a la vez** (8 se
+  quedan sin memoria de GPU). Entrenar RF-DETR pide `gcc` (Triton) y `uv` está en `~/.local/bin`.
+- `vast.py bajar` va archivo a archivo (no carpetas). Los PNG del lote ocupan mucho: bajar el COCO en JPEG.
 
 ## Almacenamiento (Cloudflare R2, bucket `rucklab`)
 - El token de `api.cloudflare.com` es un secreto de red del entorno (lo inyecta el proxy). `scripts/r2.py`
@@ -119,4 +123,11 @@ responder en español.
   histogramas de color sí (0,62) y superan a DINOv2/CLIP sin afinar. Trackear con el vídeo original a 30 fps
   y medir en los frames etiquetados (k ↔ 3k). En real manda la precisión: sin máscara del campo, más recall
   (detectores combinados) empeora el tracking. El campo real es multideporte: confirmar líneas antes de calibrar.
+- **Clip real (`docs/real_prueba1.md`), estado 2026-12-03:** mejor sistema `eval_mejoras.best_pipeline_v3` (RF-DETR
+  COCO 30 fps + banda + re-ID en el tracker + unión): HOTA 0,532 / IDF1 0,583. No ayudan: rellenar huecos, trozos 2×2,
+  pose, tracking en metros (cámara baja: 1 px ≈ 0,5 m al fondo), puerta por equipo. Oráculos: detecciones perfectas con
+  equipo perfecto 0,84; asociación perfecta con nuestras detecciones 0,79.
+- RF-DETR afinado con renders: con un solo clase predice `class_id` 0. Sus confianzas no se pueden igualar por
+  cuantiles (premia sus falsos positivos); alinear con el umbral de mejor F1 en la validación sintética. Con etiquetas
+  de la parte visible da cajas parciales encima de los jugadores (HOTA 0,45 < 0,53): probar cajas amodales.
 - Oráculos de cruces (`docs/cruces.md`): la geometría casi no ayuda; la apariencia sí, con peso alto.
