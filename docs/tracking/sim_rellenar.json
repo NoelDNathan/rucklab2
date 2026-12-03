@@ -1,0 +1,28 @@
+{
+ "clips": [
+  "mele_s502",
+  "partido_s0_f840",
+  "partido_s503",
+  "patadas_s504",
+  "rucks_s500",
+  "touche_maul_s501"
+ ],
+ "media": {
+  "base": {
+   "HOTA": 0.5884956019352688,
+   "AssA": 0.44127229526075884,
+   "DetA": 0.8098611096897806,
+   "IDF1": 0.5725344019437536,
+   "ids_por_jugador": 3.366622574955908,
+   "cambios_id_por_jugador": 12.076807760141094
+  },
+  "+ rellenar 1 s": {
+   "HOTA": 0.5910900899517018,
+   "AssA": 0.4516535935183155,
+   "DetA": 0.7908728859654821,
+   "IDF1": 0.5763105211906012,
+   "ids_por_jugador": 3.366622574955908,
+   "cambios_id_por_jugador": 13.568430335097
+  }
+ }
+}
