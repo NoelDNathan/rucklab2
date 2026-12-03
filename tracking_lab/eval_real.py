@@ -238,6 +238,31 @@ def run_bytetrack(c, dets, Hs, E=None, **kw):
     return tr.results()
 
 
+def drop_non_players(out, dets, max_unknown=0.6, min_votes=5):
+    """Quita las pistas cuyo equipo es «desconocido» la mayor parte del tiempo (banquillo, staff, público:
+    no visten ninguna de las dos equipaciones). Umbral fijado a priori, sin mirar el etiquetado."""
+    team = np.full(len(out), -9)
+    by_f: dict = {}
+    for n, f in enumerate(dets[:, 0].astype(int)):
+        by_f.setdefault(f, []).append(n)
+    for f in np.unique(out[:, 0]).astype(int):
+        io = np.nonzero(out[:, 0] == f)[0]
+        idd = np.asarray(by_f.get(f, []))
+        if not len(idd):
+            continue
+        iou = iou_matrix(out[io, 2:6], dets[idd, 1:5])
+        j = iou.argmax(1)
+        ok = iou[np.arange(len(io)), j] >= 0.6
+        team[io[ok]] = dets[idd[j[ok]], 6]
+    keep = np.ones(len(out), bool)
+    for t in np.unique(out[:, 1]):
+        m = out[:, 1] == t
+        v = team[m][team[m] > -9]
+        if len(v) >= min_votes and (v < 0).mean() > max_unknown:
+            keep[m] = False
+    return out[keep]
+
+
 def track_quality(c, out):
     T = c["T"]
     m = trackeval_metrics(c["visible"], c["present"], out, T)
