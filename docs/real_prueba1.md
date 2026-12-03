@@ -197,3 +197,23 @@ el mismo sistema: 30 fps, puerta por equipo, unión de pistas y sin pistas sin e
 | **COCO + banda** | 22.521 | **0,470** | 0,557 | 0,398 | **0,553** | **1,71** |
 | MPFB + banda | 40.375 | 0,365 | 0,525 | 0,256 | 0,465 | 2,35 |
 | COCO+MPFB + banda | 44.705 | 0,369 | 0,545 | 0,252 | 0,442 | 2,65 |
+
+## Lo aprovechable del proyecto rucklab (octubre, rama `feat/track-video`)
+
+Medido con el mismo evaluador: las pistas finales de octubre dan HOTA 0,468 / IDF1 0,505 (raw 0,444 / 0,454). Sus
+mejores cifras publicadas usan umbrales elegidos con este mismo etiquetado; aquí no se copian.
+
+- **RF-DETR-M 960** (Apache 2.0), `tracking_lab/det_rfdetr.py`: 0,85 s/frame en CPU. Sus confianzas son mucho más
+  bajas que las de YOLO; se igualan por cuantiles a las de COCO (sin etiquetas) para usar los mismos umbrales.
+- **Re-ID `clean`** (DINOv2-small contrastivo, sin etiquetas ni el tramo de evaluación), `tracking_lab/reid_rucklab.py`:
+  rank-1 0,73 (entre compañeros 0,73) frente a 0,62 / 0,64 de los histogramas.
+
+| 30 fps + banda + equipo + unión | HOTA | DetA | AssA | IDF1 | ids/jugador |
+|---|---|---|---|---|---|
+| COCO, unión con histogramas | 0,470 | 0,557 | 0,398 | **0,553** | 1,71 |
+| COCO, unión con re-ID rucklab | 0,470 | 0,561 | 0,395 | **0,553** | **1,61** |
+| **RF-DETR, unión con histogramas** | **0,497** | 0,645 | 0,389 | 0,518 | 2,03 |
+| RF-DETR, unión con re-ID rucklab | 0,489 | 0,646 | 0,376 | 0,516 | 1,74 |
+
+RF-DETR detecta mejor (DetA +0,09) pero asocia algo peor; el mejor re-ID casi no cambia la unión (pocas uniones).
+`python -m tracking_lab.eval_real_octubre`.
