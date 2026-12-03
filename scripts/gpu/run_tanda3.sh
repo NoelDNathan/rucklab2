@@ -17,6 +17,7 @@ O=outputs/tanda3
 R=resultados_gpu
 mkdir -p $O/logs $R
 date +%s > $O/t0
+export PATH="$HOME/.local/bin:$PATH"
 uv pip install "rfdetr[train,loggers]" > $O/logs/pip_rfdetr.log 2>&1
 
 # 1) render en paralelo: P procesos con el mismo plan, cada uno su parte
