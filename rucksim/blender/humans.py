@@ -438,12 +438,18 @@ class RealCharacter:
 
     BLEND_S = 0.3
 
-    def __init__(self, HS, coll, agent: dict, kit: Kit, rng, skin_mats, hair_mats, eye_mat, lib=None, detalle=False):
+    def __init__(self, HS, coll, agent: dict, kit: Kit, rng, skin_mats, hair_mats, eye_mat, lib=None, detalle=False,
+                 glb=None):
+        """glb: malla externa (IA, escaneo) en vez de una persona MPFB (`externo.ExtBody`)."""
         from . import mocap as MC
         self.id = agent["id"]
         self.agent = agent
         self.s = agent["height"] / 1.85
-        self.body = Body(HS, agent, rng, coll, kit, skin_mats, hair_mats, eye_mat, detalle=detalle)
+        if glb is not None:
+            from .externo import ExtBody
+            self.body = ExtBody(HS, agent, rng, coll, kit, Path(glb), ROOT / "outputs/tmp_externo")
+        else:
+            self.body = Body(HS, agent, rng, coll, kit, skin_mats, hair_mats, eye_mat, detalle=detalle)
         self.rig = self.body.rig
         self.meshes = [self.body.mesh, *self.body.extras]
         self.num = None
@@ -564,9 +570,10 @@ class RealCharacter:
         return out
 
 
-def build_real_players(coll, agents, rng, kits, rkit, detalle=False):
+def build_real_players(coll, agents, rng, kits, rkit, detalle=False, externos=None):
     """Personas realistas para todos los agentes (equipaciones ya creadas por `build.build_players`).
-    detalle: pelo, piel con textura y tejido con relieve (`aspecto.py`), si están los recursos de MakeHuman."""
+    detalle: pelo, piel con textura y tejido con relieve (`aspecto.py`), si están los recursos de MakeHuman.
+    externos: mallas GLB (personas generadas o escaneadas) para los jugadores; los árbitros siguen siendo MPFB."""
     HS = ensure_mpfb()
     kit_materials_rest(kits)
     if detalle:
@@ -581,7 +588,14 @@ def build_real_players(coll, agents, rng, kits, rkit, detalle=False):
     hair = [new_material(f"hair_r{k}", c, 0.75) for k, c in enumerate(HAIR)]
     eye = new_material("eye_r", (0.55, 0.5, 0.45), 0.3)
     chars = []
+    ext = list(externos or [])
+    order = rng.permutation(len(ext)) if ext else []
+    n_pl = 0
     for a in agents:
         kit = kits[a["team"]] if a["kind"] == Kind.PLAYER else rkit
-        chars.append(RealCharacter(HS, coll, a, kit, rng, skin, hair, eye, detalle=detalle))
+        glb = None
+        if ext and a["kind"] == Kind.PLAYER:
+            glb = ext[order[n_pl % len(ext)]]
+            n_pl += 1
+        chars.append(RealCharacter(HS, coll, a, kit, rng, skin, hair, eye, detalle=detalle, glb=glb))
     return chars

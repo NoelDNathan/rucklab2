@@ -29,7 +29,7 @@ def main():
     ap.add_argument("--height", type=int, default=540)
     ap.add_argument("--samples", type=int, default=16)
     ap.add_argument("--seed0", type=int, default=100)
-    ap.add_argument("--personas", default="maniqui", choices=["maniqui", "mpfb"])
+    ap.add_argument("--personas", default="maniqui", choices=["maniqui", "mpfb", "ia"])
     ap.add_argument("--estilo", default=None, choices=[None, "veo", "veo2"],
                     help="veo: cámara del vídeo real (medio campo, 3,5–6 m de alto, 2,5–6 m tras la banda, plano "
                          "abierto), 720p muy comprimido, césped artificial, campos pequeños")

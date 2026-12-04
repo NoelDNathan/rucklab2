@@ -6,6 +6,7 @@ con primitivas (tronco, cabeza, brazos, piernas, botas) y equipación procedural
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from dataclasses import dataclass, field
 
 import bmesh
@@ -628,9 +629,16 @@ def build_players(coll, agents, rng, personas="maniqui", kit_estilo=None, detall
     """Jugadores y árbitros. `personas`: «maniqui» (primitivas) o «mpfb» (cuerpos realistas con mocap)."""
     kits = random_kits(rng, estilo=kit_estilo)
     rkit = referee_kit(rng, kits)
-    if personas == "mpfb":
+    if personas in ("mpfb", "ia"):
         from .humans import build_real_players
-        return build_real_players(coll, agents, rng, kits, rkit, detalle=detalle), kits
+        ext = None
+        if personas == "ia":                  # mallas generadas (scripts/gpu/run_ia.sh)
+            import os
+            d = Path(os.environ.get("RUCKSIM_IA_GLB", Path(__file__).resolve().parents[2] / "outputs/assets/ia/glb"))
+            ext = sorted(d.glob("*.glb"))
+            if not ext:
+                raise FileNotFoundError(f"no hay mallas GLB en {d}")
+        return build_real_players(coll, agents, rng, kits, rkit, detalle=detalle, externos=ext), kits
     skin_mats = [new_material(f"skin{k}", c, 0.55) for k, c in enumerate(SKIN_TONES)]
     hair_mats = [new_material(f"hair{k}", c, 0.7) for k, c in enumerate(HAIR)]
     chars = []

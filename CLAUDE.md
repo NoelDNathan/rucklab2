@@ -72,6 +72,12 @@ responder en español.
   + RF-DETR-M afinado (15 épocas, ~20 min): **0,54 $**. En una 4090, **como mucho 7 renders MPFB a la vez** (8 se
   quedan sin memoria de GPU). Entrenar RF-DETR pide `gcc` (Triton) y `uv` está en `~/.local/bin`.
 - `vast.py bajar` va archivo a archivo (no carpetas). Los PNG del lote ocupan mucho: bajar el COCO en JPEG.
+- **`vast.py subir-repo` no incluye archivos nuevos sin `git add`** (usa `git archive`): subirlos con `vast.py subir` o
+  añadirlos antes. Perdí 10 min de máquina por eso.
+- Tanda IA (`run_ia.sh`, imagen `pytorch/pytorch:2.4.0-cuda12.1-cudnn9-devel`): TRELLIS (MIT) necesita nvcc y torch 2.4;
+  nvdiffrast y diff-gaussian-rasterization se instalan con `pip install --no-build-isolation`. FLUX.1-schnell pide
+  aceptar la licencia con cuenta de HF: uso Z-Image-Turbo (Apache 2.0, sin registro) en otro entorno (uv).
+  Los Spaces de HF sin cuenta agotan el cupo de ZeroGPU enseguida.
 
 ## Almacenamiento (Cloudflare R2, bucket `rucklab`)
 - El token de `api.cloudflare.com` es un secreto de red del entorno (lo inyecta el proxy). `scripts/r2.py`
@@ -109,6 +115,10 @@ responder en español.
   al reiniciar la escena entre secuencias: comprobar que siguen vivos.
 - Césped: el `Sheen` del Principled blanquea el campo a contraluz; con más de ~0,2 parece nieve.
 - Las «carreras» de CMU van como mucho a ~7 m/s; por encima, la zancada crece un 25 % y el resto es cadencia.
+- **Mallas externas** (`externo.py`, `--personas ia`): cualquier GLB en postura A recibe el esqueleto `game_engine`
+  ajustado (YOLO-pose en vistas renderizadas + proporciones MPFB) y los pesos de una MPFB deformada encima; la
+  equipación blanca se recolorea multiplicando por la luminancia. La orientación se guarda en `*.orient.json`.
+  Objaverse casi no tiene escaneos libres de cuerpo entero (los de «connectionsxr» son solo caras).
 - Lección: la variación por jugador de las poses es **aditiva**. Multiplicar los ángulos locales de
   una cadena (pelvis → muslo → pierna) descuadra la suma y salen posturas raras.
 
