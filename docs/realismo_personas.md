@@ -27,6 +27,10 @@ De cerca, con la misma luz y el mismo movimiento CMU (de pie, andando y trotando
 
 ![de cerca](img/personas_mpfb_vs_ia_cerca.jpg)
 
+Cinco jugadores IA, de pie y trotando (de frente y de lado), ya con las deformaciones corregidas:
+
+![jugadores IA animados](img/personas_ia_animadas.jpg)
+
 ## 2. Medida con detectores COCO
 
 Proxy: confianza que dan dos detectores entrenados con fotos reales (RF-DETR-M y YOLO11n, COCO) a cada jugador del
