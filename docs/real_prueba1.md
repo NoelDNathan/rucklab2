@@ -326,3 +326,21 @@ son la parte *visible* de cada persona (en un ruck, a veces solo el torso) y el 
 entero; el modelo aprende a dar cajas recortadas y el tracker las trata como jugadores distintos. Siguiente prueba:
 entrenar con las cajas *amodales* (`boxes.npz` ya las guarda) y quitar las de visibilidad muy baja. Por ahora se queda
 el RF-DETR de COCO.
+
+**Corrección (usuario):** el GT real sí está hecho con la parte visible, pero **no etiqueta a quien no se ve claro**. El
+render etiquetaba a todo jugador con ≥ 10 % visible (`LabelSchema.min_vis`): el 8 % de sus cajas tienen < 40 % visible,
+casi todas en montones. Segunda tanda (2026-12-04, misma máquina, **0,44 $**: 60 secuencias en 25 min con 7 procesos,
+entrenamiento 22 min) con `train_rfdetr --min-vis 0.5` fijado a priori («se ve al menos medio cuerpo»): validación
+sintética mAP50 0,987, F1 0,964 con umbral 0,50. En R2 `rucklab2/tanda3b/` (con `tanda3_renders_meta.tgz` para
+reetiquetar sin renderizar).
+
+| Detector (confianzas alineadas con la simulación) | recall (banda) | en montones | precisión≈ | cajas/frame | HOTA | DetA | AssA | IDF1 | ids/j |
+|---|---|---|---|---|---|---|---|---|---|
+| RF-DETR COCO (actual) | **0,877** | **0,813** | 0,817 | 28 | **0,532** | **0,660** | **0,433** | **0,583** | 1,77 |
+| afinado, min_vis 0,1 | 0,895 | 0,858 | 0,757 | 30 | 0,454 | 0,554 | 0,377 | 0,523 | 2,48 |
+| afinado, min_vis 0,5 | 0,810 | 0,709 | **0,925** | 22 | 0,484 | 0,613 | 0,386 | 0,567 | **1,58** |
+
+La hipótesis se confirma en la dirección esperada: la precisión pasa de 0,76 a 0,93 (la mejor de todos los
+detectores) y bajan los cambios de identidad, pero se pierden jugadores en los montones (recall 0,71). Ninguno de los
+dos afinados supera al de COCO. Elegir ahora un `min_vis` intermedio mirando estos números sería ajustar con el GT
+real: hace falta un criterio sin etiquetas reales.

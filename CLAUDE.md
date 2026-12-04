@@ -128,6 +128,8 @@ responder en español.
   pose, tracking en metros (cámara baja: 1 px ≈ 0,5 m al fondo), puerta por equipo. Oráculos: detecciones perfectas con
   equipo perfecto 0,84; asociación perfecta con nuestras detecciones 0,79.
 - RF-DETR afinado con renders: con un solo clase predice `class_id` 0. Sus confianzas no se pueden igualar por
-  cuantiles (premia sus falsos positivos); alinear con el umbral de mejor F1 en la validación sintética. Con etiquetas
-  de la parte visible da cajas parciales encima de los jugadores (HOTA 0,45 < 0,53): probar cajas amodales.
+  cuantiles (premia sus falsos positivos); alinear con el umbral de mejor F1 en la validación sintética.
+- El GT real marca la parte visible y **no etiqueta a quien no se ve claro**. Render con `min_vis` 0,1: muchos falsos
+  positivos en montones (HOTA 0,45); con 0,5: precisión 0,93 pero recall en montones 0,71 (HOTA 0,48). El COCO sigue
+  mejor (0,53). No elegir `min_vis` mirando el GT real.
 - Oráculos de cruces (`docs/cruces.md`): la geometría casi no ayuda; la apariencia sí, con peso alto.
