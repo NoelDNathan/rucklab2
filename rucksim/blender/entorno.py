@@ -59,7 +59,9 @@ def setup_world_hdri(scene, rng, h, strength=None, rot_deg=None):
 
 
 def turf_material(rng):
-    """Césped artificial: verde oscuro poco saturado, con algo de grano y manchas de desgaste."""
+    """Césped artificial visto de lejos: verde oliva oscuro con manchas de varias escalas, franjas del rodillo de
+    5–8 m, zonas gastadas más claras y brillo de fibra a contraluz (sheen: el fondo del campo se ve más claro y
+    lavado, como en el vídeo real), con relieve fino de fibra."""
     m = bpy.data.materials.new("Turf")
     try:
         m.use_nodes = True
@@ -68,29 +70,99 @@ def turf_material(rng):
     nt = m.node_tree
     bsdf = nt.nodes["Principled BSDF"]
     tc = nt.nodes.new("ShaderNodeTexCoord")
-    big = nt.nodes.new("ShaderNodeTexNoise")
-    big.inputs["Scale"].default_value = float(rng.uniform(0.03, 0.08))
-    big.inputs["Detail"].default_value = 4.0
-    nt.links.new(tc.outputs["Object"], big.inputs["Vector"])
-    fine = nt.nodes.new("ShaderNodeTexNoise")
-    fine.inputs["Scale"].default_value = 40.0
-    nt.links.new(tc.outputs["Object"], fine.inputs["Vector"])
-    base = np.array([rng.uniform(0.035, 0.065), rng.uniform(0.075, 0.12), rng.uniform(0.008, 0.022)])
+
+    def noise(scale, detail=4.0):
+        n = nt.nodes.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail
+        nt.links.new(tc.outputs["Object"], n.inputs["Vector"])
+        return n
+
+    def mixc(a, b, fac, blend="MIX"):
+        x = nt.nodes.new("ShaderNodeMix")
+        x.data_type = "RGBA"
+        x.blend_type = blend
+        if isinstance(fac, float):
+            x.inputs["Factor"].default_value = fac
+        else:
+            nt.links.new(fac, x.inputs["Factor"])
+        for k, v in ((6, a), (7, b)):
+            if isinstance(v, tuple):
+                x.inputs[k].default_value = (*v, 1)
+            else:
+                nt.links.new(v, x.inputs[k])
+        return x.outputs[2]
+
+    big, mid, fine = noise(float(rng.uniform(0.02, 0.05))), noise(float(rng.uniform(0.15, 0.4))), noise(40.0, 2.0)
+    # artificial gastado: más oscuro y menos saturado que la hierba natural
+    base = np.array([rng.uniform(0.025, 0.05), rng.uniform(0.05, 0.09), rng.uniform(0.012, 0.03)])
+    f = nt.nodes.new("ShaderNodeMath")
+    f.operation = "MULTIPLY_ADD"
+    f.inputs[1].default_value = 0.5
+    nt.links.new(big.outputs["Fac"], f.inputs[0])
+    nt.links.new(mid.outputs["Fac"], f.inputs[2])
+    f2 = nt.nodes.new("ShaderNodeMath")
+    f2.operation = "MULTIPLY_ADD"
+    f2.inputs[1].default_value = 0.35
+    nt.links.new(fine.outputs["Fac"], f2.inputs[0])
+    nt.links.new(f.outputs[0], f2.inputs[2])
+    rg = nt.nodes.new("ShaderNodeMapRange")
+    rg.inputs["From Min"].default_value = 0.55
+    rg.inputs["From Max"].default_value = 1.25
+    nt.links.new(f2.outputs[0], rg.inputs["Value"])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (*(base * rng.uniform(0.45, 0.65)), 1)
-    ramp.color_ramp.elements[1].color = (*(base * rng.uniform(1.2, 1.6)), 1)
-    mix = nt.nodes.new("ShaderNodeMix")
-    mix.data_type = "FLOAT"
-    mix.inputs["Factor"].default_value = float(rng.uniform(0.3, 0.5))
-    nt.links.new(big.outputs["Fac"], mix.inputs[2])
-    nt.links.new(fine.outputs["Fac"], mix.inputs[3])
-    nt.links.new(mix.outputs[0], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = float(rng.uniform(0.55, 0.8))   # el artificial brilla algo a contraluz
+    ramp.color_ramp.elements[0].color = (*(base * rng.uniform(0.5, 0.7)), 1)
+    ramp.color_ramp.elements[1].color = (*(base * rng.uniform(1.25, 1.6)), 1)
+    nt.links.new(rg.outputs["Result"], ramp.inputs["Fac"])
+    col = ramp.outputs["Color"]
+    # franjas del rodillo (a lo largo o a lo ancho)
+    if rng.random() < 0.5:
+        wave = nt.nodes.new("ShaderNodeTexWave")
+        wave.wave_type = "BANDS"
+        wave.bands_direction = str(rng.choice(["X", "Y"]))
+        wave.wave_profile = "SAW"
+        wave.inputs["Scale"].default_value = 1.0 / float(rng.uniform(10, 16))
+        nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
+        st = nt.nodes.new("ShaderNodeMath")
+        st.operation = "GREATER_THAN"
+        st.inputs[1].default_value = 0.5
+        nt.links.new(wave.outputs["Fac"], st.inputs[0])
+        k = float(rng.uniform(0.02, 0.07))
+        sc = nt.nodes.new("ShaderNodeMath")
+        sc.operation = "MULTIPLY_ADD"
+        sc.inputs[1].default_value = 2 * k
+        sc.inputs[2].default_value = 1 - k
+        nt.links.new(st.outputs[0], sc.inputs[0])
+        comb = nt.nodes.new("ShaderNodeCombineColor")
+        for i in range(3):
+            nt.links.new(sc.outputs[0], comb.inputs[i])
+        col = mixc(col, comb.outputs[0], 1.0, "MULTIPLY")
+    # zonas gastadas: más claras y menos verdes
+    worn = noise(float(rng.uniform(0.04, 0.1)), 2.0)
+    wt = nt.nodes.new("ShaderNodeMapRange")
+    wt.inputs["From Min"].default_value = float(rng.uniform(0.6, 0.7))
+    wt.inputs["From Max"].default_value = 0.8
+    wt.inputs["To Max"].default_value = float(rng.uniform(0.2, 0.5))
+    nt.links.new(worn.outputs["Fac"], wt.inputs["Value"])
+    col = mixc(col, tuple(base * np.array([1.8, 1.25, 2.2])), wt.outputs["Result"])
+    nt.links.new(col, bsdf.inputs["Base Color"])
+    # brillo de fibra a contraluz y relieve de fibra
+    for name, v in (("Sheen Weight", float(rng.uniform(0.05, 0.2))), ("Sheen Roughness", float(rng.uniform(0.3, 0.6))),
+                    ("Specular IOR Level", float(rng.uniform(0.3, 0.6)))):
+        try:
+            bsdf.inputs[name].default_value = v
+        except Exception:
+            pass
     try:
-        bsdf.inputs["Specular IOR Level"].default_value = float(rng.uniform(0.3, 0.6))
+        bsdf.inputs["Sheen Tint"].default_value = (0.25, 0.4, 0.15, 1)
     except Exception:
         pass
+    bsdf.inputs["Roughness"].default_value = float(rng.uniform(0.55, 0.8))
+    fib = noise(300.0, 1.0)
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.3
+    nt.links.new(fib.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return m
 
 
@@ -333,7 +405,9 @@ def build_bystanders(coll, pitch, rng, kits, cam_side, cam_x=0.0, n=None):
             heading = math.atan2(0.0, -np.sign(ga)) + rng.normal(0, 0.5)
         agent = {"id": -1, "team": -1, "number": 0, "kind": int(Kind.REFEREE), "height": float(rng.uniform(1.6, 1.95)),
                  "build": float(rng.uniform(0, 1))}
-        ch = RealCharacter(HS, coll, agent, bk[int(rng.integers(0, len(bk)))], rng, skin, hair, eye)
+        from . import aspecto as A
+        ch = RealCharacter(HS, coll, agent, bk[int(rng.integers(0, len(bk)))], rng, skin, hair, eye,
+                           detalle=A.disponible())
         for m in ch.meshes:
             m.pass_index = 0
         ch.set_pose(int(Pose.UPRIGHT), 0.0, 1 / 30, np.array([x, y, 0.0]), heading)

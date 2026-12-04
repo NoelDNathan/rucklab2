@@ -206,12 +206,20 @@ def kit_materials_rest(kits):
 class Body:
     """Malla MPFB con esqueleto `game_engine`, escalada a la altura del agente."""
 
-    def __init__(self, HS, agent: dict, rng, coll, kit: Kit, skin_mats, hair_mats, eye_mat):
+    def __init__(self, HS, agent: dict, rng, coll, kit: Kit, skin_mats, hair_mats, eye_mat, detalle=False):
+        """detalle: pelo de MakeHuman y piel con textura (`aspecto.py`)."""
         self.id = agent["id"]
         md = macro_for(agent, rng)
         tone = md.pop("_tone")
         mesh = HS.create_human(macro_detail_dict=md)
         rig = HS.add_builtin_rig(mesh, "game_engine")
+        self.extras = []
+        hair_obj = hair_color = None
+        if detalle:
+            from . import aspecto as A
+            hair_obj, hair_color = A.add_hair(HS, mesh, rng)     # antes de tocar la malla (se ajusta a ella)
+            if hair_obj is not None:
+                self.extras.append(hair_obj)
         _apply_shape_keys(mesh)
         G = _groups(mesh)
         keep = (G["body"] > 0.5) | (G.get("helper-l-eye", 0) > 0.5) | (G.get("helper-r-eye", 0) > 0.5)
@@ -256,21 +264,28 @@ class Body:
         at.data.foreach_set("vector", (V * k).ravel())
         boots = new_material(f"boots{self.id}", tuple(rng.choice([(0.02, 0.02, 0.02), (0.9, 0.9, 0.9),
                                                                    tuple(rng.uniform(0, 1, 3))])), 0.35)
-        hair = hair_mats[int(rng.integers(0, len(hair_mats)))]
-        if rng.random() < 0.12:
-            hair = skin_mats[tone]                                      # rapado
-        mats = [skin_mats[tone], kit.mats.get("shirt_r", kit.mats["shirt"]), kit.mats["shorts"],
+        skin = skin_mats[tone]
+        if detalle:
+            skin = A.skin_textured(tone, rng)
+            hair = new_material(f"scalp{self.id}", tuple(hair_color), 0.6) if hair_obj is not None else skin
+        else:
+            hair = hair_mats[int(rng.integers(0, len(hair_mats)))]
+            if rng.random() < 0.12:
+                hair = skin                                             # rapado
+        mats = [skin, kit.mats.get("shirt_r", kit.mats["shirt"]), kit.mats["shorts"],
                 kit.mats["socks"], boots, hair, eye_mat]
         for m in mats:
             me.materials.append(m)
         me.update()
-        for o in (mesh, rig):
+        for o in (mesh, rig, *self.extras):
             for c in o.users_collection:
                 c.objects.unlink(o)
             coll.objects.link(o)
         nm = f"p{self.id}"
         mesh.name, rig.name = f"{nm}_body", f"{nm}_rig"
         mesh.pass_index = self.id + 1
+        for o in self.extras:
+            o.pass_index = self.id + 1
         self.regions = reg
         # media profundidad del tronco (para tumbarlo boca abajo sin hundirlo en el suelo)
         tor = np.isin(reg, [SHIRT])
@@ -384,14 +399,14 @@ class RealCharacter:
 
     BLEND_S = 0.3
 
-    def __init__(self, HS, coll, agent: dict, kit: Kit, rng, skin_mats, hair_mats, eye_mat, lib=None):
+    def __init__(self, HS, coll, agent: dict, kit: Kit, rng, skin_mats, hair_mats, eye_mat, lib=None, detalle=False):
         from . import mocap as MC
         self.id = agent["id"]
         self.agent = agent
         self.s = agent["height"] / 1.85
-        self.body = Body(HS, agent, rng, coll, kit, skin_mats, hair_mats, eye_mat)
+        self.body = Body(HS, agent, rng, coll, kit, skin_mats, hair_mats, eye_mat, detalle=detalle)
         self.rig = self.body.rig
-        self.meshes = [self.body.mesh]
+        self.meshes = [self.body.mesh, *self.body.extras]
         self.num = None
         if agent["kind"] == Kind.PLAYER:
             self.num = add_number(self.body, agent, kit, coll, size=0.24 * self.s)
@@ -510,15 +525,23 @@ class RealCharacter:
         return out
 
 
-def build_real_players(coll, agents, rng, kits, rkit):
-    """Personas realistas para todos los agentes (equipaciones ya creadas por `build.build_players`)."""
+def build_real_players(coll, agents, rng, kits, rkit, detalle=False):
+    """Personas realistas para todos los agentes (equipaciones ya creadas por `build.build_players`).
+    detalle: pelo, piel con textura y tejido con relieve (`aspecto.py`), si están los recursos de MakeHuman."""
     HS = ensure_mpfb()
     kit_materials_rest(kits)
+    if detalle:
+        from . import aspecto as A
+        detalle = A.disponible()
+        if detalle:
+            for k in [*kits, rkit]:
+                for z in ("shirt_r", "shirt", "shorts", "socks"):
+                    A.fabric(k.mats.get(z))
     skin = [skin_material(f"skin_r{k}", c) for k, c in enumerate(SKIN_TONES)]
     hair = [new_material(f"hair_r{k}", c, 0.75) for k, c in enumerate(HAIR)]
     eye = new_material("eye_r", (0.55, 0.5, 0.45), 0.3)
     chars = []
     for a in agents:
         kit = kits[a["team"]] if a["kind"] == Kind.PLAYER else rkit
-        chars.append(RealCharacter(HS, coll, a, kit, rng, skin, hair, eye))
+        chars.append(RealCharacter(HS, coll, a, kit, rng, skin, hair, eye, detalle=detalle))
     return chars

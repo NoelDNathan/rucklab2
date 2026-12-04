@@ -624,13 +624,13 @@ class Character:
             self.elbows[k].rotation_euler = (0.0, el_y[k], 0.0)
 
 
-def build_players(coll, agents, rng, personas="maniqui", kit_estilo=None):
+def build_players(coll, agents, rng, personas="maniqui", kit_estilo=None, detalle=False):
     """Jugadores y árbitros. `personas`: «maniqui» (primitivas) o «mpfb» (cuerpos realistas con mocap)."""
     kits = random_kits(rng, estilo=kit_estilo)
     rkit = referee_kit(rng, kits)
     if personas == "mpfb":
         from .humans import build_real_players
-        return build_real_players(coll, agents, rng, kits, rkit), kits
+        return build_real_players(coll, agents, rng, kits, rkit, detalle=detalle), kits
     skin_mats = [new_material(f"skin{k}", c, 0.55) for k, c in enumerate(SKIN_TONES)]
     hair_mats = [new_material(f"hair{k}", c, 0.7) for k, c in enumerate(HAIR)]
     chars = []

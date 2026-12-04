@@ -103,6 +103,11 @@ responder en español.
   Lo que se añade tiene `pass_index` 0: **nunca una red o cristal entre la cámara y el campo** (taparía a todos en el
   índice). Un plano de suelo hasta el horizonte se ve como una franja lisa tras la valla: cortarlo cerca.
 - El sorteo nuevo de un parámetro de cámara cambia todas las secuencias antiguas: sortear solo si se usa.
+- Personas veo2 (`aspecto.py`): pelo y pieles del paquete CC0 de MakeHuman. **`add_mhclo_asset` de MPFB borra todos
+  los materiales sin usuarios** (equipaciones y pieles recién creadas): protegerlos con `use_fake_user` mientras
+  carga. Cargar el pelo antes de aplicar las shape keys y borrar las mallas de ayuda. Las cachés de materiales mueren
+  al reiniciar la escena entre secuencias: comprobar que siguen vivos.
+- Césped: el `Sheen` del Principled blanquea el campo a contraluz; con más de ~0,2 parece nieve.
 - Las «carreras» de CMU van como mucho a ~7 m/s; por encima, la zancada crece un 25 % y el resto es cadencia.
 - Lección: la variación por jugador de las poses es **aditiva**. Multiplicar los ángulos locales de
   una cadena (pelvis → muslo → pierna) descuadra la suma y salen posturas raras.

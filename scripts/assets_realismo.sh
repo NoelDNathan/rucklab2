@@ -25,3 +25,15 @@ print("MPFB listo |", len(lib["names"]), "ciclos de CMU:", ", ".join(sorted(set(
 PY
 # entornos fotográficos (HDRI de Poly Haven, CC0) para --estilo veo2: ~500 MB, con MD5
 python -m rucksim.blender.hdri bajar
+# recursos CC0 de MakeHuman para --estilo veo2 (pelo, cejas, pieles con textura): ~280 MB, se extrae una parte
+MH_ZIP="$D/makehuman_system_assets_cc0.zip"
+MH_SHA=b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107
+if [ ! -s "$MH_ZIP" ]; then
+  curl -sL --retry 3 --max-time 900 -o "$MH_ZIP" \
+    "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"
+fi
+echo "$MH_SHA  $MH_ZIP" | sha256sum -c -
+if [ ! -d outputs/assets/makehuman/hair ]; then
+  mkdir -p outputs/assets/makehuman
+  unzip -q -o "$MH_ZIP" 'hair/*' 'skins/young_*_male*' 'skins/middleage_*_male*' 'eyebrows/*' -d outputs/assets/makehuman
+fi

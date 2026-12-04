@@ -134,7 +134,7 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
         B.build_surroundings(coll, sim.pitch, rng)
     t_build = time.time()
     chars, kits = B.build_players(coll, sim.agents, rng, personas=personas,
-                                  kit_estilo="real" if estilo == "veo2" else None)
+                                  kit_estilo="real" if estilo == "veo2" else None, detalle=estilo == "veo2")
     if estilo == "veo2" and personas == "mpfb":
         look["gente_banda"] = (E.build_bystanders(coll, sim.pitch, rng, kits, cam_side,
                                                                 float(cam.C(0)[0])))

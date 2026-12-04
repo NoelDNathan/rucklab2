@@ -367,4 +367,19 @@ fondo de cajas y árboles de juguete, césped claro con solo líneas de rugby, e
 
 Muestra (`docs/img/veo2_muestra.jpg`): dos jugadas, tres momentos cada una. Coste en CPU: 13 s/frame a 1280×720 con
 16 muestras (igual que antes); la construcción de la escena tarda unos segundos más por la gente de la banda.
+**Segunda pasada (césped y personas):**
+
+- **personas** (`rucksim/blender/aspecto.py`), con el paquete oficial de MakeHuman (CC0,
+  `makehuman_system_assets_cc0.zip`, en `outputs/assets/makehuman/`):
+  - pelo de verdad (7 mallas: cortos, afro y algún largo), ajustado al cuerpo por MPFB y colgado del esqueleto, con
+    tinte de color y transparencia; un 12 % rapados;
+  - piel con textura por tono (joven y mediana edad; africana, asiática y caucásica) y poros;
+  - tejido con arrugas de ruido y brillo de tela en camiseta, pantalón y medias.
+
+  El pelo forma parte del jugador (mismo `pass_index`): entra en su caja. El cuerpo tarda ~45 s más por secuencia
+  en construirse; el frame, lo mismo (14–16 s en CPU a 1280×720).
+- **césped**: más oscuro y menos saturado, manchas a tres escalas, franjas suaves del rodillo (la mitad de las veces),
+  zonas gastadas, poco brillo de fibra a contraluz y relieve fino.
+
+Muestra: `docs/img/veo2_muestra2.jpg` (tres jugadas y, abajo a la derecha, el vídeo real).
 Pendiente: renderizar el lote en GPU y reentrenar RF-DETR para medir en el clip real.
