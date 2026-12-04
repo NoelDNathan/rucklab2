@@ -60,15 +60,20 @@ def align_scores(raw, ref_raw, ref_final, t_new, t_ref):
     return o
 
 
-def main_alineado(src="outputs/real/prueba1-corte", umbral="outputs/tanda3/umbral_sim.json"):
+def main_alineado(src="outputs/real/prueba1-corte", umbral="outputs/tanda3/umbral_sim.json", dn="rfdetrveo",
+                  out="docs/tracking/real_prueba1_veo_alineado.json"):
     src = Path(src)
     u = json.loads(Path(umbral).read_text())
-    d = align_scores(np.load(src / "dets30_rfdetrveo_bruto.npy"), np.load(src / "dets30_rfdetr_bruto.npy"),
+    d = align_scores(np.load(src / f"dets30_{dn}_bruto.npy"), np.load(src / "dets30_rfdetr_bruto.npy"),
                      np.load(src / "dets30_rfdetr.npy"), u["veo"]["mejor"][0], u["coco"]["mejor"][0])
-    np.save(src / "dets30_rfdetrveoal.npy", d)
-    main(dets=("rfdetrveoal",), out="docs/tracking/real_prueba1_veo_alineado.json")
+    np.save(src / f"dets30_{dn}al.npy", d)
+    main(dets=(f"{dn}al",), out=out)
 
 
 if __name__ == "__main__":
     import sys
-    main_alineado() if "--alineado" in sys.argv else main()
+    if "--alineado" in sys.argv:          # --alineado [dets umbral.json salida.json]
+        args = sys.argv[sys.argv.index("--alineado") + 1:]
+        main_alineado(**dict(zip(("dn", "umbral", "out"), args))) if args else main_alineado()
+    else:
+        main()
