@@ -77,7 +77,9 @@ responder en español.
 - Tanda IA (`run_ia.sh`, imagen `pytorch/pytorch:2.4.0-cuda12.1-cudnn9-devel`): TRELLIS (MIT) necesita nvcc y torch 2.4;
   nvdiffrast y diff-gaussian-rasterization se instalan con `pip install --no-build-isolation`. FLUX.1-schnell pide
   aceptar la licencia con cuenta de HF: uso Z-Image-Turbo (Apache 2.0, sin registro) en otro entorno (uv).
-  Los Spaces de HF sin cuenta agotan el cupo de ZeroGPU enseguida.
+  Los Spaces de HF sin cuenta agotan el cupo de ZeroGPU enseguida. `hf_transfer` se colgaba y el CDN de HF iba a
+  3 MB/s por conexión en ese host: `aria2c -x16 -s16 -j4` llega a ~29 MB/s. open3d choca con la libstdc++ de conda:
+  módulo vacío en `$HOME/stubs`. Medido: Z-Image ~6 s/foto, TRELLIS ~20 s/modelo; 24 jugadores por **0,73 $**.
 
 ## Almacenamiento (Cloudflare R2, bucket `rucklab`)
 - El token de `api.cloudflare.com` es un secreto de red del entorno (lo inyecta el proxy). `scripts/r2.py`
@@ -119,6 +121,13 @@ responder en español.
   ajustado (YOLO-pose en vistas renderizadas + proporciones MPFB) y los pesos de una MPFB deformada encima; la
   equipación blanca se recolorea multiplicando por la luminancia. La orientación se guarda en `*.orient.json`.
   Objaverse casi no tiene escaneos libres de cuerpo entero (los de «connectionsxr» son solo caras).
+  - Pesos: cada vértice toma pesos solo de su extremidad (`_ALLOWED`), con la distancia al hueso dividida por su
+    grosor; se cortan las caras que unen mano y muslo (TRELLIS los funde). La cabeza va aparte (si no, «pico» al correr).
+  - La máscara del blanco va en el *shader*, en color lineal (umbrales HSV lineales, no sRGB).
+  - Fotos con los brazos levantados: el esqueleto sale mal. Usar postura A relajada.
+  - Comparativa en `docs/realismo_personas.md`: a la vista la IA parece gente real, pero los detectores COCO dan la
+    misma confianza a MPFB y a IA. Decidir con un lote por opción, afinando RF-DETR y midiendo en el clip real.
+  - BEDLAM y MetaHuman esperan al usuario (registro en el MPI y subida a `rucklab2/bedlam/`; PC con UE 5.6).
 - Lección: la variación por jugador de las poses es **aditiva**. Multiplicar los ángulos locales de
   una cadena (pelvis → muslo → pierna) descuadra la suma y salen posturas raras.
 

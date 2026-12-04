@@ -1,0 +1,30 @@
+{
+ "prueba_veo2": {
+  "rfdetr": {
+   "n": 157,
+   "conf_media": 0.57,
+   "recall@0.3": 0.879,
+   "recall@0.5": 0.618
+  },
+  "yolo11n": {
+   "n": 157,
+   "conf_media": 0.543,
+   "recall@0.3": 0.834,
+   "recall@0.5": 0.669
+  }
+ },
+ "prueba_ia": {
+  "rfdetr": {
+   "n": 161,
+   "conf_media": 0.532,
+   "recall@0.3": 0.863,
+   "recall@0.5": 0.54
+  },
+  "yolo11n": {
+   "n": 161,
+   "conf_media": 0.544,
+   "recall@0.3": 0.826,
+   "recall@0.5": 0.652
+  }
+ }
+}

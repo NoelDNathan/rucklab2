@@ -374,15 +374,129 @@ def lbs(V, G, T):
     return out
 
 
-def transfer_weights(dst, Vd, Gsrc, k=6):
-    """Pesos de dst a partir de los vértices de referencia Vd (ya encima de dst), por los k vecinos más cercanos."""
+def _limb(name):
+    """0 tronco y cuello, 1/2 brazo izq./der., 3/4 pierna izq./der., 5/6 antebrazo y mano izq./der., 7 cabeza."""
+    if name == "head":
+        return 7
+    side = 0 if name.endswith("_l") else 1 if name.endswith("_r") else None
+    if side is None:
+        return 0
+    if name.startswith(("lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb")):
+        return 5 + side
+    if name.startswith("upperarm"):
+        return 1 + side
+    if name.startswith(("thigh", "calf", "foot", "ball")):
+        return 3 + side
+    return 0
+
+
+# de qué partes de la referencia puede tomar pesos cada parte de la malla externa
+_ALLOWED = {0: (0, 1, 2, 3, 4, 7), 1: (0, 1, 5), 2: (0, 2, 6), 3: (0, 3), 4: (0, 4), 5: (1, 5), 6: (2, 6), 7: (7,)}
+
+
+def _seg_dist(P, a, b):
+    d = b - a
+    t = np.clip((P - a) @ d / max(d @ d, 1e-9), 0, 1)
+    return np.linalg.norm(P - (a + t[:, None] * d), axis=1)
+
+
+def _cut_bridges(obj, lab):
+    """Borra las caras que unen partes que se mueven por separado (mano o antebrazo pegados a la cadera o al muslo,
+    brazo pegado a la pierna): con la malla fundida se estirarían como una sábana."""
+    import bmesh
+    groups = [(np.isin(lab, (5, 6)), np.isin(lab, (0, 3, 4))), (np.isin(lab, (1, 2, 5, 6)), np.isin(lab, (3, 4))),
+              (lab == 5, lab == 6), (lab == 3, lab == 4)]
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bad = [f for f in bm.faces
+           if any(any(a[v.index] for v in f.verts) and any(c[v.index] for v in f.verts) for a, c in groups)]
+    if bad:
+        bmesh.ops.delete(bm, geom=bad, context="FACES_ONLY")
+    # islas pequeñas que quedan sueltas (trozos de dedos pegados al muslo)
+    bm.verts.ensure_lookup_table()
+    seen = np.zeros(len(bm.verts), bool)
+    small = []
+    for v0 in bm.verts:
+        if seen[v0.index] or not v0.link_faces:
+            continue
+        comp, stack = [], [v0]
+        seen[v0.index] = True
+        while stack:
+            v = stack.pop()
+            comp.append(v)
+            for e in v.link_edges:
+                w = e.other_vert(v)
+                if not seen[w.index] and w.link_faces:
+                    seen[w.index] = True
+                    stack.append(w)
+        if len(comp) < 0.01 * len(bm.verts):
+            small.extend({f for v in comp for f in v.link_faces})
+    if small:
+        bmesh.ops.delete(bm, geom=list(set(small)), context="FACES_ONLY")
+    bm.to_mesh(obj.data)
+    bm.free()
+    return len(bad) + len(set(small))
+
+
+def _smooth_labels(obj, lab, iters=4):
+    """Voto de la mayoría entre vecinos de la malla (las puntas de los dedos junto al muslo vuelven a la mano)."""
+    me = obj.data
+    E = np.empty(len(me.edges) * 2, int)
+    me.edges.foreach_get("vertices", E)
+    E = E.reshape(-1, 2)
+    n = len(lab)
+    for _ in range(iters):
+        C = np.zeros((n, 8))
+        np.add.at(C, (E[:, 0], lab[E[:, 1]]), 1)
+        np.add.at(C, (E[:, 1], lab[E[:, 0]]), 1)
+        C[np.arange(n), lab] += 1.5                     # el propio voto pesa algo más
+        lab = C.argmax(1)
+    return lab
+
+
+def transfer_weights(dst, Vd, Gsrc, rig, k=6):
+    """Pesos de dst a partir de los vértices de referencia Vd (ya encima de dst), por los k vecinos más cercanos de la
+    misma extremidad (la extremidad de cada vértice es la del hueso ajustado más cercano): así una mano pegada al
+    muslo no toma pesos del muslo."""
+    import os
     from scipy.spatial import cKDTree
     names = [b for b, w in Gsrc.items() if w.any()]
     W = np.stack([Gsrc[b] for b in names], 1)
     V = _verts(dst)
-    d, i = cKDTree(Vd).query(V, k=k)
-    w = 1.0 / np.maximum(d, 1e-4) ** 2
-    Wd = (W[i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
+    lab_src = np.array([_limb(n) for n in names])[W.argmax(1)]
+    segs = [(np.array(b.head_local), np.array(b.tail_local), _limb(b.name), b.name) for b in rig.data.bones
+            if b.use_deform and b.name in names]
+    # distancia relativa al grosor de cada hueso (radio típico de sus vértices en la referencia): un punto del
+    # pantalón junto a la mano está más «dentro» del muslo que de la mano
+    dom_src = np.array(names)[W.argmax(1)]
+    rad = []
+    for a, c, _, n in segs:
+        m = dom_src == n
+        rad.append(np.median(_seg_dist(Vd[m], a, c)) if m.sum() > 10 else 0.03)
+    rad = np.maximum(np.array(rad), 0.015)
+    D = np.stack([_seg_dist(V, a, c) for a, c, _, _ in segs], 1) / rad[None]
+    lab_dst = _smooth_labels(dst, np.array([l for _, _, l, _ in segs])[D.argmin(1)])
+    if os.environ.get("EXTERNO_DEBUG"):
+        print("RADIOS", {n: round(float(r), 3) for (_, _, _, n), r in zip(segs, rad)})
+        print("ETIQ dst", np.bincount(lab_dst, minlength=8), "src", np.bincount(lab_src, minlength=8))
+        np.savez(os.environ["EXTERNO_DEBUG"], V=V, lab=lab_dst, Vd=Vd, labs=lab_src)
+    Wd = np.zeros((len(V), len(names)))
+    for lab, ok in _ALLOWED.items():
+        m, ms = lab_dst == lab, np.isin(lab_src, ok)
+        if not m.any():
+            continue
+        if not ms.any():
+            ms = np.ones(len(Vd), bool)
+        idx = np.nonzero(ms)[0]
+        d, i = cKDTree(Vd[idx]).query(V[m], k=min(k, len(idx)))
+        d, i = d.reshape(m.sum(), -1), i.reshape(m.sum(), -1)
+        w = 1.0 / np.maximum(d, 1e-4) ** 2
+        Wd[m] = (W[idx][i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
+    # caras que unen un brazo con una pierna (mano pegada al muslo en la malla): fuera, se estirarían al moverse
+    nb = _cut_bridges(dst, lab_dst)
+    if os.environ.get("EXTERNO_DEBUG"):
+        print("PUENTES", nb, "de", len(dst.data.polygons) + nb)
+    V = _verts(dst)
     # como mucho 4 huesos por vértice
     top = np.argsort(-Wd, 1)[:, :4]
     for b in names:
@@ -432,35 +546,85 @@ def face_colors(obj):
     return px[y, x]
 
 
-def kit_tinted(kit_mat, img, mean_lum, name):
-    """Material del equipo con la luminancia de la textura (pliegues, sombras horneadas)."""
-    m = kit_mat.copy()
+def _n(nt, kind, **kw):
+    n = nt.nodes.new(kind)
+    for k, v in kw.items():
+        setattr(n, k, v)
+    return n
+
+
+def _maprange(nt, src, a, b):
+    """0 en a, 1 en b (lineal, recortado)."""
+    m = _n(nt, "ShaderNodeMapRange", clamp=True)
+    nt.links.new(src, m.inputs["Value"])
+    m.inputs["From Min"].default_value = a
+    m.inputs["From Max"].default_value = b
+    return m.outputs["Result"]
+
+
+def _mul(nt, a, b):
+    m = _n(nt, "ShaderNodeMath", operation="MULTIPLY")
+    nt.links.new(a, m.inputs[0])
+    if isinstance(b, float):
+        m.inputs[1].default_value = b
+    else:
+        nt.links.new(b, m.inputs[1])
+    return m.outputs[0]
+
+
+def kit_material(kit, img, uv_name, mean_lum, hem_z, knee_z, name):
+    """Equipación sobre la textura de la malla, píxel a píxel: donde la textura es blanca (poco saturada y clara) se
+    pone el color del equipo (camiseta con su dibujo, pantalón por debajo del bajo, medias por debajo de la rodilla;
+    alturas en metros, atributo `rest`) multiplicado por la luminancia (pliegues y sombras); el resto, la textura."""
+    m = kit.mats.get("shirt_r", kit.mats["shirt"]).copy()
     m.name = name
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
     src = b.inputs["Base Color"].links[0].from_socket if b.inputs["Base Color"].is_linked else None
-    tex = nt.nodes.new("ShaderNodeTexImage")
-    tex.image = img
-    bw = nt.nodes.new("ShaderNodeRGBToBW")
+    uv = _n(nt, "ShaderNodeUVMap", uv_map=uv_name)
+    tex = _n(nt, "ShaderNodeTexImage", image=img)
+    nt.links.new(uv.outputs["UV"], tex.inputs["Vector"])
+    hsv = _n(nt, "ShaderNodeSeparateColor", mode="HSV")
+    nt.links.new(tex.outputs["Color"], hsv.inputs[0])
+    # colores lineales: S es relativa ((máx − mín) / máx); la piel pasa de 0,4 y el blanco en sombra baja de V 0,1
+    mask = _mul(nt, _maprange(nt, hsv.outputs[1], 0.30, 0.18), _maprange(nt, hsv.outputs[2], 0.05, 0.10))
+    # luminancia relativa (pliegues)
+    bw = _n(nt, "ShaderNodeRGBToBW")
     nt.links.new(tex.outputs["Color"], bw.inputs[0])
-    div = nt.nodes.new("ShaderNodeMath")
-    div.operation = "DIVIDE"
+    div = _n(nt, "ShaderNodeMath", operation="DIVIDE")
     div.inputs[1].default_value = max(mean_lum, 0.05)
     nt.links.new(bw.outputs[0], div.inputs[0])
-    mn = nt.nodes.new("ShaderNodeMath")
-    mn.operation = "MINIMUM"
+    mn = _n(nt, "ShaderNodeMath", operation="MINIMUM")
     mn.inputs[1].default_value = 1.15
     nt.links.new(div.outputs[0], mn.inputs[0])
-    mix = nt.nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    mix.blend_type = "MULTIPLY"
-    mix.inputs["Factor"].default_value = 1.0
-    if src is not None:
-        nt.links.new(src, mix.inputs[6])
-    else:
-        mix.inputs[6].default_value = b.inputs["Base Color"].default_value
-    nt.links.new(mn.outputs[0], mix.inputs[7])
-    nt.links.new(mix.outputs[2], b.inputs["Base Color"])
+    # camiseta → pantalón → medias según la altura en reposo
+    at = _n(nt, "ShaderNodeAttribute", attribute_name="rest")
+    xyz = _n(nt, "ShaderNodeSeparateXYZ")
+    nt.links.new(at.outputs["Vector"], xyz.inputs[0])
+    z = xyz.outputs["Z"]
+
+    def mix_rgb(fac, a, c, blend="MIX"):
+        mx = _n(nt, "ShaderNodeMix", data_type="RGBA", blend_type=blend)
+        if isinstance(fac, float):
+            mx.inputs["Factor"].default_value = fac
+        else:
+            nt.links.new(fac, mx.inputs["Factor"])
+        for sock, v in ((mx.inputs[6], a), (mx.inputs[7], c)):
+            if isinstance(v, tuple):
+                sock.default_value = (*v[:3], 1.0)
+            else:
+                nt.links.new(v, sock)
+        return mx.outputs[2]
+    shirt = src if src is not None else tuple(b.inputs["Base Color"].default_value)
+    col = mix_rgb(_maprange(nt, z, hem_z + 0.01, hem_z - 0.01), shirt, tuple(kit.shorts))
+    col = mix_rgb(_maprange(nt, z, knee_z - 0.04, knee_z - 0.07), col, tuple(kit.socks))
+    col = mix_rgb(1.0, col, mn.outputs[0], "MULTIPLY")
+    out = mix_rgb(mask, tex.outputs["Color"], col)
+    nt.links.new(out, b.inputs["Base Color"])
+    # brillo de tejido solo en la tela
+    for k in ("Sheen Weight",):
+        if k in b.inputs:
+            nt.links.new(_mul(nt, mask, float(b.inputs[k].default_value)), b.inputs[k])
     return m
 
 
@@ -498,7 +662,7 @@ class ExtBody:
         J = ext_joints(V, kp, Jm, Vm)
         T = fit_rig(rig, J)
         Vd = lbs(Vm, Gb, T)
-        transfer_weights(obj, Vd, Gb)
+        transfer_weights(obj, Vd, Gb, rig)
         # fuera la persona de referencia; la malla externa pasa al esqueleto
         bpy.data.objects.remove(ref)
         obj.parent = rig
@@ -522,11 +686,12 @@ class ExtBody:
         self.front = float(-V[tor, 1].min() * k) if tor.any() else 0.13
 
     def _kit(self, kit, rng):
-        """Camiseta, pantalón y medias del equipo donde la textura es clara y poco saturada (equipación blanca)."""
+        """Equipación del equipo sobre la ropa blanca de la malla (ver `kit_material`); la cabeza y las manos
+        conservan su material."""
         obj, rig = self.mesh, self.rig
         me = obj.data
-        reg = HU.regions(obj, rig, sleeve=1.0, shorts=1.0, sock_top=0.0)
-        self.regions = reg
+        k = self.scale
+        self.regions = HU.regions(obj, rig, sleeve=1.0, shorts=1.0, sock_top=0.0)
         G = HU._groups(obj)
         bones = [b for b in rig.data.bones.keys() if b in G]
         W = np.stack([G[b] for b in bones], 1)
@@ -536,33 +701,26 @@ class ExtBody:
         P = len(me.polygons)
         ls = np.empty(P, int)
         me.polygons.foreach_get("loop_start", ls)
-        lt = np.empty(P, int)
-        me.polygons.foreach_get("loop_total", lt)
-        fz = np.add.reduceat(np.eye(HU.NZ)[reg[L]], ls, axis=0).argmax(1)
         fd = dom[L[ls]]
-        col = face_colors(obj)
-        lum = col @ np.array([0.2126, 0.7152, 0.0722])
-        sat = col.max(1) - col.min(1)
-        clear = (lum > 0.35) & (sat < 0.12)
-        zone = np.zeros(P, int)
-        zone[np.isin(fz, [HU.SHIRT]) | np.isin(fd, ["upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r"])] = 1
-        zone[np.isin(fz, [HU.SHORTS]) | np.isin(fd, ["thigh_l", "thigh_r"])] = 2
-        zone[np.isin(fd, ["calf_l", "calf_r"])] = 3
-        zone[~clear] = 0
+        zone = (~np.isin(fd, ["head", "neck_01", "hand_l", "hand_r"]) & ~np.char.startswith(fd.astype(str), "index")
+                & ~np.char.startswith(fd.astype(str), "middle") & ~np.char.startswith(fd.astype(str), "ring")
+                & ~np.char.startswith(fd.astype(str), "pinky") & ~np.char.startswith(fd.astype(str), "thumb"))
         img = _base_image(me.materials[0]) if me.materials else None
-        if img is None:
+        if img is None or not me.uv_layers:
             return
-        mats = [me.materials[0]]
-        for z, key in ((1, "shirt_r"), (2, "shorts"), (3, "socks")):
-            km = kit.mats.get(key) or kit.mats["shirt"]
-            ml = float(lum[zone == z].mean()) if (zone == z).any() else 0.8
-            mats.append(kit_tinted(km, img, ml, f"p{self.id}_{key}"))
-        for m in mats[1:]:
-            me.materials.append(m)
-        me.polygons.foreach_set("material_index", zone)
-        # coordenadas de reposo en metros (dibujos de la camiseta)
+        col = face_colors(obj)                                  # sRGB
+        lin = np.where(col <= 0.04045, col / 12.92, ((col + 0.055) / 1.055) ** 2.4)
+        lum = lin @ np.array([0.2126, 0.7152, 0.0722])
+        sat = (lin.max(1) - lin.min(1)) / np.maximum(lin.max(1), 1e-6)
+        white = zone & (sat < 0.2) & (lin.max(1) > 0.1)
+        ml = float(np.percentile(lum[white], 75)) if white.any() else 0.6
+        B = rig.data.bones
+        hem_z = (B["thigh_l"].head_local[2] + 0.07) * k
+        knee_z = B["calf_l"].head_local[2] * k
+        me.materials.append(kit_material(kit, img, me.uv_layers.active.name, ml, hem_z, knee_z, f"p{self.id}_kit"))
+        me.polygons.foreach_set("material_index", zone.astype(int))
         at = me.attributes.new("rest", "FLOAT_VECTOR", "POINT")
-        at.data.foreach_set("vector", (_verts(obj) * self.scale).ravel())
+        at.data.foreach_set("vector", (_verts(obj) * k).ravel())
         me.update()
 
 
@@ -584,7 +742,19 @@ def prueba(glb, out):
     coll = bpy.data.collections.new("prueba")
     bpy.context.scene.collection.children.link(coll)
     ag = {"id": 0, "kind": Kind.PLAYER, "team": 0, "height": 1.85, "build": 0.6, "number": 7}
-    body = ExtBody(HS, ag, rng, coll, kits[0], Path(glb), out / "tmp")
+    if str(glb) == "mpfb":                    # la persona MPFB actual, para comparar
+        from . import aspecto as A
+        if A.disponible():
+            for z in ("shirt_r", "shirt", "shorts", "socks"):
+                A.fabric(kits[0].mats.get(z))
+                A.dirty(kits[0].mats.get(z))
+        skin = [HU.skin_material(f"skin_r{k}", c) for k, c in enumerate(HU.SKIN_TONES)]
+        hair = [BD.new_material(f"hair_r{k}", c, 0.75) for k, c in enumerate(HU.HAIR)]
+        body = HU.Body(HS, ag, rng, coll, kits[0], skin, hair, BD.new_material("eye", (0.5, 0.45, 0.4), 0.3),
+                       detalle=True)
+    else:
+        body = ExtBody(HS, ag, rng, coll, kits[0], Path(glb), out / "tmp")
+    HU.add_number(body, ag, kits[0], coll, size=0.24)
     rt = MC.Retarget(body.rig)
     lib = rt.lib
     pbs = [body.rig.pose.bones[b] for b in BONES]
@@ -592,28 +762,34 @@ def prueba(glb, out):
         pb.rotation_mode = "QUATERNION"
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.cycles.samples = 24
-    sc.render.resolution_x, sc.render.resolution_y = 640, 800
-    w = bpy.data.worlds.new("w")
-    w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.6, 0.65, 1)
-    sc.world = w
-    sun = bpy.data.objects.new("sol", bpy.data.lights.new("sol", "SUN"))
-    sun.data.energy = 3
-    sun.rotation_euler = (0.7, 0.2, 0.6)
-    coll.objects.link(sun)
+    sc.cycles.samples = 32
+    sc.render.resolution_x, sc.render.resolution_y = 480, 720
+    from . import entorno as E, hdri as HD
+    hs = [h for h in HD.lista() if h["luz"] == "nublado"] or HD.lista()
+    if hs and HD.ruta(hs[0]).exists():                  # luz exterior suave, como en el estilo veo2
+        E.setup_world_hdri(sc, np.random.default_rng(3), hs[0], rot_deg=0)
+    else:
+        w = bpy.data.worlds.new("w")
+        w.use_nodes = True
+        w.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.6, 0.65, 1)
+        sc.world = w
+    ground = bpy.data.objects.new("suelo", bpy.data.meshes.new("suelo"))
+    ground.data.from_pydata([(-20, -20, 0), (20, -20, 0), (20, 20, 0), (-20, 20, 0)], [], [(0, 1, 2, 3)])
+    ground.data.materials.append(BD.new_material("cesped", (0.05, 0.12, 0.05), 0.9))
+    coll.objects.link(ground)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     coll.objects.link(cam)
     sc.camera = cam
     cam.data.lens = 50
     clases = sorted(set(lib["cls"].tolist()))
-    poses = [("reposo", None, 0)] + [(f"ciclo{c}", int(np.nonzero(lib["cls"] == c)[0][0]), f)
-                                     for c in (clases[0], clases[-1]) for f in (0.0, 0.5)]
+    poses = [("quieto", None, 0)] + [(f"ciclo{c}", int(np.nonzero(lib["cls"] == c)[0][0]), 0.3)
+                                     for c in (clases[0], clases[-1])]
+    idle = rt.static(HU.POSES["idle"])
     for name, ci, ph in poses:
         if ci is None:
-            for pb in pbs:
-                pb.rotation_quaternion = (1, 0, 0, 0)
-            pbs[0].location = (0, 0, 0)
+            for pb, q in zip(pbs, idle[0]):
+                pb.rotation_quaternion = q
+            pbs[0].location = idle[1]
         else:
             Q, T, _, _ = rt.cycle(ci)
             n = int(ph * len(Q)) % len(Q)
@@ -622,7 +798,7 @@ def prueba(glb, out):
             pbs[0].location = T[n]
         for k, az in enumerate((0, 60, 180)):
             a = math.radians(az)
-            cam.location = (5 * math.sin(a), -5 * math.cos(a), 1.0)
+            cam.location = (4.2 * math.sin(a), -4.2 * math.cos(a), 1.0)
             cam.rotation_euler = (math.radians(88), 0, a)
             sc.render.filepath = str(out / f"{name}_{k}.png")
             bpy.ops.render.render(write_still=True)

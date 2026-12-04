@@ -10,14 +10,14 @@ mkdir -p $O/logs $R
 date +%s > $O/t0
 export PIP_CONSTRAINT=$PWD/$O/constraints.txt
 printf 'torch==2.4.0\ntorchvision==0.19.0\n' > "$PIP_CONSTRAINT"
-export HF_HUB_ENABLE_HF_TRANSFER=1 TORCH_CUDA_ARCH_LIST="8.9"
+export HF_HUB_ENABLE_HF_TRANSFER=0 TORCH_CUDA_ARCH_LIST="8.9"   # hf_transfer se colgaba con este repo
 
 # 1) dependencias
 if [ ! -f $O/deps_ok ]; then
   (
     set -e
     command -v git >/dev/null || (timeout 120 apt-get update -q && timeout 300 apt-get install -y -q git)
-    timeout 300 apt-get install -y -q libgl1 libglib2.0-0 >/dev/null 2>&1 || true
+    timeout 300 apt-get install -y -q libgl1 libglib2.0-0 libegl1 libgomp1 libusb-1.0-0 >/dev/null 2>&1 || true
     pip install -q pillow imageio imageio-ffmpeg tqdm easydict opencv-python-headless scipy ninja rembg onnxruntime \
       trimesh xatlas pyvista pymeshfix igraph "transformers==4.46.3" "huggingface_hub==0.26.5" hf_transfer plyfile
     pip install -q git+https://github.com/EasternJournalist/utils3d.git@9a4eb15e4021b67b12c460c7057d642626897ec8
@@ -30,6 +30,8 @@ if [ ! -f $O/deps_ok ]; then
     [ -d /tmp/ext/mip-splatting ] || git clone -q https://github.com/autonomousvision/mip-splatting.git /tmp/ext/mip-splatting
     pip install -q --no-build-isolation /tmp/ext/mip-splatting/submodules/diff-gaussian-rasterization/
     [ -d $HOME/TRELLIS ] || git clone -q --recurse-submodules https://github.com/microsoft/TRELLIS.git $HOME/TRELLIS
+    # open3d solo lo importa la variante de texto (y choca con la libstdc++ de conda): módulo vacío
+    mkdir -p $HOME/stubs/open3d && printf "class geometry:\n    TriangleMesh = object\n" > $HOME/stubs/open3d/__init__.py
     # entorno aparte para Z-Image (diffusers y transformers recientes, otro torch)
     pip install -q uv
     [ -d $HOME/zimg ] || uv venv -q -p 3.11 $HOME/zimg
@@ -45,7 +47,7 @@ date +%s > $O/t_deps
 # 2) fotos (Z-Image) y 3) 3D (TRELLIS), en procesos separados para liberar la GPU entre uno y otro
 PIP_CONSTRAINT= $HOME/zimg/bin/python scripts/gpu/ia/gen_fotos.py $O/fotos --n-semillas 2 > $O/logs/fotos.log 2>&1
 date +%s > $O/t_fotos
-PYTHONPATH=$HOME/TRELLIS python scripts/gpu/ia/trellis_glb.py $O/fotos $O/glb > $O/logs/trellis.log 2>&1
+PYTHONPATH=$HOME/TRELLIS:$HOME/stubs python scripts/gpu/ia/trellis_glb.py $O/fotos $O/glb > $O/logs/trellis.log 2>&1
 date +%s > $O/t_trellis
 
 # 4) empaquetado

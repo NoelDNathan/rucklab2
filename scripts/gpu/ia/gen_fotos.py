@@ -33,15 +33,25 @@ FOTO = ("full body studio photograph of a {who}, rugby player, standing upright 
         "background, soft even studio lighting, sharp focus, photorealistic")
 
 
+# brazos bien separados (en la primera tanda TRELLIS fundía brazos y manos con el tronco y la cadera)
+FOTO_A = FOTO.replace("standing upright in a relaxed A-pose with both arms held slightly away from the body and hands "
+                      "open", "standing upright in a wide A-pose with both arms straight and raised about 40 degrees "
+                      "away from the torso, hands open and far from the hips, clear gap between arms and body")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--n-semillas", type=int, default=2)
+    ap.add_argument("--brazos-abiertos", action="store_true")
     a = ap.parse_args()
+    foto = FOTO_A if a.brazos_abiertos else FOTO
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     from diffusers import ZImagePipeline
-    pipe = ZImagePipeline.from_pretrained("Tongyi-MAI/Z-Image-Turbo", torch_dtype=torch.bfloat16)
+    import os
+    src = os.environ.get("ZIMAGE_PATH", "Tongyi-MAI/Z-Image-Turbo")   # carpeta local si se bajó aparte (aria2)
+    pipe = ZImagePipeline.from_pretrained(src, torch_dtype=torch.bfloat16)
     pipe.enable_model_cpu_offload()
     meta = []
     for i, who in enumerate(QUIEN):
@@ -49,8 +59,8 @@ def main():
             name = f"j{i:02d}_{s}"
             if (out / f"{name}.png").exists():
                 continue
-            g = torch.Generator("cuda").manual_seed(1000 * i + s)
-            im = pipe(prompt=FOTO.format(who=who), height=1344, width=768, num_inference_steps=9, guidance_scale=0.0,
+            g = torch.Generator("cuda").manual_seed(1000 * i + s + (500 if a.brazos_abiertos else 0))
+            im = pipe(prompt=foto.format(who=who), height=1344, width=768, num_inference_steps=9, guidance_scale=0.0,
                       generator=g).images[0]
             im.save(out / f"{name}.png")
             meta.append({"nombre": name, "quien": who, "semilla": 1000 * i + s})
