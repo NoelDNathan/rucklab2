@@ -338,7 +338,9 @@ class Skeleton:
 class Retarget:
     """Ciclos y poses de un cuerpo concreto: cuaterniones locales por hueso, listos para Blender."""
 
-    def __init__(self, rig, lib=None, sole=0.008):
+    def __init__(self, rig, lib=None, sole=0.008, keep=()):
+        """keep: huesos que conservan su reposo propio en vez de alinearse con el del fuente (el tronco de una malla
+        externa: sus huesos cortos salen inclinados del ajuste y alinearlos doblaría la pelvis y la columna)."""
         self.sk = Skeleton(rig)
         self.sole = sole
         lib = lib or load_library()
@@ -348,7 +350,7 @@ class Retarget:
         self.T0 = {}
         for i, b in enumerate(BONES):
             Rt = self.sk.rest[b][:3, :3]
-            self.T0[b] = swing(Rt[:, 1], Rs[i][:, 1]) @ Rt
+            self.T0[b] = Rt if b in keep else swing(Rt[:, 1], Rs[i][:, 1]) @ Rt
         self.ratio = self.sk.hip_h / float(lib["hip_h"])
 
     def from_deltas(self, D):

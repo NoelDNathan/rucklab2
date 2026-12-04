@@ -15,16 +15,16 @@
  },
  "prueba_ia": {
   "rfdetr": {
-   "n": 161,
-   "conf_media": 0.532,
-   "recall@0.3": 0.863,
-   "recall@0.5": 0.54
+   "n": 160,
+   "conf_media": 0.535,
+   "recall@0.3": 0.856,
+   "recall@0.5": 0.537
   },
   "yolo11n": {
-   "n": 161,
-   "conf_media": 0.544,
-   "recall@0.3": 0.826,
-   "recall@0.5": 0.652
+   "n": 160,
+   "conf_media": 0.531,
+   "recall@0.3": 0.806,
+   "recall@0.5": 0.656
   }
  }
 }

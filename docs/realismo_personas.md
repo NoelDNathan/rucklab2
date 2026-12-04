@@ -6,7 +6,7 @@ probar y lo que necesita una acción del usuario.
 | Opción | Estado | Cómo se ve | Coste |
 |---|---|---|---|
 | **MPFB (MakeHuman) v5** | Integrada (`--personas mpfb`) | Cuerpos variados con silueta de rugby y ropa suelta. De cerca, piel lisa y cara genérica: se nota que es un muñeco. | Solo CPU |
-| **IA: foto → 3D** | Integrada (`--personas ia`), 24 jugadores | Personas que parecen reales (barba, pelo, tripa, cara propia) a la distancia de una cámara Veo. De cerca: cara blanda y algún fallo en el cuello y en las manos. | 0,73 $ de GPU para 24 modelos |
+| **IA: foto → 3D** | Integrada (`--personas ia`), 24 jugadores | Personas que parecen reales (barba, pelo, tripa, cara propia) a la distancia de una cámara Veo. De cerca, la cara es algo blanda. Las deformaciones de la primera versión están corregidas (§3). | 0,73 $ de GPU para 24 modelos |
 | **Escaneos libres** (Objaverse, Sketchfab CC) | Probada y descartada | No hay escaneos libres de cuerpo entero: los de «connectionsxr» son solo caras. Con escaneos propios valdría el mismo conducto que la opción IA. | 0 |
 | **BEDLAM** (SMPL-X + texturas de piel Meshcapade) | **Bloqueada por el usuario** | Hay que registrarse en el MPI (formulario con usuario y contraseña) y subir los archivos a R2. | — |
 | **MetaHuman** | **Bloqueada por el usuario** | Necesita un PC con Unreal Engine 5.6 y una cuenta de Epic. | — |
@@ -19,7 +19,7 @@ idénticas. Solo cambian los cuerpos y la gente de la banda.
 
 ![fotograma entero](img/personas_mpfb_vs_ia_frame.jpg)
 
-Recortes de los jugadores más grandes de cada fotograma: arriba MPFB, abajo IA.
+Recortes de los jugadores más grandes de cada fotograma: arriba MPFB, abajo IA, el mismo jugador en cada columna.
 
 ![recortes](img/personas_mpfb_vs_ia_recortes.jpg)
 
@@ -36,7 +36,7 @@ ningún dato real. Script: `scripts/coco_realismo.py`; cifras en `docs/realismo/
 | Cuerpos | Jugadores | RF-DETR: conf. media | RF-DETR: recall@0,5 | YOLO11n: conf. media | YOLO11n: recall@0,5 |
 |---|---|---|---|---|---|
 | MPFB | 157 | 0,57 | 0,62 | 0,54 | 0,67 |
-| IA | 161 | 0,53 | 0,54 | 0,54 | 0,65 |
+| IA | 160 | 0,54 | 0,54 | 0,53 | 0,66 |
 
 Para un detector, a esta distancia los dos tipos de cuerpo parecen igual de «persona». La muestra es pequeña (6
 fotogramas), pero no hay ninguna ventaja clara de la IA. Lo que se ve mejor a simple vista no se traduce aquí en
@@ -67,10 +67,20 @@ Cuesta una tanda de GPU: unos 0,5 $ por opción, como la tanda 3.
 4. **Pesos**:
    - se deforma una MPFB hasta encima de la malla y se copian sus pesos por vecinos;
    - cada vértice solo toma pesos de su extremidad (tronco, brazo, antebrazo y mano, pierna, cabeza);
+   - la extremidad sale de la plantilla MPFB. En manos y piernas, además, tiene que coincidir con la del hueso más
+     cercano. Lo dudoso se rellena desde lo seguro siguiendo la superficie (Dijkstra);
+   - el corte cabeza/cuello es el de la plantilla: una recta en (y, z) aprendida con regresión logística, que por
+     delante baja hasta la barbilla;
    - se cortan las caras que unen mano y muslo, porque TRELLIS funde los brazos con la cadera.
 5. **Equipación**: un *shader* pinta el blanco de la foto con los colores del equipo y conserva pliegues y sombras.
-   Camiseta, pantalón y medias se separan por la altura en reposo. Lo demás (piel, pelo, botas) queda con su textura.
-6. **Movimiento**: el mismo retarget CMU y las mismas posturas de contacto que MPFB. Los árbitros siguen siendo MPFB.
+   - Camiseta, pantalón y medias se separan por la altura en reposo.
+   - Donde la geometría dice que hay tela (tronco, hombros, manga y pantalón), se pinta todo lo que no sea
+     claramente piel: así se tapan las manchas grises de la textura.
+   - Lo que queda más de 4 cm por encima de la base del cuello (cabeza, pelo) y las manos conservan su textura.
+6. **Movimiento**: el mismo retarget CMU y las mismas posturas de contacto que MPFB.
+   - El tronco (pelvis, columna, cuello, cabeza y clavículas) conserva su reposo propio: alinearlo con el del
+     mocap doblaba la pelvis 36° y sacaba la tripa.
+   - Los árbitros siguen siendo MPFB.
 
 Uso:
 ```bash
@@ -83,19 +93,27 @@ Los 24 GLB, las fotos y los registros están en R2, en `rucklab2/ia/` (`ia_glb.t
 
 | | MPFB | IA |
 |---|---|---|
-| Montaje por secuencia | 49–57 s | 55–60 s (169 s la primera vez) |
-| Render por fotograma | 12,6–16,7 s | 12,6–16,7 s |
+| Montaje por secuencia | 49–57 s | 71–90 s (más la orientación, una vez por modelo) |
+| Render por fotograma | 12,6–16,7 s | 16,7–17,4 s |
 
 **Tanda de GPU** (2026-12-04, RTX 4090):
 - 24 fotos en 4,4 min y 24 modelos en 8,1 min;
 - la instalación y las descargas fueron lo más lento: el CDN de HF iba a 3 MB/s por conexión en ese host, y con aria2c a 16 conexiones subió a 29 MB/s;
 - crédito de 10,780 $ a 10,046 $: **0,73 $**.
 
-**Fallos conocidos**, solo visibles de cerca y arreglables si se elige esta opción:
-- cuñas oscuras en el cuello de la camiseta;
-- agujeros pequeños en el pantalón donde la mano estaba fundida con la cadera;
-- trozos sueltos junto a las manos;
-- cara blanda: TRELLIS no da detalle facial.
+**Deformaciones corregidas** (el usuario vio la primera versión «deforme»). La malla de TRELLIS está bien; los
+fallos venían del montaje:
+
+| Lo que se veía | Causa | Arreglo |
+|---|---|---|
+| Agujeros oscuros en hombro y antebrazos | glTF parte la malla en cada costura de la textura (3.708 bordes abiertos). La limpieza de «islas sueltas» borraba el 21 % de las caras. | Unir los vértices al importar (`merge_vertices`): 0 bordes abiertos y solo 17–37 caras cortadas. |
+| Antebrazo duplicado, «palos» desde las manos | El tronco es ancho y la distancia a los huesos le daba parte del brazo: esa parte se quedaba quieta al mover el brazo. | Extremidad por plantilla y relleno por la superficie. |
+| Tripa salida, cabeza hacia atrás | El retarget alineaba la pelvis (un hueso corto y mal inclinado en el ajuste) con la del mocap. | El tronco conserva su reposo. |
+| Cara estirada al trotar (pilier con pelo rizado) | Su cabeza es más grande que la de la MPFB: la cara quedaba dudosa y se rellenaba desde el cuello. | Corte cabeza/cuello de la plantilla, y cuello y cabeza anclados a los ojos detectados. |
+| Cuello blanco roto, rayas en el pelo, mancha en el hombro | La equipación excluía el cuello por hueso; la regla del hombro cogía el pelo. | Exclusión por altura y máscara de tela por geometría. |
+
+Quedan solo detalles de la textura: la cara es algo blanda, porque TRELLIS no da detalle facial, y hay alguna mancha
+clara en el pelo.
 
 Fotos con los brazos levantados (para separarlos del cuerpo): el esqueleto sale mal. Descartado.
 

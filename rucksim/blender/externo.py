@@ -40,9 +40,11 @@ CHAIN = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head"]
 # ----------------------------------------------------------------------------- importar y orientar
 
 def import_glb(path, coll=None):
-    """Importa un GLB y lo deja en un único objeto malla con las transformaciones aplicadas."""
+    """Importa un GLB y lo deja en un único objeto malla con las transformaciones aplicadas. glTF guarda la UV por
+    vértice y parte la malla en cada costura de la textura (la de TRELLIS llega en cientos de trozos): se unen los
+    vértices que coinciden, o el suavizado de etiquetas y la limpieza de islas sueltas destrozan la malla."""
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(path))
+    bpy.ops.import_scene.gltf(filepath=str(path), merge_vertices=True)
     new = [o for o in bpy.data.objects if o not in before]
     meshes = [o for o in new if o.type == "MESH"]
     for o in meshes:
@@ -217,10 +219,12 @@ def _section_y(V, x, z, r):
     return float((V[m, 1].min() + V[m, 1].max()) / 2)
 
 
-def mpfb_joints(rig, V_body):
-    """Articulaciones de la persona MPFB de referencia (cabezas de hueso y algunos extremos)."""
+def mpfb_joints(rig, V_body, eye=None):
+    """Articulaciones de la persona MPFB de referencia (cabezas de hueso y algunos extremos; eye: centro de los ojos)."""
     B = rig.data.bones
     J = {b.name: np.array(b.head_local) for b in B}
+    if eye is not None:
+        J["eye"] = np.asarray(eye, float)
     J["head_top"] = np.array([0.0, J["head"][1], V_body[:, 2].max()])
     J["hand_l_tip"] = np.array(B["hand_l"].tail_local)
     J["hand_r_tip"] = np.array(B["hand_r"].tail_local)
@@ -248,14 +252,20 @@ def ext_joints(V, kp, Jm, Vm):
     MH, MS = (J["thigh_l"] + J["thigh_r"]) / 2, (J["upperarm_l"] + J["upperarm_r"]) / 2
     MHm, MSm = (Jm["thigh_l"] + Jm["thigh_r"]) / 2, (Jm["upperarm_l"] + Jm["upperarm_r"]) / 2
     sw = (J["upperarm_l"][0] - J["upperarm_r"][0]) / (Jm["upperarm_l"][0] - Jm["upperarm_r"][0])
-    # columna, cuello y cabeza: altura relativa entre caderas y hombros (por encima: hasta la coronilla)
+    # columna, cuello y cabeza: altura relativa entre caderas y hombros; por encima, entre hombros y ojos (con la
+    # coronilla, el pelo largo o rizado subiría la cabeza y la mandíbula quedaría en el cuello)
     top = np.array([MS[0], 0.0, H])
+    eye_ok = "eye" in Jm and min(kp[1, 2], kp[2, 2]) > 0.5
+    eye_z = (kp[1, 1] + kp[2, 1]) / 2
     for b in CHAIN + ["clavicle_l", "clavicle_r"]:
         p = Jm[b]
         if p[2] <= MSm[2]:
             t = (p[2] - MHm[2]) / (MSm[2] - MHm[2])
             z = MH[2] + t * (MS[2] - MH[2])
             x0 = MH[0] + t * (MS[0] - MH[0])
+        elif eye_ok:
+            z = MS[2] + (p[2] - MSm[2]) * (eye_z - MS[2]) / (Jm["eye"][2] - MSm[2])
+            x0 = MS[0]
         else:
             t = (p[2] - MSm[2]) / (Hm - MSm[2])
             z = MS[2] + t * (H - MS[2])
@@ -454,6 +464,27 @@ def _smooth_labels(obj, lab, iters=4):
     return lab
 
 
+def _geo_fill(obj, lab, sure):
+    """Cada vértice dudoso toma la etiqueta del vértice seguro más cercano por la superficie (Dijkstra con
+    varias fuentes): una etiqueta no salta de la mano al muslo por el aire, solo por donde la malla los une."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    if not sure.any():
+        return lab
+    V = _verts(obj)
+    E = np.empty(len(obj.data.edges) * 2, int)
+    obj.data.edges.foreach_get("vertices", E)
+    E = E.reshape(-1, 2)
+    w = np.linalg.norm(V[E[:, 0]] - V[E[:, 1]], axis=1) + 1e-9
+    n = len(V)
+    A = coo_matrix((np.r_[w, w], (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), shape=(n, n)).tocsr()
+    d, _, src = dijkstra(A, directed=False, indices=np.nonzero(sure)[0], return_predecessors=True, min_only=True)
+    out = lab.copy()
+    ok = np.isfinite(d) & (src >= 0)
+    out[ok] = lab[src[ok]]
+    return out
+
+
 def transfer_weights(dst, Vd, Gsrc, rig, k=6):
     """Pesos de dst a partir de los vértices de referencia Vd (ya encima de dst), por los k vecinos más cercanos de la
     misma extremidad (la extremidad de cada vértice es la del hueso ajustado más cercano): así una mano pegada al
@@ -475,11 +506,42 @@ def transfer_weights(dst, Vd, Gsrc, rig, k=6):
         rad.append(np.median(_seg_dist(Vd[m], a, c)) if m.sum() > 10 else 0.03)
     rad = np.maximum(np.array(rad), 0.015)
     D = np.stack([_seg_dist(V, a, c) for a, c, _, _ in segs], 1) / rad[None]
-    lab_dst = _smooth_labels(dst, np.array([l for _, _, l, _ in segs])[D.argmin(1)])
+    lab_seg = np.array([l for _, _, l, _ in segs])[D.argmin(1)]
+    # etiqueta de la plantilla: la de los vecinos MPFB (ya encima de la malla). Es buena en el tronco y los brazos
+    # (la distancia a los huesos se los da al tronco, que es ancho); en manos y piernas, donde la mano toca el
+    # muslo, solo vale si coincide con la de la distancia a los huesos. Lo dudoso toma la etiqueta de la zona
+    # segura más cercana por la superficie.
+    _, nn = cKDTree(Vd).query(V, k=8)
+    votes = lab_src[nn]
+    lab_knn = np.array([np.bincount(r, minlength=8).argmax() for r in votes])
+    unan = (votes == lab_knn[:, None]).all(1)
+    sure = unan & ~((lab_knn == 0) & np.isin(lab_seg, (1, 2, 5, 6))) \
+        & ~(np.isin(lab_knn, (3, 4, 5, 6)) & (lab_seg != lab_knn))
+    # cabeza / cuello: el mismo corte que en la plantilla (inclinado: por delante baja hasta la barbilla), aprendido
+    # en (y, z) respecto a la articulación de la cabeza. Con una cabeza más grande que la de la MPFB (pelo, cara
+    # ancha) la cara quedaba dudosa y se rellenaba desde el cuello: se estiraba al girar la cabeza.
+    B = rig.data.bones
+    hd, nk = np.array(B["head"].head_local), np.array(B["neck_01"].head_local)
+
+    def band(P):
+        return (np.abs(P[:, 0] - nk[0]) < 0.12) & (P[:, 2] > nk[2] - 0.04) & (P[:, 2] < hd[2] + 0.12)
+    ms = band(Vd) & np.isin(lab_src, (0, 7))
+    md = band(V) & np.isin(lab_knn, (0, 7))
+    if ms.sum() > 50 and md.any() and 0 < (lab_src[ms] == 7).mean() < 1:
+        A = np.c_[Vd[ms, 1:] - hd[1:], np.ones(ms.sum())]
+        y = (lab_src[ms] == 7).astype(float)
+        w = np.zeros(3)
+        for _ in range(3000):                       # regresión logística (3 parámetros)
+            w -= 25.0 * A.T @ (1 / (1 + np.exp(-A @ w)) - y) / len(y)
+        p = 1 / (1 + np.exp(-np.c_[V[md, 1:] - hd[1:], np.ones(md.sum())] @ w))
+        lab_knn[md] = np.where(p > 0.5, 7, 0)
+        sure[md] = np.abs(p - 0.5) > 0.2
+    lab_dst = _smooth_labels(dst, _geo_fill(dst, lab_knn, sure))
     if os.environ.get("EXTERNO_DEBUG"):
-        print("RADIOS", {n: round(float(r), 3) for (_, _, _, n), r in zip(segs, rad)})
-        print("ETIQ dst", np.bincount(lab_dst, minlength=8), "src", np.bincount(lab_src, minlength=8))
-        np.savez(os.environ["EXTERNO_DEBUG"], V=V, lab=lab_dst, Vd=Vd, labs=lab_src)
+        print("ETIQ dst", np.bincount(lab_dst, minlength=8), "src", np.bincount(lab_src, minlength=8),
+              "seguras", int(sure.sum()), "de", len(sure))
+        np.savez(os.environ["EXTERNO_DEBUG"], V=V, lab=lab_dst, Vd=Vd, labs=lab_src, seg=lab_seg, knn=lab_knn,
+                 sure=sure)
     Wd = np.zeros((len(V), len(names)))
     for lab, ok in _ALLOWED.items():
         m, ms = lab_dst == lab, np.isin(lab_src, ok)
@@ -508,6 +570,7 @@ def transfer_weights(dst, Vd, Gsrc, rig, k=6):
         for j, wv in zip(top[v], ws):
             if wv > 0.02 * s:
                 vg[names[j]].add([v], float(wv / s), "REPLACE")
+    return lab_dst
 
 
 # ----------------------------------------------------------------------------- equipación
@@ -588,6 +651,15 @@ def kit_material(kit, img, uv_name, mean_lum, hem_z, knee_z, name):
     nt.links.new(tex.outputs["Color"], hsv.inputs[0])
     # colores lineales: S es relativa ((máx − mín) / máx); la piel pasa de 0,4 y el blanco en sombra baja de V 0,1
     mask = _mul(nt, _maprange(nt, hsv.outputs[1], 0.30, 0.18), _maprange(nt, hsv.outputs[2], 0.05, 0.10))
+    # donde la geometría dice que hay tela (tronco y pantalón, atributo `tela`), todo lo que no sea claramente piel:
+    # así no quedan manchas grises o marrones de la textura en el hombro o en el pantalón
+    tela = _n(nt, "ShaderNodeAttribute", attribute_name="tela")
+    mx = _n(nt, "ShaderNodeMath", operation="MAXIMUM")
+    nt.links.new(mask, mx.inputs[0])
+    # (sin lo muy oscuro: pelo negro largo sobre los hombros)
+    tm = _mul(nt, _maprange(nt, hsv.outputs[1], 0.50, 0.40), _maprange(nt, hsv.outputs[2], 0.02, 0.05))
+    nt.links.new(_mul(nt, tela.outputs["Fac"], tm), mx.inputs[1])
+    mask = mx.outputs[0]
     # luminancia relativa (pliegues)
     bw = _n(nt, "ShaderNodeRGBToBW")
     nt.links.new(tex.outputs["Color"], bw.inputs[0])
@@ -634,6 +706,9 @@ def kit_material(kit, img, uv_name, mean_lum, hem_z, knee_z, name):
 class ExtBody:
     """Cuerpo a partir de una malla externa, con la interfaz de `humans.Body` (mesh, rig, scale, extras…)."""
 
+    # el tronco conserva su postura de reposo al animar (ver `mocap.Retarget`)
+    keep_rest = (*CHAIN, "clavicle_l", "clavicle_r")
+
     def __init__(self, HS, agent: dict, rng, coll, kit, glb: Path, tmp: Path, ref_md=None):
         self.id = agent["id"]
         self.extras, self.shirt_obj, self.style = [], None, {}
@@ -647,9 +722,14 @@ class ExtBody:
         G = HU._groups(ref)
         keep = G["body"] > 0.5
         Vm = _verts(ref)
+        ojo = np.zeros(len(Vm), bool)
+        for g in ("helper-l-eye", "helper-r-eye"):
+            if g in G:
+                ojo |= G[g] > 0.5
+        eye = Vm[ojo].mean(0) if ojo.any() else None
         Gb = {b: G[b][keep] for b in rig.data.bones.keys() if b in G}
         Vm = Vm[keep]
-        Jm = mpfb_joints(rig, Vm)
+        Jm = mpfb_joints(rig, Vm, eye)
         Hm = float(Vm[:, 2].max())
         # malla externa, de pie y a la altura de la referencia (unidades del esqueleto)
         obj = import_glb(glb, coll)
@@ -662,7 +742,7 @@ class ExtBody:
         J = ext_joints(V, kp, Jm, Vm)
         T = fit_rig(rig, J)
         Vd = lbs(Vm, Gb, T)
-        transfer_weights(obj, Vd, Gb, rig)
+        self._lab = transfer_weights(obj, Vd, Gb, rig)
         # fuera la persona de referencia; la malla externa pasa al esqueleto
         bpy.data.objects.remove(ref)
         obj.parent = rig
@@ -702,7 +782,12 @@ class ExtBody:
         ls = np.empty(P, int)
         me.polygons.foreach_get("loop_start", ls)
         fd = dom[L[ls]]
-        zone = (~np.isin(fd, ["head", "neck_01", "hand_l", "hand_r"]) & ~np.char.startswith(fd.astype(str), "index")
+        # fuera de la equipación: lo que queda a más de 4 cm por encima de la base del cuello (cabeza, pelo largo:
+        # sus reflejos grises pasarían por tela blanca) y las manos. El cuello de la camiseta, que por delante cae
+        # en la zona de la cabeza, lo decide la máscara de color.
+        nk = np.array(rig.data.bones["neck_01"].head_local) * k
+        fz = _verts(obj)[L[ls], 2] * k
+        zone = ((fz < nk[2] + 0.04) & ~np.isin(fd, ["hand_l", "hand_r"]) & ~np.char.startswith(fd.astype(str), "index")
                 & ~np.char.startswith(fd.astype(str), "middle") & ~np.char.startswith(fd.astype(str), "ring")
                 & ~np.char.startswith(fd.astype(str), "pinky") & ~np.char.startswith(fd.astype(str), "thumb"))
         img = _base_image(me.materials[0]) if me.materials else None
@@ -719,8 +804,22 @@ class ExtBody:
         knee_z = B["calf_l"].head_local[2] * k
         me.materials.append(kit_material(kit, img, me.uv_layers.active.name, ml, hem_z, knee_z, f"p{self.id}_kit"))
         me.polygons.foreach_set("material_index", zone.astype(int))
+        Vr = _verts(obj) * k
         at = me.attributes.new("rest", "FLOAT_VECTOR", "POINT")
-        at.data.foreach_set("vector", (_verts(obj) * k).ravel())
+        at.data.foreach_set("vector", Vr.ravel())
+        # tela segura por la geometría: tronco (menos el cuello), hombros, manga (el primer tercio del brazo) y muslo
+        # por encima del bajo del pantalón
+        neck = np.array(B["neck_01"].head_local) * k
+        lab = self._lab
+        tela = (lab == 0) & ((Vr[:, 2] < neck[2] - 0.06)
+                             | ((np.abs(Vr[:, 0] - neck[0]) > 0.09) & (Vr[:, 2] < neck[2] + 0.03)))   # hombros, no pelo
+        tela |= np.isin(lab, (3, 4)) & (Vr[:, 2] > hem_z + 0.01)
+        for s, l in (("l", 1), ("r", 2)):
+            a, c = np.array(B[f"upperarm_{s}"].head_local) * k, np.array(B[f"upperarm_{s}"].tail_local) * k
+            t = (Vr - a) @ (c - a) / max(float((c - a) @ (c - a)), 1e-9)
+            tela |= (lab == l) & (t < 0.33)
+        at = me.attributes.new("tela", "FLOAT", "POINT")
+        at.data.foreach_set("value", tela.astype(float))
         me.update()
 
 
@@ -755,7 +854,7 @@ def prueba(glb, out):
     else:
         body = ExtBody(HS, ag, rng, coll, kits[0], Path(glb), out / "tmp")
     HU.add_number(body, ag, kits[0], coll, size=0.24)
-    rt = MC.Retarget(body.rig)
+    rt = MC.Retarget(body.rig, keep=getattr(body, "keep_rest", ()))
     lib = rt.lib
     pbs = [body.rig.pose.bones[b] for b in BONES]
     for pb in pbs:

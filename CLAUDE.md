@@ -121,9 +121,16 @@ responder en español.
   ajustado (YOLO-pose en vistas renderizadas + proporciones MPFB) y los pesos de una MPFB deformada encima; la
   equipación blanca se recolorea multiplicando por la luminancia. La orientación se guarda en `*.orient.json`.
   Objaverse casi no tiene escaneos libres de cuerpo entero (los de «connectionsxr» son solo caras).
-  - Pesos: cada vértice toma pesos solo de su extremidad (`_ALLOWED`), con la distancia al hueso dividida por su
-    grosor; se cortan las caras que unen mano y muslo (TRELLIS los funde). La cabeza va aparte (si no, «pico» al correr).
-  - La máscara del blanco va en el *shader*, en color lineal (umbrales HSV lineales, no sRGB).
+  - **Importar GLB con `merge_vertices=True`**: glTF parte la malla en cada costura de UV (la de TRELLIS en cientos de
+    trozos); sin unir, la limpieza de islas borraba el 21 % de las caras (agujeros) y las etiquetas no se suavizan.
+  - Pesos: cada vértice toma pesos solo de su extremidad (`_ALLOWED`). La extremidad sale de la plantilla MPFB
+    deformada (en manos/piernas debe coincidir con la del hueso más cercano) y lo dudoso se rellena por la superficie
+    (Dijkstra). La distancia a los huesos sola da los brazos al tronco (ancho): antebrazos que se quedan quietos.
+  - Corte cabeza/cuello: logístico en (y, z) aprendido de la plantilla; cuello y cabeza anclados a los ojos (YOLO).
+  - Retarget: el tronco de una malla externa conserva su reposo (`Retarget(keep=…)`); alinearlo con el mocap doblaba
+    la pelvis 36°. Para revisar deformaciones: estiramiento de aristas con caras en una pose de trote.
+  - La máscara del blanco va en el *shader*, en color lineal (umbrales HSV lineales, no sRGB). Más atributo `tela`
+    (tronco, hombros, manga, pantalón por geometría): ahí todo lo que no sea piel es equipación (tapa manchas).
   - Fotos con los brazos levantados: el esqueleto sale mal. Usar postura A relajada.
   - Comparativa en `docs/realismo_personas.md`: a la vista la IA parece gente real, pero los detectores COCO dan la
     misma confianza a MPFB y a IA. Decidir con un lote por opción, afinando RF-DETR y midiendo en el clip real.

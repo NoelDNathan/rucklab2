@@ -456,7 +456,7 @@ class RealCharacter:
         if agent["kind"] == Kind.PLAYER:
             self.num = add_number(self.body, agent, kit, coll, size=0.24 * self.s)
             self.meshes.append(self.num)
-        rt = MC.Retarget(self.rig, lib)
+        rt = MC.Retarget(self.rig, lib, keep=getattr(self.body, "keep_rest", ()))
         lib = rt.lib
         # un ciclo por clase (estilos distintos entre jugadores), ordenados por velocidad
         self.cycles = []
