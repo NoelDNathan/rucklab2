@@ -97,7 +97,12 @@ responder en español.
     `python -m rucksim.blender.mocap preparar`.
   - Retarget propio en numpy: alinear con la postura T del fuente y copiar la rotación delta en el mundo.
   - Las posturas de contacto son procedurales, con un convenio de ejes descrito en `humans.py`.
-- Instalar en una máquina nueva: `bash scripts/assets_realismo.sh` (ya lo llama `setup.sh`).
+- Instalar en una máquina nueva: `bash scripts/assets_realismo.sh` (ya lo llama `setup.sh`; baja también los HDRI).
+- **Estilo `veo2`** (`entorno.py`): HDRI reales de Poly Haven (CC0, `api.polyhaven.com` y `dl.polyhaven.org`
+  accesibles), césped artificial oscuro, líneas multideporte, vallas, focos, porterías, gente en la banda sin etiqueta.
+  Lo que se añade tiene `pass_index` 0: **nunca una red o cristal entre la cámara y el campo** (taparía a todos en el
+  índice). Un plano de suelo hasta el horizonte se ve como una franja lisa tras la valla: cortarlo cerca.
+- El sorteo nuevo de un parámetro de cámara cambia todas las secuencias antiguas: sortear solo si se usa.
 - Las «carreras» de CMU van como mucho a ~7 m/s; por encima, la zancada crece un 25 % y el resto es cadencia.
 - Lección: la variación por jugador de las poses es **aditiva**. Multiplicar los ángulos locales de
   una cadena (pelvis → muslo → pierna) descuadra la suma y salen posturas raras.

@@ -282,8 +282,8 @@ def grass_material(rng, artificial=False):
     return m
 
 
-def build_pitch(coll, pitch: Pitch, rng, artificial_p=0.15):
-    gm = grass_material(rng, artificial=rng.random() < artificial_p)
+def build_pitch(coll, pitch: Pitch, rng, artificial_p=0.15, material=None):
+    gm = material or grass_material(rng, artificial=rng.random() < artificial_p)
     add_obj("Ground", mesh_box("ground", 260, 200, 0.02, origin=(0, 0, -0.01)), coll, mat=gm)
     # líneas: una sola malla con todos los segmentos (discontinuas troceadas)
     bm = bmesh.new()
@@ -379,7 +379,12 @@ class Kit:
     mats: dict = field(default_factory=dict)
 
 
-def _rand_color(rng):
+def _rand_color(rng, dark=0.0):
+    """dark: probabilidad de un color oscuro (negro, marino, granate, verde botella), como en los clubes reales."""
+    if rng.random() < dark:
+        c = np.array([(0.02, 0.02, 0.02), (0.02, 0.03, 0.12), (0.2, 0.01, 0.03), (0.01, 0.1, 0.04),
+                      (0.08, 0.08, 0.09)][int(rng.integers(0, 5))])
+        return tuple(np.clip(c * rng.uniform(0.8, 1.3) + rng.normal(0, 0.01, 3), 0, 1))
     palette = [(0.75, 0.05, 0.05), (0.05, 0.1, 0.5), (0.02, 0.02, 0.02), (0.9, 0.9, 0.9), (0.05, 0.4, 0.1),
                (0.95, 0.75, 0.05), (0.4, 0.05, 0.4), (0.05, 0.45, 0.7), (0.9, 0.35, 0.02), (0.4, 0.0, 0.05),
                (0.5, 0.5, 0.5), (0.1, 0.6, 0.55)]
@@ -391,16 +396,19 @@ def _lum(c):
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 
 
-def random_kits(rng, min_contrast=0.15):
+def random_kits(rng, min_contrast=0.15, estilo=None):
+    """estilo="real": más colores oscuros y más aros/rayas (lo habitual en clubes amateur)."""
+    real = estilo == "real"
     kits = []
     while len(kits) < 2:
-        shirt = _rand_color(rng)
+        shirt = _rand_color(rng, dark=0.45 if real else 0.0)
         if kits:
             d = np.linalg.norm(np.array(shirt) - np.array(kits[0].shirt))
             if d < min_contrast * 3:
                 continue
-        pattern = rng.choice(["liso", "liso", "aros", "mitades", "rayas"])
-        shirt2 = _rand_color(rng)
+        pattern = rng.choice(["liso", "aros", "aros", "rayas", "mitades"] if real else
+                             ["liso", "liso", "aros", "mitades", "rayas"])
+        shirt2 = _rand_color(rng, dark=0.45 if real else 0.0)
         shorts = rng.choice([shirt, (0.9, 0.9, 0.9), (0.02, 0.02, 0.02), shirt2])
         socks = rng.choice([shirt, shirt2, (0.02, 0.02, 0.02)])
         number = (0.95, 0.95, 0.95) if _lum(shirt) < 0.4 else (0.02, 0.02, 0.02)
@@ -616,9 +624,9 @@ class Character:
             self.elbows[k].rotation_euler = (0.0, el_y[k], 0.0)
 
 
-def build_players(coll, agents, rng, personas="maniqui"):
+def build_players(coll, agents, rng, personas="maniqui", kit_estilo=None):
     """Jugadores y árbitros. `personas`: «maniqui» (primitivas) o «mpfb» (cuerpos realistas con mocap)."""
-    kits = random_kits(rng)
+    kits = random_kits(rng, estilo=kit_estilo)
     rkit = referee_kit(rng, kits)
     if personas == "mpfb":
         from .humans import build_real_players

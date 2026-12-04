@@ -95,7 +95,9 @@ class _MeshCache:
 def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, height=540, samples=16,
                     seed=0, schema: LabelSchema | None = None, keep_exr=False, bitrate="6M", denoise=True,
                     personas="maniqui", estilo=None):
-    """estilo="veo": como el vídeo real de Veo (720p muy comprimido, césped artificial casi siempre)."""
+    """estilo="veo": como el vídeo real de Veo (720p muy comprimido, césped artificial casi siempre).
+    estilo="veo2": además, luz y fondo de un HDRI real, césped artificial oscuro con líneas de varios deportes, vallas,
+    focos, porterías de fútbol, gente en la banda y equipaciones de club (ver `entorno.py`)."""
     import bpy
 
     from . import build as B
@@ -114,13 +116,28 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     scene = B.reset_scene()
     B.setup_render(scene, width, height, sim.fps / step, samples=samples, use_denoise=denoise)
     coll = scene.collection
-    sun_elev = float(rng.uniform(8, 60))
-    look = {"sun_elev": sun_elev, "sun_azim": float(rng.uniform(0, 360)), "overcast": float(rng.random() ** 1.5)}
-    B.setup_world(scene, rng, look["sun_elev"], look["sun_azim"], look["overcast"])
-    B.build_pitch(coll, sim.pitch, rng, artificial_p=0.8 if estilo == "veo" else 0.15)
-    B.build_surroundings(coll, sim.pitch, rng)
+    if estilo == "veo2":
+        from . import entorno as E
+        from . import hdri as HD
+        hs = HD.lista()
+        look = E.setup_world_hdri(scene, rng, hs[int(rng.integers(0, len(hs)))])
+        look["overcast"] = 0.9 if look["luz"] == "nublado" else 0.15
+        cam_side = 1.0 if cam.C(0)[1] >= 0 else -1.0
+        B.build_pitch(coll, sim.pitch, rng, material=E.turf_material(rng))
+        E.multisport_lines(coll, sim.pitch, rng)
+        look["instalacion"] = E.build_surroundings_veo(coll, sim.pitch, rng, cam_side)
+    else:
+        sun_elev = float(rng.uniform(8, 60))
+        look = {"sun_elev": sun_elev, "sun_azim": float(rng.uniform(0, 360)), "overcast": float(rng.random() ** 1.5)}
+        B.setup_world(scene, rng, look["sun_elev"], look["sun_azim"], look["overcast"])
+        B.build_pitch(coll, sim.pitch, rng, artificial_p=0.8 if estilo == "veo" else 0.15)
+        B.build_surroundings(coll, sim.pitch, rng)
     t_build = time.time()
-    chars, kits = B.build_players(coll, sim.agents, rng, personas=personas)
+    chars, kits = B.build_players(coll, sim.agents, rng, personas=personas,
+                                  kit_estilo="real" if estilo == "veo2" else None)
+    if estilo == "veo2" and personas == "mpfb":
+        look["gente_banda"] = (E.build_bystanders(coll, sim.pitch, rng, kits, cam_side,
+                                                                float(cam.C(0)[0])))
     t_build = time.time() - t_build
     ball = B.build_ball(coll)
     camobj = B.build_camera(scene)
@@ -244,7 +261,7 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     write_yolo_labels(out / "labels_yolo", ssim, gt, schema)
     from .postfx import PhoneLook, apply_phone_look, encode_video
     plook = PhoneLook.random(rng, overcast=look["overcast"], width=width)
-    if estilo == "veo":                      # Veo a 720p: poco caudal, sin temblor de mano
+    if estilo in ("veo", "veo2"):            # Veo a 720p: poco caudal, sin temblor de mano
         plook.bitrate = f"{rng.uniform(2.0, 4.5):.1f}M"
         plook.shutter = float(rng.uniform(0.05, 0.15))
     homs = [cam.image_to_image(f - 1, f) if f > 0 else None for f in frames]

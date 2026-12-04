@@ -344,3 +344,27 @@ La hipótesis se confirma en la dirección esperada: la precisión pasa de 0,76 
 detectores) y bajan los cambios de identidad, pero se pierden jugadores en los montones (recall 0,71). Ninguno de los
 dos afinados supera al de COCO. Elegir ahora un `min_vis` intermedio mirando estos números sería ajustar con el GT
 real: hace falta un criterio sin etiquetas reales.
+
+## Realismo del escenario: estilo `veo2` (2026-12-04, sin GPU)
+
+El render estilo Veo se parecía al real en la geometría, pero no en el aspecto (`docs/img/veo_vs_real.jpg`): luz plana,
+fondo de cajas y árboles de juguete, césped claro con solo líneas de rugby, equipaciones pálidas, banda vacía. Nuevo
+`--estilo veo2` (`rucksim/blender/entorno.py`, `hdri.py`):
+
+- **luz y fondo de 20 HDRI reales** de Poly Haven (CC0, 4k, ~500 MB, con MD5 en `data/hdri.json`): 8 atardeceres,
+  8 de sol y 4 nublados, en parques, estadios y campos; giro aleatorio. Sustituyen al cielo procedural, al sol y a los
+  edificios y árboles de primitivas;
+- **césped artificial** verde oliva oscuro con grano; suelo distinto (hierba, tierra o asfalto) tras la valla y solo
+  unos metros (más allá se ve el suelo del HDRI);
+- **líneas de otros deportes** (fútbol 11 y a veces dos de fútbol 7 de través) en azul, naranja, amarillo…;
+- **valla alta** con red casi transparente en los fondos y la banda lejana (en la de la cámara solo barandilla baja:
+  una red delante taparía a todos en el índice de objetos), **torres de focos**, **porterías de fútbol**;
+- **gente en la banda** (3–14 personas MPFB de pie: suplentes con la equipación, chándales y chaquetas), en la banda
+  de la cámara a 12–40 m de ella, en la lejana o tras un fondo. Sin etiqueta y con `pass_index` 0 (sí tapan);
+- **equipaciones de club**: 45 % de colores oscuros y más aros y rayas;
+- **cámara** como la del clip calibrado (sin etiquetas: f ≈ 877 px → 72°, ~10° hacia abajo): `hfov` 50–85°, encuadre
+  más abierto y 3–8° más inclinada (`OperatorConfig.tilt_bias_deg`).
+
+Muestra (`docs/img/veo2_muestra.jpg`): dos jugadas, tres momentos cada una. Coste en CPU: 13 s/frame a 1280×720 con
+16 muestras (igual que antes); la construcción de la escena tarda unos segundos más por la gente de la banda.
+Pendiente: renderizar el lote en GPU y reentrenar RF-DETR para medir en el clip real.

@@ -1,0 +1,142 @@
+[
+ {
+  "nombre": "stadium_01",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/stadium_01_4k.hdr",
+  "md5": "1e7ea7a876b9bcce0a6a7b6b4f4de05f",
+  "bytes": 25048923,
+  "luz": "atardecer"
+ },
+ {
+  "nombre": "netball_court",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/netball_court_4k.hdr",
+  "md5": "537240c4f74f5d7eefa4e3af81c22a51",
+  "bytes": 25017682,
+  "luz": "atardecer"
+ },
+ {
+  "nombre": "bryanston_park_sunrise",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/bryanston_park_sunrise_4k.hdr",
+  "md5": "cdb654dc7290dea867e2fcdda1bb9b56",
+  "bytes": 26671020,
+  "luz": "atardecer"
+ },
+ {
+  "nombre": "altanka",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/altanka_4k.hdr",
+  "md5": "dc39aa5ac77031eca7ce49cd9bd04a76",
+  "bytes": 24919780,
+  "luz": "atardecer"
+ },
+ {
+  "nombre": "bismarckturm",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/bismarckturm_4k.hdr",
+  "md5": "8b6fb1401636913247102f7a709ee529",
+  "bytes": 24045380,
+  "luz": "atardecer"
+ },
+ {
+  "nombre": "forgotten_miniland",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/forgotten_miniland_4k.hdr",
+  "md5": "4bbc771ed9ea13ee625447ed6ec6a180",
+  "bytes": 24885960,
+  "luz": "atardecer"
+ },
+ {
+  "nombre": "aviation_museum",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/aviation_museum_4k.hdr",
+  "md5": "d22405c119753b49dccf6adee11ae613",
+  "bytes": 24867574,
+  "luz": "atardecer"
+ },
+ {
+  "nombre": "bambanani_sunset",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/bambanani_sunset_4k.hdr",
+  "md5": "6ce0a38d41c660becbb131c126199581",
+  "bytes": 25737921,
+  "luz": "atardecer"
+ },
+ {
+  "nombre": "orlando_stadium",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/orlando_stadium_4k.hdr",
+  "md5": "087d5a841ab362247122828dcb91d7aa",
+  "bytes": 25122894,
+  "luz": "sol"
+ },
+ {
+  "nombre": "ballawley_park",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/ballawley_park_4k.hdr",
+  "md5": "d9663fb788c5a6294f2e2ff9c7718975",
+  "bytes": 27759294,
+  "luz": "sol"
+ },
+ {
+  "nombre": "borghese_gardens",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/borghese_gardens_4k.hdr",
+  "md5": "bc130ddafa15fa6630a97c419ee069d6",
+  "bytes": 27960322,
+  "luz": "sol"
+ },
+ {
+  "nombre": "air_museum_playground",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/air_museum_playground_4k.hdr",
+  "md5": "2a96546020ebaf29d52fa998032610c7",
+  "bytes": 26086560,
+  "luz": "sol"
+ },
+ {
+  "nombre": "delta_2",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/delta_2_4k.hdr",
+  "md5": "44277afac720c9134595090372f67f84",
+  "bytes": 25992918,
+  "luz": "sol"
+ },
+ {
+  "nombre": "quadrangle_sunny",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/quadrangle_sunny_4k.hdr",
+  "md5": "f5b0dc1b9ba99541fd17537ae619d0c1",
+  "bytes": 25636823,
+  "luz": "sol"
+ },
+ {
+  "nombre": "autumn_park",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/autumn_park_4k.hdr",
+  "md5": "38927e06b56c0acf62dcad8d84f3969f",
+  "bytes": 25165965,
+  "luz": "sol"
+ },
+ {
+  "nombre": "approaching_storm",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/approaching_storm_4k.hdr",
+  "md5": "1ee5b3edecdaddd45b06691af9f4d516",
+  "bytes": 25555644,
+  "luz": "sol"
+ },
+ {
+  "nombre": "suburban_football_field",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/suburban_football_field_4k.hdr",
+  "md5": "caeeb01030d3eb61129cd6522af154db",
+  "bytes": 26859920,
+  "luz": "nublado"
+ },
+ {
+  "nombre": "suburban_soccer_park",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/suburban_soccer_park_4k.hdr",
+  "md5": "7221081cbeceb53529d7d7e9910d25be",
+  "bytes": 26424230,
+  "luz": "nublado"
+ },
+ {
+  "nombre": "belfast_open_field",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/belfast_open_field_4k.hdr",
+  "md5": "0308cfb1f6fc55b12d49486e027c9d12",
+  "bytes": 25775490,
+  "luz": "nublado"
+ },
+ {
+  "nombre": "quadrangle_cloudy",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/quadrangle_cloudy_4k.hdr",
+  "md5": "c3c4d08743c52d1a54dbd9ab1c95343b",
+  "bytes": 26058451,
+  "luz": "nublado"
+ }
+]

@@ -23,3 +23,5 @@ from rucksim.blender.mocap import load_library
 lib = load_library()
 print("MPFB listo |", len(lib["names"]), "ciclos de CMU:", ", ".join(sorted(set(lib["cls"].tolist()))))
 PY
+# entornos fotográficos (HDRI de Poly Haven, CC0) para --estilo veo2: ~500 MB, con MD5
+python -m rucksim.blender.hdri bajar

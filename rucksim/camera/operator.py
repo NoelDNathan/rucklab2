@@ -41,6 +41,7 @@ class OperatorConfig:
     jitter_deg: tuple = (0.02, 0.12)    # temblor (0 = trípode perfecto)
     roll_deg: tuple = (-1.2, 1.2)
     lead_s: float = 0.3                 # anticipación al movimiento del balón
+    tilt_bias_deg: tuple = (0.0, 0.0)   # mirar más abajo que el objetivo (Veo encuadra con más campo delante)
     side: str = "lateral"               # lateral | lateral_opuesta | fondo (detrás de una zona de marca)
     seed: int = 0
 
@@ -141,6 +142,8 @@ def simulate_operator(sim: SimResult, cfg: OperatorConfig | None = None) -> Came
 
     yaw += _smooth_noise(rng, T, fps, jit)
     tilt += _smooth_noise(rng, T, fps, jit)
+    if any(cfg.tilt_bias_deg):          # sin consumir azar si no hay sesgo (secuencias antiguas reproducibles)
+        tilt += np.radians(U(cfg.tilt_bias_deg))
     roll = roll0 + _smooth_noise(rng, T, fps, jit * 0.5)
     return CameraTrack(center=C, yaw=yaw, tilt=tilt, roll=roll, hfov=hfov, width=cfg.width, height=cfg.height)
 

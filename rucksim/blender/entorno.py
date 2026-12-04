@@ -1,0 +1,341 @@
+"""Escenario realista para el estilo «veo2»: luz y fondo de un HDRI real, césped artificial oscuro con líneas de
+varios deportes, vallas altas, torres de focos, porterías de fútbol y gente en la banda (suplentes, entrenadores).
+
+Solo cambia lo que rodea a los jugadores. Todo lo que se añade tiene `pass_index` 0 (fondo): no entra en las
+etiquetas y, si tapa a un jugador, cuenta como oclusión. Por eso no hay red en la valla del lado de la cámara (la
+red semitransparente se tomaría por oclusión de todo el campo).
+"""
+from __future__ import annotations
+
+import math
+
+import bmesh
+import bpy
+import numpy as np
+
+from . import hdri as HD
+from .build import Kit, _mesh_from_bmesh, add_obj, mesh_box, mesh_cylinder, new_material
+from rucksim.tactical.enums import Kind
+
+
+# ----------------------------------------------------------------------------- luz y fondo
+
+
+def setup_world_hdri(scene, rng, h, strength=None, rot_deg=None):
+    """Mundo con el HDRI `h` (entrada de `hdri.lista()`) girado `rot_deg` alrededor de Z. Devuelve el «look» para
+    los metadatos (incluida la dirección del sol en el mundo)."""
+    w = bpy.data.worlds.new("World")
+    scene.world = w
+    try:
+        w.use_nodes = True
+    except Exception:
+        pass
+    nt = w.node_tree
+    bg = nt.nodes.get("Background") or nt.nodes.new("ShaderNodeBackground")
+    out = nt.nodes.get("World Output") or nt.nodes.new("ShaderNodeOutputWorld")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    rz = float(rng.uniform(0, 360) if rot_deg is None else rot_deg)
+    mp.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(rz))
+    env = nt.nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(str(HD.ruta(h).resolve()), check_existing=True)
+    nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs["Vector"], env.inputs["Vector"])
+    nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+    s = float(rng.uniform(0.7, 1.3) if strength is None else strength)
+    bg.inputs["Strength"].default_value = s
+    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+    # dirección del sol en el mundo: el vector de consulta es Rz(rz)·v, así que el sol está en v = Rz(−rz)·d_hdri
+    so = HD.sol(h)
+    e, lon = math.radians(so["elev"]), math.radians(so["lon"])
+    d = np.array([-math.cos(e) * math.cos(lon), math.cos(e) * math.sin(lon), math.sin(e)])
+    c, sn = math.cos(-math.radians(rz)), math.sin(-math.radians(rz))
+    d = np.array([c * d[0] - sn * d[1], sn * d[0] + c * d[1], d[2]])
+    return {"hdri": h["nombre"], "luz": h["luz"], "hdri_rot": rz, "hdri_fuerza": s, "sol_elev": so["elev"],
+            "sol_dir": [float(v) for v in d]}
+
+
+# ----------------------------------------------------------------------------- césped y líneas
+
+
+def turf_material(rng):
+    """Césped artificial: verde oscuro poco saturado, con algo de grano y manchas de desgaste."""
+    m = bpy.data.materials.new("Turf")
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    big = nt.nodes.new("ShaderNodeTexNoise")
+    big.inputs["Scale"].default_value = float(rng.uniform(0.03, 0.08))
+    big.inputs["Detail"].default_value = 4.0
+    nt.links.new(tc.outputs["Object"], big.inputs["Vector"])
+    fine = nt.nodes.new("ShaderNodeTexNoise")
+    fine.inputs["Scale"].default_value = 40.0
+    nt.links.new(tc.outputs["Object"], fine.inputs["Vector"])
+    base = np.array([rng.uniform(0.035, 0.065), rng.uniform(0.075, 0.12), rng.uniform(0.008, 0.022)])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (*(base * rng.uniform(0.45, 0.65)), 1)
+    ramp.color_ramp.elements[1].color = (*(base * rng.uniform(1.2, 1.6)), 1)
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "FLOAT"
+    mix.inputs["Factor"].default_value = float(rng.uniform(0.3, 0.5))
+    nt.links.new(big.outputs["Fac"], mix.inputs[2])
+    nt.links.new(fine.outputs["Fac"], mix.inputs[3])
+    nt.links.new(mix.outputs[0], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = float(rng.uniform(0.55, 0.8))   # el artificial brilla algo a contraluz
+    try:
+        bsdf.inputs["Specular IOR Level"].default_value = float(rng.uniform(0.3, 0.6))
+    except Exception:
+        pass
+    return m
+
+
+def outer_ground_material(rng):
+    """Fuera del campo: hierba natural, tierra o asfalto."""
+    kind = rng.choice(["hierba", "tierra", "asfalto"], p=[0.5, 0.25, 0.25])
+    c = {"hierba": (0.06, 0.1, 0.03), "tierra": (0.2, 0.15, 0.09), "asfalto": (0.09, 0.09, 0.09)}[str(kind)]
+    m = new_material("outer", tuple(np.array(c) * rng.uniform(0.7, 1.3)), 0.95)
+    nt = m.node_tree
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 0.2
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (*(np.array(c) * 0.6), 1)
+    ramp.color_ramp.elements[1].color = (*(np.array(c) * 1.4), 1)
+    nt.links.new(nz.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    return m
+
+
+def _segments_mesh(name, segs, width, z):
+    """Una malla con todos los segmentos [(p0, p1)] (discontinuos ya troceados)."""
+    bm = bmesh.new()
+    for p0, p1 in segs:
+        p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+        L = float(np.linalg.norm(p1 - p0))
+        if L < 1e-6:
+            continue
+        u = (p1 - p0) / L
+        n = np.array([-u[1], u[0]]) * width / 2
+        vs = [bm.verts.new((*(p0 - n), z)), bm.verts.new((*(p1 - n), z)),
+              bm.verts.new((*(p1 + n), z)), bm.verts.new((*(p0 + n), z))]
+        bm.faces.new(vs)
+    return _mesh_from_bmesh(name, bm)
+
+
+def _arc(c, r, a0, a1, n=24):
+    t = np.linspace(a0, a1, n)
+    P = np.stack([c[0] + r * np.cos(t), c[1] + r * np.sin(t)], 1)
+    return list(zip(P[:-1], P[1:]))
+
+
+def football_lines(L, W, cx=0.0, cy=0.0, rot=False):
+    """Campo de fútbol (L × W) centrado en (cx, cy); rot: girado 90° (campos pequeños de través)."""
+    hl, hw = L / 2, W / 2
+    S = [((-hl, -hw), (hl, -hw)), ((-hl, hw), (hl, hw)), ((-hl, -hw), (-hl, hw)), ((hl, -hw), (hl, hw)),
+         ((0, -hw), (0, hw))]
+    S += _arc((0, 0), min(9.15, W * 0.15), 0, 2 * math.pi, 32)
+    for s in (-1, 1):
+        a_d, a_w = min(16.5, L * 0.16), min(20.16, W * 0.3)
+        g_d, g_w = a_d / 3, a_w * 0.45
+        for d, w in ((a_d, a_w), (g_d, g_w)):
+            x = s * (hl - d)
+            S += [((s * hl, -w), (x, -w)), ((s * hl, w), (x, w)), ((x, -w), (x, w))]
+    out = []
+    for p0, p1 in S:
+        p0, p1 = np.array(p0, float), np.array(p1, float)
+        if rot:
+            p0, p1 = p0[::-1] * np.array([1, -1]), p1[::-1] * np.array([1, -1])
+        out.append((p0 + (cx, cy), p1 + (cx, cy)))
+    return out
+
+
+LINE_COLORS = [(0.03, 0.12, 0.55), (0.75, 0.3, 0.03), (0.8, 0.7, 0.05), (0.7, 0.7, 0.68), (0.55, 0.05, 0.05)]
+
+
+def multisport_lines(coll, pitch, rng):
+    """Líneas de otros deportes encima del campo (el campo real es de fútbol y rugby): un campo de fútbol grande y, a
+    veces, dos de fútbol 7 de través; cada juego de un color."""
+    cols = rng.permutation(len(LINE_COLORS))
+    hl, hw = pitch.hl + pitch.in_goal * rng.uniform(0, 0.6), pitch.hw * rng.uniform(0.9, 1.0)
+    sets = [football_lines(2 * hl * rng.uniform(0.9, 1.0), 2 * hw * rng.uniform(0.92, 1.0))]
+    if rng.random() < 0.5:
+        for s in (-1, 1):
+            sets.append(football_lines(2 * hw * 0.95, rng.uniform(35, 45), cx=s * hl / 2, rot=True))
+    for k, segs in enumerate(sets):
+        c = np.array(LINE_COLORS[int(cols[k % len(cols)])]) * rng.uniform(0.8, 1.1)
+        me = _segments_mesh(f"lines_fut{k}", segs, 0.1, 0.003 + 0.0005 * k)
+        add_obj(f"LinesFut{k}", me, coll, mat=new_material(f"lines_fut{k}", tuple(np.clip(c, 0, 1)), 0.8))
+
+
+# ----------------------------------------------------------------------------- vallas, focos, porterías
+
+
+def net_material(rng, alpha):
+    m = bpy.data.materials.new("Net")
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    out = nt.nodes["Material Output"]
+    bsdf = nt.nodes["Principled BSDF"]
+    g = float(rng.uniform(0.02, 0.1))
+    bsdf.inputs["Base Color"].default_value = (g, g * 1.05, g, 1)
+    bsdf.inputs["Roughness"].default_value = 0.5
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix.inputs["Fac"].default_value = alpha
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(bsdf.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def fence(coll, p0, p1, height, rng, post_mat, net_mat, spacing=3.0):
+    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+    L = float(np.linalg.norm(p1 - p0))
+    u = (p1 - p0) / L
+    for t in np.arange(0, L + 0.01, spacing):
+        q = p0 + u * t
+        add_obj("fpost", mesh_cylinder("fpost", 0.04, 0.04, height, segs=6, top_origin=False), coll,
+                loc=(q[0], q[1], 0), mat=post_mat)
+    if net_mat is not None:
+        o = add_obj("fnet", mesh_box("fnet", L, 0.01, height, origin=(0, 0, height / 2)), coll,
+                    loc=(*((p0 + p1) / 2), 0), mat=net_mat)
+        o.rotation_euler = (0, 0, math.atan2(u[1], u[0]))
+
+
+def floodlight(coll, x, y, h, rng, mat, head_mat):
+    add_obj("mast", mesh_cylinder("mast", 0.18, 0.28, h, segs=8, top_origin=False), coll, loc=(x, y, 0), mat=mat)
+    head = add_obj("lamps", mesh_box("lamps", 2.4, 0.4, 1.4), coll, loc=(x, y, h + 0.4), mat=head_mat)
+    head.rotation_euler = (math.radians(rng.uniform(10, 25)), 0, math.atan2(-y, -x) + math.pi / 2)
+
+
+def football_goal(coll, x, y, heading, w, h, mat, net_mat):
+    """Portería (dos postes, larguero y red) mirando hacia `heading` (rad)."""
+    c, s = math.cos(heading), math.sin(heading)
+    px, py = -s, c                                   # dirección del larguero
+    for k in (-1, 1):
+        add_obj("gpost", mesh_cylinder("gpost", 0.06, 0.06, h, segs=8, top_origin=False), coll,
+                loc=(x + k * px * w / 2, y + k * py * w / 2, 0), mat=mat)
+    bar = add_obj("gbar", mesh_cylinder("gbar", 0.06, 0.06, w, segs=8, top_origin=False), coll,
+                  loc=(x - px * w / 2, y - py * w / 2, h), mat=mat)
+    bar.rotation_euler = (-math.pi / 2, 0, math.atan2(py, px) - math.pi / 2)
+    d = 1.5
+    net = add_obj("gnet", mesh_box("gnet", d, w, h, origin=(-d / 2, 0, h / 2)), coll, loc=(x, y, 0), mat=net_mat)
+    net.rotation_euler = (0, 0, heading)
+
+
+def build_surroundings_veo(coll, pitch, rng, cam_side):
+    """Instalación deportiva: valla alta en los fondos y en la banda lejana (en la de la cámara, solo postes y
+    barandilla baja), torres de focos y porterías de fútbol
+    (los edificios y árboles los pone el HDRI)."""
+    hl, hw = pitch.hl + pitch.in_goal, pitch.hw
+    gx, gy = hl + rng.uniform(2, 6), hw + rng.uniform(3, 7)
+    # suelo exterior solo hasta unos metros tras la valla: más allá se ve el suelo del propio HDRI (si el plano llega al
+    # horizonte, se ve como una franja lisa detrás de la valla)
+    ext = float(rng.uniform(6, 15))
+    add_obj("Outer", mesh_box("outer", 2 * (gx + ext), 2 * (gy + ext), 0.02, origin=(0, 0, -0.03)), coll,
+            mat=outer_ground_material(rng))
+    g = bpy.data.objects.get("Ground")          # el césped artificial llega hasta la valla (más 1 m)
+    if g is not None:
+        g.scale = ((2 * gx + 2) / 260, (2 * gy + 2) / 200, 1)
+    post_mat = new_material("fence_post", tuple([rng.uniform(0.25, 0.55)] * 3), 0.4, metallic=0.6)
+    net_mat = net_material(rng, float(rng.uniform(0.04, 0.14)))
+    fh = float(rng.uniform(4, 7))
+    far = -cam_side
+    fence(coll, (-gx, far * gy), (gx, far * gy), fh, rng, post_mat, net_mat)
+    for s in (-1, 1):
+        fence(coll, (s * gx, -gy), (s * gx, gy), fh + rng.uniform(0, 3), rng, post_mat, net_mat)
+    # lado de la cámara: barandilla baja (detrás de la cámara no se ve)
+    fence(coll, (-gx, cam_side * gy), (gx, cam_side * gy), 1.1, rng, post_mat, None, spacing=2.5)
+    rail = add_obj("rail", mesh_box("rail", 2 * gx, 0.05, 0.05), coll, loc=(0, cam_side * gy, 1.1), mat=post_mat)
+    rail.hide_render = rng.random() < 0.3
+    # torres de focos
+    mast_mat = new_material("mast", tuple([rng.uniform(0.4, 0.7)] * 3), 0.5, metallic=0.5)
+    head_mat = new_material("lamp_head", (0.15, 0.15, 0.16), 0.4, metallic=0.4)
+    n = int(rng.choice([4, 6]))
+    xs = np.linspace(-gx, gx, n // 2)
+    for x in xs:
+        for s in (-1, 1):
+            floodlight(coll, x, s * (gy + rng.uniform(0.5, 3)), float(rng.uniform(14, 22)), rng, mast_mat, head_mat)
+    # porterías de fútbol en los fondos y algunas pequeñas apoyadas en la valla lejana
+    gm = new_material("goal", (0.85, 0.85, 0.85), 0.4)
+    gnet = net_material(rng, 0.08)
+    for s in (-1, 1):
+        football_goal(coll, s * (gx - rng.uniform(0.5, 2.5)), rng.uniform(-8, 8), math.pi if s > 0 else 0.0,
+                      7.32, 2.44, gm, gnet)
+    for _ in range(int(rng.integers(0, 4))):
+        football_goal(coll, rng.uniform(-hl, hl), far * (gy - 1.0), math.pi / 2 * (-far), 5.0, 2.0, gm, gnet)
+    return {"valla_alto": fh, "valla_x": gx, "valla_y": gy}
+
+
+# ----------------------------------------------------------------------------- gente en la banda
+
+
+def bystander_kits(rng, kits):
+    """Chándales y chaquetas oscuras, además de las equipaciones de los equipos (suplentes)."""
+    from .humans import kit_materials_rest
+    out = []
+    for k in range(3):
+        c = np.array(rng.choice([(0.02, 0.02, 0.03), (0.05, 0.07, 0.2), (0.2, 0.2, 0.22), (0.5, 0.05, 0.05),
+                                 (0.85, 0.85, 0.85)])) * rng.uniform(0.8, 1.2)
+        c = tuple(np.clip(c, 0, 1))
+        dark = (0.03, 0.03, 0.04)
+        kit = Kit(c, c, "liso", dark, dark, (0.9, 0.9, 0.9))
+        kit.mats = {"shirt": new_material(f"by_shirt{k}", c, 0.8), "shorts": new_material(f"by_sh{k}", dark, 0.8),
+                    "socks": new_material(f"by_so{k}", dark, 0.8), "number": new_material(f"by_n{k}", (0.9,) * 3)}
+        out.append(kit)
+    kit_materials_rest(out)
+    return out + list(kits)
+
+
+def build_bystanders(coll, pitch, rng, kits, cam_side, cam_x=0.0, n=None):
+    """Gente de pie en las bandas (sobre todo en la de la cámara): suplentes, entrenadores, público. No son agentes:
+    `pass_index` 0, sin etiqueta."""
+    from .humans import RealCharacter, ensure_mpfb, skin_material
+    from .build import HAIR, SKIN_TONES
+    from rucksim.tactical.enums import Pose
+    n = int(rng.integers(3, 15) if n is None else n)
+    if n == 0:
+        return []
+    HS = ensure_mpfb()
+    skin = [skin_material(f"by_skin{k}", c) for k, c in enumerate(SKIN_TONES)]
+    hair = [new_material(f"by_hair{k}", c, 0.75) for k, c in enumerate(HAIR)]
+    eye = new_material("by_eye", (0.55, 0.5, 0.45), 0.3)
+    bk = bystander_kits(rng, kits)
+    hl, hw = pitch.hl + pitch.in_goal, pitch.hw
+    out = []
+    # grupos: banda de la cámara a 12–40 m de ella (se ven cuando la cámara gira hacia un fondo), banda lejana y fondos
+    groups = []
+    for _ in range(int(rng.integers(1, 4))):
+        r = rng.random()
+        if r < 0.5:
+            groups.append(("banda", cam_x + rng.choice([-1, 1]) * rng.uniform(12, 40), cam_side))
+        elif r < 0.8:
+            groups.append(("banda", rng.uniform(-hl * 0.8, hl * 0.8), -cam_side))
+        else:
+            groups.append(("fondo", rng.choice([-1, 1]) * (hl + rng.uniform(1, 4)), rng.uniform(-hw * 0.8, hw * 0.8)))
+    for k in range(n):
+        kind, ga, gb = groups[int(rng.integers(0, len(groups)))]
+        if kind == "banda":
+            x, side = ga + rng.normal(0, 4), gb
+            y = side * (hw + rng.uniform(0.8, 3.5))
+            heading = math.atan2(-side, 0.0) + rng.normal(0, 0.5)
+        else:
+            x, y = ga + np.sign(ga) * rng.uniform(0, 2), gb + rng.normal(0, 3)
+            heading = math.atan2(0.0, -np.sign(ga)) + rng.normal(0, 0.5)
+        agent = {"id": -1, "team": -1, "number": 0, "kind": int(Kind.REFEREE), "height": float(rng.uniform(1.6, 1.95)),
+                 "build": float(rng.uniform(0, 1))}
+        ch = RealCharacter(HS, coll, agent, bk[int(rng.integers(0, len(bk)))], rng, skin, hair, eye)
+        for m in ch.meshes:
+            m.pass_index = 0
+        ch.set_pose(int(Pose.UPRIGHT), 0.0, 1 / 30, np.array([x, y, 0.0]), heading)
+        out.append([round(float(x), 2), round(float(y), 2)])
+    return out
