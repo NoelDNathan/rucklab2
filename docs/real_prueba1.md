@@ -383,3 +383,18 @@ Muestra (`docs/img/veo2_muestra.jpg`): dos jugadas, tres momentos cada una. Cost
 
 Muestra: `docs/img/veo2_muestra2.jpg` (tres jugadas y, abajo a la derecha, el vídeo real).
 Pendiente: renderizar el lote en GPU y reentrenar RF-DETR para medir en el clip real.
+
+### Personas v5: ropa suelta, accesorios y silueta de jugador (2026-12-04, CPU)
+
+Solo con `--estilo veo2` (`detalle`), en `rucksim/blender/aspecto.py` y `humans.py`:
+- **Ropa como prenda aparte**: camiseta y pantalón son copias de la malla separadas de la piel, con más holgura cuanto
+  más abajo, arrugas (desplazamiento con ruido) y grosor (*solidify*). El pantalón llega al 35 % del muslo y tiene poco
+  vuelo: con más vuelo, o más largo, parecía una falda.
+- **Estilo por jugador**: manga larga (15 %), medias bajadas (20 %), cinta en el muslo y casco de melé (más en
+  delanteros), holgura de la ropa y barro y manchas de hierba en la equipación.
+- **Cuerpos más variados** (pilieres con tripa, alas delgados) y **silueta de rugby** con objetivos de MPFB: hombros
+  anchos, dorsales, deltoides, brazos y muslos musculosos, cadera estrecha y cuello grueso en los delanteros. Se cargan
+  antes del pelo para que este se ajuste a la forma final.
+
+Antes (arriba) y después (abajo): `docs/img/personas_antes_despues.jpg`. Los cuerpos ya no parecen maniquíes delgados.
+Siguen pendientes las animaciones (contactos, pies que no patinan, balón en la mano).

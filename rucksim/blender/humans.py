@@ -34,9 +34,10 @@ MPFB_ZIP = ROOT / "outputs/assets/descargas/mpfb-2.0.18.zip"
 MPFB_MODULE = "bl_ext.user_default.mpfb"
 
 # zonas de la equipación (índice de material)
-SKIN, SHIRT, SHORTS, SOCKS, BOOTS, HAIR_Z, EYES = range(7)
+SKIN, SHIRT, SHORTS, SOCKS, BOOTS, HAIR_Z, EYES, TAPE = range(8)
+NZ = 8
 # separación de cada zona respecto a la piel (m)
-OFFSET = {SKIN: 0.0, SHIRT: 0.006, SHORTS: 0.014, SOCKS: 0.003, BOOTS: 0.008, HAIR_Z: 0.007, EYES: 0.0}
+OFFSET = {SKIN: 0.0, SHIRT: 0.006, SHORTS: 0.014, SOCKS: 0.003, BOOTS: 0.008, HAIR_Z: 0.007, EYES: 0.0, TAPE: 0.006}
 
 
 def ensure_mpfb():
@@ -59,9 +60,20 @@ def ensure_mpfb():
 # ----------------------------------------------------------------------------- cuerpo
 
 
-def macro_for(agent: dict, rng) -> dict:
-    """Medidas MPFB de un jugador: complexión 0 (tres cuartos ligero) a 1 (pilier)."""
+def macro_for(agent: dict, rng, variedad=False) -> dict:
+    """Medidas MPFB de un jugador: complexión 0 (tres cuartos ligero) a 1 (pilier). variedad: rangos más amplios
+    (pilieres con tripa, alas delgadas)."""
     b = float(agent.get("build", 0.5))
+    if variedad and agent["kind"] == Kind.PLAYER:
+        tone = int(rng.integers(0, len(SKIN_TONES)))
+        african = [0.0, 0.05, 0.3, 0.75, 0.95][tone]
+        asian = float(rng.uniform(0, 0.25)) * (1 - african)
+        return {"gender": 1.0, "age": float(rng.uniform(0.42, 0.68)),
+                "muscle": float(np.clip(0.55 + 0.4 * b + rng.normal(0, 0.08), 0.45, 1.0)),
+                "weight": float(np.clip(0.4 + 0.6 * b + rng.normal(0, 0.08), 0.35, 1.0)),
+                "proportions": float(rng.uniform(0.6, 0.95)), "height": 0.5, "cupsize": 0.5, "firmness": 0.5,
+                "race": {"african": african, "asian": asian, "caucasian": max(0.0, 1 - african - asian)},
+                "_tone": tone}
     ref = agent["kind"] != Kind.PLAYER
     tone = int(rng.integers(0, len(SKIN_TONES)))
     african = [0.0, 0.05, 0.3, 0.75, 0.95][tone]
@@ -109,7 +121,7 @@ def _seg_t(P, a, b):
     return (P - a) @ d / max(d @ d, 1e-9)
 
 
-def regions(obj, rig, sleeve=0.5, shorts=0.45, sock_top=0.2) -> np.ndarray:
+def regions(obj, rig, sleeve=0.5, shorts=0.45, sock_top=0.2, long_sleeve=False, tape=False) -> np.ndarray:
     """Zona de cada vértice del cuerpo en reposo (ver constantes SKIN…EYES)."""
     V = np.array([v.co[:] for v in obj.data.vertices])
     G = _groups(obj)
@@ -131,6 +143,12 @@ def regions(obj, rig, sleeve=0.5, shorts=0.45, sock_top=0.2) -> np.ndarray:
         R[ua & (_seg_t(V, *H[f"upperarm_{s}"]) < sleeve)] = SHIRT
         th = dom == f"thigh_{s}"
         R[th & (_seg_t(V, *H[f"thigh_{s}"]) < shorts)] = SHORTS
+        if long_sleeve:
+            la = dom == f"lowerarm_{s}"
+            R[la & (_seg_t(V, *H[f"lowerarm_{s}"]) < 0.85)] = SHIRT
+        if tape:
+            tt = _seg_t(V, *H[f"thigh_{s}"])
+            R[th & (tt > 0.72) & (tt < 0.84)] = TAPE
         ca = dom == f"calf_{s}"
         R[ca & (_seg_t(V, *H[f"calf_{s}"]) > sock_top)] = SOCKS
         ankle = H[f"foot_{s}"][0][2] + 0.035
@@ -209,17 +227,24 @@ class Body:
     def __init__(self, HS, agent: dict, rng, coll, kit: Kit, skin_mats, hair_mats, eye_mat, detalle=False):
         """detalle: pelo de MakeHuman y piel con textura (`aspecto.py`)."""
         self.id = agent["id"]
-        md = macro_for(agent, rng)
+        md = macro_for(agent, rng, variedad=detalle)
         tone = md.pop("_tone")
         mesh = HS.create_human(macro_detail_dict=md)
         rig = HS.add_builtin_rig(mesh, "game_engine")
         self.extras = []
+        self.shirt_obj = None
         hair_obj = hair_color = None
+        style = {}
         if detalle:
             from . import aspecto as A
-            hair_obj, hair_color = A.add_hair(HS, mesh, rng)     # antes de tocar la malla (se ajusta a ella)
+            style = A.player_style(agent, rng) if agent["kind"] == Kind.PLAYER else {}
+            if agent["kind"] == Kind.PLAYER:
+                style["silueta"] = A.rugby_targets(mesh, agent, rng)   # antes del pelo (se ajusta a la forma)
+            if not style.get("casco"):
+                hair_obj, hair_color = A.add_hair(HS, mesh, rng)  # antes de tocar la malla (se ajusta a ella)
             if hair_obj is not None:
                 self.extras.append(hair_obj)
+        self.style = style
         _apply_shape_keys(mesh)
         G = _groups(mesh)
         keep = (G["body"] > 0.5) | (G.get("helper-l-eye", 0) > 0.5) | (G.get("helper-r-eye", 0) > 0.5)
@@ -237,7 +262,8 @@ class Body:
         rig.scale = (k, k, k)
         self.scale = k
         self.mesh, self.rig = mesh, rig
-        reg = regions(mesh, rig)
+        reg = regions(mesh, rig, sock_top=0.6 if style.get("medias_bajadas") else 0.2, shorts=0.35 if detalle else 0.45,
+                      long_sleeve=style.get("manga_larga", False), tape=style.get("cinta", False))
         for g in [g for g in mesh.vertex_groups if g.name not in rig.data.bones]:
             mesh.vertex_groups.remove(g)
         # zona de cada cara: la más frecuente entre sus vértices
@@ -248,14 +274,14 @@ class Body:
         me.polygons.foreach_get("loop_start", ls)
         lt = np.empty(P, int)
         me.polygons.foreach_get("loop_total", lt)
-        fz = np.add.reduceat(np.eye(7)[reg[L]], ls, axis=0).argmax(1)
+        fz = np.add.reduceat(np.eye(NZ)[reg[L]], ls, axis=0).argmax(1)
         me.polygons.foreach_set("material_index", fz)
         me.polygons.foreach_set("use_smooth", np.ones(P, bool))
         # ropa con volumen: cada vértice se separa de la piel lo que pida la más gruesa de sus caras
         N = np.empty(n * 3)
         me.vertices.foreach_get("normal", N)
         N = N.reshape(n, 3)
-        off_f = np.array([OFFSET[z] for z in range(7)])[fz]
+        off_f = np.array([OFFSET[z] for z in range(NZ)])[fz]
         off = np.zeros(n)
         np.maximum.at(off, L, np.repeat(off_f, lt))
         me.vertices.foreach_set("co", (V + N * (off / k)[:, None]).ravel())
@@ -274,9 +300,22 @@ class Body:
                 hair = skin                                             # rapado
         mats = [skin, kit.mats.get("shirt_r", kit.mats["shirt"]), kit.mats["shorts"],
                 kit.mats["socks"], boots, hair, eye_mat]
+        if detalle:
+            mats.append(new_material(f"tape{self.id}", (0.9, 0.9, 0.88) if rng.random() < 0.7 else (0.03,) * 3, 0.5))
         for m in mats:
             me.materials.append(m)
         me.update()
+        if detalle and agent["kind"] == Kind.PLAYER:
+            # camiseta y pantalón como prendas sueltas; casco de melé
+            gs = A.build_garments(self, coll, rig, reg, fz, style, rng, SHIRT, SHORTS)
+            self.shirt_obj = next((g for g in gs if g.name.endswith("_camiseta")), None)
+            self.extras += gs
+            if style.get("casco"):
+                cap = A.scrum_cap(self, coll, rig, new_material(
+                    f"casco{self.id}", tuple(rng.choice([(0.02, 0.02, 0.02), (0.6, 0.6, 0.6), (0.05, 0.05, 0.3)])),
+                    0.4))
+                if cap is not None:
+                    self.extras.append(cap)
         for o in (mesh, rig, *self.extras):
             for c in o.users_collection:
                 c.objects.unlink(o)
@@ -327,7 +366,7 @@ def add_number(body: Body, agent: dict, kit: Kit, coll, size=0.2):
     o.matrix_parent_inverse = Matrix.Identity(4)
     o.matrix_basis = M_bone.inverted() @ M_txt
     sw = o.modifiers.new("pegado", "SHRINKWRAP")
-    sw.target = body.mesh
+    sw.target = getattr(body, "shirt_obj", None) or body.mesh
     sw.wrap_method = "NEAREST_SURFACEPOINT"
     sw.wrap_mode = "OUTSIDE_SURFACE"
     sw.offset = 0.003 / body.scale
@@ -537,6 +576,7 @@ def build_real_players(coll, agents, rng, kits, rkit, detalle=False):
             for k in [*kits, rkit]:
                 for z in ("shirt_r", "shirt", "shorts", "socks"):
                     A.fabric(k.mats.get(z))
+                    A.dirty(k.mats.get(z))
     skin = [skin_material(f"skin_r{k}", c) for k, c in enumerate(SKIN_TONES)]
     hair = [new_material(f"hair_r{k}", c, 0.75) for k, c in enumerate(HAIR)]
     eye = new_material("eye_r", (0.55, 0.5, 0.45), 0.3)

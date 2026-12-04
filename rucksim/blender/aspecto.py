@@ -170,3 +170,246 @@ def fabric(m, rng=None, strength=0.25, scale=None):
     b.inputs["Roughness"].default_value = 0.75
     m["_tela"] = True
     return m
+
+
+# ----------------------------------------------------------------------------- estilo de cada jugador
+
+
+def player_style(agent: dict, rng) -> dict:
+    """Complementos (solo en el estilo con detalle): manga larga, medias bajadas, cinta en los muslos, casco de melé.
+    Los delanteros (complexión alta) llevan más cinta y casco."""
+    b = float(agent.get("build", 0.5))
+    fw = b > 0.55
+    return {"manga_larga": bool(rng.random() < 0.15), "medias_bajadas": bool(rng.random() < 0.2),
+            "cinta": bool(rng.random() < (0.35 if fw else 0.1)), "casco": bool(rng.random() < (0.3 if fw else 0.05)),
+            "holgura": float(rng.uniform(0.6, 1.2)), "barro": float(rng.uniform(0, 1) ** 1.5 * (1.3 if fw else 0.8))}
+
+
+def _dominant(obj, bones):
+    """Hueso dominante de cada vértice (por los grupos de vértices del esqueleto)."""
+    n = len(obj.data.vertices)
+    names = {g.index: g.name for g in obj.vertex_groups}
+    best = np.zeros(n)
+    dom = np.full(n, "", object)
+    for v in obj.data.vertices:
+        for g in v.groups:
+            nm = names[g.group]
+            if nm in bones and g.weight > best[v.index]:
+                best[v.index], dom[v.index] = g.weight, nm
+    return dom
+
+
+def _garment(body, coll, faces: np.ndarray, off_m: np.ndarray, name: str, thick=0.004, wrinkle=0.006):
+    """Prenda: copia de las caras `faces` del cuerpo, separada `off_m` (m, por vértice) a lo largo de la normal, con
+    grosor (borde visible en el bajo) y pliegues (desplazamiento de ruido en reposo). Hereda grupos de vértices,
+    esqueleto y materiales del cuerpo."""
+    import bmesh
+    mesh, k = body.mesh, body.scale
+    o = mesh.copy()
+    o.data = mesh.data.copy()
+    o.name = name
+    coll.objects.link(o)
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not faces[f.index]], context="FACES_ONLY")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(o.data)
+    bm.free()
+    me = o.data
+    n = len(me.vertices)
+    V = np.empty(n * 3)
+    me.vertices.foreach_get("co", V)
+    V = V.reshape(n, 3)
+    N = np.empty(n * 3)
+    me.vertices.foreach_get("normal", N)
+    N = N.reshape(n, 3)
+    # el desplazamiento viene dado por vértice del cuerpo: se recupera por vecino más cercano en reposo
+    Vb = np.empty(len(mesh.data.vertices) * 3)
+    mesh.data.vertices.foreach_get("co", Vb)
+    Vb = Vb.reshape(-1, 3)
+    from scipy.spatial import cKDTree
+    _, j = cKDTree(Vb).query(V)
+    me.vertices.foreach_set("co", (V + N * (off_m[j] / k)[:, None]).ravel())
+    me.update()
+    # pliegues: desplazamiento de ruido en las coordenadas de reposo, antes del esqueleto
+    tex = bpy.data.textures.new(f"{name}_pliegues", "CLOUDS")
+    tex.noise_scale = 0.08 / k
+    tex.noise_depth = 1
+    dp = o.modifiers.new("pliegues", "DISPLACE")
+    dp.texture = tex
+    dp.texture_coords = "LOCAL"
+    dp.strength = wrinkle / k
+    dp.mid_level = 0.5
+    sol = o.modifiers.new("grosor", "SOLIDIFY")
+    sol.thickness = thick / k
+    sol.offset = -1.0
+    # orden: pliegues → esqueleto → grosor
+    names = [m.name for m in o.modifiers]
+    try:
+        o.modifiers.move(names.index("pliegues"), 0)
+    except Exception:
+        pass
+    return o
+
+
+def build_garments(body, coll, rig, reg, fz, style, rng, SHIRT, SHORTS):
+    """Camiseta y pantalón como prendas sueltas (más holgadas cuanto más abajo; el pantalón, con vuelo)."""
+    mesh, k = body.mesh, body.scale
+    me = mesh.data
+    n = len(me.vertices)
+    V = np.empty(n * 3)
+    me.vertices.foreach_get("co", V)
+    V = V.reshape(n, 3) * k                                          # metros, en reposo
+    dom = _dominant(mesh, set(rig.data.bones.keys()))
+    H = {b.name: (np.array(b.head_local) * k, np.array(b.tail_local) * k) for b in rig.data.bones}
+    h = style["holgura"]
+    z = V[:, 2]
+    off = np.zeros(n)
+    # camiseta: 0,6–2 cm, más suelta en la cintura y en el bajo de la manga
+    chest = H["spine_03"][0][2]
+    hem = H["thigh_l"][0][2] + 0.07
+    off_sh = 0.006 * h + 0.014 * h * np.clip((chest - z) / max(chest - hem, 1e-3), 0, 1)
+    for s in "lr":
+        a, b = H[f"upperarm_{s}"]
+        d = b - a
+        t = np.clip((V - a) @ d / (d @ d), 0, 1)
+        arm = dom == f"upperarm_{s}"
+        off_sh[arm] = 0.005 * h + 0.010 * h * t[arm]
+    shirt_f = fz == SHIRT
+    # pantalón: 0,7 cm en la cadera, ~1,5 cm de vuelo en el bajo (con más, o más largo, parece una falda)
+    off_pa = np.full(n, 0.007 * h)
+    for s in "lr":
+        a, b = H[f"thigh_{s}"]
+        d = b - a
+        t = np.clip((V - a) @ d / (d @ d), 0, 1)
+        th = dom == f"thigh_{s}"
+        off_pa[th] = 0.007 * h + 0.012 * h * t[th]
+    shorts_f = fz == SHORTS
+    out = []
+    if shirt_f.any():
+        out.append(_garment(body, coll, shirt_f, off_sh, f"p{body.id}_camiseta", wrinkle=0.004 * h))
+    if shorts_f.any():
+        out.append(_garment(body, coll, shorts_f, off_pa, f"p{body.id}_pantalon", wrinkle=0.005 * h))
+    return out
+
+
+def scrum_cap(body, coll, rig, cap_mat):
+    """Casco de melé: casquete que cubre el cráneo y las orejas, 1,5 cm por fuera."""
+    mesh, k = body.mesh, body.scale
+    me = mesh.data
+    n = len(me.vertices)
+    V = np.empty(n * 3)
+    me.vertices.foreach_get("co", V)
+    V = V.reshape(n, 3)
+    dom = _dominant(mesh, {"head"})
+    hd = dom == "head"
+    if not hd.any():
+        return None
+    h0 = np.array(rig.data.bones["head"].head_local)
+    top = V[hd, 2].max()
+    rel = (V[:, 2] - h0[2]) / max(top - h0[2], 1e-6)
+    yc = np.median(V[hd, 1])
+    face = (V[:, 1] < yc - 0.04 / k) & (rel < 0.8)                   # la cara queda fuera
+    sel_v = hd & (rel > 0.35) & ~face
+    L = np.empty(len(me.loops), int)
+    me.loops.foreach_get("vertex_index", L)
+    ls = np.empty(len(me.polygons), int)
+    me.polygons.foreach_get("loop_start", ls)
+    faces = np.minimum.reduceat(sel_v[L].astype(int), ls).astype(bool)
+    o = _garment(body, coll, faces, np.full(n, 0.015), f"p{body.id}_casco", thick=0.008, wrinkle=0.0)
+    o.data.materials.clear()
+    o.data.materials.append(cap_mat)
+    for p in o.data.polygons:
+        p.material_index = 0
+    return o
+
+
+def dirty(m, mud=(0.12, 0.08, 0.04), grass=(0.05, 0.09, 0.03)):
+    """Barro y manchas de césped en la tela: ruido en las coordenadas de reposo (atributo «rest»), más abajo cuanto
+    más sucio, con intensidad por jugador (Object Info › Random, el material se comparte en el equipo)."""
+    if m is None or m.get("_barro"):
+        return m
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    sock = b.inputs["Base Color"]
+    src = sock.links[0].from_socket if sock.is_linked else None
+    base_val = tuple(sock.default_value)
+    at = nt.nodes.new("ShaderNodeAttribute")
+    at.attribute_name = "rest"
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 6.0
+    nz.inputs["Detail"].default_value = 6.0
+    nt.links.new(at.outputs["Vector"], nz.inputs["Vector"])
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(at.outputs["Vector"], sep.inputs[0])
+    low = nt.nodes.new("ShaderNodeMapRange")                       # 1 a la altura de las rodillas, 0 a 1,3 m
+    low.inputs["From Min"].default_value = 1.3
+    low.inputs["From Max"].default_value = 0.4
+    nt.links.new(sep.outputs["Z"], low.inputs["Value"])
+    oi = nt.nodes.new("ShaderNodeObjectInfo")
+    amt = nt.nodes.new("ShaderNodeMath")
+    amt.operation = "MULTIPLY"
+    nt.links.new(oi.outputs["Random"], amt.inputs[0])
+    nt.links.new(low.outputs["Result"], amt.inputs[1])
+    thr = nt.nodes.new("ShaderNodeMath")                            # cuanto más sucio, más superficie
+    thr.operation = "SUBTRACT"
+    nt.links.new(nz.outputs["Fac"], thr.inputs[0])
+    nt.links.new(amt.outputs[0], thr.inputs[1])
+    mask = nt.nodes.new("ShaderNodeMapRange")
+    mask.inputs["From Min"].default_value = 0.35
+    mask.inputs["From Max"].default_value = 0.15
+    mask.inputs["To Max"].default_value = 0.85
+    nt.links.new(thr.outputs[0], mask.inputs["Value"])
+    col = nt.nodes.new("ShaderNodeMix")
+    col.data_type = "RGBA"
+    col.inputs["Factor"].default_value = 0.6
+    col.inputs[6].default_value = (*mud, 1)
+    col.inputs[7].default_value = (*grass, 1)
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    nt.links.new(mask.outputs["Result"], mix.inputs["Factor"])
+    if src is not None:
+        nt.links.new(src, mix.inputs[6])
+    else:
+        mix.inputs[6].default_value = base_val
+    nt.links.new(col.outputs[2], mix.inputs[7])
+    nt.links.new(mix.outputs[2], sock)
+    m["_barro"] = True
+    return m
+
+
+# ----------------------------------------------------------------------------- silueta de jugador de rugby
+
+
+def rugby_targets(mesh, agent: dict, rng):
+    """Silueta de jugador: hombros anchos, dorsales y pectorales, cadera estrecha; los delanteros con cuello grueso
+    y algo de cintura. Objetivos (shape keys) de MPFB; se aplican junto a los de las medidas."""
+    try:
+        from bl_ext.user_default.mpfb.services.targetservice import TargetService
+        import bl_ext.user_default.mpfb as mp
+        base = Path(mp.__file__).parent / "data" / "targets"
+    except Exception:
+        return {}
+    b = float(agent.get("build", 0.5))
+    w = {"torso/measure-shoulder-dist-incr": rng.uniform(0.7, 1.0),
+         "torso/torso-muscle-dorsi-incr": rng.uniform(0.5, 1.0),
+         "torso/torso-muscle-pectoral-incr": rng.uniform(0.2, 0.6),
+         "torso/torso-scale-horiz-incr": rng.uniform(0.1, 0.4),
+         "torso/measure-hips-circ-decr": rng.uniform(0.5, 0.9),
+         "neck/measure-neck-circ-incr": rng.uniform(0.0, 0.4) + 0.6 * b,
+         "torso/measure-waist-circ-incr": max(0.0, rng.uniform(-0.3, 0.6) * b),
+         "hip/hip-scale-horiz-decr": rng.uniform(0.2, 0.6)}
+    arm, leg, dl = rng.uniform(0.4, 0.9), rng.uniform(0.4, 0.9), rng.uniform(0.6, 1.0)   # simétricos
+    for lado in "lr":
+        w[f"arms/{lado}-upperarm-muscle-incr"] = arm
+        w[f"arms/{lado}-upperarm-shoulder-muscle-incr"] = dl
+        w[f"legs/{lado}-upperleg-muscle-incr"] = leg
+        w[f"legs/{lado}-lowerleg-muscle-incr"] = 0.6 * leg
+    out = {}
+    for name, v in w.items():
+        p = base / f"{name}.target.gz"
+        if p.exists() and v > 0.01:
+            TargetService.load_target(mesh, str(p), weight=float(v))
+            out[name] = round(float(v), 2)
+    return out
