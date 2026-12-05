@@ -119,6 +119,8 @@ responder en español.
   (> ~0,2) refleja el cielo en ángulo rasante: campo turquesa. Mate, y medir con `scripts/realismo_color.py` frente a
   varios vídeos reales (solo imágenes; vídeos en R2: `cvat/prueba1-80s/clip.mp4`, `fuentes/propios/santboi-sub23/`,
   `pruebas/daventry-…_t42m15-45m02.mp4`; los que no tienen `INDICE.json` se bajan con `r2._curl(r2._url(clave))`).
+- Líneas del campo (`entorno.line_material`): blanco 0,25–0,45 crema con algo de verde, nunca 0,85 (destacaban el
+  doble que en el real); las de otros deportes casi del color del césped.
 - El `sol_dir` de `setup_world_hdri` estaba girado 180° (corregido 2026-12-05): comprobar la luz con la sombra de un
   poste visto desde arriba. Las sombras grandes del campo salen de árboles/edificios invisibles a la cámara.
 - Las «carreras» de CMU van como mucho a ~7 m/s; por encima, la zancada crece un 25 % y el resto es cadencia.

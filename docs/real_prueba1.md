@@ -415,6 +415,7 @@ Daventry (hierba natural).
 | césped croma | 25 | 21 | 29 | 19 | 27 |
 | césped textura (desv. de L en 9 px) | 0,8 | 6,4 | 2,1 | 0,6 | 1,9 |
 | imagen L 5 / 50 / 95 % | 13 / 28 / 75 | 23 / 52 / 84 | 22 / 55 / 75 | 17 / 41 / 63 | 14 / 27 / 61 |
+| líneas: L sobre el césped | 23 | 13 | 14 | 39 | 24 |
 
 Cambios (`rucksim/blender/entorno.py`, `render_seq.py`):
 - **El césped era turquesa por el reflejo del cielo**: con especular 0,3–0,6 y *sheen* 0,05–0,2, en ángulo rasante el
@@ -429,6 +430,18 @@ Cambios (`rucksim/blender/entorno.py`, `render_seq.py`):
 - **El acimut del sol estaba girado 180°** en `setup_world_hdri` (metadato `sol_dir`). Comprobado con la sombra de un
   poste vista desde arriba: ahora cae donde se calcula (dirección y longitud).
 - **Contraste de la curva de tono** sorteado por escena: AgX Medium High (45 %), High (40 %) o Very High (15 %).
+- **Líneas** (el usuario las veía demasiado): medidas como los píxeles del campo mucho más claros o con más color que
+  la mediana de 31 px de alrededor. En los reales la línea es 13–23 puntos de L más clara que el césped; en el render,
+  44, porque la pintura blanca reflejaba el 85 % de la luz y las de otros deportes eran colores puros. Ahora
+  (`line_material`): blanco 0,25–0,45 cálido (crema) con 10–30 % del verde de la fibra, mate, con el grano del césped
+  y tramos gastados; las de color, oscuras y mezcladas al 10–25 % con el verde (la azul del clip real casi no se
+  distingue). Resultado: 24 puntos de L (antes 44). La diferencia de color frente al césped (dC) sigue en 25, frente a
+  4–7 en los reales: falta la compresión del vídeo (el color se guarda a media resolución y una línea fina lo pierde),
+  que los `frames_movil/` del entrenamiento no tienen (punto 2: calidad de imagen de la Veo).
+
+  ![líneas](img/veo2_lineas.jpg)
+
+  Arriba a la izquierda, el clip real; arriba a la derecha, el render de antes; abajo, el de ahora.
 
 ![real frente a render](img/veo2_color_real_vs_render.jpg)
 
