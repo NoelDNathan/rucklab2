@@ -733,6 +733,48 @@ def kit_material(kit, img, uv_name, mean_lum, hem_z, knee_z, name):
 # ----------------------------------------------------------------------------- cuerpo
 
 
+# ----------------------------------------------------------------------------- pelo por hebras
+
+def hair_curves(name, P, radius, coll=None):
+    """Objeto de curvas de pelo (Cycles las pinta como hebras): P (S, K, 3) puntos, radius (S, K)."""
+    S, K = P.shape[:2]
+    cv = bpy.data.hair_curves.new(name)
+    cv.add_curves([K] * S)
+    cv.position_data.foreach_set("vector", np.asarray(P, np.float32).reshape(-1))
+    at = cv.attributes.new("radius", "FLOAT", "POINT")
+    at.data.foreach_set("value", np.asarray(radius, np.float32).reshape(-1))
+    o = bpy.data.objects.new(name, cv)
+    (coll or bpy.context.scene.collection).objects.link(o)
+    return o
+
+
+def hair_material(melanin, redness, name="pelo_hebras"):
+    """Principled Hair por melanina (0 rubio claro … 1 negro)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    for nd in list(nt.nodes):
+        if nd.type != "OUTPUT_MATERIAL":
+            nt.nodes.remove(nd)
+    h = nt.nodes.new("ShaderNodeBsdfHairPrincipled")
+    h.parametrization = "MELANIN"
+    h.inputs["Melanin"].default_value = float(melanin)
+    h.inputs["Melanin Redness"].default_value = float(redness)
+    h.inputs["Roughness"].default_value = 0.35
+    h.inputs["Radial Roughness"].default_value = 0.4
+    if "Random Roughness" in h.inputs:
+        h.inputs["Random Roughness"].default_value = 0.2
+    nt.links.new(h.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+    return m
+
+
+def _similarity(A, B):
+    """Transformación afín (3×4) que lleva los puntos A a B (exacta si es un giro, escala y traslación)."""
+    X = np.c_[A, np.ones(len(A))]
+    M, *_ = np.linalg.lstsq(X, B, rcond=None)
+    return M
+
+
 class ExtBody:
     """Cuerpo a partir de una malla externa, con la interfaz de `humans.Body` (mesh, rig, scale, extras…)."""
 
@@ -763,6 +805,7 @@ class ExtBody:
         Hm = float(Vm[:, 2].max())
         # malla externa, de pie y a la altura de la referencia (unidades del esqueleto)
         obj = import_glb(glb, coll)
+        V0 = _verts(obj)
         kp = orient(obj, tmp, cache=Path(glb).with_suffix(".orient.json"))
         V = _verts(obj)
         # piezas de otro material (pelo de MakeHuman en los cuerpos BEDLAM): fuera de la altura y solo con la cabeza
@@ -771,6 +814,7 @@ class ExtBody:
         _set_verts(obj, V * s)
         kp[:, :2] *= s
         V = _verts(obj)
+        M = _similarity(V0, V)                         # GLB → malla (para el pelo por hebras)
         J = ext_joints(V, kp, Jm, Vm)
         T = fit_rig(rig, J)
         Vd = lbs(Vm, Gb, T)
@@ -793,9 +837,32 @@ class ExtBody:
         nm = f"p{self.id}"
         obj.name, rig.name = f"{nm}_body", f"{nm}_rig"
         obj.pass_index = self.id + 1
+        self._hebras(Path(glb), M, coll)
         V = _verts(obj)
         tor = self.regions == HU.SHIRT
         self.front = float(-V[tor, 1].min() * k) if tor.any() else 0.13
+
+    def _hebras(self, glb: Path, M, coll):
+        """Pelo por hebras (`bXX.pelo.npz` junto al GLB, en sus coordenadas): se lleva a las de la malla con la misma
+        transformación que ella (orientación y escala) y va rígido con el hueso de la cabeza."""
+        f = glb.with_suffix(".pelo.npz")
+        if not f.exists():
+            return
+        d = np.load(f)
+        P = d["P"].reshape(-1, 3)
+        P = (np.c_[P, np.ones(len(P))] @ M).reshape(d["P"].shape)
+        sc = float(np.linalg.norm(M[:3], axis=0).mean())
+        o = hair_curves(f"p{self.id}_pelo", P, d["radio"] * sc, coll)
+        o.data.materials.append(hair_material(float(d["melanina"]), float(d["rojez"]), f"pelo{self.id}"))
+        rig = self.rig
+        bpy.context.view_layer.update()
+        o.parent = rig
+        o.parent_type = "BONE"
+        o.parent_bone = "head"
+        bpy.context.view_layer.update()
+        o.matrix_world = rig.matrix_world.copy()       # puntos en coordenadas del esqueleto, como la malla
+        o.pass_index = self.id + 1
+        self.extras.append(o)
 
     def _kit(self, kit, rng):
         """Equipación del equipo sobre la ropa blanca de la malla (ver `kit_material`); la cabeza y las manos
