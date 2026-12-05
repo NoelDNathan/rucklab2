@@ -53,6 +53,7 @@ def setup_world_hdri(scene, rng, h, strength=None, rot_deg=None):
     c, sn = math.cos(-math.radians(rz)), math.sin(-math.radians(rz))
     d = np.array([c * d[0] - sn * d[1], sn * d[0] + c * d[1], d[2]])
     return {"hdri": h["nombre"], "luz": h["luz"], "hdri_rot": rz, "hdri_fuerza": s, "sol_elev": so["elev"],
+            "sol_pico": so["pico"],
             "sol_dir": [float(v) for v in d]}
 
 
@@ -409,7 +410,8 @@ def sombras_lejanas(coll, rng, sol, gx, gy):
     sol desde un punto del campo, a la distancia a la que su sombra llega a él."""
     elev = float(sol.get("sol_elev", 90.0))
     d = np.asarray(sol.get("sol_dir", (0, 0, 1)), float)
-    if sol.get("luz") == "nublado" or elev > 45 or elev < 2 or rng.random() < 0.35:
+    # solo con sol directo (en los atardeceres con bruma el HDRI no tiene sol: pico < 100)
+    if sol.get("luz") == "nublado" or sol.get("sol_pico", 1e4) < 300 or elev > 45 or elev < 2 or rng.random() < 0.25:
         return 0
     u = d[:2] / max(np.linalg.norm(d[:2]), 1e-6)            # hacia el sol, en el suelo
     t = math.tan(math.radians(max(elev, 4.0)))

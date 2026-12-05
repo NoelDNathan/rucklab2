@@ -398,3 +398,38 @@ Solo con `--estilo veo2` (`detalle`), en `rucksim/blender/aspecto.py` y `humans.
 
 Antes (arriba) y después (abajo): `docs/img/personas_antes_despues.jpg`. Los cuerpos ya no parecen maniquíes delgados.
 Siguen pendientes las animaciones (contactos, pies que no patinan, balón en la mano).
+
+### Color y luz medidos frente a vídeos reales (2026-12-05, CPU)
+
+Puestos al lado, el fotograma real de la Veo y el render se distinguían sobre todo por el color y la luz de toda la
+imagen, no por las personas (a esa distancia la cabeza mide unos 5 px). Para no ir a ojo, `scripts/realismo_color.py`
+mide en Lab el césped (verde de la mitad de abajo, fuera de las cajas), el contraste y los jugadores, **sin etiquetas**:
+en el real, las cajas son las de un detector COCO. Se compara con tres vídeos reales, no con uno (para no copiar la
+luz de un solo partido): el clip de la Veo (`prueba1-80s`, atardecer), Sant Boi (móvil, mediodía, artificial) y
+Daventry (hierba natural).
+
+| | Veo | Sant Boi | Daventry | render antes | render ahora |
+|---|---|---|---|---|---|
+| césped L (brillo) | 24 | 51 | 55 | 40 | 26 |
+| césped b (amarillo +, azul −) | +22 | +16 | +24 | **+12** | +23,5 |
+| césped croma | 25 | 21 | 29 | 19 | 27 |
+| césped textura (desv. de L en 9 px) | 0,8 | 6,4 | 2,1 | 0,6 | 1,9 |
+| imagen L 5 / 50 / 95 % | 13 / 28 / 75 | 23 / 52 / 84 | 22 / 55 / 75 | 17 / 41 / 63 | 14 / 27 / 61 |
+
+Cambios (`rucksim/blender/entorno.py`, `render_seq.py`):
+- **El césped era turquesa por el reflejo del cielo**: con especular 0,3–0,6 y *sheen* 0,05–0,2, en ángulo rasante el
+  campo reflejaba el cielo (b de +8 a +12). Ahora es mate (especular 0,04–0,15, rugosidad 0,8–0,95, poco *sheen*
+  amarillento), verde amarillento y menos saturado hacia un gris cálido (hacia el gris neutro sube el azul y vuelve el
+  turquesa). Manchas grandes más suaves (antes parecía camuflaje), grano de matas de 10–40 cm, moteado de 3–6 cm de
+  intensidad variable (en el móvil el césped se ve granulado) y zonas gastadas amarillentas.
+- **Sombras grandes sobre el campo**: con sol bajo (elevación < 45° y HDRI con sol directo), de 1 a 4 filas de árboles
+  o edificios fuera de la instalación, colocados hacia el sol a la distancia a la que su sombra entra en el campo.
+  La cámara no los ve (el fondo sigue siendo el HDRI) y no entran en las etiquetas: solo dan sombra, como en el clip
+  de la Veo, donde media cancha queda a la sombra.
+- **El acimut del sol estaba girado 180°** en `setup_world_hdri` (metadato `sol_dir`). Comprobado con la sombra de un
+  poste vista desde arriba: ahora cae donde se calcula (dirección y longitud).
+- **Contraste de la curva de tono** sorteado por escena: AgX Medium High (45 %), High (40 %) o Very High (15 %).
+
+Queda una diferencia de **encuadre**, no de color: en el real el horizonte está al 40–45 % de la altura y se ve mucho
+cielo; en el render, al 25 % (cámara más picada). Por eso el percentil 95 de L sigue bajo. Coste: igual (25–27 s por
+fotograma a 1280×720 en 4 vCPU con personas BEDLAM).

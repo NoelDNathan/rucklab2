@@ -115,7 +115,12 @@ responder en español.
   los materiales sin usuarios** (equipaciones y pieles recién creadas): protegerlos con `use_fake_user` mientras
   carga. Cargar el pelo antes de aplicar las shape keys y borrar las mallas de ayuda. Las cachés de materiales mueren
   al reiniciar la escena entre secuencias: comprobar que siguen vivos.
-- Césped: el `Sheen` del Principled blanquea el campo a contraluz; con más de ~0,2 parece nieve.
+- Césped: el `Sheen` del Principled blanquea el campo a contraluz; con más de ~0,2 parece nieve. Y el especular
+  (> ~0,2) refleja el cielo en ángulo rasante: campo turquesa. Mate, y medir con `scripts/realismo_color.py` frente a
+  varios vídeos reales (solo imágenes; vídeos en R2: `cvat/prueba1-80s/clip.mp4`, `fuentes/propios/santboi-sub23/`,
+  `pruebas/daventry-…_t42m15-45m02.mp4`; los que no tienen `INDICE.json` se bajan con `r2._curl(r2._url(clave))`).
+- El `sol_dir` de `setup_world_hdri` estaba girado 180° (corregido 2026-12-05): comprobar la luz con la sombra de un
+  poste visto desde arriba. Las sombras grandes del campo salen de árboles/edificios invisibles a la cámara.
 - Las «carreras» de CMU van como mucho a ~7 m/s; por encima, la zancada crece un 25 % y el resto es cadencia.
 - **Mallas externas** (`externo.py`, `--personas ia`): cualquier GLB en postura A recibe el esqueleto `game_engine`
   ajustado (YOLO-pose en vistas renderizadas + proporciones MPFB) y los pesos de una MPFB deformada encima; la
