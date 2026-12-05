@@ -225,42 +225,174 @@ def _dominante(obj):
     return np.array([G[i] for i in range(len(G))])[W.argmax(1)]
 
 
-def volumen(obj, Vt, blanco, pelo, estilo, ojo, rng):
-    """Volumen en una *shape key* (va antes del esqueleto), con los bordes suavizados para que no hagan escalón:
-    - ropa: los vértices de la equipación salen 0,5–1,5 cm por la normal;
+def _vecinos(obj):
+    from scipy.sparse import coo_matrix
+    E = np.empty(len(obj.data.edges) * 2, int)
+    obj.data.edges.foreach_get("vertices", E)
+    E = E.reshape(-1, 2)
+    n = len(obj.data.vertices)
+    A = coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr()
+    return A, np.maximum(np.asarray(A.sum(1)).ravel(), 1)
+
+
+def _suave(A, deg, x, it, sel=None, taubin=False):
+    """Suavizado de Laplace (`sel`: solo esos vértices se mueven). `taubin`: alterna un paso hacia dentro y otro
+    hacia fuera, para no encoger (las botas quedaban finas y en punta)."""
+    for i in range(it):
+        lam = (0.5 if i % 2 == 0 else -0.53) if taubin else 0.5
+        y = x + lam * ((A @ x) / (deg[:, None] if x.ndim == 2 else deg) - x)
+        x = y if sel is None else np.where(sel[:, None] if x.ndim == 2 else sel, y, x)
+    return x
+
+
+def _normales(obj, P):
+    """Normales por vértice de la malla con posiciones P (media de las de sus triángulos, por área)."""
+    me = obj.data
+    me.calc_loop_triangles()
+    T = np.empty(len(me.loop_triangles) * 3, int)
+    me.loop_triangles.foreach_get("vertices", T)
+    T = T.reshape(-1, 3)
+    fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    N = np.zeros_like(P)
+    for k in range(3):
+        np.add.at(N, T[:, k], fn)
+    return N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
+
+
+def _sin_dedos(A, deg, P, dedos):
+    """Puntera de bota en lugar de los dedos: la zona de los dedos pasa a ser una membrana (armónica, L x = 0, con
+    el resto del pie fijo), que no se pliega, abombada hacia delante hasta el largo que tenían los dedos.
+    (Con la envolvente convexa salían garras; con el bilaplaciano, las paredes entre dedos se plegaban.)"""
+    from scipy.sparse import diags, identity
+    from scipy.sparse.linalg import spsolve
+    n = len(P)
+    L = (identity(n, format="csr") - diags(1 / deg) @ A).tocsr()
+    t = np.nonzero(dedos)[0]
+    f = np.nonzero(~dedos)[0]
+    M = L[t][:, t].tocsc()
+    R = -(L[t][:, f] @ P[f])
+    Q = P.copy()
+    for k in range(3):
+        Q[t, k] = spsolve(M, R[:, k])
+    # abombado: burbuja (L u = 1, 0 en el borde), hacia delante (−y)
+    u = spsolve(M, np.ones(len(t)))
+    u = np.sqrt(np.clip(u / u.max(), 0, 1))
+    largo = max(float(Q[t, 1].min() - P[t, 1].min()), 0.0)
+    Q[t, 1] -= largo * u
+    return Q
+
+
+def prendas(arm, Vt, dom, fz):
+    """Prenda de cada vértice: 0 piel, 1 camiseta, 2 pantalón, 3 medias, 4 botas; y alturas del bajo y de las medias."""
+    B = {n: np.array(arm.data.bones[n].head_local) for n in NOMBRES[:25]}
+    blanco, bota, _, _ = fz(Vt, dom)
+    bajo = B["left_hip"][2] + 0.07
+    z = Vt[:, 2]
+    pr = np.zeros(len(Vt), int)
+    pr[blanco & (z >= bajo)] = 1
+    pr[blanco & (z < bajo)] = 2
+    pr[blanco & (z < B["left_knee"][2])] = 3
+    pr[bota] = 4
+    return pr, bajo, B["left_knee"][2]
+
+
+def volumen(obj, arm, Vt, dom, pr, pelo, estilo, ojo, rng):
+    """Volumen en una *shape key* (va antes del esqueleto, en reposo):
+    - camiseta: 0,6–2 cm por fuera, más suelta hacia la cintura y en el bajo de la manga; rellena los huecos del
+      cuerpo (bajo el pecho, la espalda baja), como una tela que no se pega; queda por encima del pantalón;
+    - pantalón: 1 cm en la cadera y vuelo de ~2–3 cm en el bajo; la entrepierna queda rellena;
+    - bajos marcados (escalón de un par de centímetros, no un degradado), pliegues suaves de ruido;
+    - medias: 3 mm, con la vuelta de arriba más gruesa; botas: los dedos se cambian por una superficie lisa (bilaplaciano) y todo crece 1 cm;
     - pelo: según el estilo, de 2 mm (rapado) a 2,4 cm arriba (largo), con algo de ondulación."""
     ev = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
     N = np.empty(len(ev.vertices) * 3)
     ev.vertices.foreach_get("normal", N)
-    E = np.empty(len(ev.edges) * 2, int)
-    ev.edges.foreach_get("vertices", E)
     obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh_clear()
-    N, E = N.reshape(-1, 3), E.reshape(-1, 2)
-    m = blanco.astype(float)
-    from scipy.sparse import coo_matrix
-    n = len(m)
-    A = coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr()
-    deg = np.asarray(A.sum(1)).ravel()
-    for _ in range(6):
-        m = 0.5 * m + 0.5 * (A @ m) / np.maximum(deg, 1)
-    d = rng.uniform(0.005, 0.015) * m
-    h = pelo.astype(float)
-    h = h ** 2                                                         # sin escalón en el borde del pelo
-    for _ in range(6):
-        h = 0.5 * h + 0.5 * (A @ h) / np.maximum(deg, 1)
-    arriba = np.clip((Vt[:, 2] - ojo - 0.02) / 0.07, 0, 1)            # más volumen arriba que en los lados
+    N = N.reshape(-1, 3)
+    A, deg = _vecinos(obj)
+    n = len(Vt)
+    B = {k: np.array(arm.data.bones[k].head_local) for k in NOMBRES[:25]}
+    z = Vt[:, 2]
+    hg = rng.uniform(0.7, 1.2)                                             # holgura del jugador
+    off = np.zeros(n)
+    cam, pan, med, bot = (pr == 1), (pr == 2), (pr == 3), (pr == 4)
+    pecho, bajo = B["spine3"][2], B["left_hip"][2] + 0.07
+    off[cam] = 0.006 * hg + 0.014 * hg * np.clip((pecho - z[cam]) / (pecho - bajo), 0, 1)
+    for s in ("left", "right"):
+        a, c = B[f"{s}_shoulder"], B[f"{s}_elbow"]
+        t = np.clip((Vt - a) @ (c - a) / ((c - a) @ (c - a)), 0, 1)
+        m = cam & (dom == f"{s}_shoulder")
+        off[m] = 0.005 * hg + 0.012 * hg * t[m]
+        a, c = B[f"{s}_hip"], B[f"{s}_knee"]
+        t = np.clip((Vt - a) @ (c - a) / ((c - a) @ (c - a)), 0, 1)
+        m = pan & np.isin(dom, [f"{s}_hip"])
+        off[m] = 0.010 * hg + 0.022 * hg * np.clip(t[m] / 0.5, 0, 1)
+    off[pan & ~np.isin(dom, ["left_hip", "right_hip"])] = 0.010 * hg
+    # la tela no entra en los huecos: se rellenan las concavidades (solo hacia fuera)
+    tela = cam | pan
+    P = Vt + N * off[:, None]
+    for _ in range(60):
+        lap = (A @ P) / deg[:, None] - P
+        sube = np.maximum((lap * N).sum(1), 0) * 0.6
+        off = np.where(tela, off + sube, off)
+        P = Vt + N * off[:, None]
+    # pliegues: ruido suave en reposo (3–5 mm), más en la cintura y el bajo
+    k = rng.normal(0, 1, (8, 3)) * np.array([18, 18, 10])
+    ruido = np.sin(Vt @ k.T + rng.uniform(0, 6.3, 8)).mean(1)
+    off[tela] += 0.004 * hg * ruido[tela]
+    # medias con vuelta; botas
+    off[med] = 0.003 + 0.004 * (z[med] > B["left_knee"][2] - 0.09)
+    # transición: un anillo suavizado en cada borde (el bajo se nota, pero sin caras rotas)
+    off = _suave(A, deg, off, 2)
+    # botas: cada pie va a su envolvente convexa (rellena los huecos entre los dedos; el suavizado no podía) y
+    # crece 1 cm; el borde de arriba se funde con la media
+    dlt = N * off[:, None]
+    tob = B["left_ankle"][2]
+    # sin dedos y 1 cm más grande, por las normales de la superficie nueva
+    dedos = np.isin(dom, ["left_foot", "right_foot"])
+    dedos |= (A @ dedos.astype(float) > 0) & bot                           # y su primer anillo
+    Pb = _sin_dedos(A, deg, Vt, dedos)
+    Pb = Pb + _normales(obj, Pb) * 0.010
+    w = np.clip((tob + 0.035 - z) / 0.025, 0, 1)[:, None]
+    dlt[bot] = (w * (Pb - Vt) + (1 - w) * dlt)[bot]
+    # pelo
+    h = pelo.astype(float) ** 2                                             # sin escalón en el borde del pelo
+    h = _suave(A, deg, h, 6)
+    arriba = np.clip((z - ojo - 0.02) / 0.07, 0, 1)                         # más volumen arriba que en los lados
     grosor = {"calvo": (0, 0), "rapado": (0.002, 0.004), "corto": (0.004, rng.uniform(0.008, 0.014)),
               "largo": (0.007, rng.uniform(0.016, 0.024))}[estilo]
-    k = rng.normal(0, 1, (4, 3)) * 25
-    ond = 1 + 0.25 * np.sin(Vt @ k.T + rng.uniform(0, 6.3, 4)).mean(1)   # ondulación suave
-    d += h * (grosor[0] + (grosor[1] - grosor[0]) * arriba) * ond
+    kh = rng.normal(0, 1, (4, 3)) * 25
+    ond = 1 + 0.25 * np.sin(Vt @ kh.T + rng.uniform(0, 6.3, 4)).mean(1)    # ondulación suave
+    dlt += N * (h * (grosor[0] + (grosor[1] - grosor[0]) * arriba) * ond)[:, None]
     sk = obj.shape_key_add(name="ropa", from_mix=False)
     base = np.empty(n * 3)
-    obj.data.shape_keys.key_blocks[0].data.foreach_get(
-        "co", base)
+    obj.data.shape_keys.key_blocks[0].data.foreach_get("co", base)
     # la shape key es relativa a la base: desplazamiento en reposo (la forma ya está en las otras claves)
-    sk.data.foreach_set("co", (base.reshape(-1, 3) + N * d[:, None]).ravel())
+    sk.data.foreach_set("co", (base.reshape(-1, 3) + dlt).ravel())
     sk.value = 1.0
+
+
+def pliegues(P, pr_px, B, rng):
+    """Sombra de pliegues en la tela blanca (el *shader* de la equipación multiplica por la luminancia): arrugas
+    horizontales en la cintura y el bajo, diagonales en las axilas y la entrepierna, y la vuelta de las medias."""
+    z = P[:, 2]
+    k = rng.normal(0, 1, (5, 3)) * 14
+    def ondas(eje, f, fase):
+        w = np.sin(P @ k.T).sum(1) * 1.5                                   # deforma las ondas
+        return np.abs(np.sin((P @ eje) * f + w + fase)) ** 6
+    som = np.zeros(len(P))
+    cam, pan, med = pr_px == 1, pr_px == 2, pr_px == 3
+    cintura = np.clip(1 - np.abs(z - B["pelvis"][2] - 0.10) / 0.12, 0, 1)
+    som += cam * cintura * ondas(np.array([0.1, 0, 1.0]), 55, 0.0) * 0.06
+    for s, sg in (("left", 1), ("right", -1)):
+        ax = np.clip(1 - np.linalg.norm(P - B[f"{s}_shoulder"] - np.array([-0.04 * sg, 0, -0.05]), axis=1) / 0.12, 0, 1)
+        som += cam * ax * ondas(np.array([sg * 0.7, 0, 0.7]), 80, 1.0) * 0.08
+        en = np.clip(1 - np.linalg.norm(P - B[f"{s}_hip"] + np.array([0.03 * sg, 0, 0.06]), axis=1) / 0.12, 0, 1)
+        som += pan * en * ondas(np.array([-sg * 0.6, 0, 0.8]), 70, 2.0) * 0.08
+    som += (cam | pan) * ondas(np.array([0.3, 0.2, 0.9]), 25, 0.5) * 0.04       # arrugas grandes y suaves
+    vuelta = med & (np.abs(z - (B["left_knee"][2] - 0.09)) < 0.006)
+    som += vuelta * 0.18
+    return 1 - np.clip(som, 0, 0.35)
 
 
 def textura(obj, arm, Vt, piel: Path, rng, fz, estilo):
@@ -274,10 +406,15 @@ def textura(obj, arm, Vt, piel: Path, rng, fz, estilo):
     # grupo dominante del píxel: el del vértice con más peso baricéntrico
     g = dom[TV[t, b.argmax(1)]]
     blanco, bota, pelo, barba = fz(P, g)
+    B = {n: np.array(arm.data.bones[n].head_local) for n in NOMBRES[:25]}
+    bajo = B["left_hip"][2] + 0.07
+    pr_px = np.where(blanco, np.where(P[:, 2] >= bajo, 1, np.where(P[:, 2] < B["left_knee"][2], 3, 2)), 0)
     img = np.asarray(Image.open(piel).convert("RGB").resize((RES, RES), Image.LANCZOS), np.float32) / 255
     px = img[dentro]
-    px[blanco] = BLANCO * (1 + rng.normal(0, 0.01, (blanco.sum(), 1)))
+    px[blanco] = BLANCO * (pliegues(P, pr_px, B, rng)[blanco, None]) * (1 + rng.normal(0, 0.01, (blanco.sum(), 1)))
     px[bota] = BOTA
+    suela = bota & (P[:, 2] < Vt[:, 2].min() + 0.015)
+    px[suela] = rng.choice([np.array([0.22, 0.22, 0.22]), np.array([0.6, 0.6, 0.58]), BOTA * 2])
     tono = rng.choice([np.array([0.035, 0.028, 0.024]), np.array([0.08, 0.055, 0.04]),
                        np.array([0.17, 0.12, 0.07]), np.array([0.35, 0.25, 0.13])], p=[0.55, 0.3, 0.1, 0.05])
     # variación lenta (mechones) y grano fino
@@ -298,7 +435,7 @@ def textura(obj, arm, Vt, piel: Path, rng, fz, estilo):
     return Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
 
 
-def exportar(obj, im: Image.Image, out: Path):
+def exportar(obj, im: Image.Image, out: Path, extras=None):
     ev = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
     me = bpy.data.meshes.new_from_object(ev)
     me.transform(obj.matrix_world)
@@ -307,6 +444,8 @@ def exportar(obj, im: Image.Image, out: Path):
     me.transform(__import__("mathutils").Matrix.Translation((0, 0, -V.reshape(-1, 3)[:, 2].min())))
     nuevo = bpy.data.objects.new(out.stem, me)
     bpy.context.scene.collection.objects.link(nuevo)
+    for k, v in (extras or {}).items():
+        nuevo[k] = v
     png = out.with_suffix(".png")
     im.save(png)
     mat = bpy.data.materials.new(out.stem)
@@ -322,7 +461,8 @@ def exportar(obj, im: Image.Image, out: Path):
     for o in bpy.context.scene.objects:
         o.select_set(o == nuevo)
     bpy.context.view_layer.objects.active = nuevo
-    bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", use_selection=True, export_apply=True)
+    bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", use_selection=True, export_apply=True,
+                              export_extras=True)
     png.unlink()
 
 
@@ -347,13 +487,17 @@ def main():
         dom = _dominante(obj)
         fz, estilo = zonas(obj, arm, Vt, dom, rng)
         im = textura(obj, arm, Vt, piel, rng, fz, estilo)
-        bl, _, pe, _ = fz(Vt, dom)
+        _, _, pe, _ = fz(Vt, dom)
+        pr, bajo, rodilla = prendas(arm, Vt, dom, fz)
         ojo = (np.array(arm.data.bones["left_eye_smplhf"].head_local)[2]
                + np.array(arm.data.bones["right_eye_smplhf"].head_local)[2]) / 2
-        volumen(obj, Vt, bl, pe, estilo, ojo, rng)
+        volumen(obj, arm, Vt, dom, pr, pe, estilo, ojo, rng)
+        # alturas en fracción de la altura en reposo (pies en el suelo), para `externo.py`
+        z0, z1 = Vt[:, 2].min(), Vt[:, 2].max()
+        alturas = {"rucksim_bajo": float((bajo - z0) / (z1 - z0)), "rucksim_rodilla": float((rodilla - z0) / (z1 - z0))}
         postura(arm, obj, rng.uniform(45, 55))
         f = out / f"b{i:02d}.glb"
-        exportar(obj, im, f)
+        exportar(obj, im, f, alturas)
         meta[f.name] = {**info, "piel": piel.name, "pelo": str(estilo)}
         print(f"{f}  {info['altura']:.2f} m  {info['peso']:.0f} kg  {piel.name}", flush=True)
     (out / "bedlam_cuerpos.json").write_text(json.dumps(meta, indent=1))

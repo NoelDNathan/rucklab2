@@ -559,6 +559,20 @@ def transfer_weights(dst, Vd, Gsrc, rig, k=6):
     if os.environ.get("EXTERNO_DEBUG"):
         print("PUENTES", nb, "de", len(dst.data.polygons) + nb)
     V = _verts(dst)
+    # pie: pesos suavizados por la superficie. Una bota se dobla entera; con los dedos de SMPL-X metidos en la
+    # bota, cada antiguo dedo tomaba un peso distinto del hueso de la punta y al correr salían garras
+    pie = [j for j, b in enumerate(names) if b.startswith(("foot_", "ball_"))]
+    if pie:
+        from scipy.sparse import coo_matrix
+        E = np.empty(len(dst.data.edges) * 2, int)
+        dst.data.edges.foreach_get("vertices", E)
+        E = E.reshape(-1, 2)
+        n = len(V)
+        A = coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr()
+        deg = np.maximum(np.asarray(A.sum(1)).ravel(), 1)
+        sel = Wd[:, pie].sum(1) > 0.3 * Wd.sum(1)
+        for _ in range(10):
+            Wd[sel] = (0.5 * Wd + 0.5 * (A @ Wd) / deg[:, None])[sel]
     # como mucho 4 huesos por vértice
     top = np.argsort(-Wd, 1)[:, :4]
     for b in names:
@@ -805,6 +819,13 @@ class ExtBody:
         B = rig.data.bones
         hem_z = (B["thigh_l"].head_local[2] + 0.07) * k
         knee_z = B["calf_l"].head_local[2] * k
+        # la malla puede traer sus alturas (fracción de la altura en reposo; `scripts/bedlam_cuerpos.py`): así el
+        # cambio de color cae justo en el bajo de la camiseta y en la vuelta de las medias que lleva su geometría
+        if "rucksim_bajo" in obj:
+            zr = _verts(obj)[:, 2] * k
+            z0, z1 = float(zr.min()), float(zr.max())
+            hem_z = z0 + float(obj["rucksim_bajo"]) * (z1 - z0)
+            knee_z = z0 + float(obj["rucksim_rodilla"]) * (z1 - z0)
         me.materials.append(kit_material(kit, img, me.uv_layers.active.name, ml, hem_z, knee_z, f"p{self.id}_kit"))
         me.polygons.foreach_set("material_index", zone.astype(int))
         Vr = _verts(obj) * k

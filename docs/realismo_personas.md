@@ -8,7 +8,7 @@ probar y lo que necesita una acción del usuario.
 | **MPFB (MakeHuman) v5** | Integrada (`--personas mpfb`) | Cuerpos variados con silueta de rugby y ropa suelta. De cerca, piel lisa y cara genérica: se nota que es un muñeco. | Solo CPU |
 | **IA: foto → 3D** | Integrada (`--personas ia`), 24 jugadores | Personas que parecen reales (barba, pelo, tripa, cara propia) a la distancia de una cámara Veo. De cerca, la cara es algo blanda. Las deformaciones de la primera versión están corregidas (§3). | 0,73 $ de GPU para 24 modelos |
 | **Escaneos libres** (Objaverse, Sketchfab CC) | Probada y descartada | No hay escaneos libres de cuerpo entero: los de «connectionsxr» son solo caras. Con escaneos propios valdría el mismo conducto que la opción IA. | 0 |
-| **BEDLAM** (SMPL-X + texturas de piel Meshcapade) | Integrada (`--personas bedlam`), 24 jugadores | Piel escaneada de verdad (poros, venas, cara con rasgos) sobre un cuerpo SMPL-X limpio. Pelo con volumen (rapado, corto o algo largo) y a veces barba. La equipación es ceñida (pintada sobre el cuerpo, con 0,5–1,5 cm de holgura) y las botas son pies pintados de negro. Ver §4. | Solo CPU (unos 10 s por jugador) |
+| **BEDLAM** (SMPL-X + texturas de piel Meshcapade) | Integrada (`--personas bedlam`), 24 jugadores | Piel escaneada de verdad (poros, venas, cara con rasgos) sobre un cuerpo SMPL-X limpio. Pelo con volumen (rapado, corto o algo largo) y a veces barba. Ropa holgada con pliegues, camiseta por fuera del pantalón, medias con vuelta y botas con puntera. Ver §4. | Solo CPU (unos 10 s por jugador) |
 | **MetaHuman** | **Bloqueada por el usuario** | Necesita un PC con Unreal Engine 5.6 y una cuenta de Epic. | — |
 | **Comerciales** (RenderPeople y similares) | No probada | Son de pago, o piden cuenta incluso para las muestras gratis. | — |
 
@@ -55,7 +55,7 @@ ningún dato real. Script: `scripts/coco_realismo.py`; cifras en `docs/realismo/
 |---|---|---|---|---|---|
 | MPFB | 157 | 0,57 | 0,62 | 0,54 | 0,67 |
 | IA | 160 | 0,54 | 0,54 | 0,53 | 0,66 |
-| BEDLAM | 161 | 0,54 | 0,55 | 0,55 | 0,64 |
+| BEDLAM | 161 | 0,53 | 0,57 | 0,54 | 0,65 |
 
 Para un detector, a esta distancia los tres tipos de cuerpo parecen igual de «persona». La muestra es pequeña (6
 fotogramas), pero no hay ninguna ventaja clara de la IA. Lo que se ve mejor a simple vista no se traduce aquí en
@@ -156,10 +156,33 @@ generados están solo en `outputs/assets/bedlam/` y en el R2 privado (`rucklab2/
    solo separa extremidades y cabeza; el escote es geométrico, una U alrededor del eje del cuello, más honda por
    delante. En la primera versión el escote salía del hueso dominante, que salta de triángulo en triángulo en el
    cuello y los hombros: quedaban dientes de piel sobre los hombros (el usuario lo vio).
-4. **Volumen** (en una *shape key*, antes del esqueleto, con los bordes suavizados):
-   - la equipación sale 0,5–1,5 cm por la normal;
-   - el pelo, de 2 mm (rapado) a 2,4 cm arriba (algo largo), con más volumen arriba que en los lados y algo de
+4. **Volumen** (en una *shape key*, antes del esqueleto). La holgura cambia con cada jugador (×0,7–1,2):
+   - camiseta: de 0,6 cm en el pecho a 2 cm en el bajo, y la manga abre hacia el codo. Además, la tela no entra en
+     los huecos del cuerpo (bajo el pecho, en la espalda baja): se rellenan las concavidades, solo hacia fuera;
+   - pantalón: 1 cm en la cadera y 2–3 cm de vuelo en el bajo; la entrepierna queda rellena;
+   - los bajos hacen escalón: la camiseta queda por encima del pantalón. Encima, pliegues suaves de ruido de 3–5 mm;
+   - medias de 3 mm, con la vuelta de arriba más gruesa;
+   - botas: los dedos se cambian por una puntera lisa y todo el pie crece 1 cm (detalle más abajo);
+   - pelo: de 2 mm (rapado) a 2,4 cm arriba (algo largo), con más volumen arriba que en los lados y algo de
      ondulación. La primera versión solo pintaba el pelo, y de lejos parecían calvos.
+5. **Pliegues en la textura**: en el blanco se pintan sombras suaves. El *shader* de la equipación multiplica el
+   color del equipo por esa luminancia, así que las sombras salen también con color:
+   - arrugas en la cintura, diagonales en las axilas y en la entrepierna;
+   - la línea de la vuelta de las medias;
+   - suela gris o blanca en algunas botas.
+6. El GLB lleva las alturas del bajo de la camiseta y de la vuelta de las medias (`rucksim_bajo`, `rucksim_rodilla`,
+   en fracción de la altura). `externo.py` las usa para cambiar de color justo en el escalón de la geometría.
+
+**Botas** (lo que costó). Los dedos de SMPL-X están muy separados:
+- el suavizado no los borra;
+- la envolvente convexa, proyectando a la cara más cercana, deja caer el fondo de los pliegues en la suela;
+- proyectando por rayos salen garras;
+- con el bilaplaciano, las paredes entre dedos se pliegan.
+
+Lo que funciona: la zona de los dedos pasa a ser una membrana tensa sobre el resto del pie (armónica, que no se
+pliega), abombada hacia delante hasta el largo que tenían los dedos, y después todo el pie crece 1 cm por las
+normales nuevas. En `externo.py` se suavizan además los pesos del pie (afecta también a la IA), para que la bota se
+doble entera.
 
 Después, el mismo conducto que la IA (`externo.py`): esqueleto `game_engine`, pesos, color del equipo, dorsal y
 movimiento CMU. El blanco pintado es lo que el *shader* de la equipación toma por tela.
@@ -171,12 +194,12 @@ movimiento CMU. El blanco pintado es lo que el *shader* de la equipación toma p
 
 **Tiempos** (escena veo2, 1280×720, 4 vCPU):
 - montaje: 78–86 s por secuencia, más unos 2 min la primera vez (orientación de cada modelo);
-- render: 25–27 s por fotograma, frente a 17 s de la IA. Mallas de 10.475 vértices y texturas de 2048 px por
+- render: 22–23 s por fotograma, frente a 17 s de la IA. Mallas de 10.475 vértices y texturas de 2048 px por
   jugador.
 
 **Qué le falta**:
-- ropa holgada de verdad: la camiseta es ceñida. Se podría poner la ropa MPFB encima;
-- botas con forma: ahora se ven los dedos;
+- tela simulada: la ropa sigue al cuerpo, no cuelga ni se mueve sola;
+- tacos y detalle en las botas;
 - pelo largo de verdad (mechones que se mueven): el pelo es parte de la malla, como un casco fino.
 
 Uso:

@@ -143,6 +143,9 @@ responder en español.
     regresor medidas → betas, articulaciones con betas → articulaciones, correcciones de pose con (R − I).
   - Bordes de la ropa por geometría, no por hueso dominante (salta de triángulo en triángulo: dientes de piel en
     hombros y cuello). El pelo necesita volumen (shape key), no solo color: pintado, de lejos parecen calvos.
+  - Botas: los dedos de SMPL-X no se borran suavizando ni con la envolvente convexa (garras) ni con bilaplaciano
+    (las paredes entre dedos se pliegan). Sí con una membrana armónica abombada y luego +1 cm por las normales nuevas.
+    Mover por normales del pie original vuelve a marcar los dedos. Probar la convexidad con números, no solo a ojo.
   - IMC > 30 en SMPL-X sale obeso, no musculado. Los ejes locales de sus huesos son los de SMPL (y arriba, z delante).
   - Al regenerar GLB, borrar sus `*.orient.json` (caché por nombre de archivo).
 - Lección: la variación por jugador de las poses es **aditiva**. Multiplicar los ángulos locales de
