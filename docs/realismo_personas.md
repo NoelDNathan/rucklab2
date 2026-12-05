@@ -55,7 +55,7 @@ ningún dato real. Script: `scripts/coco_realismo.py`; cifras en `docs/realismo/
 |---|---|---|---|---|---|
 | MPFB | 157 | 0,57 | 0,62 | 0,54 | 0,67 |
 | IA | 160 | 0,54 | 0,54 | 0,53 | 0,66 |
-| BEDLAM | 161 | 0,53 | 0,56 | 0,54 | 0,63 |
+| BEDLAM (pelo por hebras) | 161 | 0,53 | 0,57 | 0,55 | 0,65 |
 
 Para un detector, a esta distancia los tres tipos de cuerpo parecen igual de «persona». La muestra es pequeña (6
 fotogramas), pero no hay ninguna ventaja clara de la IA. Lo que se ve mejor a simple vista no se traduce aquí en
@@ -210,7 +210,7 @@ movimiento CMU. El blanco pintado es lo que el *shader* de la equipación toma p
 
 **Tiempos** (escena veo2, 1280×720, 4 vCPU):
 - montaje: 78–86 s por secuencia, más unos 2 min la primera vez (orientación de cada modelo);
-- render: 22,5–23 s por fotograma, frente a 17 s de la IA (el pelo con transparencia apenas cambia el tiempo). Mallas de 10.475 vértices y texturas de 2048 px por
+- render: 24–25,5 s por fotograma, frente a 17 s de la IA (las hebras suman 1–2 s; antes, 22,5–23 s). Mallas de 10.475 vértices y texturas de 2048 px por
   jugador.
 
 **Qué le falta**:

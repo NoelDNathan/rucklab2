@@ -10,7 +10,7 @@ Para cada jugador:
    Las articulaciones se recolocan con el regresor betas → articulaciones, como hace el *add-on*.
 2. Postura A (hombros a ~50°, manos relajadas) con las correcciones de pose de SMPL-X.
 3. Textura: piel de BEDLAM (hombres, 7 orígenes). Encima se pinta en blanco la equipación (camiseta, manga corta,
-   pantalón a medio muslo, medias), las botas en negro, el cuero cabelludo y a veces barba de pocos días. El 70 %
+   pantalón a medio muslo, medias), las botas en negro, el cuero cabelludo y a veces barba de pocos días. El 95 %
    lleva además pelo por hebras (rapado, corto o afro; ver `hebras`). Las zonas salen de la posición en
    reposo de cada píxel (rasterizando la malla en el espacio UV), así los bordes son limpios.
 4. GLB en postura A con los pies en el suelo. El resto (esqueleto `game_engine`, pesos, color del equipo, dorsal,
