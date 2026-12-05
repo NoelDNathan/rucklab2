@@ -299,13 +299,14 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     pieles = sorted(PIELES.glob("skin_m_*_ALB.png"))
     meta = {}
+    orden = np.random.default_rng(a.seed).permutation(len(pieles))     # sin repetir piel (hay 50)
     for i in range(a.n):
         rng = np.random.default_rng(a.seed * 1000 + i)
         arm, obj = cargar()
         info = forma(arm, obj, rng)
         bpy.context.view_layer.update()
         Vt = _verts(obj)                                  # postura T con la forma: para las zonas
-        piel = pieles[rng.integers(len(pieles))]
+        piel = pieles[orden[i % len(pieles)]]
         fz = zonas(obj, arm, Vt, rng)
         im = textura(obj, arm, Vt, piel, rng, fz)
         volumen(obj, Vt, fz(Vt, _dominante(obj))[0], rng)

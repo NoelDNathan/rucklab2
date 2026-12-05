@@ -134,7 +134,15 @@ responder en español.
   - Fotos con los brazos levantados: el esqueleto sale mal. Usar postura A relajada.
   - Comparativa en `docs/realismo_personas.md`: a la vista la IA parece gente real, pero los detectores COCO dan la
     misma confianza a MPFB y a IA. Decidir con un lote por opción, afinando RF-DETR y midiendo en el clip real.
-  - BEDLAM y MetaHuman esperan al usuario (registro en el MPI y subida a `rucklab2/bedlam/`; PC con UE 5.6).
+  - MetaHuman espera al usuario (PC con UE 5.6).
+- **BEDLAM** (`--personas bedlam`, `scripts/bedlam_cuerpos.py`): SMPL-X del *add-on* 2022 y pieles de
+  `bedlam_body_textures_meshcapade/smpl/` (sus UV coinciden con las del *add-on*). Todo eso es no comercial y no
+  redistribuible: solo en `outputs/assets/bedlam/` y en R2 `rucklab2/bedlam/`, nunca en git.
+  - El GLB lleva la equipación pintada en blanco sobre la piel (rasterizando la malla en UV: zona por posición en
+    reposo de cada píxel) y pasa por `externo.py` como la IA. Sin pasar por la interfaz del *add-on*: forma con su
+    regresor medidas → betas, articulaciones con betas → articulaciones, correcciones de pose con (R − I).
+  - IMC > 30 en SMPL-X sale obeso, no musculado. Los ejes locales de sus huesos son los de SMPL (y arriba, z delante).
+  - Al regenerar GLB, borrar sus `*.orient.json` (caché por nombre de archivo).
 - Lección: la variación por jugador de las poses es **aditiva**. Multiplicar los ángulos locales de
   una cadena (pelvis → muslo → pierna) descuadra la suma y salen posturas raras.
 

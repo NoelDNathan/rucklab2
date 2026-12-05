@@ -1,6 +1,6 @@
 """Proxy de realismo: confianza de detectores COCO (fotos reales) sobre los jugadores renderizados (solo GT sintético).
 
-    python scripts/coco_realismo.py docs/realismo/coco_mpfb_vs_ia.json   # compara outputs/prueba_veo2 y outputs/prueba_ia
+    python scripts/coco_realismo.py docs/realismo/coco_mpfb_vs_ia.json   # compara outputs/prueba_veo2, prueba_ia y prueba_bedlam
 """
 import glob, json, sys
 from pathlib import Path
@@ -17,7 +17,7 @@ from ultralytics import YOLO
 rf = rfdetr.RFDETRMedium(resolution=960)
 yo = YOLO("yolo11n.pt")
 res = {}
-for tag in ("prueba_veo2", "prueba_ia"):
+for tag in ("prueba_veo2", "prueba_ia", "prueba_bedlam"):
     conf = {"rfdetr": [], "yolo11n": []}
     for f in sorted(glob.glob(f"outputs/{tag}/renders/*/frames/*.png")):
         rd = Path(f).parents[1]; k = int(Path(f).stem)
