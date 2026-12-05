@@ -430,6 +430,15 @@ Cambios (`rucksim/blender/entorno.py`, `render_seq.py`):
   poste vista desde arriba: ahora cae donde se calcula (dirección y longitud).
 - **Contraste de la curva de tono** sorteado por escena: AgX Medium High (45 %), High (40 %) o Very High (15 %).
 
+![real frente a render](img/veo2_color_real_vs_render.jpg)
+
+Arriba, los vídeos reales; abajo, las mismas tres escenas antes y ahora (cambian también las equipaciones: el césped
+gasta otros sorteos). En estas tres no hay sombras grandes: `netball_court` es un atardecer con bruma, sin sol directo,
+y en las otras dos el sorteo cayó en el 25 % sin sombras. Banco de pruebas del césped y las sombras (arriba a la
+izquierda, el césped de antes, turquesa; el resto, el nuevo con distintos HDRI):
+
+![césped y sombras](img/veo2_cesped_sombras.jpg)
+
 Queda una diferencia de **encuadre**, no de color: en el real el horizonte está al 40–45 % de la altura y se ve mucho
 cielo; en el render, al 25 % (cámara más picada). Por eso el percentil 95 de L sigue bajo. Coste: igual (25–27 s por
 fotograma a 1280×720 en 4 vCPU con personas BEDLAM).
