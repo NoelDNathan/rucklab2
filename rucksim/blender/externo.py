@@ -786,8 +786,11 @@ class ExtBody:
         # sus reflejos grises pasarían por tela blanca) y las manos. El cuello de la camiseta, que por delante cae
         # en la zona de la cabeza, lo decide la máscara de color.
         nk = np.array(rig.data.bones["neck_01"].head_local) * k
-        fz = _verts(obj)[L[ls], 2] * k
-        zone = ((fz < nk[2] + 0.04) & ~np.isin(fd, ["hand_l", "hand_r"]) & ~np.char.startswith(fd.astype(str), "index")
+        Fv = _verts(obj)[L[ls]] * k
+        fz = Fv[:, 2]
+        # los hombros (a los lados de la cabeza) pueden subir más: el trapecio de SMPL-X queda por encima
+        hombro = (np.abs(Fv[:, 0] - nk[0]) > 0.09) & (fz < nk[2] + 0.07)
+        zone = (((fz < nk[2] + 0.04) | hombro) & ~np.isin(fd, ["hand_l", "hand_r"]) & ~np.char.startswith(fd.astype(str), "index")
                 & ~np.char.startswith(fd.astype(str), "middle") & ~np.char.startswith(fd.astype(str), "ring")
                 & ~np.char.startswith(fd.astype(str), "pinky") & ~np.char.startswith(fd.astype(str), "thumb"))
         img = _base_image(me.materials[0]) if me.materials else None

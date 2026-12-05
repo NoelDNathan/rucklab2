@@ -626,15 +626,18 @@ class Character:
 
 
 def build_players(coll, agents, rng, personas="maniqui", kit_estilo=None, detalle=False):
-    """Jugadores y árbitros. `personas`: «maniqui» (primitivas) o «mpfb» (cuerpos realistas con mocap)."""
+    """Jugadores y árbitros. `personas`: «maniqui» (primitivas), «mpfb» (cuerpos realistas con mocap),
+    «ia» o «bedlam» (mallas externas, ver `externo.py`)."""
     kits = random_kits(rng, estilo=kit_estilo)
     rkit = referee_kit(rng, kits)
-    if personas in ("mpfb", "ia"):
+    if personas in ("mpfb", "ia", "bedlam"):
         from .humans import build_real_players
         ext = None
-        if personas == "ia":                  # mallas generadas (scripts/gpu/run_ia.sh)
-            import os
-            d = Path(os.environ.get("RUCKSIM_IA_GLB", Path(__file__).resolve().parents[2] / "outputs/assets/ia/glb"))
+        if personas in ("ia", "bedlam"):      # mallas externas: IA (scripts/gpu/run_ia.sh) o SMPL-X con piel
+            import os                         # BEDLAM (scripts/bedlam_cuerpos.py)
+            raiz = Path(__file__).resolve().parents[2] / "outputs/assets"
+            d = Path(os.environ.get("RUCKSIM_IA_GLB", raiz / "ia/glb")) if personas == "ia" else \
+                Path(os.environ.get("RUCKSIM_BEDLAM_GLB", raiz / "bedlam/glb"))
             ext = sorted(d.glob("*.glb"))
             if not ext:
                 raise FileNotFoundError(f"no hay mallas GLB en {d}")

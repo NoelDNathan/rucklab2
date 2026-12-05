@@ -135,7 +135,7 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     t_build = time.time()
     chars, kits = B.build_players(coll, sim.agents, rng, personas=personas,
                                   kit_estilo="real" if estilo == "veo2" else None, detalle=estilo == "veo2")
-    if estilo == "veo2" and personas in ("mpfb", "ia"):
+    if estilo == "veo2" and personas in ("mpfb", "ia", "bedlam"):
         look["gente_banda"] = (E.build_bystanders(coll, sim.pitch, rng, kits, cam_side,
                                                                 float(cam.C(0)[0])))
     t_build = time.time() - t_build
@@ -288,7 +288,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--keep-exr", action="store_true")
     ap.add_argument("--no-denoise", action="store_true")
-    ap.add_argument("--personas", default="maniqui", choices=["maniqui", "mpfb", "ia"],
+    ap.add_argument("--personas", default="maniqui", choices=["maniqui", "mpfb", "ia", "bedlam"],
                     help="maniquíes de primitivas o cuerpos MPFB con movimiento capturado")
     a = ap.parse_args()
     render_sequence(a.seq_dir, a.out, a.start, a.end, a.step, a.width, a.height, a.samples, a.seed,
