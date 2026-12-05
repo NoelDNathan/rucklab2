@@ -121,11 +121,19 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
         from . import hdri as HD
         hs = HD.lista()
         look = E.setup_world_hdri(scene, rng, hs[int(rng.integers(0, len(hs)))])
+        # contraste de la curva de tono: las cámaras reales salen más contrastadas que el AgX por defecto (generador
+        # aparte: no cambia los demás sorteos de la escena)
+        look["tono"] = str(np.random.default_rng(seed + 7919).choice(
+            ["AgX - Medium High Contrast", "AgX - High Contrast", "AgX - Very High Contrast"], p=[0.45, 0.4, 0.15]))
+        try:
+            scene.view_settings.look = look["tono"]
+        except Exception:
+            pass
         look["overcast"] = 0.9 if look["luz"] == "nublado" else 0.15
         cam_side = 1.0 if cam.C(0)[1] >= 0 else -1.0
         B.build_pitch(coll, sim.pitch, rng, material=E.turf_material(rng))
         E.multisport_lines(coll, sim.pitch, rng)
-        look["instalacion"] = E.build_surroundings_veo(coll, sim.pitch, rng, cam_side)
+        look["instalacion"] = E.build_surroundings_veo(coll, sim.pitch, rng, cam_side, sol=look)
     else:
         sun_elev = float(rng.uniform(8, 60))
         look = {"sun_elev": sun_elev, "sun_azim": float(rng.uniform(0, 360)), "overcast": float(rng.random() ** 1.5)}

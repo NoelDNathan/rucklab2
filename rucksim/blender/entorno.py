@@ -14,7 +14,7 @@ import bpy
 import numpy as np
 
 from . import hdri as HD
-from .build import Kit, _mesh_from_bmesh, add_obj, mesh_box, mesh_cylinder, new_material
+from .build import Kit, _mesh_from_bmesh, add_obj, mesh_box, mesh_cylinder, mesh_sphere, new_material
 from rucksim.tactical.enums import Kind
 
 
@@ -48,7 +48,8 @@ def setup_world_hdri(scene, rng, h, strength=None, rot_deg=None):
     # dirección del sol en el mundo: el vector de consulta es Rz(rz)·v, así que el sol está en v = Rz(−rz)·d_hdri
     so = HD.sol(h)
     e, lon = math.radians(so["elev"]), math.radians(so["lon"])
-    d = np.array([-math.cos(e) * math.cos(lon), math.cos(e) * math.sin(lon), math.sin(e)])
+    # (comprobado con la sombra de un poste vista desde arriba: la versión anterior daba el acimut girado 180°)
+    d = np.array([math.cos(e) * math.cos(lon), -math.cos(e) * math.sin(lon), math.sin(e)])
     c, sn = math.cos(-math.radians(rz)), math.sin(-math.radians(rz))
     d = np.array([c * d[0] - sn * d[1], sn * d[0] + c * d[1], d[2]])
     return {"hdri": h["nombre"], "luz": h["luz"], "hdri_rot": rz, "hdri_fuerza": s, "sol_elev": so["elev"],
@@ -343,7 +344,7 @@ def football_goal(coll, x, y, heading, w, h, mat, net_mat):
     net.rotation_euler = (0, 0, heading)
 
 
-def build_surroundings_veo(coll, pitch, rng, cam_side):
+def build_surroundings_veo(coll, pitch, rng, cam_side, sol=None):
     """Instalación deportiva: valla alta en los fondos y en la banda lejana (en la de la cámara, solo postes y
     barandilla baja), torres de focos y porterías de fútbol
     (los edificios y árboles los pone el HDRI)."""
@@ -384,7 +385,67 @@ def build_surroundings_veo(coll, pitch, rng, cam_side):
                       7.32, 2.44, gm, gnet)
     for _ in range(int(rng.integers(0, 4))):
         football_goal(coll, rng.uniform(-hl, hl), far * (gy - 1.0), math.pi / 2 * (-far), 5.0, 2.0, gm, gnet)
-    return {"valla_alto": fh, "valla_x": gx, "valla_y": gy}
+    out = {"valla_alto": fh, "valla_x": gx, "valla_y": gy}
+    if sol is not None:
+        out["sombras"] = sombras_lejanas(coll, np.random.default_rng(int(rng.integers(1 << 31))), sol, gx, gy)
+    return out
+
+
+def _arbol(coll, x, y, h, rng, mat, nombre):
+    """Copa irregular (varias esferas) sobre un tronco: solo para la sombra."""
+    obs = [add_obj(f"{nombre}_tronco", mesh_cylinder("tronco", 0.25, 0.2, h * 0.5, top_origin=False), coll,
+                   loc=(x, y, 0), mat=mat)]
+    r0 = h * rng.uniform(0.2, 0.32)
+    for _ in range(int(rng.integers(4, 9))):
+        r = r0 * rng.uniform(0.5, 1.0)
+        c = (x + rng.normal(0, r0 * 0.6), y + rng.normal(0, r0 * 0.6), h - r0 + rng.normal(0, r0 * 0.4))
+        obs.append(add_obj(f"{nombre}_copa", mesh_sphere("copa", r, segs=10, rings=6), coll, loc=c, mat=mat))
+    return obs
+
+
+def sombras_lejanas(coll, rng, sol, gx, gy):
+    """Árboles y edificios fuera de la instalación que, con el sol bajo, dejan sombras grandes sobre el campo (como
+    en el clip real de la Veo). La cámara no los ve (el fondo es el del HDRI): solo dan sombra. Se colocan hacia el
+    sol desde un punto del campo, a la distancia a la que su sombra llega a él."""
+    elev = float(sol.get("sol_elev", 90.0))
+    d = np.asarray(sol.get("sol_dir", (0, 0, 1)), float)
+    if sol.get("luz") == "nublado" or elev > 45 or elev < 2 or rng.random() < 0.35:
+        return 0
+    u = d[:2] / max(np.linalg.norm(d[:2]), 1e-6)            # hacia el sol, en el suelo
+    t = math.tan(math.radians(max(elev, 4.0)))
+    mat = new_material("sombra", (0.1, 0.12, 0.08), 0.9)
+    obs = []
+    for k in range(int(rng.integers(1, 5))):
+        T = np.array([rng.uniform(-gx, gx), rng.uniform(-gy, gy)])
+        # salir de la instalación caminando hacia el sol
+        sx = (gx + 3 - np.sign(u[0]) * T[0]) / abs(u[0]) if abs(u[0]) > 1e-3 else np.inf
+        sy = (gy + 3 - np.sign(u[1]) * T[1]) / abs(u[1]) if abs(u[1]) > 1e-3 else np.inf
+        dist = min(sx, sy) + rng.uniform(0, 12)
+        if rng.random() < 0.6:                                 # fila de árboles
+            h = float(np.clip(dist * t * rng.uniform(1.0, 1.3), 6, 25))
+            if h / t < dist * 0.8:
+                continue
+            P = T + u * dist
+            w = np.array([-u[1], u[0]])
+            for j in range(int(rng.integers(2, 7))):
+                q = P + w * (j - 2) * rng.uniform(4, 8)
+                obs += _arbol(coll, q[0], q[1], h * rng.uniform(0.8, 1.1), rng, mat, f"sombra{k}_{j}")
+        else:                                                  # edificio o grada
+            h = float(np.clip(dist * t * rng.uniform(1.0, 1.4), 5, 25))
+            if h / t < dist * 0.8:
+                continue
+            P = T + u * (dist + 5)
+            L = float(rng.uniform(15, 50))
+            o = add_obj(f"sombra{k}_edif", mesh_box("edif", L, 10, h, origin=(0, 0, h / 2)), coll,
+                        loc=(P[0], P[1], 0), mat=mat)
+            o.rotation_euler = (0, 0, math.atan2(u[1], u[0]) + math.pi / 2 + rng.normal(0, 0.3))
+            obs.append(o)
+    for o in obs:
+        o.visible_camera = False
+        o.visible_glossy = False
+        o.visible_transmission = False
+        o.pass_index = 0
+    return len(obs)
 
 
 # ----------------------------------------------------------------------------- gente en la banda
