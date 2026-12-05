@@ -141,6 +141,8 @@ responder en español.
   - El GLB lleva la equipación pintada en blanco sobre la piel (rasterizando la malla en UV: zona por posición en
     reposo de cada píxel) y pasa por `externo.py` como la IA. Sin pasar por la interfaz del *add-on*: forma con su
     regresor medidas → betas, articulaciones con betas → articulaciones, correcciones de pose con (R − I).
+  - Bordes de la ropa por geometría, no por hueso dominante (salta de triángulo en triángulo: dientes de piel en
+    hombros y cuello). El pelo necesita volumen (shape key), no solo color: pintado, de lejos parecen calvos.
   - IMC > 30 en SMPL-X sale obeso, no musculado. Los ejes locales de sus huesos son los de SMPL (y arriba, z delante).
   - Al regenerar GLB, borrar sus `*.orient.json` (caché por nombre de archivo).
 - Lección: la variación por jugador de las poses es **aditiva**. Multiplicar los ángulos locales de

@@ -8,7 +8,7 @@ probar y lo que necesita una acción del usuario.
 | **MPFB (MakeHuman) v5** | Integrada (`--personas mpfb`) | Cuerpos variados con silueta de rugby y ropa suelta. De cerca, piel lisa y cara genérica: se nota que es un muñeco. | Solo CPU |
 | **IA: foto → 3D** | Integrada (`--personas ia`), 24 jugadores | Personas que parecen reales (barba, pelo, tripa, cara propia) a la distancia de una cámara Veo. De cerca, la cara es algo blanda. Las deformaciones de la primera versión están corregidas (§3). | 0,73 $ de GPU para 24 modelos |
 | **Escaneos libres** (Objaverse, Sketchfab CC) | Probada y descartada | No hay escaneos libres de cuerpo entero: los de «connectionsxr» son solo caras. Con escaneos propios valdría el mismo conducto que la opción IA. | 0 |
-| **BEDLAM** (SMPL-X + texturas de piel Meshcapade) | Integrada (`--personas bedlam`), 24 jugadores | Piel escaneada de verdad (poros, venas, cara con rasgos) sobre un cuerpo SMPL-X limpio. La equipación es ceñida (pintada sobre el cuerpo, con 0,5–1,5 cm de holgura) y las botas son pies pintados de negro. Ver §4. | Solo CPU (unos 10 s por jugador) |
+| **BEDLAM** (SMPL-X + texturas de piel Meshcapade) | Integrada (`--personas bedlam`), 24 jugadores | Piel escaneada de verdad (poros, venas, cara con rasgos) sobre un cuerpo SMPL-X limpio. Pelo con volumen (rapado, corto o algo largo) y a veces barba. La equipación es ceñida (pintada sobre el cuerpo, con 0,5–1,5 cm de holgura) y las botas son pies pintados de negro. Ver §4. | Solo CPU (unos 10 s por jugador) |
 | **MetaHuman** | **Bloqueada por el usuario** | Necesita un PC con Unreal Engine 5.6 y una cuenta de Epic. | — |
 | **Comerciales** (RenderPeople y similares) | No probada | Son de pago, o piden cuenta incluso para las muestras gratis. | — |
 
@@ -55,7 +55,7 @@ ningún dato real. Script: `scripts/coco_realismo.py`; cifras en `docs/realismo/
 |---|---|---|---|---|---|
 | MPFB | 157 | 0,57 | 0,62 | 0,54 | 0,67 |
 | IA | 160 | 0,54 | 0,54 | 0,53 | 0,66 |
-| BEDLAM | 161 | 0,54 | 0,55 | 0,54 | 0,66 |
+| BEDLAM | 161 | 0,54 | 0,55 | 0,55 | 0,64 |
 
 Para un detector, a esta distancia los tres tipos de cuerpo parecen igual de «persona». La muestra es pequeña (6
 fotogramas), pero no hay ninguna ventaja clara de la IA. Lo que se ve mejor a simple vista no se traduce aquí en
@@ -149,11 +149,17 @@ generados están solo en `outputs/assets/bedlam/` y en el R2 privado (`rucklab2/
 3. **Textura**: una piel BEDLAM de hombre (50, de 7 orígenes; sin repetir). Encima se pintan:
    - en blanco, la equipación: camiseta con escote redondo, manga corta, pantalón a medio muslo y medias;
    - en negro, las botas (hasta el tobillo);
-   - a veces, pelo rapado.
+   - el pelo: calvo 5 %, rapado 35 %, corto 45 %, algo largo 15 %, de 4 colores, con mechones y grano;
+   - barba de pocos días en un 35 %, sin labios.
 
-   Las zonas salen de la posición en reposo de cada píxel: se rasteriza la malla en el espacio UV, así que los bordes
-   son limpios y no siguen los triángulos.
-4. **Holgura**: la equipación sale 0,5–1,5 cm por la normal, con el borde suavizado.
+   Las zonas salen de la posición en reposo de cada píxel: se rasteriza la malla en el espacio UV. El hueso dominante
+   solo separa extremidades y cabeza; el escote es geométrico, una U alrededor del eje del cuello, más honda por
+   delante. En la primera versión el escote salía del hueso dominante, que salta de triángulo en triángulo en el
+   cuello y los hombros: quedaban dientes de piel sobre los hombros (el usuario lo vio).
+4. **Volumen** (en una *shape key*, antes del esqueleto, con los bordes suavizados):
+   - la equipación sale 0,5–1,5 cm por la normal;
+   - el pelo, de 2 mm (rapado) a 2,4 cm arriba (algo largo), con más volumen arriba que en los lados y algo de
+     ondulación. La primera versión solo pintaba el pelo, y de lejos parecían calvos.
 
 Después, el mismo conducto que la IA (`externo.py`): esqueleto `game_engine`, pesos, color del equipo, dorsal y
 movimiento CMU. El blanco pintado es lo que el *shader* de la equipación toma por tela.
@@ -164,14 +170,14 @@ movimiento CMU. El blanco pintado es lo que el *shader* de la equipación toma p
   4 cm). El trapecio de SMPL-X queda alto y conservaba el blanco de la textura.
 
 **Tiempos** (escena veo2, 1280×720, 4 vCPU):
-- montaje: 68–78 s por secuencia, más unos 2 min la primera vez (orientación de cada modelo);
-- render: 23–26 s por fotograma, frente a 17 s de la IA. Mallas de 10.475 vértices y texturas de 2048 px por
+- montaje: 78–86 s por secuencia, más unos 2 min la primera vez (orientación de cada modelo);
+- render: 25–27 s por fotograma, frente a 17 s de la IA. Mallas de 10.475 vértices y texturas de 2048 px por
   jugador.
 
 **Qué le falta**:
 - ropa holgada de verdad: la camiseta es ceñida. Se podría poner la ropa MPFB encima;
 - botas con forma: ahora se ven los dedos;
-- más pelo: SMPL-X es calvo y el pelo de BEDLAM no se bajó.
+- pelo largo de verdad (mechones que se mueven): el pelo es parte de la malla, como un casco fino.
 
 Uso:
 ```bash

@@ -10,7 +10,8 @@ Para cada jugador:
    Las articulaciones se recolocan con el regresor betas → articulaciones, como hace el *add-on*.
 2. Postura A (hombros a ~50°, manos relajadas) con las correcciones de pose de SMPL-X.
 3. Textura: piel de BEDLAM (hombres, 7 orígenes). Encima se pinta en blanco la equipación (camiseta, manga corta,
-   pantalón a medio muslo, medias), las botas en negro y, a veces, pelo corto. Las zonas salen de la posición en
+   pantalón a medio muslo, medias), las botas en negro, el pelo (rapado, corto o algo largo, con volumen) y a veces
+   barba de pocos días. Las zonas salen de la posición en
    reposo de cada píxel (rasterizando la malla en el espacio UV), así los bordes son limpios.
 4. GLB en postura A con los pies en el suelo. El resto (esqueleto `game_engine`, pesos, color del equipo, dorsal,
    movimiento CMU) es lo mismo que la opción IA: `rucksim/blender/externo.py`.
@@ -158,9 +159,12 @@ def rasterizar(obj):
     return tri, bar, tv.reshape(T, 3)
 
 
-def zonas(obj, arm, V, rng):
-    """Por vértice, en reposo (postura T): qué es equipación, bota y pelo, como campos continuos por píxel.
-    Devuelve una función (P, grupo dominante) → (blanco, bota, pelo)."""
+def zonas(obj, arm, V, dom, rng):
+    """Zonas pintadas, como campos continuos de la posición en reposo (postura T) de cada píxel o vértice.
+    Devuelve una función (P, grupo dominante) → (blanco, bota, pelo, barba) y el estilo de pelo.
+
+    El hueso dominante solo separa extremidades y cabeza. Los bordes del escote salen de la geometría: el hueso
+    dominante salta de triángulo en triángulo en el cuello y los hombros y dejaba dientes de piel."""
     B = {n: np.array(arm.data.bones[n].head_local) for n in NOMBRES[:25]}
     cuello = B["neck"][2]
     ojo = (B["left_eye_smplhf"][2] + B["right_eye_smplhf"][2]) / 2
@@ -169,30 +173,47 @@ def zonas(obj, arm, V, rng):
     hom, cod = abs(B["left_shoulder"][0]), abs(B["left_elbow"][0])
     cab = V[:, 2] > cuello
     yf, yb = V[cab, 1].min(), V[cab, 1].max()
+    # sección del cuello a 3 cm por encima de su articulación: centro y radio
+    sec = (dom == "neck") & (np.abs(V[:, 2] - cuello - 0.03) < 0.012)
+    cx, cy = V[sec, 0].mean(), V[sec, 1].mean()
+    rc = float(np.median(np.hypot(V[sec, 0] - cx, V[sec, 1] - cy))) + rng.uniform(0.010, 0.022)
     corto = rng.uniform(0.40, 0.55)                 # largo del pantalón (fracción del muslo desde la rodilla)
     manga = rng.uniform(0.35, 0.55)                 # largo de la manga (fracción del brazo)
-    sin_pelo = rng.random() < 0.2
+    estilo = rng.choice(["calvo", "rapado", "corto", "largo"], p=[0.05, 0.35, 0.45, 0.15])
+    barba = rng.random() < 0.35
+    sin_cabeza = ["head", "jaw", "left_eye_smplhf", "right_eye_smplhf"]
 
     def f(P, g):
         x, y, z = P[..., 0], P[..., 1], P[..., 2]
         front = np.clip((y - yf) / (yb - yf), 0, 1)                    # 0 delante, 1 detrás
         tronco = np.isin(g, list(TRONCO))
-        # escote redondo: piel solo cerca del eje del cuello (los hombros, aunque estén altos, son camiseta)
-        r = np.hypot(x - B["neck"][0], (y - B["neck"][1]) * 1.3)
-        blanco = tronco & ((z < cuello - 0.045 + 0.035 * front) | ((r > 0.085) & (z < cuello + 0.01)))
         brazo = np.isin(g, ["left_shoulder", "right_shoulder"])
-        blanco |= brazo & (np.abs(x) < hom + manga * (cod - hom))
+        cabeza = np.isin(g, sin_cabeza)
+        r = np.hypot(x - cx, y - cy)
+        # cuello redondo en U: el radio del escote se cierra hacia abajo (más hondo por delante que por detrás);
+        # fuera de él es camiseta hasta lo alto de los hombros
+        zc, hondo = cuello + 0.01, 0.055 - 0.035 * front
+        u = np.clip((zc - z) / hondo, 0, 1)
+        escote = (r > rc * np.sqrt(1 - u ** 2)) & (z < cuello + 0.06)
+        blanco = (tronco | brazo) & ~cabeza & escote
+        blanco &= ~brazo | (np.abs(x) < hom + manga * (cod - hom))
         muslo = np.isin(g, ["left_hip", "right_hip"])
         blanco |= muslo & (z > rod + corto * (cad - rod))
         pierna = np.isin(g, ["left_knee", "right_knee", "left_ankle", "right_ankle", "left_foot", "right_foot"])
         bota = pierna & (z < tob + 0.035)
         blanco |= pierna & (z < rod - 0.07) & ~bota
         pelo = np.zeros(blanco.shape)
-        if not sin_pelo:
+        if estilo != "calvo":
             linea = ojo + 0.06 - 0.12 * front ** 1.6                    # frente → sienes → nuca
-            pelo = np.clip((z - linea) / 0.012, 0, 1) * (np.isin(g, list(CABEZA)) & (z > cuello + 0.02))
-        return blanco, bota, pelo
-    return f
+            pelo = np.clip((z - linea) / 0.012, 0, 1) * (np.isin(g, ["head"]) & (z > cuello + 0.02))
+        pb = np.zeros(blanco.shape)
+        if barba:
+            # mejillas y mandíbula, sin labios ni cuello
+            labios = (np.abs(x - cx) < 0.028) & (z > ojo - 0.10) & (z < ojo - 0.045)
+            zona = cabeza & (front < 0.6) & (z > cuello + 0.03) & ~labios
+            pb = zona * np.clip((ojo - 0.045 - z) / 0.015, 0, 1)
+        return blanco, bota, pelo, pb
+    return f, estilo
 
 
 def _dominante(obj):
@@ -204,9 +225,10 @@ def _dominante(obj):
     return np.array([G[i] for i in range(len(G))])[W.argmax(1)]
 
 
-def volumen(obj, Vt, blanco, rng):
-    """Holgura de la ropa: los vértices de la equipación salen 0,5–1,5 cm por la normal (en una *shape key*, que
-    va antes del esqueleto), con el borde suavizado para que no haga escalón."""
+def volumen(obj, Vt, blanco, pelo, estilo, ojo, rng):
+    """Volumen en una *shape key* (va antes del esqueleto), con los bordes suavizados para que no hagan escalón:
+    - ropa: los vértices de la equipación salen 0,5–1,5 cm por la normal;
+    - pelo: según el estilo, de 2 mm (rapado) a 2,4 cm arriba (largo), con algo de ondulación."""
     ev = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
     N = np.empty(len(ev.vertices) * 3)
     ev.vertices.foreach_get("normal", N)
@@ -222,6 +244,16 @@ def volumen(obj, Vt, blanco, rng):
     for _ in range(6):
         m = 0.5 * m + 0.5 * (A @ m) / np.maximum(deg, 1)
     d = rng.uniform(0.005, 0.015) * m
+    h = pelo.astype(float)
+    h = h ** 2                                                         # sin escalón en el borde del pelo
+    for _ in range(6):
+        h = 0.5 * h + 0.5 * (A @ h) / np.maximum(deg, 1)
+    arriba = np.clip((Vt[:, 2] - ojo - 0.02) / 0.07, 0, 1)            # más volumen arriba que en los lados
+    grosor = {"calvo": (0, 0), "rapado": (0.002, 0.004), "corto": (0.004, rng.uniform(0.008, 0.014)),
+              "largo": (0.007, rng.uniform(0.016, 0.024))}[estilo]
+    k = rng.normal(0, 1, (4, 3)) * 25
+    ond = 1 + 0.25 * np.sin(Vt @ k.T + rng.uniform(0, 6.3, 4)).mean(1)   # ondulación suave
+    d += h * (grosor[0] + (grosor[1] - grosor[0]) * arriba) * ond
     sk = obj.shape_key_add(name="ropa", from_mix=False)
     base = np.empty(n * 3)
     obj.data.shape_keys.key_blocks[0].data.foreach_get(
@@ -231,8 +263,8 @@ def volumen(obj, Vt, blanco, rng):
     sk.value = 1.0
 
 
-def textura(obj, arm, Vt, piel: Path, rng, fz):
-    """Piel de BEDLAM con la equipación blanca, las botas y el pelo pintados encima."""
+def textura(obj, arm, Vt, piel: Path, rng, fz, estilo):
+    """Piel de BEDLAM con la equipación blanca, las botas, el pelo y la barba pintados encima."""
     tri, bar, TV = rasterizar(obj)
     dom = _dominante(obj)
     dentro = tri >= 0
@@ -241,19 +273,24 @@ def textura(obj, arm, Vt, piel: Path, rng, fz):
     P = (Vt[TV[t]] * b[..., None]).sum(1)
     # grupo dominante del píxel: el del vértice con más peso baricéntrico
     g = dom[TV[t, b.argmax(1)]]
-    blanco, bota, pelo = fz(P, g)
+    blanco, bota, pelo, barba = fz(P, g)
     img = np.asarray(Image.open(piel).convert("RGB").resize((RES, RES), Image.LANCZOS), np.float32) / 255
     px = img[dentro]
     px[blanco] = BLANCO * (1 + rng.normal(0, 0.01, (blanco.sum(), 1)))
     px[bota] = BOTA
-    if (pelo > 0).any():
-        tono = rng.choice([np.array([0.035, 0.028, 0.024]), np.array([0.08, 0.055, 0.04]),
-                           np.array([0.17, 0.12, 0.07])], p=[0.6, 0.3, 0.1])
-        dens = rng.uniform(0.5, 0.85)                # rapado: se ve algo de piel
-        k = pelo > 0
-        d = (pelo[k] * dens * (rng.random(k.sum()) * 0.4 + 0.8))[:, None]
-        ruido = rng.random((k.sum(), 1)) * 0.6 + 0.7
-        px[k] = px[k] * (1 - d) + tono * ruido * d
+    tono = rng.choice([np.array([0.035, 0.028, 0.024]), np.array([0.08, 0.055, 0.04]),
+                       np.array([0.17, 0.12, 0.07]), np.array([0.35, 0.25, 0.13])], p=[0.55, 0.3, 0.1, 0.05])
+    # variación lenta (mechones) y grano fino
+    kf = rng.normal(0, 1, (6, 3)) * 60
+    for m, dens in ((pelo, {"rapado": rng.uniform(0.6, 0.8)}.get(str(estilo), rng.uniform(0.9, 0.97))),
+                    (barba, rng.uniform(0.3, 0.6))):
+        k = m > 0
+        if not k.any():
+            continue
+        lento = 0.85 + 0.3 * np.sin(P[k] @ kf.T + rng.uniform(0, 6.3, 6)).mean(1)
+        d = np.clip(m[k] * dens * (rng.random(k.sum()) * 0.3 + 0.85), 0, 1)[:, None]
+        ruido = (rng.random(k.sum()) * 0.5 + 0.75) * lento
+        px[k] = px[k] * (1 - d) + tono * ruido[:, None] * d
     img[dentro] = px
     # márgenes de las islas UV: el píxel más cercano de dentro (sin hilos de piel en las costuras)
     _, (iy, ix) = ndimage.distance_transform_edt(~dentro, return_indices=True)
@@ -307,13 +344,17 @@ def main():
         bpy.context.view_layer.update()
         Vt = _verts(obj)                                  # postura T con la forma: para las zonas
         piel = pieles[orden[i % len(pieles)]]
-        fz = zonas(obj, arm, Vt, rng)
-        im = textura(obj, arm, Vt, piel, rng, fz)
-        volumen(obj, Vt, fz(Vt, _dominante(obj))[0], rng)
+        dom = _dominante(obj)
+        fz, estilo = zonas(obj, arm, Vt, dom, rng)
+        im = textura(obj, arm, Vt, piel, rng, fz, estilo)
+        bl, _, pe, _ = fz(Vt, dom)
+        ojo = (np.array(arm.data.bones["left_eye_smplhf"].head_local)[2]
+               + np.array(arm.data.bones["right_eye_smplhf"].head_local)[2]) / 2
+        volumen(obj, Vt, bl, pe, estilo, ojo, rng)
         postura(arm, obj, rng.uniform(45, 55))
         f = out / f"b{i:02d}.glb"
         exportar(obj, im, f)
-        meta[f.name] = {**info, "piel": piel.name}
+        meta[f.name] = {**info, "piel": piel.name, "pelo": str(estilo)}
         print(f"{f}  {info['altura']:.2f} m  {info['peso']:.0f} kg  {piel.name}", flush=True)
     (out / "bedlam_cuerpos.json").write_text(json.dumps(meta, indent=1))
 
