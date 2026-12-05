@@ -326,8 +326,11 @@ def line_material(name, color, rng, mezcla=1.0):
 
 
 def blanco_linea(rng):
-    """Blanco de las líneas de rugby: albedo 0,25–0,45 (pintura gastada sobre fibra verde)."""
-    return tuple([float(rng.uniform(0.25, 0.45))] * 3)
+    """Blanco de las líneas de rugby: albedo 0,25–0,45, cálido (crema) y con 10–30 % de verde de la fibra que asoma
+    entre la pintura (en el vídeo real la línea no es gris neutro)."""
+    w = float(rng.uniform(0.25, 0.45)) * np.array([1.0, 0.97, float(rng.uniform(0.8, 0.92))])
+    k = float(rng.uniform(0.1, 0.3))
+    return tuple((1 - k) * w + k * np.array([0.035, 0.07, 0.012]))
 
 
 def multisport_lines(coll, pitch, rng, rng_mat=None):
@@ -347,7 +350,9 @@ def multisport_lines(coll, pitch, rng, rng_mat=None):
         if min(LINE_COLORS[int(cols[k % len(cols)])]) > 0.5:          # blanco: como las de rugby
             mat = line_material(f"lines_fut{k}", blanco_linea(rng_mat), rng_mat)
         else:
-            mat = line_material(f"lines_fut{k}", np.clip(c, 0, 1), rng_mat, mezcla=float(rng_mat.uniform(0.15, 0.4)))
+            # de color: oscuras y casi del color del césped (en el real, la azul apenas se distingue)
+            mat = line_material(f"lines_fut{k}", np.clip(c, 0, 1) * 0.7, rng_mat,
+                                mezcla=float(rng_mat.uniform(0.1, 0.25)))
         add_obj(f"LinesFut{k}", me, coll, mat=mat)
 
 
