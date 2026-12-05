@@ -57,11 +57,17 @@ def setup_world_hdri(scene, rng, h, strength=None, rot_deg=None):
 
 # ----------------------------------------------------------------------------- césped y líneas
 
+OVERRIDES: dict = {}        # pruebas: valores fijos para los parámetros sorteados del césped (mismo número de sorteos)
+
+
+def _ov(name, v):
+    return OVERRIDES.get(name, v)
+
 
 def turf_material(rng):
-    """Césped artificial visto de lejos: verde oliva oscuro con manchas de varias escalas, franjas del rodillo de
-    5–8 m, zonas gastadas más claras y brillo de fibra a contraluz (sheen: el fondo del campo se ve más claro y
-    lavado, como en el vídeo real), con relieve fino de fibra."""
+    """Césped artificial visto de lejos: verde amarillento con manchas suaves de varias escalas, grano de matas de
+    10–40 cm, franjas del rodillo de 5–8 m, zonas gastadas más claras y amarillentas, poco brillo (mate) y relieve fino
+    de fibra. Ajustado con `scripts/realismo_color.py` frente a tres vídeos reales (solo imágenes, sin etiquetas)."""
     m = bpy.data.materials.new("Turf")
     try:
         m.use_nodes = True
@@ -94,8 +100,12 @@ def turf_material(rng):
         return x.outputs[2]
 
     big, mid, fine = noise(float(rng.uniform(0.02, 0.05))), noise(float(rng.uniform(0.15, 0.4))), noise(40.0, 2.0)
-    # artificial gastado: más oscuro y menos saturado que la hierba natural
-    base = np.array([rng.uniform(0.025, 0.05), rng.uniform(0.05, 0.09), rng.uniform(0.012, 0.03)])
+    # verde amarillento (en los tres vídeos reales medidos, b de Lab +16…+24: nada de turquesa), de oscuro a claro
+    base = np.array([rng.uniform(0.03, 0.065), rng.uniform(0.06, 0.12), rng.uniform(0.006, 0.02)])
+    lum = float(base @ np.array([0.2126, 0.7152, 0.0722]))
+    # menos saturado hacia un gris cálido (hacia el gris neutro el azul sube y vuelve el turquesa): croma de Lab ~20–30
+    gris = lum * np.array([1.0, 1.0, 0.45])
+    base = (gris + _ov("satur", float(rng.uniform(0.45, 0.7))) * (base - gris)) * _ov("brillo", 1.0)
     f = nt.nodes.new("ShaderNodeMath")
     f.operation = "MULTIPLY_ADD"
     f.inputs[1].default_value = 0.5
@@ -111,8 +121,8 @@ def turf_material(rng):
     rg.inputs["From Max"].default_value = 1.25
     nt.links.new(f2.outputs[0], rg.inputs["Value"])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (*(base * rng.uniform(0.5, 0.7)), 1)
-    ramp.color_ramp.elements[1].color = (*(base * rng.uniform(1.25, 1.6)), 1)
+    ramp.color_ramp.elements[0].color = (*(base * rng.uniform(0.7, 0.82)), 1)
+    ramp.color_ramp.elements[1].color = (*(base * rng.uniform(1.15, 1.35)), 1)
     nt.links.new(rg.outputs["Result"], ramp.inputs["Fac"])
     col = ramp.outputs["Color"]
     # franjas del rodillo (a lo largo o a lo ancho)
@@ -127,7 +137,7 @@ def turf_material(rng):
         st.operation = "GREATER_THAN"
         st.inputs[1].default_value = 0.5
         nt.links.new(wave.outputs["Fac"], st.inputs[0])
-        k = float(rng.uniform(0.02, 0.07))
+        k = float(rng.uniform(0.03, 0.09))
         sc = nt.nodes.new("ShaderNodeMath")
         sc.operation = "MULTIPLY_ADD"
         sc.inputs[1].default_value = 2 * k
@@ -137,27 +147,56 @@ def turf_material(rng):
         for i in range(3):
             nt.links.new(sc.outputs[0], comb.inputs[i])
         col = mixc(col, comb.outputs[0], 1.0, "MULTIPLY")
-    # zonas gastadas: más claras y menos verdes
+    # zonas gastadas: más claras y amarillentas (relleno de caucho y arena a la vista)
     worn = noise(float(rng.uniform(0.04, 0.1)), 2.0)
     wt = nt.nodes.new("ShaderNodeMapRange")
     wt.inputs["From Min"].default_value = float(rng.uniform(0.6, 0.7))
     wt.inputs["From Max"].default_value = 0.8
     wt.inputs["To Max"].default_value = float(rng.uniform(0.2, 0.5))
     nt.links.new(worn.outputs["Fac"], wt.inputs["Value"])
-    col = mixc(col, tuple(base * np.array([1.8, 1.25, 2.2])), wt.outputs["Result"])
+    col = mixc(col, tuple(base * np.array([2.0, 1.45, 1.6])), wt.outputs["Result"])
+    # grano de 10–40 cm (matas de fibra, relleno): lo que da textura al césped de lejos; el ruido fino de 2,5 cm se
+    # promedia dentro del píxel y el campo quedaba liso
+    grano = noise(float(rng.uniform(3.0, 8.0)), 6.0)
+    gr = nt.nodes.new("ShaderNodeMapRange")
+    a = float(rng.uniform(0.12, 0.3))
+    gr.inputs["From Min"].default_value = 0.3
+    gr.inputs["From Max"].default_value = 0.7
+    gr.inputs["To Min"].default_value = 1 - a
+    gr.inputs["To Max"].default_value = 1 + a
+    nt.links.new(grano.outputs["Fac"], gr.inputs["Value"])
+    gc = nt.nodes.new("ShaderNodeCombineColor")
+    for i in range(3):
+        nt.links.new(gr.outputs["Result"], gc.inputs[i])
+    col = mixc(col, gc.outputs[0], 1.0, "MULTIPLY")
+    # moteado de 3–6 cm (fibra y caucho): de cerca y con cámaras nítidas (móvil) el césped real se ve granulado
+    mot = noise(float(rng.uniform(18, 30)), 2.0)
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    a = float(rng.uniform(0.05, 0.4))
+    mr.inputs["From Min"].default_value = 0.35
+    mr.inputs["From Max"].default_value = 0.65
+    mr.inputs["To Min"].default_value = 1 - a
+    mr.inputs["To Max"].default_value = 1 + a
+    nt.links.new(mot.outputs["Fac"], mr.inputs["Value"])
+    mc = nt.nodes.new("ShaderNodeCombineColor")
+    for i in range(3):
+        nt.links.new(mr.outputs["Result"], mc.inputs[i])
+    col = mixc(col, mc.outputs[0], 1.0, "MULTIPLY")
     nt.links.new(col, bsdf.inputs["Base Color"])
-    # brillo de fibra a contraluz y relieve de fibra
-    for name, v in (("Sheen Weight", float(rng.uniform(0.05, 0.2))), ("Sheen Roughness", float(rng.uniform(0.3, 0.6))),
-                    ("Specular IOR Level", float(rng.uniform(0.3, 0.6)))):
+    # brillo de fibra a contraluz y relieve de fibra. Poco: con especular 0,3–0,6 y sheen 0,05–0,2, en ángulo rasante
+    # el campo reflejaba el cielo y salía turquesa y lavado (b de Lab +8 frente a +16…+24 en los vídeos reales)
+    for name, v in (("Sheen Weight", _ov("sheen", float(rng.uniform(0.0, 0.06)))),
+                    ("Sheen Roughness", float(rng.uniform(0.3, 0.6))),
+                    ("Specular IOR Level", _ov("spec", float(rng.uniform(0.04, 0.15))))):
         try:
             bsdf.inputs[name].default_value = v
         except Exception:
             pass
     try:
-        bsdf.inputs["Sheen Tint"].default_value = (0.25, 0.4, 0.15, 1)
+        bsdf.inputs["Sheen Tint"].default_value = (0.45, 0.5, 0.2, 1)
     except Exception:
         pass
-    bsdf.inputs["Roughness"].default_value = float(rng.uniform(0.55, 0.8))
+    bsdf.inputs["Roughness"].default_value = _ov("rough", float(rng.uniform(0.8, 0.95)))
     fib = noise(300.0, 1.0)
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.3
