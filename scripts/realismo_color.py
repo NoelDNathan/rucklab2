@@ -6,6 +6,7 @@ Para cada fuente (vídeo o carpeta de renders con `frames_movil/`) mide en Lab (
 - césped: mediana de L, a, b y croma de los píxeles verdes de la mitad de abajo, y su textura (desviación de L en
   ventanas de 9 px);
 - imagen: percentiles 5/50/95 de L (contraste) y croma medio;
+- líneas pintadas: % del campo, y cuánto más claras (dL) o de color (dC) son que el césped de alrededor;
 - jugadores (cajas de un detector COCO en el real y del render en la simulación): L p10/p90 y croma, y el contraste
   con el césped de alrededor.
 
@@ -71,6 +72,19 @@ def stats(img, boxes=()):
          "cesped_C": float(np.median(C[m])), "cesped_tex": float(np.median(tex[m])), "cesped_frac": float(m.mean()),
          "L5": float(np.percentile(L, 5)), "L50": float(np.percentile(L, 50)), "L95": float(np.percentile(L, 95)),
          "C_media": float(C.mean())}
+    # líneas pintadas: píxeles del campo mucho más claros (o con más color) que el césped de alrededor (mediana de 31 px)
+    L8 = np.clip(L * 2.55, 0, 255).astype(np.uint8)
+    Lm = cv2.medianBlur(L8, 31).astype(np.float32) / 2.55
+    Am = cv2.medianBlur(np.clip(A + 128, 0, 255).astype(np.uint8), 31).astype(np.float32) - 128
+    Bm = cv2.medianBlur(np.clip(B + 128, 0, 255).astype(np.uint8), 31).astype(np.float32) - 128
+    campo = (yy > 0.45 * h) & (Am < -3) & ((np.degrees(np.arctan2(Bm, Am)) % 360) > 100) & ~pm
+    dL = L - Lm
+    dC = np.hypot(A - Am, B - Bm)
+    lin = campo & ((dL > 10) | (dC > 12))
+    r.update({"lineas_frac": float(lin.sum() / max(campo.sum(), 1) * 100),
+              "lineas_dL": float(np.median(dL[lin])) if lin.sum() > 50 else np.nan,
+              "lineas_dL90": float(np.percentile(dL[lin], 90)) if lin.sum() > 50 else np.nan,
+              "lineas_dC": float(np.median(dC[lin])) if lin.sum() > 50 else np.nan})
     pl = []
     for b in boxes:
         x0, y0, x1, y1 = [int(v) for v in b]

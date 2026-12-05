@@ -132,7 +132,11 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
         look["overcast"] = 0.9 if look["luz"] == "nublado" else 0.15
         cam_side = 1.0 if cam.C(0)[1] >= 0 else -1.0
         B.build_pitch(coll, sim.pitch, rng, material=E.turf_material(rng))
-        E.multisport_lines(coll, sim.pitch, rng)
+        lrng = np.random.default_rng(seed + 104729)          # materiales de las líneas (no cambia los demás sorteos)
+        lin = bpy.data.objects.get("Lines")
+        if lin is not None:
+            lin.data.materials[0] = E.line_material("Lines_veo2", E.blanco_linea(lrng), lrng)
+        E.multisport_lines(coll, sim.pitch, rng, rng_mat=lrng)
         look["instalacion"] = E.build_surroundings_veo(coll, sim.pitch, rng, cam_side, sol=look)
     else:
         sun_elev = float(rng.uniform(8, 60))

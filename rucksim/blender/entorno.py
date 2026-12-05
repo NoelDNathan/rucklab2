@@ -271,9 +271,70 @@ def football_lines(L, W, cx=0.0, cy=0.0, rot=False):
 LINE_COLORS = [(0.03, 0.12, 0.55), (0.75, 0.3, 0.03), (0.8, 0.7, 0.05), (0.7, 0.7, 0.68), (0.55, 0.05, 0.05)]
 
 
-def multisport_lines(coll, pitch, rng):
+def line_material(name, color, rng, mezcla=1.0):
+    """Pintura de línea sobre césped artificial, vista de lejos: poco reflectante (la fibra verde asoma entre la
+    pintura), mate, con el mismo grano que el césped y tramos gastados que tiran al verde. `mezcla` < 1 apaga los
+    colores hacia el césped. En los vídeos reales la línea es solo 13–23 puntos de L más clara que el césped y las de
+    color casi no tienen color de más (dC 4–7); con blanco al 85 % y colores puros salían 44 y 28."""
+    m = bpy.data.materials.new(name)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    verde = np.array([0.035, 0.07, 0.012])
+    c = np.asarray(color, float)
+    c = verde + mezcla * (c - verde)
+
+    def ruido(scale, detail, lo, hi, a0, a1):
+        n = nt.nodes.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail
+        nt.links.new(tc.outputs["Object"], n.inputs["Vector"])
+        r = nt.nodes.new("ShaderNodeMapRange")
+        r.inputs["From Min"].default_value, r.inputs["From Max"].default_value = lo, hi
+        r.inputs["To Min"].default_value, r.inputs["To Max"].default_value = a0, a1
+        nt.links.new(n.outputs["Fac"], r.inputs["Value"])
+        return r.outputs["Result"]
+
+    g = float(rng.uniform(0.15, 0.35))
+    grano = ruido(float(rng.uniform(4, 10)), 6.0, 0.3, 0.7, 1 - g, 1 + g)
+    gasto = ruido(float(rng.uniform(0.3, 1.5)), 4.0, float(rng.uniform(0.45, 0.6)), 0.75, 0.0, float(rng.uniform(0.2, 0.7)))
+    mx = nt.nodes.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    nt.links.new(gasto, mx.inputs["Factor"])
+    mx.inputs[6].default_value = (*c, 1)
+    mx.inputs[7].default_value = (*verde, 1)
+    mul = nt.nodes.new("ShaderNodeMix")
+    mul.data_type = "RGBA"
+    mul.blend_type = "MULTIPLY"
+    mul.inputs["Factor"].default_value = 1.0
+    nt.links.new(mx.outputs[2], mul.inputs[6])
+    gc = nt.nodes.new("ShaderNodeCombineColor")
+    for i in range(3):
+        nt.links.new(grano, gc.inputs[i])
+    nt.links.new(gc.outputs[0], mul.inputs[7])
+    nt.links.new(mul.outputs[2], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.92
+    try:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.1
+    except Exception:
+        pass
+    return m
+
+
+def blanco_linea(rng):
+    """Blanco de las líneas de rugby: albedo 0,25–0,45 (pintura gastada sobre fibra verde)."""
+    return tuple([float(rng.uniform(0.25, 0.45))] * 3)
+
+
+def multisport_lines(coll, pitch, rng, rng_mat=None):
     """Líneas de otros deportes encima del campo (el campo real es de fútbol y rugby): un campo de fútbol grande y, a
-    veces, dos de fútbol 7 de través; cada juego de un color."""
+    veces, dos de fútbol 7 de través; cada juego de un color, apagado. rng_mat: generador para los materiales (aparte,
+    para no cambiar los demás sorteos de la escena)."""
+    rng_mat = rng if rng_mat is None else rng_mat
     cols = rng.permutation(len(LINE_COLORS))
     hl, hw = pitch.hl + pitch.in_goal * rng.uniform(0, 0.6), pitch.hw * rng.uniform(0.9, 1.0)
     sets = [football_lines(2 * hl * rng.uniform(0.9, 1.0), 2 * hw * rng.uniform(0.92, 1.0))]
@@ -283,7 +344,11 @@ def multisport_lines(coll, pitch, rng):
     for k, segs in enumerate(sets):
         c = np.array(LINE_COLORS[int(cols[k % len(cols)])]) * rng.uniform(0.8, 1.1)
         me = _segments_mesh(f"lines_fut{k}", segs, 0.1, 0.003 + 0.0005 * k)
-        add_obj(f"LinesFut{k}", me, coll, mat=new_material(f"lines_fut{k}", tuple(np.clip(c, 0, 1)), 0.8))
+        if min(LINE_COLORS[int(cols[k % len(cols)])]) > 0.5:          # blanco: como las de rugby
+            mat = line_material(f"lines_fut{k}", blanco_linea(rng_mat), rng_mat)
+        else:
+            mat = line_material(f"lines_fut{k}", np.clip(c, 0, 1), rng_mat, mezcla=float(rng_mat.uniform(0.15, 0.4)))
+        add_obj(f"LinesFut{k}", me, coll, mat=mat)
 
 
 # ----------------------------------------------------------------------------- vallas, focos, porterías
