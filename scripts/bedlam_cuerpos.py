@@ -10,8 +10,8 @@ Para cada jugador:
    Las articulaciones se recolocan con el regresor betas → articulaciones, como hace el *add-on*.
 2. Postura A (hombros a ~50°, manos relajadas) con las correcciones de pose de SMPL-X.
 3. Textura: piel de BEDLAM (hombres, 7 orígenes). Encima se pinta en blanco la equipación (camiseta, manga corta,
-   pantalón a medio muslo, medias), las botas en negro, el pelo (rapado, corto o algo largo, con volumen) y a veces
-   barba de pocos días. Las zonas salen de la posición en
+   pantalón a medio muslo, medias), las botas en negro, el cuero cabelludo y a veces barba de pocos días. El 70 %
+   lleva además pelo de verdad de MakeHuman (CC0, mechones con transparencia) trasplantado de una MPFB. Las zonas salen de la posición en
    reposo de cada píxel (rasterizando la malla en el espacio UV), así los bordes son limpios.
 4. GLB en postura A con los pies en el suelo. El resto (esqueleto `game_engine`, pesos, color del equipo, dorsal,
    movimiento CMU) es lo mismo que la opción IA: `rucksim/blender/externo.py`.
@@ -27,6 +27,8 @@ from mathutils import Quaternion, Vector
 from PIL import Image
 from scipy import ndimage
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 BASE = Path("outputs/assets/bedlam")
 ADDON = BASE / "smplx_blender_addon/data"
 PIELES = BASE / "bedlam_body_textures_meshcapade/smpl/MC_texture_skintones/male/skin"
@@ -36,6 +38,7 @@ NOMBRES = [
     'right_shoulder', 'left_elbow', 'right_elbow', 'left_wrist', 'right_wrist', 'jaw', 'left_eye_smplhf',
     'right_eye_smplhf'] + [f"{s}_{d}{k}" for s in ("left", "right")
                            for d in ("index", "middle", "pinky", "ring", "thumb") for k in (1, 2, 3)]
+ROOT = Path(__file__).resolve().parents[1]
 RES = 2048
 BLANCO = np.array([0.86, 0.86, 0.85])          # sRGB: la máscara de `externo.kit_material` lo toma por tela blanca
 BOTA = np.array([0.05, 0.05, 0.055])
@@ -359,7 +362,7 @@ def volumen(obj, arm, Vt, dom, pr, pelo, estilo, ojo, rng):
     h = pelo.astype(float) ** 2                                             # sin escalón en el borde del pelo
     h = _suave(A, deg, h, 6)
     arriba = np.clip((z - ojo - 0.02) / 0.07, 0, 1)                         # más volumen arriba que en los lados
-    grosor = {"calvo": (0, 0), "rapado": (0.002, 0.004), "corto": (0.004, rng.uniform(0.008, 0.014)),
+    grosor = {"calvo": (0, 0), "mpfb": (0.0, 0.001), "rapado": (0.002, 0.004), "corto": (0.004, rng.uniform(0.008, 0.014)),
               "largo": (0.007, rng.uniform(0.016, 0.024))}[estilo]
     kh = rng.normal(0, 1, (4, 3)) * 25
     ond = 1 + 0.25 * np.sin(Vt @ kh.T + rng.uniform(0, 6.3, 4)).mean(1)    # ondulación suave
@@ -395,7 +398,7 @@ def pliegues(P, pr_px, B, rng):
     return 1 - np.clip(som, 0, 0.35)
 
 
-def textura(obj, arm, Vt, piel: Path, rng, fz, estilo):
+def textura(obj, arm, Vt, piel: Path, rng, fz, estilo, tono=None):
     """Piel de BEDLAM con la equipación blanca, las botas, el pelo y la barba pintados encima."""
     tri, bar, TV = rasterizar(obj)
     dom = _dominante(obj)
@@ -415,11 +418,12 @@ def textura(obj, arm, Vt, piel: Path, rng, fz, estilo):
     px[bota] = BOTA
     suela = bota & (P[:, 2] < Vt[:, 2].min() + 0.015)
     px[suela] = rng.choice([np.array([0.22, 0.22, 0.22]), np.array([0.6, 0.6, 0.58]), BOTA * 2])
-    tono = rng.choice([np.array([0.035, 0.028, 0.024]), np.array([0.08, 0.055, 0.04]),
-                       np.array([0.17, 0.12, 0.07]), np.array([0.35, 0.25, 0.13])], p=[0.55, 0.3, 0.1, 0.05])
+    t0 = rng.choice([np.array([0.035, 0.028, 0.024]), np.array([0.08, 0.055, 0.04]),
+                     np.array([0.17, 0.12, 0.07]), np.array([0.35, 0.25, 0.13])], p=[0.55, 0.3, 0.1, 0.05])
+    tono = t0 if tono is None else np.clip(np.asarray(tono) * 2.2, 0, 1) ** (1 / 2.2) * 0.8
     # variación lenta (mechones) y grano fino
     kf = rng.normal(0, 1, (6, 3)) * 60
-    for m, dens in ((pelo, {"rapado": rng.uniform(0.6, 0.8)}.get(str(estilo), rng.uniform(0.9, 0.97))),
+    for m, dens in ((pelo, {"rapado": rng.uniform(0.6, 0.8), "mpfb": 0.85}.get(str(estilo), rng.uniform(0.9, 0.97))),
                     (barba, rng.uniform(0.3, 0.6))):
         k = m > 0
         if not k.any():
@@ -435,13 +439,131 @@ def textura(obj, arm, Vt, piel: Path, rng, fz, estilo):
     return Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
 
 
-def exportar(obj, im: Image.Image, out: Path, extras=None):
+def elegir_pelo(rng):
+    """Pelo corto de MakeHuman (CC0; pesos de `aspecto.HAIRS`) o None (rapado o calvo). Sin melenas ni coletas: se
+    mueven solo con la cabeza (atravesarían los hombros) y tapan el dorsal."""
+    sys.path.insert(0, str(ROOT))
+    from rucksim.blender import aspecto as AS
+    if rng.random() < 0.3:
+        return None
+    nombres = [n for n in AS.HAIRS if n.startswith(("short", "afro")) and (AS.MH / "hair" / n / f"{n}.mhclo").exists()]
+    w = np.array([AS.HAIRS[n] for n in nombres], float)
+    nombre = nombres[int(rng.choice(len(nombres), p=w / w.sum()))]
+    color = np.array(AS.HAIR_COLORS[int(rng.integers(0, len(AS.HAIR_COLORS)))])
+    return nombre, color
+
+
+def trasplantar_pelo(pelo, Vt, dom, arm, out_png: Path):
+    """Pelo de MakeHuman sobre la cabeza SMPL-X. Se ajusta a una MPFB (como en las personas MPFB) y se lleva a la
+    cabeza SMPL-X: escala por ejes con la caja del cráneo (por encima de los ojos) y luego, punto a punto, la
+    diferencia entre las dos superficies (vecino más cercano), para que conserve su distancia al cuero cabelludo.
+    Devuelve un objeto malla con un material exportable (textura teñida, con su transparencia)."""
+    from scipy.spatial import cKDTree
+    from rucksim.blender import aspecto as AS, humans as HU
+    from rucksim.tactical.enums import Kind
+    nombre, color = pelo
+    HS = HU.ensure_mpfb()
+    rng = np.random.default_rng(0)
+    md = HU.macro_for({"kind": Kind.PLAYER, "height": 1.85, "build": 0.6}, rng)
+    md.pop("_tone", None)
+    ref = HS.create_human(macro_detail_dict=md)
+    prot = [m for m in bpy.data.materials if m.users == 0 and not m.use_fake_user]
+    for m in prot:
+        m.use_fake_user = True
+    try:
+        hair = HS.add_mhclo_asset(str(AS.MH / "hair" / nombre / f"{nombre}.mhclo"), ref, asset_type="Hair",
+                                  subdiv_levels=0)
+    finally:
+        for m in prot:
+            m.use_fake_user = False
+    HU._apply_shape_keys(ref)                    # (el pelo ya está ajustado a la forma con las claves)
+    G = HU._groups(ref)
+    Vm = np.empty(len(ref.data.vertices) * 3)
+    ref.data.vertices.foreach_get("co", Vm)
+    Vm = Vm.reshape(-1, 3) @ np.array(ref.matrix_world)[:3, :3].T + np.array(ref.matrix_world)[:3, 3]
+    Mh = hair.matrix_world.copy()
+    H = np.array([Mh @ v.co for v in hair.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh().vertices])
+    ojo_m = Vm[(G.get("helper-l-eye", 0) > 0.5) | (G.get("helper-r-eye", 0) > 0.5)].mean(0)
+    cuerpo = G["body"] > 0.5
+    Sm = Vm[cuerpo & (Vm[:, 2] > ojo_m[2] - 0.03)]
+    B = {n: np.array(arm.data.bones[n].head_local) for n in NOMBRES[:25]}
+    ojo_x = (B["left_eye_smplhf"] + B["right_eye_smplhf"]) / 2
+    cab = np.isin(dom, ["head"])
+    Sx = Vt[cab & (Vt[:, 2] > ojo_x[2] - 0.03)]
+    # escala por ejes (caja del cráneo) y traslación
+    lo_m, hi_m = Sm.min(0), Sm.max(0)
+    lo_x, hi_x = Sx.min(0), Sx.max(0)
+    k = (hi_x - lo_x) / (hi_m - lo_m)
+    def al(P):
+        return (P - lo_m) * k + lo_x
+    Sma, Ha = al(Sm), al(H)
+    # corrección punto a punto: diferencia entre superficies, media de los 8 puntos del cráneo más cercanos
+    _, jx = cKDTree(Sx).query(Sma)
+    dif = Sx[jx] - Sma
+    d, j = cKDTree(Sma).query(Ha, k=8)
+    w = 1 / np.maximum(d, 1e-4)
+    Hn = Ha + (dif[j] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
+    # nada por dentro del cráneo: como mínimo 2 mm por fuera (por la normal aproximada desde el centro de la cabeza)
+    c = Sx.mean(0) - np.array([0, 0, 0.03])
+    dq, jq = cKDTree(Sx).query(Hn)
+    nq = Sx[jq] - c
+    nq /= np.linalg.norm(nq, axis=1, keepdims=True)
+    fuera = ((Hn - Sx[jq]) * nq).sum(1)
+    Hn += nq * np.maximum(0.002 - fuera, 0)[:, None]
+    # malla nueva con la misma topología y UV
+    me = bpy.data.meshes.new(f"pelo_{nombre}")
+    src = hair.data
+    me.vertices.add(len(src.vertices))
+    me.vertices.foreach_set("co", Hn.ravel())
+    me.loops.add(len(src.loops))
+    vi = np.empty(len(src.loops), int)
+    src.loops.foreach_get("vertex_index", vi)
+    me.loops.foreach_set("vertex_index", vi)
+    me.polygons.add(len(src.polygons))
+    for a in ("loop_start", "loop_total"):
+        x = np.empty(len(src.polygons), int)
+        src.polygons.foreach_get(a, x)
+        me.polygons.foreach_set(a, x)
+    uv = np.empty(len(src.loops) * 2)
+    src.uv_layers.active.data.foreach_get("uv", uv)
+    me.uv_layers.new(name="UVMap").data.foreach_set("uv", uv)
+    me.update()
+    me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
+    # textura: gris del pelo × color, con su alfa (el glTF no guarda nodos de mezcla)
+    im = np.asarray(Image.open(AS._diffuse(AS.MH / "hair" / nombre)).convert("RGBA"), np.float32) / 255
+    gris = im[..., :3] @ np.array([0.299, 0.587, 0.114])
+    # tinte con el tono del color (recortar canal a canal a 1 le quitaba el rojo al rubio: salía verdoso)
+    tinte = color / color.max() * min(1.0, float(color.max()) * 2.2)
+    lin = gris[..., None] * tinte
+    lum = lin @ np.array([0.2126, 0.7152, 0.0722])
+    lin = lum[..., None] + 1.2 * (lin - lum[..., None])
+    rgb = np.clip(lin, 0, 1) ** (1 / 2.2)                                         # lineal → sRGB
+    Image.fromarray((np.dstack([rgb, im[..., 3]]) * 255).astype(np.uint8)).save(out_png)
+    mat = bpy.data.materials.new(f"pelo_{nombre}")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(str(out_png.resolve()))
+    b = nt.nodes["Principled BSDF"]
+    nt.links.new(tex.outputs["Color"], b.inputs["Base Color"])
+    nt.links.new(tex.outputs["Alpha"], b.inputs["Alpha"])
+    b.inputs["Roughness"].default_value = 0.5
+    me.materials.append(mat)
+    for o in (ref, hair):
+        bpy.data.objects.remove(o)
+    obj = bpy.data.objects.new(f"pelo_{nombre}", me)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def exportar(obj, im: Image.Image, out: Path, extras=None, pelo_obj=None):
     ev = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
     me = bpy.data.meshes.new_from_object(ev)
     me.transform(obj.matrix_world)
     V = np.empty(len(me.vertices) * 3)
     me.vertices.foreach_get("co", V)
-    me.transform(__import__("mathutils").Matrix.Translation((0, 0, -V.reshape(-1, 3)[:, 2].min())))
+    T = __import__("mathutils").Matrix.Translation((0, 0, -V.reshape(-1, 3)[:, 2].min()))
+    me.transform(T)
     nuevo = bpy.data.objects.new(out.stem, me)
     bpy.context.scene.collection.objects.link(nuevo)
     for k, v in (extras or {}).items():
@@ -458,12 +580,19 @@ def exportar(obj, im: Image.Image, out: Path, extras=None):
     bsdf.inputs["Roughness"].default_value = 0.6
     me.materials.clear()
     me.materials.append(mat)
+    if pelo_obj is not None:                    # el pelo, en la misma malla (material 1, piezas sueltas)
+        pelo_obj.data.transform(T)
+        with bpy.context.temp_override(active_object=nuevo, object=nuevo, selected_objects=[nuevo, pelo_obj],
+                                       selected_editable_objects=[nuevo, pelo_obj]):
+            bpy.ops.object.join()
     for o in bpy.context.scene.objects:
         o.select_set(o == nuevo)
     bpy.context.view_layer.objects.active = nuevo
     bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", use_selection=True, export_apply=True,
                               export_extras=True)
     png.unlink()
+    for p in out.parent.glob(f"{out.stem}_pelo.png"):
+        p.unlink()
 
 
 def main():
@@ -486,7 +615,10 @@ def main():
         piel = pieles[orden[i % len(pieles)]]
         dom = _dominante(obj)
         fz, estilo = zonas(obj, arm, Vt, dom, rng)
-        im = textura(obj, arm, Vt, piel, rng, fz, estilo)
+        pelo = elegir_pelo(rng) if estilo != "calvo" else None
+        if pelo is not None:
+            estilo = "mpfb"                       # pelo de verdad encima; debajo, el cuero cabelludo de su color
+        im = textura(obj, arm, Vt, piel, rng, fz, estilo, tono=pelo[1] if pelo else None)
         _, _, pe, _ = fz(Vt, dom)
         pr, bajo, rodilla = prendas(arm, Vt, dom, fz)
         ojo = (np.array(arm.data.bones["left_eye_smplhf"].head_local)[2]
@@ -497,8 +629,9 @@ def main():
         alturas = {"rucksim_bajo": float((bajo - z0) / (z1 - z0)), "rucksim_rodilla": float((rodilla - z0) / (z1 - z0))}
         postura(arm, obj, rng.uniform(45, 55))
         f = out / f"b{i:02d}.glb"
-        exportar(obj, im, f, alturas)
-        meta[f.name] = {**info, "piel": piel.name, "pelo": str(estilo)}
+        po = trasplantar_pelo(pelo, Vt, dom, arm, out / f"{f.stem}_pelo.png") if pelo else None
+        exportar(obj, im, f, alturas, po)
+        meta[f.name] = {**info, "piel": piel.name, "pelo": pelo[0] if pelo else str(estilo)}
         print(f"{f}  {info['altura']:.2f} m  {info['peso']:.0f} kg  {piel.name}", flush=True)
     (out / "bedlam_cuerpos.json").write_text(json.dumps(meta, indent=1))
 

@@ -146,6 +146,9 @@ responder en español.
   - Botas: los dedos de SMPL-X no se borran suavizando ni con la envolvente convexa (garras) ni con bilaplaciano
     (las paredes entre dedos se pliegan). Sí con una membrana armónica abombada y luego +1 cm por las normales nuevas.
     Mover por normales del pie original vuelve a marcar los dedos. Probar la convexidad con números, no solo a ojo.
+  - Pelo: el de MakeHuman ajustado a una MPFB y trasplantado (caja del cráneo + diferencia de superficies). Va en el
+    GLB como material 1; `externo.py` trata lo que no es material 0 como pieza de la cabeza (ni altura, ni islas, ni
+    equipación). En la MPFB, aplicar las shape keys antes de leer vértices (el evaluado oculta los de ayuda).
   - IMC > 30 en SMPL-X sale obeso, no musculado. Los ejes locales de sus huesos son los de SMPL (y arriba, z delante).
   - Al regenerar GLB, borrar sus `*.orient.json` (caché por nombre de archivo).
 - Lección: la variación por jugador de las poses es **aditiva**. Multiplicar los ángulos locales de

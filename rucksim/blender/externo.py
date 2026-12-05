@@ -72,6 +72,18 @@ def import_glb(path, coll=None):
     return obj
 
 
+def _verts_material(obj):
+    """Material de cada vértice (el mayor de sus caras)."""
+    me = obj.data
+    mi = np.empty(len(me.polygons), int)
+    me.polygons.foreach_get("material_index", mi)
+    out = np.zeros(len(me.vertices), int)
+    for p, m in zip(me.polygons, mi):
+        if m:
+            out[list(p.vertices)] = np.maximum(out[list(p.vertices)], m)
+    return out
+
+
 def _verts(obj):
     V = np.empty(len(obj.data.vertices) * 3)
     obj.data.vertices.foreach_get("co", V)
@@ -439,8 +451,10 @@ def _cut_bridges(obj, lab):
                 if not seen[w.index] and w.link_faces:
                     seen[w.index] = True
                     stack.append(w)
-        if len(comp) < 0.01 * len(bm.verts):
-            small.extend({f for v in comp for f in v.link_faces})
+        fs = {f for v in comp for f in v.link_faces}
+        # piezas sueltas de otro material (mechones de pelo) se quedan
+        if len(comp) < 0.01 * len(bm.verts) and any(f.material_index == 0 for f in fs):
+            small.extend(fs)
     if small:
         bmesh.ops.delete(bm, geom=list(set(small)), context="FACES_ONLY")
     bm.to_mesh(obj.data)
@@ -485,7 +499,7 @@ def _geo_fill(obj, lab, sure):
     return out
 
 
-def transfer_weights(dst, Vd, Gsrc, rig, k=6):
+def transfer_weights(dst, Vd, Gsrc, rig, k=6, cabeza=None):
     """Pesos de dst a partir de los vértices de referencia Vd (ya encima de dst), por los k vecinos más cercanos de la
     misma extremidad (la extremidad de cada vértice es la del hueso ajustado más cercano): así una mano pegada al
     muslo no toma pesos del muslo."""
@@ -537,6 +551,8 @@ def transfer_weights(dst, Vd, Gsrc, rig, k=6):
         lab_knn[md] = np.where(p > 0.5, 7, 0)
         sure[md] = np.abs(p - 0.5) > 0.2
     lab_dst = _smooth_labels(dst, _geo_fill(dst, lab_knn, sure))
+    if cabeza is not None:                          # pelo (otro material): solo se mueve con la cabeza
+        lab_dst[cabeza] = 7
     if os.environ.get("EXTERNO_DEBUG"):
         print("ETIQ dst", np.bincount(lab_dst, minlength=8), "src", np.bincount(lab_src, minlength=8),
               "seguras", int(sure.sum()), "de", len(sure))
@@ -749,14 +765,16 @@ class ExtBody:
         obj = import_glb(glb, coll)
         kp = orient(obj, tmp, cache=Path(glb).with_suffix(".orient.json"))
         V = _verts(obj)
-        s = Hm / float(V[:, 2].max())
+        # piezas de otro material (pelo de MakeHuman en los cuerpos BEDLAM): fuera de la altura y solo con la cabeza
+        cabeza = _verts_material(obj) > 0
+        s = Hm / float(V[~cabeza, 2].max())
         _set_verts(obj, V * s)
         kp[:, :2] *= s
         V = _verts(obj)
         J = ext_joints(V, kp, Jm, Vm)
         T = fit_rig(rig, J)
         Vd = lbs(Vm, Gb, T)
-        self._lab = transfer_weights(obj, Vd, Gb, rig)
+        self._lab = transfer_weights(obj, Vd, Gb, rig, cabeza=cabeza if cabeza.any() else None)
         # fuera la persona de referencia; la malla externa pasa al esqueleto
         bpy.data.objects.remove(ref)
         obj.parent = rig
@@ -826,8 +844,12 @@ class ExtBody:
             z0, z1 = float(zr.min()), float(zr.max())
             hem_z = z0 + float(obj["rucksim_bajo"]) * (z1 - z0)
             knee_z = z0 + float(obj["rucksim_rodilla"]) * (z1 - z0)
+        mi = np.empty(len(me.polygons), int)
+        me.polygons.foreach_get("material_index", mi)
+        zone &= mi == 0                                         # la equipación, solo sobre el material del cuerpo
+        kidx = len(me.materials)
         me.materials.append(kit_material(kit, img, me.uv_layers.active.name, ml, hem_z, knee_z, f"p{self.id}_kit"))
-        me.polygons.foreach_set("material_index", zone.astype(int))
+        me.polygons.foreach_set("material_index", np.where(zone, kidx, mi))
         Vr = _verts(obj) * k
         at = me.attributes.new("rest", "FLOAT_VECTOR", "POINT")
         at.data.foreach_set("vector", Vr.ravel())

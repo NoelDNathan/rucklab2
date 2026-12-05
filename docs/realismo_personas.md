@@ -8,7 +8,7 @@ probar y lo que necesita una acción del usuario.
 | **MPFB (MakeHuman) v5** | Integrada (`--personas mpfb`) | Cuerpos variados con silueta de rugby y ropa suelta. De cerca, piel lisa y cara genérica: se nota que es un muñeco. | Solo CPU |
 | **IA: foto → 3D** | Integrada (`--personas ia`), 24 jugadores | Personas que parecen reales (barba, pelo, tripa, cara propia) a la distancia de una cámara Veo. De cerca, la cara es algo blanda. Las deformaciones de la primera versión están corregidas (§3). | 0,73 $ de GPU para 24 modelos |
 | **Escaneos libres** (Objaverse, Sketchfab CC) | Probada y descartada | No hay escaneos libres de cuerpo entero: los de «connectionsxr» son solo caras. Con escaneos propios valdría el mismo conducto que la opción IA. | 0 |
-| **BEDLAM** (SMPL-X + texturas de piel Meshcapade) | Integrada (`--personas bedlam`), 24 jugadores | Piel escaneada de verdad (poros, venas, cara con rasgos) sobre un cuerpo SMPL-X limpio. Pelo con volumen (rapado, corto o algo largo) y a veces barba. Ropa holgada con pliegues, camiseta por fuera del pantalón, medias con vuelta y botas con puntera. Ver §4. | Solo CPU (unos 10 s por jugador) |
+| **BEDLAM** (SMPL-X + texturas de piel Meshcapade) | Integrada (`--personas bedlam`), 24 jugadores | Piel escaneada de verdad (poros, venas, cara con rasgos) sobre un cuerpo SMPL-X limpio. Pelo de verdad de MakeHuman (mechones con transparencia) en el 70 %; el resto, rapado o calvo; a veces barba. Ropa holgada con pliegues, camiseta por fuera del pantalón, medias con vuelta y botas con puntera. Ver §4. | Solo CPU (unos 10 s por jugador) |
 | **MetaHuman** | **Bloqueada por el usuario** | Necesita un PC con Unreal Engine 5.6 y una cuenta de Epic. | — |
 | **Comerciales** (RenderPeople y similares) | No probada | Son de pago, o piden cuenta incluso para las muestras gratis. | — |
 
@@ -149,7 +149,7 @@ generados están solo en `outputs/assets/bedlam/` y en el R2 privado (`rucklab2/
 3. **Textura**: una piel BEDLAM de hombre (50, de 7 orígenes; sin repetir). Encima se pintan:
    - en blanco, la equipación: camiseta con escote redondo, manga corta, pantalón a medio muslo y medias;
    - en negro, las botas (hasta el tobillo);
-   - el pelo: calvo 5 %, rapado 35 %, corto 45 %, algo largo 15 %, de 4 colores, con mechones y grano;
+   - el cuero cabelludo, del color del pelo (debajo del pelo de verdad, o como pelo rapado en quien no lleva);
    - barba de pocos días en un 35 %, sin labios.
 
    Las zonas salen de la posición en reposo de cada píxel: se rasteriza la malla en el espacio UV. El hueso dominante
@@ -163,8 +163,8 @@ generados están solo en `outputs/assets/bedlam/` y en el R2 privado (`rucklab2/
    - los bajos hacen escalón: la camiseta queda por encima del pantalón. Encima, pliegues suaves de ruido de 3–5 mm;
    - medias de 3 mm, con la vuelta de arriba más gruesa;
    - botas: los dedos se cambian por una puntera lisa y todo el pie crece 1 cm (detalle más abajo);
-   - pelo: de 2 mm (rapado) a 2,4 cm arriba (algo largo), con más volumen arriba que en los lados y algo de
-     ondulación. La primera versión solo pintaba el pelo, y de lejos parecían calvos.
+   - pelo sin malla aparte (30 %): de 2 mm (rapado) a 2,4 cm arriba, con algo de ondulación. La primera versión solo
+     lo pintaba, y de lejos parecían calvos.
 5. **Pliegues en la textura**: en el blanco se pintan sombras suaves. El *shader* de la equipación multiplica el
    color del equipo por esa luminancia, así que las sombras salen también con color:
    - arrugas en la cintura, diagonales en las axilas y en la entrepierna;
@@ -172,6 +172,18 @@ generados están solo en `outputs/assets/bedlam/` y en el R2 privado (`rucklab2/
    - suela gris o blanca en algunas botas.
 6. El GLB lleva las alturas del bajo de la camiseta y de la vuelta de las medias (`rucksim_bajo`, `rucksim_rodilla`,
    en fracción de la altura). `externo.py` las usa para cambiar de color justo en el escalón de la geometría.
+
+**Pelo de verdad** (70 % de los jugadores). Se usa el pelo de MakeHuman (CC0), el mismo que llevan las MPFB:
+- solo los cortos (`short01`–`04`) y el afro. Las melenas y coletas se mueven solo con la cabeza (atravesarían los
+  hombros) y tapan el dorsal;
+- se ajusta a una MPFB y se trasplanta a la cabeza SMPL-X: escala por ejes con la caja del cráneo (por encima de los
+  ojos) y después, punto a punto, la diferencia entre las dos superficies, para que guarde su distancia al cuero
+  cabelludo; nada queda a menos de 2 mm por fuera;
+- va en el mismo GLB como material 1, con la textura ya teñida y su transparencia. En `externo.py`, lo que no es
+  material 0 no cuenta para la altura, se mueve solo con la cabeza, no se borra como «isla suelta» y no recibe
+  la equipación.
+
+![pelo](img/personas_bedlam_pelo.jpg)
 
 **Botas** (lo que costó). Los dedos de SMPL-X están muy separados:
 - el suavizado no los borra;
@@ -200,7 +212,7 @@ movimiento CMU. El blanco pintado es lo que el *shader* de la equipación toma p
 **Qué le falta**:
 - tela simulada: la ropa sigue al cuerpo, no cuelga ni se mueve sola;
 - tacos y detalle en las botas;
-- pelo largo de verdad (mechones que se mueven): el pelo es parte de la malla, como un casco fino.
+- pelo largo: los mechones se mueven rígidos con la cabeza, así que solo se usan cortes cortos.
 
 Uso:
 ```bash
