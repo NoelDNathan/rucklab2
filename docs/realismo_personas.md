@@ -55,7 +55,7 @@ ningún dato real. Script: `scripts/coco_realismo.py`; cifras en `docs/realismo/
 |---|---|---|---|---|---|
 | MPFB | 157 | 0,57 | 0,62 | 0,54 | 0,67 |
 | IA | 160 | 0,54 | 0,54 | 0,53 | 0,66 |
-| BEDLAM | 161 | 0,53 | 0,57 | 0,54 | 0,65 |
+| BEDLAM | 161 | 0,53 | 0,56 | 0,54 | 0,63 |
 
 Para un detector, a esta distancia los tres tipos de cuerpo parecen igual de «persona». La muestra es pequeña (6
 fotogramas), pero no hay ninguna ventaja clara de la IA. Lo que se ve mejor a simple vista no se traduce aquí en
@@ -176,6 +176,7 @@ generados están solo en `outputs/assets/bedlam/` y en el R2 privado (`rucklab2/
 **Pelo de verdad** (70 % de los jugadores). Se usa el pelo de MakeHuman (CC0), el mismo que llevan las MPFB:
 - solo los cortos (`short01`–`04`) y el afro. Las melenas y coletas se mueven solo con la cabeza (atravesarían los
   hombros) y tapan el dorsal;
+- la textura del pelo se tiñe conservando el tono del color (recortado canal a canal, el rubio salía verdoso);
 - se ajusta a una MPFB y se trasplanta a la cabeza SMPL-X: escala por ejes con la caja del cráneo (por encima de los
   ojos) y después, punto a punto, la diferencia entre las dos superficies, para que guarde su distancia al cuero
   cabelludo; nada queda a menos de 2 mm por fuera;
@@ -206,7 +207,7 @@ movimiento CMU. El blanco pintado es lo que el *shader* de la equipación toma p
 
 **Tiempos** (escena veo2, 1280×720, 4 vCPU):
 - montaje: 78–86 s por secuencia, más unos 2 min la primera vez (orientación de cada modelo);
-- render: 22–23 s por fotograma, frente a 17 s de la IA. Mallas de 10.475 vértices y texturas de 2048 px por
+- render: 22,5–23 s por fotograma, frente a 17 s de la IA (el pelo con transparencia apenas cambia el tiempo). Mallas de 10.475 vértices y texturas de 2048 px por
   jugador.
 
 **Qué le falta**:
