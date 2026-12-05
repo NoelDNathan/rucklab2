@@ -46,8 +46,8 @@ _ACCOUNT = None
 def account():
     global _ACCOUNT
     if _ACCOUNT is None:
-        d = json.loads(_curl([f"{API}/accounts"]))
-        _ACCOUNT = os.environ.get("R2_ACCOUNT") or d["result"][0]["id"]
+        # un token con permisos solo de R2 no ve /accounts: id de la cuenta (no es secreto) por defecto
+        _ACCOUNT = os.environ.get("R2_ACCOUNT") or "90ec1c364efc0b09b3f9fdb6c1e3b0f3"
     return _ACCOUNT
 
 
