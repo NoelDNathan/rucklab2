@@ -51,11 +51,14 @@ def vast(method, path, **kw):
     return data
 
 
-def offers(gpu="RTX 4090", min_cpu=16, min_ram_gb=32, min_disk=100, min_rel=0.98, datacenter=False, n=10):
+def offers(gpu="RTX 4090", min_cpu=16, min_ram_gb=32, min_disk=100, min_rel=0.98, datacenter=False, n=10,
+           min_up=200):
+    # min_up (Mbps): los resultados se bajan por la subida del host; en la tanda 4 uno de 40 Mbps tardó 50 min en
+    # dar 13 GB (4 MB/s, igual con varias conexiones), pagando la máquina
     q = {"num_gpus": {"eq": 1}, "rentable": {"eq": True}, "rented": {"eq": False},
          "cpu_cores_effective": {"gte": min_cpu}, "cpu_ram": {"gte": min_ram_gb * 1024},
          "disk_space": {"gte": min_disk}, "reliability2": {"gte": min_rel}, "cuda_max_good": {"gte": 12.8},
-         "inet_down": {"gte": 200}, "type": "on-demand", "order": [["dph_total", "asc"]]}
+         "inet_down": {"gte": 200}, "inet_up": {"gte": min_up}, "type": "on-demand", "order": [["dph_total", "asc"]]}
     if gpu:
         q["gpu_name"] = {"eq": gpu}
     if datacenter:
@@ -206,6 +209,7 @@ def main():
     o.add_argument("--gpu", default="RTX 4090")
     o.add_argument("--min-cpu", type=int, default=16)
     o.add_argument("--datacenter", action="store_true", help="solo centros de datos (más caro, más seguro)")
+    o.add_argument("--min-subida", type=float, default=200, help="Mbps de subida del host (por ahí se bajan los resultados)")
     o.add_argument("-n", type=int, default=10)
     c = sp.add_parser("crear")
     c.add_argument("oferta", type=int)
@@ -239,16 +243,17 @@ def main():
         u = vast("GET", "/users/current/")
         print(json.dumps({k: u.get(k) for k in ("credit", "balance", "total_spend")}, indent=1))
     elif a.orden == "ofertas":
-        for x in offers(a.gpu, a.min_cpu, datacenter=a.datacenter, n=a.n):
+        for x in offers(a.gpu, a.min_cpu, datacenter=a.datacenter, n=a.n, min_up=a.min_subida):
             print(f"{x['id']:>9}  {x['dph_base'] + x['storage_cost'] * 120 / 730:.3f} $/h (120 GB)  "
-                  f"tráfico {x['inet_down_cost'] * 1000:.0f} $/TB  {x['gpu_name']}  {x['cpu_cores_effective']:.0f} vCPU  "
+                  f"tráfico {x['inet_down_cost'] * 1000:.0f} $/TB  subida {x.get('inet_up', 0):.0f} Mbps  "
+                  f"{x['gpu_name']}  {x['cpu_cores_effective']:.0f} vCPU  "
                   f"{x['cpu_ram'] / 1024:.0f} GB  disco {x['disk_space']:.0f} GB  fiab {x['reliability2']:.3f}  "
                   f"{x.get('geolocation')}")
     elif a.orden == "crear":
         # la API no filtra por id y devuelve como mucho 64 (las más baratas): se busca con los mismos
         # filtros que `ofertas` (con filtros amplios, las baratas de pocas vCPU tapan la elegida)
         of = None
-        for kw in [{"min_cpu": c} for c in (16, 24, 32, 48, 64)] + [{"datacenter": True}]:
+        for kw in [{"min_cpu": c} for c in (16, 24, 32, 48, 64)] + [{"datacenter": True}, {"min_up": 0}]:
             of = next((x for x in offers(gpu=a.gpu, min_disk=a.disco, n=10000, **kw) if x["id"] == a.oferta), None)
             if of is not None:
                 break

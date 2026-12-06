@@ -82,12 +82,16 @@ responder en español.
   módulo vacío en `$HOME/stubs`. Medido: Z-Image ~6 s/foto, TRELLIS ~20 s/modelo; 24 jugadores por **0,73 $**.
 - Cuarta tanda (2026-12-06, Alemania 0,467 $/h, `run_tanda4.sh`, dos cámaras veo2): 130 partidos de 30 s × 2 cámaras
   (15.600 imágenes) + 4 clips de 20 s a 30 fps × 2 cámaras en 3 h 34 min con 7 procesos; RF-DETR-M 10 épocas en 75 min.
+  6 h de máquina por **2,77 $** (tope 3 $). En R2 `rucklab2/tanda4/`.
   - En el render la GPU va al **17 %** y la CPU al 28 % (32 vCPU): manda la memoria de GPU (7 procesos, pico 22,8 GB) y
     la parte en Python de cada proceso. Para renderizar, una 3090 de 24 GB rendiría casi igual por la mitad; para
     entrenar, la 4090 (70 %).
-  - **Mirar `inet_up` de la oferta**: este host subía a 40 Mbps y los 13 GB bajaron a 4 MB/s (unos 50 min pagando
-    la máquina), igual con 8 conexiones. Bajar por orden de prioridad (pesos, logs, clips, lote) y no en paralelo: si
-    se corta, se pierde solo el final.
+  - **Mirar `inet_up` de la oferta** (`vast.py ofertas` ya pide ≥ 200 Mbps): este host subía a 40 Mbps y los 13 GB
+    bajaron a 4 MB/s (unos 50 min pagando la máquina), igual con 8 conexiones. Bajar por orden de prioridad (pesos,
+    logs, clips, lote) y no en paralelo: si se corta, se pierde solo el final.
+  - Clip real (solo medir): el afinado de la tanda 4 da el mejor IDF1 (0,595) y menos cambios de id, pero HOTA 0,49
+    frente a 0,53 del de COCO. Sus cajas salen un 5 % más estrechas que las del GT, que tiene el estilo exacto del de
+    COCO: revisar en la simulación si la etiqueta (índice de objeto) es más ajustada que lo que se ve en la imagen.
   - `vast.py salud` necesita `vast.py url ID` antes (guarda la URL del túnel en el estado).
 
 ## Almacenamiento (Cloudflare R2, bucket `rucklab`)

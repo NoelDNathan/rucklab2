@@ -499,7 +499,9 @@ RTX 4090 en Alemania (0,467 $/h, 32 vCPU), `scripts/gpu/run_tanda4.sh` con 7 pro
     partido van juntas).
   - Validación: mAP50 0,986, mAP50:95 0,777.
   - Umbral de mejor F1 en esa validación (`tracking_lab/umbral_sim.py`): 0,40 (F1 0,962). El de COCO, 0,25 (F1 0,847).
-- **Gasto:** pendiente (la máquina sigue bajando resultados). La bajada de 13,4 GB fue lenta: el host sube a 40 Mbps.
+- **Gasto: 2,77 $** de un tope de 3 $ (crédito 10,009 → 7,236 $), por 6 h de máquina.
+  - Unos 50 min fueron solo bajar los 13,4 GB: el host sube a 40 Mbps (4–5 MB/s, igual con varias conexiones).
+  - Desde ahora `vast.py ofertas` pide ≥ 200 Mbps de subida.
 - En R2, en `rucklab2/tanda4/`: lote y clips en tar troceado, pesos, logs y umbrales.
 
 Los clips de la GPU, cámaras A y B en el mismo instante:
