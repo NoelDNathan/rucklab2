@@ -320,11 +320,14 @@ def main():
     def guardar(nombre):
         torch.save({"arch": a.arch, "sd": {k: v.cpu() for k, v in model.state_dict().items()}}, nombre)
 
+    # `--out` = pesos finales; además `_p1000`, `_p2000` y `_mejorval` (mejor en la validación sin etiquetas, que con
+    # tramos limpios casi se satura: se elige con la simulación, que sí tiene identidades)
+    stem = str(Path(a.out).with_suffix(""))
     v0 = validar(embed, va)
     log["curva"].append({"paso": 0, **v0})
     print("paso 0", v0, flush=True)
     mejor = v0.get("rank1_companeros", 0)
-    guardar(a.out)
+    guardar(stem + "_mejorval.pt")
     params = [{"params": [p for p in model.backbone.parameters() if p.requires_grad], "lr": a.lr * 0.2},
               {"params": model.head.parameters(), "lr": a.lr}]
     opt = torch.optim.AdamW(params, weight_decay=0.05)
@@ -356,8 +359,11 @@ def main():
             print("VAL", json.dumps(v), flush=True)
             if v.get("rank1_companeros", 0) > mejor:
                 mejor = v["rank1_companeros"]
-                guardar(a.out)
+                guardar(stem + "_mejorval.pt")
                 log["mejor_paso"] = s
+        if s in (1000, 2000):
+            guardar(f"{stem}_p{s}.pt")
+    guardar(a.out)
     log["mejor_rank1_companeros"] = mejor
     Path(a.out).with_suffix(".json").write_text(json.dumps(log, indent=1))
     print("FIN", a.out, mejor, flush=True)
