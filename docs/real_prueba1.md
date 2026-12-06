@@ -480,5 +480,59 @@ escena 63–71 s (se monta una vez para las dos). Arriba la cámara A, abajo la 
 
 ![dos cámaras](img/veo2_dos_camaras.jpg)
 
-Tanda de GPU preparada: `scripts/gpu/run_tanda4.sh` (clips de 20 s a 30 fps y lote de 150 partidos de 30 s a 2 fps,
-todo con dos cámaras; RF-DETR afinado al final; tope de horas para no pasarse del presupuesto).
+### Tanda 4 en GPU (2026-12-06)
+
+RTX 4090 en Alemania (0,467 $/h, 32 vCPU), `scripts/gpu/run_tanda4.sh` con 7 procesos y tope de 3,6 h de render:
+
+- **Lote:** 130 partidos de 30 s a 2 fps con las dos cámaras, 260 renders y **15.600 imágenes** 1280×720. Se
+  planearon 150; los 5 que el tope cortó a medias se descartaron. Caídas de LaFAN1.
+- **Clips:** 4 de 20 s a 30 fps (partido, rucks, melé, touche con maul) × 2 cámaras, 4.800 frames con vídeo, MOT y
+  articulaciones.
+- **Render:** 3 h 34 min.
+  - Un solo proceso: 3,1–3,7 s por imagen y cámara, frente a 10,4–11,6 s en la CPU de la sesión (**×3,2**). El
+    montaje de la escena, 52–54 s frente a 63–71 s.
+  - Con 7 procesos, cada uno va a ~3,7 s: unas 1,6 imágenes/s en total, **unas 17 veces** la sesión de 4 vCPU.
+- **Uso:** en el render, la GPU va al 17 % y la CPU al 28 %. No caben más procesos: 7 llegan a 22,8 GB de memoria de
+  GPU. Al entrenar, la GPU va al 70 %.
+- **RF-DETR-M** a 960 px, 10 épocas desde COCO, `--min-vis 0.5` (75 min).
+  - Entrenamiento con 14.640 imágenes de 122 partidos. Validación con los otros 8 (960 imágenes; las dos cámaras de un
+    partido van juntas).
+  - Validación: mAP50 0,986, mAP50:95 0,777.
+  - Umbral de mejor F1 en esa validación (`tracking_lab/umbral_sim.py`): 0,40 (F1 0,962). El de COCO, 0,25 (F1 0,847).
+- **Gasto:** pendiente (la máquina sigue bajando resultados). La bajada de 13,4 GB fue lenta: el host sube a 40 Mbps.
+- En R2, en `rucklab2/tanda4/`: lote y clips en tar troceado, pesos, logs y umbrales.
+
+Los clips de la GPU, cámaras A y B en el mismo instante:
+
+![tanda 4](img/tanda4_dos_camaras.jpg)
+
+Clip real, solo para medir: mismo sistema (`best_pipeline_v3`) y confianzas alineadas con la simulación
+(`eval_veo --alineado`). Resultados en `docs/tracking/real_prueba1_veo2_alineado.json`.
+
+| Detector | recall (banda) | en montones | precisión≈ | cajas/frame | HOTA | DetA | AssA | IDF1 | ids/j | cambios/j |
+|---|---|---|---|---|---|---|---|---|---|---|
+| RF-DETR COCO (actual) | **0,877** | **0,813** | 0,817 | 28 | **0,532** | **0,660** | **0,433** | 0,583 | 1,77 | 10,9 |
+| afinado tanda 3b (min_vis 0,5) | 0,810 | 0,709 | **0,925** | 22 | 0,484 | 0,613 | 0,386 | 0,567 | **1,58** | — |
+| **afinado tanda 4 (dos cámaras, min_vis 0,5)** | 0,856 | 0,786 | 0,891 | 24 | 0,490 | 0,614 | 0,395 | **0,595** | **1,58** | **8,0** |
+
+Frente a la tanda 3b:
+
+- recupera jugadores en los montones (0,71 → 0,79) a cambio de algo de precisión;
+- tiene el **mejor IDF1** medido en el clip y un 27 % menos de cambios de identidad que el de COCO;
+- en HOTA sigue por debajo del de COCO, y la diferencia está en DetA.
+
+**Localización (diagnóstico, no se ajusta nada con él).** Se comparan las cajas emparejadas con el GT, con confianza
+≥ 0,3 y IoU ≥ 0,3:
+
+| Detector | IoU media | ancho detector/GT | alto detector/GT |
+|---|---|---|---|
+| RF-DETR COCO | 0,864 | 1,00 | 1,00 |
+| afinado tanda 3b | 0,817 | 0,95 | 0,97 |
+| afinado tanda 4 | 0,794 | 0,95 | 0,96 |
+
+El GT tiene exactamente el estilo de caja del de COCO, y el afinado aprende la silueta exacta del render. En jugadores
+de 20–40 px, 1 px por lado es ese 5 %, y en HOTA la localización cuenta en todos los umbrales de IoU.
+
+Siguiente prueba, con la simulación: comprobar si la caja de la etiqueta (índice de objeto, sin bordes suavizados) es
+más ajustada que lo que se ve en la imagen final tras el desenfoque y el aspecto de móvil. Corregir el ancho con un
+factor sacado de este GT sería ajustar con los datos reales.
