@@ -45,6 +45,7 @@ def slice_sim(sim: SimResult, frames: list[int]) -> SimResult:
 
 # fases con el juego parado o casi (los que esperan descansan más a menudo: manos en la cadera o en las rodillas)
 PARADO = {3, 4, 7, 8, 9}        # melé, touche, ensayo, reinicio, penalti (tactical.enums.Phase)
+ENTRADA_S = 0.4                 # el placador se agacha y abre los brazos en los últimos 0,4 s antes del contacto
 
 
 def info_rucks(sim: SimResult) -> list[dict]:
@@ -94,9 +95,12 @@ def pistas_caida(sim: SimResult, seed: int = 0) -> dict:
     - el placador cae hacia el portador, boca abajo o de lado;
     - el portador placado de frente cae hacia atrás (boca arriba o de lado, la cabeza lejos del placador); por
       detrás o de lado, hacia delante;
-    - un placaje fallado (cae sin portador cerca): el placador se lanza hacia donde corría."""
+    - un placaje fallado (cae sin portador cerca): el placador se lanza hacia donde corría.
+    Placador y placado llegan al suelo a la vez (`t_suelo`, 0,45–0,75 s): van agarrados. Cada clip de LaFAN tarda lo
+    suyo (0,8 s de mediana) y antes uno tocaba el suelo cuando el otro aún estaba de pie."""
     from ..tactical.enums import Pose
     rng = np.random.default_rng([seed % 2 ** 31, 104723])
+    rng_t = np.random.default_rng([seed % 2 ** 31, 104729])     # aparte: no cambia los demás sorteos
     G = sim.pose == int(Pose.GROUND)
     T = sim.n_frames
     P = sim.pos[:, :, :2]
@@ -119,6 +123,7 @@ def pistas_caida(sim: SimResult, seed: int = 0) -> dict:
             continue
         c = int(sim.carrier[f - 1])
         cerca = [int(j) for j in np.nonzero(G[max(0, f - 3):f + 4].any(0))[0]]
+        t_suelo = None
         for i in nuevos:
             v = P[f, i] - P[max(0, f - 6), i]
             rk = next((r for r in rucks if r["f0"] < f <= r["f1"] and i in r["parts"]), None)
@@ -140,10 +145,22 @@ def pistas_caida(sim: SimResult, seed: int = 0) -> dict:
                     else:
                         pista = {"tipo": str(rng.choice(["abajo", "lado"], p=[0.6, 0.4])),
                                  "cabeza": ang(v / (np.linalg.norm(v) + 1e-6) + 0.5 * d / (np.linalg.norm(d) + 1e-6))}
+                    t_suelo = t_suelo if t_suelo is not None else float(rng_t.uniform(0.45, 0.75))
+                    pista["t_suelo"] = t_suelo
                 else:
                     pista = {"tipo": str(rng.choice(["abajo", "lado"])), "cabeza": ang(v)}
             elif c >= 0 and np.linalg.norm(P[f, i] - P[f, c]) < 2.5:
-                pista = {"tipo": str(rng.choice(["abajo", "lado"], p=[0.6, 0.4])), "cabeza": ang(P[f, c] - P[f, i])}
+                pista = {"tipo": str(rng.choice(["abajo", "lado"], p=[0.6, 0.4])), "cabeza": ang(P[f, c] - P[f, i]),
+                         "entra": True}                         # placador: se agacha y abre los brazos antes
+                if G[f, c]:                                     # cae con el portador: a la vez
+                    t_suelo = t_suelo if t_suelo is not None else float(rng_t.uniform(0.45, 0.75))
+                    pista["t_suelo"] = t_suelo
+                    # tumbado con la cabeza en los muslos del placado (pelvis a ~1,3 m), no debajo de él: la
+                    # simulación los deja a < 1 m y los dos cuerpos caían uno encima del otro
+                    d = P[f, c] - P[f, i]
+                    dn = float(np.linalg.norm(d))
+                    if dn < 1.3:
+                        pista["atras"] = (-(1.3 - dn) * d / (dn + 1e-6)).tolist()
             else:
                 pista = {"tipo": str(rng.choice(["abajo", "lado"], p=[0.7, 0.3])), "cabeza": ang(v)}
             g = fin(f, i)
@@ -292,6 +309,9 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
                 ch.pista = next((p for a, b, p in caidas.get(i, []) if a <= f <= b), None)
                 ch.ruck = roles.get(i)
                 ch.parado = parado
+                # placador: cuánto lleva de la entrada (0 → 1 al contacto): se agacha y abre los brazos
+                ch.placa = next((1.0 - (a - f) / (ENTRADA_S * sim.fps) for a, b, p in caidas.get(i, [])
+                                 if p.get("entra") and 0 < a - f <= ENTRADA_S * sim.fps), None)
             ch.set_pose(int(sim.pose[f, i]), float(sim.speed[f, i]), dt, sim.pos[f, i], float(sim.heading[f, i]),
                         vel_dir=float(vdir[i]))
         ball.location = tuple(float(v) for v in sim.ball[f])

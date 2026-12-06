@@ -429,6 +429,11 @@ def _ruck_spec(rol, a):
             "lowerarm_r": (0, 0, 60)}
 
 
+#: entrada del placaje (los ángulos nominales del tronco se ven a ~0,7×): pecho adelante y cabeza levantada, pierna de
+#: delante doblada y la de atrás estirada, brazos al frente y abiertos con los codos doblados para agarrar
+ENTRADA = {**_spine(45, 12, 10, 5, -40, -22), **_legs(-45, 40, 12, 45, (20, -25)), **_arms(30, 75, 45)}
+
+
 def _descanso_spec(tipo, a):
     """De pie descansando; a ∈ [−1, 1] es la fase de la respiración (después de correr se nota)."""
     r = 2.0 * a
@@ -530,6 +535,8 @@ class RealCharacter:
         self.v_lev_l = float(self.rr.uniform(1.0, 1.25))  # los de LaFAN1 ya van a ritmo de partido
         # de pie: bucle de CMU o descansando (manos en la cadera o en las rodillas), elegido cada vez que se para
         self.parado = False           # juego parado (render_seq: melé, touche, penalti, ensayo)
+        self.placa = None             # placador antes del contacto: 0 → 1 (render_seq.ENTRADA_S)
+        self._entrada = None
         self._desc = {}
         self._quieto_var = None
         self.f_resp = float(self.rr.uniform(0.35, 0.6))  # respiraciones por segundo
@@ -624,7 +631,12 @@ class RealCharacter:
         sc = float(self.rig.matrix_world.to_scale()[0])
         a = f + math.pi / 2
         R = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
-        self._suelo = {"modo": "lafan", "k": k, "Q": Q, "T": T, "n": n, "llega": int(L["caida_llega"][k]),
+        llega = int(L["caida_llega"][k])
+        # placaje: los dos llegan al suelo a la vez (la caída del clip se acelera o frena hasta ahí)
+        ts = self.pista.get("t_suelo") if self.pista is not None else None
+        vc = float(np.clip(llega / (30.0 * ts), 0.6, 2.5)) if ts else 1.0
+        atras = np.asarray(self.pista.get("atras", (0.0, 0.0)) if self.pista is not None else (0.0, 0.0), float)
+        self._suelo = {"modo": "lafan", "k": k, "Q": Q, "T": T, "n": n, "llega": llega, "vc": vc, "atras": atras,
                        "quieto": int(L["caida_quieto"][k]), "sube": int(L["caida_sube"][k]),
                        "yaw": Quaternion((0, 0, 1), a), "disp": sc * (pxy - pxy[0]) @ R.T,
                        "x": 0.0, "t": 0.0, "tb": 0.0, "fase": "cae", "prev": self._last, "desde": None}
@@ -634,7 +646,8 @@ class RealCharacter:
         S = self._suelo
         S["t"] += dt
         if pose == Pose.GROUND:
-            S["x"] = min(S["x"] + dt * 30.0, S["quieto"])            # cae y se queda quieto en el suelo
+            v = S.get("vc", 1.0) if S["x"] < S["llega"] else 1.0
+            S["x"] = min(S["x"] + dt * 30.0 * v, S["quieto"])        # cae y se queda quieto en el suelo
         elif S["fase"] == "cae" and S["x"] < S["sube"]:
             # la simulación lo levanta antes de que acabe la caída: sigue el clip deprisa (mezclar dos posturas muy
             # distintas da posturas raras) hasta donde empieza a levantarse
@@ -658,7 +671,8 @@ class RealCharacter:
         xa = min(x, float(S["quieto"]))
         ia = min(int(xa), n - 2)
         wa = xa - ia
-        comp = ((1 - wa) * S["disp"][ia] + wa * S["disp"][ia + 1]) * min(1.0, xa / max(S["llega"], 1))
+        rampa = min(1.0, xa / max(S["llega"], 1))
+        comp = ((1 - wa) * S["disp"][ia] + wa * S["disp"][ia + 1]) * rampa - S.get("atras", np.zeros(2)) * rampa
         p = self._pos_sim
         loc = Vector((float(p[0]) - comp[0], float(p[1]) - comp[1], float(p[2])))
         if S["fase"] == "cae" and S["prev"] is not None and S["t"] < 0.2:
@@ -850,6 +864,14 @@ class RealCharacter:
                 wi = _smooth((speed - 0.15) / 0.6)
                 if wi < 1:
                     Q, T = nlerp(Qi, Q, wi), (1 - wi) * Ti + wi * T
+            if self.placa is not None and self.agent["kind"] == Kind.PLAYER:
+                # entrada del placaje: baja, cabeza arriba, zancada larga y brazos abiertos para agarrar
+                if self._entrada is None:
+                    spec = {b: tuple(v + (j if v else 0.0) for v, j in zip(a, self.j_rk[b])) for b, a in ENTRADA.items()}
+                    self._entrada = self.rt.static(spec)
+                we = 0.85 * _smooth(min(max(self.placa, 0.0), 1.0))
+                Qe, Te = self._entrada
+                Q, T = nlerp(Q, Qe, we), (1 - we) * T + we * Te
         elif pose == Pose.BENT and self.agent["kind"] == Kind.PLAYER:
             rol = self.ruck or "atado"
             kind = ("ruck", rol)

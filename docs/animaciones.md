@@ -154,7 +154,13 @@ la caída entera (caer, tumbado y levantarse) sale de una captura real en vez de
 - el portador placado de frente cae hacia atrás (boca arriba o de lado, la cabeza lejos del placador); placado
   por detrás o de lado, hacia delante;
 - en un placaje fallado, el placador se lanza hacia donde corría;
-- dentro de un ruck, el defensor limpiado cae de espaldas lejos del balón y el atacante que se va al suelo, encima.
+- dentro de un ruck, el defensor limpiado cae de espaldas lejos del balón y el atacante que se va al suelo, encima;
+- **a la vez:** placador y placado llegan al suelo en el mismo momento, 0,45–0,75 s tras el contacto (`t_suelo`,
+  sorteado con su propio generador). Cada caída de LaFAN tarda lo suyo (0,8 s de mediana), así que el tramo de caer
+  de cada clip se acelera o se frena (0,6–2,5×). Antes uno tocaba el suelo cuando el otro aún estaba de pie;
+- **entrada:** en los 0,4 s antes del contacto el placador mezcla la carrera con una postura de entrada
+  (`humans.ENTRADA`): pecho adelante con la cabeza levantada, zancada larga y brazos al frente y abiertos para
+  agarrar (hasta el 85 %).
 
 ## 6. Rucks
 
@@ -237,7 +243,8 @@ dentro del ruido (10 semillas × 3 min).
 
 ## Pendiente
 
-- **Placaje a dos:** el placador abrazando al portador. Ya caen de forma coherente, pero cada uno con su clip.
+- **Placaje a dos:** ya entran, caen a la vez y en direcciones coherentes, pero cada uno con su clip; falta el abrazo
+  en el suelo (los brazos del placador en las piernas del placado).
 - **LaFAN1, más usos:** apartarse rodando del ruck (tomas `ground`), tropiezos sin llegar a caer (`pushAndStumble`).
 - **Vídeos de YouTube**, bajados desde un PC, para extraer movimiento con GPU (GVHMR/WHAM), en un centro de datos
   y preguntando antes.
