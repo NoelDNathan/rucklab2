@@ -106,6 +106,7 @@ def cortar_v2(out, crece=0.10, hueco=15, por_pareja=False, salto=None, cambio_al
     cont, pareja = contactos_pareja(out, crece)
     nuevo = np.zeros(len(out), int)
     tipo, nid = {}, 0
+    origen = {}                      # id nuevo → (id original del tracker, orden del trozo dentro de esa pista)
     for t in np.unique(out[:, 1]):
         k = np.nonzero(out[:, 1] == t)[0]
         k = k[np.argsort(out[k, 0])]
@@ -126,10 +127,12 @@ def cortar_v2(out, crece=0.10, hueco=15, por_pareja=False, salto=None, cambio_al
             if corte:
                 nid += 1
                 tipo[nid] = "contacto" if cont[j] else "limpio"
+                origen[nid] = (int(t), 0 if prev is None else origen[nuevo[prev]][1] + 1)
             nuevo[j] = nid
             prev = j
     o = out.copy()
     o[:, 1] = nuevo
+    tipo["_origen"] = origen
     return o, tipo
 
 
@@ -159,36 +162,48 @@ def tramos_info(o, tipo, d, Ec, Hs, fps, n_ext=15):
         ap = a.mean(0) if len(a) else None
         if ap is not None:
             ap = ap / (np.linalg.norm(ap) + 1e-9)
+        orig = tipo.get("_origen", {}).get(t, (-t, 0))
         info[t] = dict(f0=fr[0], f1=fr[-1], p0=ref[0], p1=ref[-1], v0=v0, v1=v1, h0=float(np.median(h[:k])),
-                       h1=float(np.median(h[-k:])), team=tm, app=ap, n=len(m), tipo=tipo.get(t, "limpio"))
+                       h1=float(np.median(h[-k:])), team=tm, app=ap, n=len(m), tipo=tipo.get(t, "limpio"),
+                       orig=orig[0], orden=orig[1])
     return info
 
 
-def unir(o, info, fps, w_app=1.0, w_mov=1.0, w_gap=0.2, beta=1.5, max_gap_s=5.0, vmax_h=3.0, w_app_contacto=None):
-    """Húngaro finales × principios con la opción de no unir (coste β por lado). Devuelve `o` con los ids unidos."""
+def unir(o, info, fps, w_app=1.0, w_mov=1.0, w_gap=0.2, beta=1.5, max_gap_s=5.0, vmax_h=3.0, w_app_contacto=None,
+         w_orig=0.0):
+    """Húngaro finales × principios con la opción de no unir (coste β por lado). Devuelve `o` con los ids unidos.
+    `w_orig`: rebaja del coste de seguir con el trozo siguiente de la misma pista del tracker (lo que el tracker ya
+    había enlazado solo se deshace si la apariencia o el movimiento lo contradicen)."""
     ids = sorted(info)
     n = len(ids)
     BIG = 1e6
-    C = np.full((n, n), BIG)
     wc = w_app if w_app_contacto is None else w_app_contacto
-    for x, a in enumerate(ids):
-        A = info[a]
-        for y, b in enumerate(ids):
-            B = info[b]
-            gap = B["f0"] - A["f1"]
-            if a == b or gap <= 0 or gap > max_gap_s * fps:
-                continue
-            if A["team"] >= 0 and B["team"] >= 0 and A["team"] != B["team"]:
-                continue
-            g = gap / fps
-            pred = A["p1"] + A["v1"] * gap
-            dist = np.linalg.norm(pred - B["p0"]) / max((A["h1"] + B["h0"]) / 2, 1)
-            lim = 1.0 + vmax_h * g
-            if dist > lim:
-                continue
-            wa = wc if "contacto" in (A["tipo"], B["tipo"]) else w_app
-            sim = float(A["app"] @ B["app"]) if A["app"] is not None and B["app"] is not None else 0.0
-            C[x, y] = w_mov * dist / lim + wa * (1 - sim) + w_gap * g
+    I = [info[t] for t in ids]
+    f0 = np.array([x["f0"] for x in I], float)
+    f1 = np.array([x["f1"] for x in I], float)
+    p0 = np.array([x["p0"] for x in I])
+    p1 = np.array([x["p1"] for x in I])
+    v1 = np.array([x["v1"] for x in I])
+    h0 = np.array([x["h0"] for x in I])
+    h1 = np.array([x["h1"] for x in I])
+    tm = np.array([x["team"] for x in I])
+    ct = np.array([x["tipo"] == "contacto" for x in I])
+    dim = next((len(x["app"]) for x in I if x["app"] is not None), 1)
+    ap = np.array([x["app"] if x["app"] is not None else np.zeros(dim) for x in I])
+    gap = f0[None, :] - f1[:, None]                                   # (fin de a, principio de b)
+    ok = (gap > 0) & (gap <= max_gap_s * fps)
+    ok &= ~((tm[:, None] >= 0) & (tm[None, :] >= 0) & (tm[:, None] != tm[None, :]))
+    pred = p1[:, None, :] + v1[:, None, :] * gap[..., None]
+    dist = np.linalg.norm(pred - p0[None], axis=2) / np.maximum((h1[:, None] + h0[None, :]) / 2, 1)
+    g = gap / fps
+    lim = 1.0 + vmax_h * g
+    ok &= dist <= lim
+    sim = ap @ ap.T
+    wa = np.where(ct[:, None] | ct[None, :], wc, w_app)
+    og = np.array([x["orig"] for x in I])
+    od = np.array([x["orden"] for x in I])
+    sigue = (og[:, None] == og[None, :]) & (od[None, :] == od[:, None] + 1)
+    C = np.where(ok, w_mov * dist / lim + wa * (1 - sim) + w_gap * g - w_orig * sigue, BIG)
     # matriz aumentada: [C | β en la diagonal] / [β en la diagonal | 0]
     M = np.full((2 * n, 2 * n), BIG)
     M[:n, :n] = C
@@ -292,9 +307,9 @@ def sistema(c30, d, Ec, Hh, thr, Hs, cfg, fps=30):
 REJILLA_CORTE = [dict(hueco=15), dict(hueco=15, por_pareja=True), dict(hueco=15, salto=0.5),
                  dict(hueco=15, salto=0.5, cambio_alto=0.25), dict(hueco=15, por_pareja=True, salto=0.5,
                                                                     cambio_alto=0.25)]
-REJILLA_UNION = [dict(w_app=wa, beta=b, max_gap_s=g, w_app_contacto=wc)
-                 for wa, b, g, wc in itertools.product((0.5, 1.0, 2.0, 4.0), (0.75, 1.5, 3.0), (3.0, 8.0),
-                                                       (None, 0.0))]
+REJILLA_UNION = [dict(w_app=wa, beta=b, max_gap_s=g, w_orig=wo)
+                 for wa, b, g, wo in itertools.product((1.0, 2.0, 4.0), (0.75, 1.5, 3.0), (3.0, 8.0),
+                                                       (0.0, 1.0, 2.0, 4.0))]
 
 
 def cmd_sim(a):
