@@ -43,6 +43,10 @@ def slice_sim(sim: SimResult, frames: list[int]) -> SimResult:
                    carrier=sim.carrier[idx], events=evs)
 
 
+# fases con el juego parado o casi (los que esperan descansan más a menudo: manos en la cadera o en las rodillas)
+PARADO = {3, 4, 7, 8, 9}        # melé, touche, ensayo, reinicio, penalti (tactical.enums.Phase)
+
+
 def info_rucks(sim: SimResult) -> list[dict]:
     """Rucks de la simulación: frames, placado (el portador justo antes) y participantes."""
     out = []
@@ -282,10 +286,12 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
         dv = sim.pos[fb, :, :2] - sim.pos[fa, :, :2]
         vdir = np.arctan2(dv[:, 1], dv[:, 0])
         roles = roles_ruck(sim, f, rucks, team)
+        parado = int(sim.phase[f]) in PARADO
         for i, ch in enumerate(chars):
             if hasattr(ch, "pista"):
                 ch.pista = next((p for a, b, p in caidas.get(i, []) if a <= f <= b), None)
                 ch.ruck = roles.get(i)
+                ch.parado = parado
             ch.set_pose(int(sim.pose[f, i]), float(sim.speed[f, i]), dt, sim.pos[f, i], float(sim.heading[f, i]),
                         vel_dir=float(vdir[i]))
         ball.location = tuple(float(v) for v in sim.ball[f])

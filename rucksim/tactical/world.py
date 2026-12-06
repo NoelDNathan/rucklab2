@@ -12,6 +12,12 @@ from .enums import Kind, Pose
 
 N_PER_TEAM = 15
 DIRS = np.array([1.0, -1.0])  # dirección de ataque del equipo 0 y del equipo 1
+# Zona muerta (con desorden): crece un r_stop por cada ZM_CRECE m más allá de `far`; se para al llegar a ZM_ENTRA·r
+# de su sitio y echa a andar a r + 1 m. Con 8 y 0,5 en juego abierto nadie se paraba nunca (quietos 0,06); con 2 y
+# 0,7 la métrica de orden queda dentro del rango de los vídeos reales sin cambiar el ritmo del partido
+# (docs/animaciones.md §7).
+ZM_CRECE = 2.0
+ZM_ENTRA = 0.7
 
 
 def wrap_angle(a):
@@ -75,7 +81,11 @@ class World:
         - esfuerzo: fracción de la velocidad pedida que varía con el tiempo y con la personalidad;
         - solo va a tope quien está cerca del balón (< 6–12 m); a 12 m más se anda o se trota suave (1,3–2,8 m/s);
         - a ritmo bajo, quien tiene el balón de lado o detrás no se gira: se desplaza de lado o de espaldas mirándolo;
-        - tras estar en el suelo se queda agachado 1,1–1,7 s (levantarse) casi sin desplazarse.
+        - tras estar en el suelo se queda agachado 1,1–1,7 s (levantarse) casi sin desplazarse;
+        - balón parado: cada uno anda a su paso (1,0–1,6 m/s) y al pitar se queda unos segundos recuperando
+          (`quieto_until`, lo pone el director);
+        - fuelle: correr fuerte (> 4 m/s) lo gasta en 6–12 s y andar lo recupera en 15–30 s; sin fuelle anda o
+          trota hasta recuperar la mitad, salvo que tenga el balón al lado.
         El director pone `libre[i] = False` a quien no debe variar (portador, receptor, placador, agrupados)."""
         n, g = self.n, self.desorden
         self.rd = rd
@@ -87,14 +97,20 @@ class World:
         self.wander = rd.normal(0, 1, (n, 2)) * self.w_sigma[:, None]
         self.eff_mu = rd.uniform(0.72, 0.97, n)
         self.effort = self.eff_mu.copy()
-        self.jog = rd.uniform(1.3, 2.8, n)            # ritmo de quien está lejos del juego
-        self.far = rd.uniform(6.0, 12.0, n)           # a partir de aquí se relaja
+        self.jog = rd.uniform(0.9, 2.2, n)            # ritmo de quien está lejos del juego
+        self.far = rd.uniform(4.0, 8.0, n)            # a partir de aquí se relaja (del todo 8 m más allá)
         self.v_turn = rd.uniform(2.4, 3.4, n)         # por encima se gira y corre de frente
         self.libre = np.ones(n, bool)
         self.slow_until = np.zeros(n)                 # tras un ruck: volver andando
         self.mira = np.zeros(n, bool)                 # modo «mirar al balón» (de lado o de espaldas)
         self.tgt_eff = None
         self.t = 0.0
+        self.anda = rd.uniform(1.0, 1.6, n)           # paso de andar en balón parado
+        self.quieto_until = np.zeros(n)               # al pitar: recuperar el aliento antes de ir a su sitio
+        self.fuelle = rd.uniform(0.6, 1.0, n)
+        self.f_gasto = rd.uniform(6.0, 12.0, n)       # segundos de carrera fuerte hasta vaciarse
+        self.f_recup = rd.uniform(15.0, 30.0, n)      # segundos andando para llenarse
+        self.cansado = np.zeros(n, bool)
 
     # ------------------------------------------------------------------ helpers
     def idx(self, team: int, number: int) -> int:
@@ -153,17 +169,27 @@ class World:
         k = np.minimum(1.0, dt / self.react)
         self.tgt_eff += (tgt - self.tgt_eff) * k[:, None]
         self.tgt_eff[~libre] = tgt[~libre]
-        # zona muerta con histéresis: en su sitio «más o menos», se queda quieto
+        # zona muerta con histéresis: en su sitio «más o menos», se queda quieto. Lejos del balón no se recoloca hasta
+        # que el hueco es grande (el ala del otro lado mira; sin esto, en juego abierto nadie se paraba nunca)
         dist = np.linalg.norm(self.tgt_eff - self.pos, axis=1)
         vel = np.linalg.norm(self.vel, axis=1)
-        self.parado = libre & np.where(self.parado, dist < self.r_stop + 1.0, (dist < 0.5 * self.r_stop) & (vel < 1.5))
-        out = np.where(self.parado[:, None], self.pos, self.tgt_eff)
-        sp = self.speed_cmd.copy()
         db = np.linalg.norm(self.pos - np.asarray(ball_xy)[None], axis=1)
-        relax = np.clip((db - self.far) / 12.0, 0, 1)
+        r = self.r_stop * (1.0 + np.clip(db - self.far, 0.0, None) / ZM_CRECE)
+        self.parado = libre & np.where(self.parado, dist < r + 1.0, (dist < ZM_ENTRA * r) & (vel < 1.5))
+        # al pitar, de pie unos segundos (también los de la fila de touche o la melé: aún no se han colocado)
+        respira = (self.t < self.quieto_until) & (self.pose == Pose.UPRIGHT) & (self.kind == Kind.PLAYER)
+        out = np.where((self.parado | respira)[:, None], self.pos, self.tgt_eff)
+        sp = self.speed_cmd.copy()
+        relax = np.clip((db - self.far) / 8.0, 0, 1)
         cap = self.vmax * (1 - relax) + self.jog * relax
-        cap = np.where(self.t < self.slow_until, np.minimum(cap, 1.8), cap)
+        # fuelle: se gasta corriendo fuerte y se recupera andando; sin él, anda (lejos) o trota (cerca del balón)
+        self.fuelle += dt * np.where(vel > 4.0, -1.0 / self.f_gasto, np.where(vel < 2.0, 1.0 / self.f_recup, 0.0))
+        np.clip(self.fuelle, 0.0, 1.0, out=self.fuelle)
+        self.cansado = np.where(self.cansado, self.fuelle < 0.5, self.fuelle < 0.05)
+        cap = np.where(self.cansado & (db > 5.0), np.minimum(cap, np.where(db > 10.0, self.anda, self.jog)), cap)
+        cap = np.where(self.t < self.slow_until, np.minimum(cap, self.anda), cap)
         sp[libre] = np.minimum(sp[libre] * self.effort[libre], cap[libre])
+        sp[respira] = 0.0
         return out, sp
 
     def step(self, dt: float, ball_xy: np.ndarray):

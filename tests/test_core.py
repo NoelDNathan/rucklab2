@@ -131,7 +131,7 @@ def test_ruck_geometria():
         assert np.linalg.norm(sim.pos[f, tk, :2] - sim.pos[f0, tk, :2]) < 1.6
         mios = [i for i in r["parts"] if team[i] == team[tk] and i != tk]
         suyos = [i for i in r["parts"] if team[i] != team[tk]]
-        if mios and suyos:
+        if mios and suyos and f1 < len(sim.phase) - 1:     # solo rucks acabados (al final los apoyos aún llegan)
             b = sim.ball[f1 - 1, :2]
             assert np.linalg.norm(sim.pos[f1 - 1, mios, :2].mean(0) - b) < \
                 np.linalg.norm(sim.pos[f1 - 1, suyos, :2].mean(0) - b) + 0.5

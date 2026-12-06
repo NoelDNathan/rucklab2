@@ -22,6 +22,7 @@ class Phase(IntEnum):
     KICK = 6
     TRY = 7
     RESET = 8
+    PENAL = 9     # penalti: juego parado hasta que el equipo patea a la banda o juega rápido
 
 
 class Kind(IntEnum):

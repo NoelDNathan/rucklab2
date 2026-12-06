@@ -40,13 +40,13 @@ alturas de persona en la imagen:
 Real: YOLO11n con el movimiento de cámara compensado (ORB + homografía). Simulación: las cajas proyectadas, más
 ruido de detector. Solo planos abiertos.
 
-| | Sant Boi | Daventry | 720p | Universidad | sim antes | sim ahora |
-|---|---|---|---|---|---|---|
-| alineados | 0,61 | 0,58 | 0,59 | 0,30 | 0,53 | 0,51 |
-| huecos (cv) | 0,77 | 0,64 | 0,65 | 0,75 | 0,69 | 0,69 |
-| quietos | 0,55 | 0,46 | 0,61 | 0,48 | 0,30 | 0,30 |
-| v50 (m/s) | 0,59 | 0,74 | 0,58 | 0,60 | 1,68 | 1,20 |
-| v90 (m/s) | 1,42 | 2,15 | 1,31 | 1,66 | 2,98 | 2,60 |
+| | Sant Boi | Daventry | 720p | Universidad | sim antes | sim desorden (§3) | sim balón parado (§7) |
+|---|---|---|---|---|---|---|---|
+| alineados | 0,61 | 0,58 | 0,59 | 0,30 | 0,53 | 0,51 | 0,44 |
+| huecos (cv) | 0,77 | 0,64 | 0,65 | 0,75 | 0,69 | 0,69 | 0,72 |
+| quietos | 0,55 | 0,46 | 0,61 | 0,48 | 0,30 | 0,30 | 0,49 |
+| v50 (m/s) | 0,59 | 0,74 | 0,58 | 0,60 | 1,68 | 1,20 | 0,69 |
+| v90 (m/s) | 1,42 | 2,15 | 1,31 | 1,66 | 2,98 | 2,60 | 1,91 |
 
 La simulación son 10 semillas × 60 s con el escenario `partido` y la cámara `veo2`.
 
@@ -54,12 +54,14 @@ Lo que dicen los números:
 - **La colocación no distingue.** Con cámara baja, los jugadores a la misma distancia de la cámara salen en fila
   también en el real (alineados 0,6) y los huecos son igual de irregulares. Lo de «demasiado ordenado» que se ve
   a ojo era la línea de defensa perfecta y que todos se movieran a la vez; eso se corrige abajo.
-- **La diferencia grande está en el movimiento.**
+- **La diferencia grande estaba en el movimiento.**
   - En el real la mitad de los jugadores está casi quieta y la mediana es 0,6 m/s.
-  - La simulación iba al triple (1,7 m/s); ahora va a 1,2 m/s.
-  - Lo que queda viene sobre todo del ritmo del partido simulado: casi no hay balón parado (penaltis,
-    conversiones, esperas de touche y melé). Es lo siguiente que habría que añadir.
+  - La simulación iba al triple (1,7 m/s); con el desorden, a 1,2 m/s.
+  - Con el balón parado, el respiro y la zona muerta lejos del balón (§7), las tres medidas de movimiento quedan
+    dentro del rango de los cuatro vídeos reales.
 - Con 3 semillas la medida era muy ruidosa (un cambio altera qué fases salen); hacen falta 10.
+- Para ver dónde sobra movimiento sin cámara: velocidad por fase sobre el simulador (2 s de ventana de 0,4 s, sin
+  cámara). Da más que la métrica con cámara (solo planos abiertos), pero ordena bien las causas.
 
 ## 3. Juego abierto con desorden (`rucksim/tactical/world.py`, `director.py`)
 
@@ -142,7 +144,10 @@ la caída entera (caer, tumbado y levantarse) sale de una captura real en vez de
   - si la simulación lo levanta antes de que acabe la caída, el clip sigue a velocidad triple hasta donde empieza
     a levantarse (mezclar dos posturas muy distintas daba posturas raras, como un brazo levantado);
   - se levanta a 1–1,25× (ya van a ritmo de partido);
-  - además resbala con la inercia de la carrera que el clip no lleva (hasta ~1 m a 5 m/s).
+  - **la pelvis va anclada a la simulación:** al avance horizontal del clip se le resta lo que la captura se
+    desplaza (de 0 al tocar el suelo hasta todo al quedarse quieto). Antes el placado acababa ~1,5 m fuera del ruck.
+    El resbalón con la inercia de la carrera ya lo lleva la simulación (frenada de 12 m/s² en el suelo: ~1 m a
+    5 m/s).
 
 **Placaje por parejas (`render_seq.pistas_caida`):** sobre la simulación completa se decide cómo cae cada uno:
 - el placador cae hacia el portador, boca abajo o de lado;
@@ -183,10 +188,55 @@ Queda:
 - rucks que se hunden enteros;
 - maul y melé con más detalle.
 
+## 7. Balón parado, respiro, fuelle y descanso
+
+Medido sin cámara, la simulación se movía de más en tres sitios:
+
+| Fase | Tiempo | v50 | Por qué |
+|---|---|---|---|
+| juego abierto | 27 % | 2,5 m/s | toda la línea sigue al portador; nadie se para (quietos 0,06) |
+| ruck | 24 % | 1,3 m/s | los libres van a recolocarse sin pararse |
+| touche | 12 % | 1,7 m/s | todos andan a 1,8 m/s de 11 a 44 m hasta su sitio, y el saque sale nada más llegar |
+
+**Simulación (`director.py`, `world.py`; solo con `desorden` > 0):**
+- **Esperas de un partido amateur** (`TacticalConfig.espera_*`):
+  - melé: 15–35 s del silbato a meter el balón;
+  - touche: el saque espera a que la fila esté formada y luego 3–10 s más (cantar la jugada), 45 s como mucho;
+  - ensayo, conversión y volver a sacar: 30–70 s.
+- **Penalti** (`Phase.PENAL`, `p_penal` 0,15 por ruck, 60 % para el que ataca):
+  - el infractor recula andando hasta 10 m;
+  - el pateador va a la marca;
+  - a los 15–40 s, patea a la banda (75 %, saca su equipo) o juega rápido.
+- **Respiro:** al pitar, el 70 % se queda 0–6 s de pie (2–10 s tras un ensayo) antes de ir a su sitio.
+- **Paso de andar propio** (1,0–1,6 m/s) en balón parado, en vez de 1,8 m/s para todos.
+- **Fuelle:** correr a más de 4 m/s lo gasta en 6–12 s y andar lo recupera en 15–30 s. Sin fuelle, anda (a más de
+  10 m del balón) o trota (a 5–10 m) hasta recuperar la mitad.
+- **Lejos del balón se relaja antes:** a tope solo a menos de 4–8 m; trote suave de 0,9–2,2 m/s a 8 m más.
+- **Zona muerta que crece con la distancia al balón** (`ZM_CRECE` 2, `ZM_ENTRA` 0,7): un r_stop más por cada 2 m más
+  allá de `far`. En juego abierto los libres estaban a 6–24 m de su sitio del dibujo táctico (se queda lejos tras cada
+  ruck o patada). Nunca entraban en la zona muerta de 1–3 m y se pasaban el juego andando hacia un sitio que se
+  movía con el portador. Ahora el ala del otro lado mira hasta que el hueco es grande.
+
+| Ajuste de la zona muerta (con cámara) | quietos | v50 | v90 |
+|---|---|---|---|
+| sin crecer más (8; 0,5) | 0,41 | 0,78 | 1,96 |
+| 3; 0,7 | 0,41 | 0,81 | 2,08 |
+| 2; 0,7 (elegido) | 0,49 | 0,69 | 1,91 |
+
+El ritmo del partido no cambia con la zona muerta: los mismos rucks, patadas, touches y penaltis por cada 10 minutos,
+dentro del ruido (10 semillas × 3 min).
+
+**Render (`humans.py`, `render_seq.py`):**
+- **Posturas de descanso** para quien está quieto: manos en las rodillas (tronco inclinado, respirando) o en la
+  cadera. Con balón parado (`render_seq.PARADO`: melé, touche, ensayo, reinicio y penalti) el 30 % y el 15 %; en
+  juego, el 12 % y el 5 %. El resto, el bucle de espera de CMU. Se sortea al pararse y se mantiene hasta que echa a
+  andar.
+- La respiración se ve en el tronco y los hombros (0,35–0,6 respiraciones/s, fase propia).
+- Error corregido: en «manos en la cadera» el giro del codo tenía el signo cambiado y los antebrazos subían como
+  encogiéndose de hombros.
+
 ## Pendiente
 
-- **Balón parado:** penaltis, conversiones y esperas largas. Es lo que más separa la simulación del real en
-  velocidad.
 - **Placaje a dos:** el placador abrazando al portador. Ya caen de forma coherente, pero cada uno con su clip.
 - **LaFAN1, más usos:** apartarse rodando del ruck (tomas `ground`), tropiezos sin llegar a caer (`pushAndStumble`).
 - **Vídeos de YouTube**, bajados desde un PC, para extraer movimiento con GPU (GVHMR/WHAM), en un centro de datos

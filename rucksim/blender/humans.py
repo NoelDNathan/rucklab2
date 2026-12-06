@@ -429,6 +429,18 @@ def _ruck_spec(rol, a):
             "lowerarm_r": (0, 0, 60)}
 
 
+def _descanso_spec(tipo, a):
+    """De pie descansando; a ∈ [−1, 1] es la fase de la respiración (después de correr se nota)."""
+    r = 2.0 * a
+    if tipo == "rodillas":
+        # recuperando el aliento: inclinado, rodillas algo dobladas, manos en las rodillas
+        return {**_spine(45 + r, 12, 10, 5 + r, -30, -20), **_legs(-25, 20, 9, 45 + r), **_arms(75, 60, 5)}
+    # manos en la cadera: codos hacia fuera y algo atrás
+    return {**_spine(2, 2 + r, 2, 2 + r, -4, -2), **_legs(0, 0, 7),
+            "upperarm_l": (10, 45 - r, 0), "upperarm_r": (10, -45 + r, 0),
+            "lowerarm_l": (0, 95, 0), "lowerarm_r": (0, -95, 0)}
+
+
 def _jitter(spec, rng, deg=4.0):
     """Variación por jugador: ruido aditivo pequeño (multiplicativo descuadraría las sumas de la cadena)."""
     return {b: tuple(float(v) + (rng.normal(0, deg) if v else 0.0) for v in a) for b, a in spec.items()}
@@ -516,8 +528,15 @@ class RealCharacter:
         self.y_rk = float(self.rr.choice([-1, 1]) * self.rr.uniform(0.15, 0.35))   # la cabeza a un lado del rival
         self.v_lev = float(rf.uniform(2.0, 2.6))        # los clips de CMU son pausados; en un partido, más rápido
         self.v_lev_l = float(self.rr.uniform(1.0, 1.25))  # los de LaFAN1 ya van a ritmo de partido
+        # de pie: bucle de CMU o descansando (manos en la cadera o en las rodillas), elegido cada vez que se para
+        self.parado = False           # juego parado (render_seq: melé, touche, penalti, ensayo)
+        self._desc = {}
+        self._quieto_var = None
+        self.f_resp = float(self.rr.uniform(0.35, 0.6))  # respiraciones por segundo
+        self.ph_resp = float(self.rr.uniform(0, 1))
         self._caidas = {}
         self._cara = None                                 # hacia dónde miraba el cuerpo en el último frame
+        self._pos_sim = np.zeros(3)
         self.pbs = [self.rig.pose.bones[b] for b in MC.BONES]
         for pb in self.pbs:
             pb.rotation_mode = "QUATERNION"
@@ -599,12 +618,16 @@ class RealCharacter:
             self._caidas[k] = self.rt.caida(k)
         Q, T = self._caidas[k]
         L = self.rt.lib
-        self._suelo = {"modo": "lafan", "k": k, "Q": Q, "T": T, "n": len(Q), "llega": int(L["caida_llega"][k]),
+        n = len(Q)
+        # recorrido horizontal de la pelvis en el clip (marco del esqueleto), para anclarla a la simulación
+        pxy = np.asarray(L["caida_pelvis"][k][:n, :2], float) * self.rt.ratio
+        sc = float(self.rig.matrix_world.to_scale()[0])
+        a = f + math.pi / 2
+        R = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+        self._suelo = {"modo": "lafan", "k": k, "Q": Q, "T": T, "n": n, "llega": int(L["caida_llega"][k]),
                        "quieto": int(L["caida_quieto"][k]), "sube": int(L["caida_sube"][k]),
-                       "yaw": Quaternion((0, 0, 1), f + math.pi / 2),
-                       "loc": Vector(tuple(float(v) for v in pos3)), "x": 0.0, "t": 0.0, "tb": 0.0,
-                       "fase": "cae", "prev": self._last, "desde": None,
-                       "v0": max(0.0, float(speed) - float(L["caida_vel"][k])), "d": d}
+                       "yaw": Quaternion((0, 0, 1), a), "disp": sc * (pxy - pxy[0]) @ R.T,
+                       "x": 0.0, "t": 0.0, "tb": 0.0, "fase": "cae", "prev": self._last, "desde": None}
 
     def _pose_suelo_lafan(self, pose, dt):
         from .mocap import nlerp
@@ -629,10 +652,15 @@ class RealCharacter:
         Q = nlerp(S["Q"][i], S["Q"][i + 1], w)
         T = (1 - w) * S["T"][i] + w * S["T"][i + 1]
         rot = S["yaw"].copy()
-        # sigue resbalando con la inercia de la carrera (lo que el clip no lleva)
-        tau = 0.2
-        s = S["v0"] * tau * (1 - math.exp(-S["t"] / tau))
-        loc = S["loc"] + Vector((s * math.cos(S["d"]), s * math.sin(S["d"]), 0.0))
+        # la pelvis tumbada queda donde la simulación pone al jugador (el ruck se forma ahí); el recorrido y la
+        # frenada los da la simulación. Al caer, el recorrido propio del clip se compensa poco a poco; al levantarse,
+        # se mantiene el de tumbado y el cuerpo se mueve como en el clip
+        xa = min(x, float(S["quieto"]))
+        ia = min(int(xa), n - 2)
+        wa = xa - ia
+        comp = ((1 - wa) * S["disp"][ia] + wa * S["disp"][ia + 1]) * min(1.0, xa / max(S["llega"], 1))
+        p = self._pos_sim
+        loc = Vector((float(p[0]) - comp[0], float(p[1]) - comp[1], float(p[2])))
         if S["fase"] == "cae" and S["prev"] is not None and S["t"] < 0.2:
             u = _smooth(S["t"] / 0.2)
             Qf, Tf_, rf_, lf = S["prev"]
@@ -728,7 +756,34 @@ class RealCharacter:
                 self._fam = cand
         return self._fam
 
-    def _idle(self, dt):
+    def _elige_descanso(self):
+        """Cómo espera de pie esta vez: bucle de CMU, manos en la cadera o manos en las rodillas (más a menudo con el
+        juego parado)."""
+        if self.agent["kind"] != Kind.PLAYER or int(self.id) < 0:
+            return "cmu"
+        pc, pr = (0.3, 0.15) if self.parado else (0.12, 0.05)
+        u = float(self.rr.random())
+        return "cadera" if u < pc else ("rodillas" if u < pc + pr else "cmu")
+
+    def _descanso(self, tipo, dt):
+        if tipo not in self._desc:
+            fases = []
+            for n in range(8):
+                spec = _descanso_spec(tipo, math.sin(2 * math.pi * n / 8))
+                spec = {b: tuple(v + (0.5 * j if v else 0.0) for v, j in zip(a, self.j_rk[b])) for b, a in spec.items()}
+                fases.append(self.rt.static(spec))
+            self._desc[tipo] = (np.stack([q for q, _ in fases]), np.stack([t for _, t in fases]), 0.0, 1.0)
+        self.ph_resp = (self.ph_resp + dt * self.f_resp) % 1.0
+        return self._cycle_at(self._desc[tipo], self.ph_resp)
+
+    def _idle(self, dt, speed=0.0):
+        # cada vez que se para (por debajo de 0,6 m/s) elige cómo espera
+        if speed >= 0.6:
+            self._quieto_var = None
+        elif self._quieto_var is None:
+            self._quieto_var = self._elige_descanso()
+        if self._quieto_var in ("cadera", "rodillas"):
+            return self._descanso(self._quieto_var, dt)
         if self.quieto is None:
             return self.static["idle"]
         from .mocap import nlerp
@@ -775,6 +830,7 @@ class RealCharacter:
         if "levanta_D" in self.rt.lib and self.agent["kind"] == Kind.PLAYER:
             if pose == Pose.GROUND and (self._suelo is None or self._suelo["fase"] == "levanta"):
                 self._a_suelo(speed, heading, vel_dir, pos3)
+            self._pos_sim = pos3
             if self._suelo is not None and self._pose_suelo(pose, dt):
                 return
             if self._kind == "levanta":           # acaba de levantarse: mezcla con lo que diga la simulación
@@ -782,7 +838,7 @@ class RealCharacter:
                 self._kind = None
         kind = "loco" if pose == Pose.UPRIGHT else pose
         if kind == "loco":
-            Qi, Ti = self._idle(dt)
+            Qi, Ti = self._idle(dt, speed)
             fam = self._familia(speed, heading, vel_dir)
             if fam != "fwd" and vel_dir is not None and speed >= 0.15:
                 heading = vel_dir - self.FAM_DIR[fam]

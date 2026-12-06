@@ -40,6 +40,13 @@ class TacticalConfig:
     # con desorden: el primer defensor atado acaba en el suelo (limpiado) / un atacante se tira sobre el balón
     p_limpieza: float = 0.4
     p_sellar: float = 0.15
+    # balón parado (con desorden): las esperas de un partido amateur. Sin ellas casi todo era juego vivo y la
+    # simulación se movía el doble de rápido que el vídeo real (docs/animaciones.md)
+    espera_mele: tuple = (15.0, 35.0)     # del silbato a meter el balón
+    espera_touche: tuple = (12.0, 30.0)
+    p_penal: float = 0.15                 # por ruck
+    espera_penal: tuple = (15.0, 40.0)
+    espera_ensayo: tuple = (30.0, 70.0)   # ensayo, conversión y volver a sacar
     # melé
     scrum_push: tuple = (2.0, 6.0)
     # touche / maul
@@ -135,6 +142,19 @@ class Director:
         if self.rd is not None:
             for i in ids:
                 self.w.slow_until[int(i)] = self.t + float(self.rd.uniform(*T))
+
+    def _respiro(self, T=(0.0, 6.0), p=0.7):
+        """Al pitar (melé, touche, penalti, ensayo): la mayoría se queda unos segundos de pie, recuperando, antes de
+        ir a su sitio."""
+        if self.rd is None:
+            return
+        w = self.w
+        m = (w.kind == Kind.PLAYER) & (self.rd.random(w.n) < p)
+        w.quieto_until[m] = self.t + self.rd.uniform(T[0], T[1], int(m.sum()))
+
+    def _anda(self, i, extra=0.0):
+        """Velocidad para ir andando a su sitio en balón parado: la de antes sin desorden, el paso propio con él."""
+        return None if self.rd is None else float(self.w.anda[i]) + extra
 
     def _ev_start(self, typ, participants, pos):
         self._ev_end()
@@ -521,6 +541,9 @@ class Director:
         w.set_transient(st["tackled"], Pose.CROUCH, t + (0.7 if self.rd is None else float(self.rd.uniform(1.1, 1.7))))
         self._despacio(st["att_join"] + st["def_join"] + [st["tackled"], st["tackler"]])
         p = st["p"]
+        if self.rd is not None and self.rd.random() < self.cfg.p_penal:
+            self._enter_penal(a if self.rd.random() < 0.6 else d, p)
+            return
         if self.rng.random() < self.cfg.p_turnover:
             cands = [i for i in w.team_idx(d) if not w.busy(i, t)]
             c = w.nearest(cands, p, 1)[0]
@@ -555,6 +578,9 @@ class Director:
         self.st = {"m": m.copy(), "t0": self.t, "sub": "gather", "sub_t": self.t, "put_in": int(put_in),
                    "push_T": self.U(self.cfg.scrum_push), "angle": 0.0, "wheel": self.rng.normal(0, 0.08),
                    "push_dir": DIRS[winner], "push_v": self.U((0.1, 0.35))}
+        if self.rd is not None:
+            self.st["espera"] = float(self.rd.uniform(*self.cfg.espera_mele))
+            self._respiro()
         self._new_lanes()
         fwds = [w.idx(tm, n) for tm in (0, 1) for n in range(1, 9)]
         if teleport:
@@ -591,7 +617,7 @@ class Director:
                 w.target[i] = slot
                 dist = np.linalg.norm(w.pos[i] - slot)
                 if sub == "gather":
-                    w.speed_cmd[i] = 3.0 if self.rd is None else 1.6 + 0.6 * (dist > 6)
+                    w.speed_cmd[i] = 3.0 if self.rd is None else self._anda(i, 0.4 * (dist > 6))
                     all_close &= dist < 1.0
                     if dist < 1.5:
                         w.fixed_heading[i] = _ang((s, 0)) + st["angle"]
@@ -617,8 +643,14 @@ class Director:
             s = DIRS[tm]
             excl = [w.idx(tm, n) for n in range(1, 10)]
             self._attack_targets(tm, m - np.array([s * 4.0, 0.0]), exclude=excl, speed_frac=0.6)
+        if self.rd is not None and sub == "gather":
+            w.slow_until[:] = np.maximum(w.slow_until, t + 0.2)       # juego parado: nadie corre
         # transición de subfases
-        if sub == "gather" and (all_close or tin > (12.0 if self.rd is None else 25.0)):
+        if self.rd is not None:
+            listo = (all_close and tin > st["espera"]) or tin > st["espera"] + 15.0
+        else:
+            listo = all_close or tin > 12.0
+        if sub == "gather" and listo:
             st["sub"], st["sub_t"] = "crouch", t
         elif sub == "crouch" and tin > 1.2:
             st["sub"], st["sub_t"] = "set", t
@@ -650,6 +682,9 @@ class Director:
         self.st = {"xm": xm, "sig": float(side), "t0": self.t, "sub": "setup", "sub_t": self.t,
                    "setup_T": self.U(self.cfg.lineout_setup), "jk": k, "contest": contest,
                    "jumper": w.idx(throw, LINEOUT_NUMS[k])}
+        if self.rd is not None:
+            self.st["setup_T"] = float(self.rd.uniform(*self.cfg.espera_touche))
+            self._respiro()
         self._new_lanes()
         self.side = -float(side)
         parts = [w.idx(tm, n) for tm in (0, 1) for n in LINEOUT_NUMS + [2]]
@@ -668,22 +703,24 @@ class Director:
             for k, num in enumerate(LINEOUT_NUMS):
                 i = w.idx(tm, num)
                 w.target[i] = (xm - s * 0.5, sig * (hw - 5 - k * 10 / (n - 1)))
-                w.speed_cmd[i] = 3.5 if self.rd is None else st.get("v_anda", 2.0)
+                w.speed_cmd[i] = 3.5 if self.rd is None else self._anda(i)
                 w.fixed_heading[i] = _ang((0, sig)) if np.linalg.norm(w.pos[i] - w.target[i]) < 1.5 else np.nan
-            w.target[w.idx(tm, 9)] = (xm - s * 1.5, sig * (hw - 17))
-            w.speed_cmd[w.idx(tm, 9)] = 4.0 if self.rd is None else st.get("v_anda", 2.0) + 0.5
+            i9 = w.idx(tm, 9)
+            w.target[i9] = (xm - s * 1.5, sig * (hw - 17))
+            w.speed_cmd[i9] = 4.0 if self.rd is None else self._anda(i9, 0.3)
             for k, num in enumerate((10, 12, 13, 15, 14, 11)):
                 i = w.idx(tm, num)
                 depth = 10 + (k * 1.2 if tm == thr else 0.0)
                 y = sig * (hw - 18 - k * 7)
                 w.target[i] = self.p.clamp(np.array([xm - s * depth, y]), margin=1.0)
-                w.speed_cmd[i] = 4.0 if self.rd is None else st.get("v_anda", 2.0) + 0.5
+                w.speed_cmd[i] = 4.0 if self.rd is None else self._anda(i, 0.3)
         h = w.idx(thr, 2)
         w.target[h] = (xm, sig * (hw + 0.4))
         w.fixed_heading[h] = _ang((0, -sig))
         oh = w.idx(1 - thr, 2)
         w.target[oh] = (xm - DIRS[1 - thr] * 1.0, sig * (hw - 2.5))
-        w.speed_cmd[[h, oh]] = 3.5 if self.rd is None else st.get("v_anda", 2.0)
+        for i in (h, oh):
+            w.speed_cmd[i] = 3.5 if self.rd is None else self._anda(i)
 
     def _upd_lineout(self, dt):
         w, st, t = self.w, self.st, self.t
@@ -701,11 +738,12 @@ class Director:
             self.ball[:] = (w.pos[h][0], w.pos[h][1], 1.0)
             listos = True
             if self.rd is not None:
-                if "v_anda" not in st:
-                    st["v_anda"] = float(self.rd.uniform(1.4, 2.4))
-                # el saque espera a que la fila esté formada (o a 25 s)
+                w.slow_until[:] = np.maximum(w.slow_until, t + 0.2)   # juego parado: nadie corre
+                # el saque espera a que la fila esté formada y luego unos segundos (cantar la jugada); 45 s como mucho
                 fila = [w.idx(tm, n) for tm in (0, 1) for n in LINEOUT_NUMS] + [h]
-                listos = bool(np.all(np.linalg.norm(w.pos[fila] - w.target[fila], axis=1) < 1.5)) or tin > 25.0
+                if "t_fila" not in st and np.all(np.linalg.norm(w.pos[fila] - w.target[fila], axis=1) < 1.5):
+                    st["t_fila"] = t + float(self.rd.uniform(3.0, 10.0))
+                listos = t > st.get("t_fila", np.inf) or tin > 45.0
             if tin > st["setup_T"] and listos:
                 st["sub"], st["sub_t"] = "throw", t
                 p1 = np.array([w.target[jumper][0], w.target[jumper][1], 3.0])
@@ -832,13 +870,60 @@ class Director:
         land = st["land"]
         if st["out"]:
             self._ev_end()
-            self._enter_lineout(d, land[0], float(np.sign(land[1])))
+            self._enter_lineout(self.att if st.get("penal") else d, land[0], float(np.sign(land[1])))
             return
         dpl = list(w.team_idx(d))
         catcher = w.nearest(dpl, land, 1)[0]
         if np.linalg.norm(w.pos[catcher] - land[:2]) > 5.0:
             catcher = w.nearest(list(range(30)), land, 1)[0]
         self._enter_open_play(carrier=catcher)
+
+    # ================================================================ penalti
+    def _enter_penal(self, team, mark):
+        """Penalti a favor de `team` (solo con desorden): el juego se para; el infractor recula 10 m andando, el
+        pateador va a la marca y, tras la espera, patea a la banda (saca su equipo) o juega rápido."""
+        w, rd = self.w, self.rd
+        self.phase = Phase.PENAL
+        self.att = int(team)
+        self.carrier = -1
+        self.flight = None
+        kicker = w.idx(team, int(rd.choice([10, 10, 9, 15])))
+        mark = self.p.clamp(np.asarray(mark, float), margin=3.0)
+        self.st = {"t0": self.t, "D": float(rd.uniform(*self.cfg.espera_penal)), "mark": mark, "kicker": kicker,
+                   "banda": bool(rd.random() < 0.75)}
+        self._respiro()
+        w.quieto_until[kicker] = 0.0
+        self._ev_start("penal", [kicker], mark)
+
+    def _upd_penal(self, dt):
+        w, st, t = self.w, self.st, self.t
+        a, o = self.att, 1 - self.att
+        mark, kicker = st["mark"], st["kicker"]
+        so = DIRS[o]
+        w.slow_until[:] = np.maximum(w.slow_until, t + 0.2)           # juego parado: nadie corre
+        # el infractor, a 10 m por detrás de la marca (en su sentido de ataque)
+        for i in w.team_idx(o):
+            dx = so * (w.pos[i, 0] - mark[0])
+            w.target[i] = w.pos[i] if dx < -10.0 else (mark[0] - so * 10.5, w.pos[i, 1])
+            w.speed_cmd[i] = 1.6
+        self._attack_targets(a, mark, exclude=[kicker], speed_frac=0.3)
+        w.target[kicker] = mark
+        w.speed_cmd[kicker] = 1.5
+        self._fijo(kicker)
+        self.ball[:] = (w.pos[kicker][0], w.pos[kicker][1], 1.0)
+        if t - st["t0"] < st["D"] or np.linalg.norm(w.pos[kicker] - mark) > 1.0:
+            return
+        self._ev_end()
+        self.carrier = kicker
+        if not st["banda"]:                                          # juega rápido
+            self._enter_open_play(carrier=kicker)
+            return
+        s = DIRS[a]
+        sy = np.sign(mark[1]) or 1.0
+        land = np.array([np.clip(mark[0] + s * self.U((10.0, 30.0)), -self.p.hl + 5, self.p.hl - 5),
+                         sy * (self.p.hw + self.U((1.0, 5.0)))])
+        self._kick(kicker, land, self.U((2.0, 3.0)), self.U((8, 16)), chasers=[])
+        self.st["penal"] = True
 
     # ================================================================ ensayo y saque
     def _enter_try(self, scorer):
@@ -858,12 +943,17 @@ class Director:
             k = 1 - self.att
             self.st = {"t0": self.t, "D": self.U(self.cfg.reset_duration), "kick_team": k,
                        "form": self._kickoff_formation(k)}
+            if self.rd is not None:
+                self.st["D"] = float(self.rd.uniform(*self.cfg.espera_ensayo))
+                self._respiro(T=(2.0, 10.0), p=0.8)
             self.carrier = -1
 
     def _upd_reset(self, dt):
         w, st = self.w, self.st
         w.target[:30] = st["form"]
         w.speed_cmd[:30] = 1.8
+        if self.rd is not None:
+            w.slow_until[:] = np.maximum(w.slow_until, self.t + 0.2)
         self.ball[2] = 1.0
         if self.t - st["t0"] > st["D"]:
             self._enter_kickoff(st["kick_team"], setup_T=self.U((2.0, 4.0)))

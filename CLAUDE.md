@@ -176,6 +176,12 @@ responder en español.
   - Usar ≥ 10 semillas: con 3, un cambio cambia las fases y el resultado es ruido.
 - **`TacticalConfig.desorden`** (1 por defecto): sortea con su propio generador. Con 0, las secuencias son
   idénticas a las de antes.
+- **Exceso de movimiento:** para ver de dónde sale, medir la velocidad por fase sobre el simulador, sin cámara.
+  - Lo que más pesaba: en juego abierto los libres quedan a 6–24 m de su sitio del dibujo táctico y nunca entraban
+    en la zona muerta. Por eso la zona muerta crece con la distancia al balón (`world.ZM_CRECE`).
+  - Con el balón parado (esperas, penalti, respiro al pitar) la métrica de orden queda en el rango real
+    (`docs/animaciones.md` §7).
+  - Tests de rucks: descartar el ruck que corta el final de la simulación (los apoyos aún no han llegado).
 - **CMU de lado o de espaldas:** alinear por la cara, no por la trayectoria. La cara es la línea de caderas girada
   −90°: `(h_y, −h_x)`. Los `127_13/14` «side-step» son carreras con quiebro, no pasos laterales.
 - **CMU de levantarse:** el comienzo lo marca la cabeza; por la pelvis empezaba sentado. Reproducir a 2–2,6×.

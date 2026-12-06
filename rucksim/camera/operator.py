@@ -17,7 +17,7 @@ from .model import CameraTrack
 # ancho de encuadre deseado (m) por fase
 DEFAULT_FRAMING = {
     Phase.OPEN_PLAY: 32.0, Phase.RUCK: 22.0, Phase.SCRUM: 18.0, Phase.LINEOUT: 26.0, Phase.MAUL: 20.0,
-    Phase.KICK: 55.0, Phase.KICKOFF: 55.0, Phase.TRY: 30.0, Phase.RESET: 45.0,
+    Phase.KICK: 55.0, Phase.KICKOFF: 55.0, Phase.TRY: 30.0, Phase.RESET: 45.0, Phase.PENAL: 35.0,
 }
 
 
