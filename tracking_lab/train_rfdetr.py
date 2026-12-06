@@ -33,7 +33,10 @@ def relabel(d, min_vis, tmp):
     return tmp
 
 
-def build_coco(render_dirs, out, n_val=6, seed=0, quality=90, min_vis=None):
+def build_coco(render_dirs, out, n_val=6, seed=0, quality=90, min_vis=None, margen=None):
+    """margen: (izquierda, arriba, derecha, abajo) en píxeles de la imagen que se suman a cada caja. Las etiquetas
+    salen del pase de índice de objeto (sin bordes suavizados) y quedan ~1 px por lado más ajustadas que lo que se ve;
+    los márgenes se miden con la simulación (`cajas_convencion.py`), nunca con el GT real."""
     out = Path(out)
     dirs = sorted(Path(d) for d in render_dirs if (Path(d) / "labels_yolo").exists())
     # las dos cámaras de un mismo partido (`x` y `x_B`) van siempre al mismo lado: si no, la validación vería el mismo
@@ -71,6 +74,10 @@ def build_coco(render_dirs, out, n_val=6, seed=0, quality=90, min_vis=None):
                         continue
                     cx, cy, bw, bh = (float(v) for v in p[1:])
                     x, y, ww, hh = (cx - bw / 2) * w, (cy - bh / 2) * h, bw * w, bh * h
+                    if margen:
+                        x1, y1 = max(x - margen[0], 0.0), max(y - margen[1], 0.0)
+                        x2, y2 = min(x + ww + margen[2], float(w)), min(y + hh + margen[3], float(h))
+                        x, y, ww, hh = x1, y1, x2 - x1, y2 - y1
                     anns.append({"id": len(anns), "image_id": iid, "category_id": 1, "bbox": [x, y, ww, hh],
                                  "area": ww * hh, "iscrowd": 0})
         coco = {"images": images, "annotations": anns,
@@ -97,9 +104,11 @@ def main():
     ap.add_argument("--n-val", type=int, default=6)
     ap.add_argument("--min-vis", type=float, default=None,
                     help="regenerar las etiquetas con este mínimo de fracción visible (por defecto, las del render: 0,1)")
+    ap.add_argument("--margen", type=float, nargs=4, default=None, metavar=("IZQ", "ARRIBA", "DER", "ABAJO"),
+                    help="píxeles que se suman a cada caja (medidos con la simulación: cajas_convencion.py)")
     a = ap.parse_args()
     dirs = [d for pat in a.renders for d in glob.glob(pat)]
-    stats = build_coco(dirs, a.data, a.n_val, min_vis=a.min_vis)
+    stats = build_coco(dirs, a.data, a.n_val, min_vis=a.min_vis, margen=a.margen)
     print("conjunto:", stats, flush=True)
     import rfdetr
     cls = {"small": rfdetr.RFDETRSmall, "medium": rfdetr.RFDETRMedium, "base": rfdetr.RFDETRBase}[a.size]

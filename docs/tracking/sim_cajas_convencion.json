@@ -1,0 +1,43 @@
+{
+ "cajas": 3473,
+ "todas": {
+  "n": 3473,
+  "iou_media": 0.853,
+  "izq_px": 0.89,
+  "arriba_px": 0.9,
+  "der_px": 0.94,
+  "abajo_px": 1.09,
+  "ancho_det/etiqueta": 1.066,
+  "alto_det/etiqueta": 1.034
+ },
+ "alto<40px": {
+  "n": 1005,
+  "iou_media": 0.799,
+  "izq_px": 0.72,
+  "arriba_px": 1.06,
+  "der_px": 0.89,
+  "abajo_px": 1.02,
+  "ancho_det/etiqueta": 1.094,
+  "alto_det/etiqueta": 1.063
+ },
+ "40-80px": {
+  "n": 1863,
+  "iou_media": 0.858,
+  "izq_px": 0.89,
+  "arriba_px": 0.81,
+  "der_px": 0.9,
+  "abajo_px": 1.04,
+  "ancho_det/etiqueta": 1.071,
+  "alto_det/etiqueta": 1.032
+ },
+ "alto>=80px": {
+  "n": 605,
+  "iou_media": 0.928,
+  "izq_px": 1.06,
+  "arriba_px": 0.97,
+  "der_px": 1.12,
+  "abajo_px": 1.39,
+  "ancho_det/etiqueta": 1.041,
+  "alto_det/etiqueta": 1.019
+ }
+}

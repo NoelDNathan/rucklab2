@@ -93,8 +93,10 @@ responder en español.
     frente a 0,53 del de COCO. **Por umbral de IoU** (`hota_por_iou.py`), hasta α 0,65 es igual o mejor que el de COCO
     (HOTA@0,5 0,574 frente a 0,562). Toda la diferencia está en α ≥ 0,75: el de COCO aún empareja el 31 % con
     IoU ≥ 0,95, así que el GT casi seguro salió de corregir cajas de un detector de COCO. Comparar detectores también
-    con HOTA@0,5, IDF1 y cambios de id. Sus cajas salen un 5 % más estrechas: revisar en la simulación si la etiqueta
-    (índice de objeto) es más ajustada que lo que se ve en la imagen.
+    con HOTA@0,5, IDF1 y cambios de id.
+  - **Las etiquetas del render son ~1 px por lado más ajustadas** que las cajas de un detector de COCO sobre los mismos
+    frames (`cajas_convencion.py`, medido solo en la simulación). Es la huella del pase de índice sin suavizar. Sumar
+    esos márgenes a las cajas del afinado sube el HOTA real de 0,490 a 0,509. Entrenar con `train_rfdetr --margen`.
   - `vast.py salud` necesita `vast.py url ID` antes (guarda la URL del túnel en el estado).
 
 ## Almacenamiento (Cloudflare R2, bucket `rucklab`)

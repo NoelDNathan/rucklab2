@@ -552,6 +552,32 @@ Toda la diferencia en la media está en α ≥ 0,75. Con IoU ≥ 0,95, el de COC
 detector de COCO. Si es así, el HOTA medio del clip premia parecerse a ese detector, no seguir mejor a los jugadores.
 Para comparar detectores en este clip, mirar también HOTA@0,5, IDF1 y los cambios de identidad.
 
-Siguiente prueba, con la simulación: comprobar si la caja de la etiqueta (índice de objeto, sin bordes suavizados) es
-más ajustada que lo que se ve en la imagen final tras el desenfoque y el aspecto de móvil. Corregir el ancho con un
-factor sacado de este GT sería ajustar con los datos reales.
+Según el usuario, el GT es manual, con algunas cajas propuestas por ese detector y corregidas.
+
+**Convención de las cajas, medida solo con la simulación** (`tracking_lab/cajas_convencion.py`,
+`docs/tracking/sim_cajas_convencion.json`). Se pasa el RF-DETR de COCO por frames de los 8 vídeos de clips de la
+tanda 4 (con aspecto de móvil) y se empareja con las etiquetas: 3.473 jugadores sueltos con ≥ 50 % visible. Sus cajas
+salen **0,9–1,1 px más grandes por cada lado** que nuestras etiquetas, casi igual para todos los tamaños:
+
+| alto del jugador | izquierda | arriba | derecha | abajo | ancho detector/etiqueta |
+|---|---|---|---|---|---|
+| < 40 px | 0,7 | 1,1 | 0,9 | 1,0 | 1,09 |
+| 40–80 px | 0,9 | 0,8 | 0,9 | 1,0 | 1,07 |
+| ≥ 80 px | 1,1 | 1,0 | 1,1 | 1,4 | 1,04 |
+
+Es la huella del pase de índice de objeto: no suaviza bordes, así que un píxel del borde cubierto a medias no cuenta,
+y la imagen final añade desenfoque de movimiento, nitidez de móvil y compresión. Es la misma diferencia que se veía
+contra el GT real (5 % más estrechas), pero medida sin él.
+
+Prueba única en el clip real: a las cajas del afinado de la tanda 4 se les suman esos márgenes de la simulación
+(0,89 / 0,90 / 0,94 / 1,09 px). Detecciones `rfdetrveo2alx`:
+
+| | HOTA | DetA | AssA | IDF1 | ids/j | HOTA@0,5 | @0,75 | @0,85 | @0,9 |
+|---|---|---|---|---|---|---|---|---|---|
+| RF-DETR COCO | **0,532** | **0,660** | **0,433** | 0,583 | 1,77 | 0,562 | **0,470** | **0,413** | **0,382** |
+| afinado tanda 4 | 0,490 | 0,614 | 0,395 | **0,595** | **1,58** | **0,574** | 0,433 | 0,231 | 0,088 |
+| afinado tanda 4 + márgenes de la simulación | 0,509 | 0,628 | 0,419 | 0,588 | 1,61 | 0,570 | 0,458 | 0,333 | 0,226 |
+
+La diferencia con el de COCO se reduce a la mitad (de 0,042 a 0,023). Lo que queda está en α ≥ 0,8: un margen fijo
+no arregla una regresión de cajas aprendida con otra convención. El arreglo limpio es **reentrenar con las etiquetas
+agrandadas con esos márgenes de la simulación** (mismas imágenes del lote de la tanda 4, en R2). Hace falta GPU.
