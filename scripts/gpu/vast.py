@@ -253,7 +253,8 @@ def main():
         # la API no filtra por id y devuelve como mucho 64 (las más baratas): se busca con los mismos
         # filtros que `ofertas` (con filtros amplios, las baratas de pocas vCPU tapan la elegida)
         of = None
-        for kw in [{"min_cpu": c} for c in (16, 24, 32, 48, 64)] + [{"datacenter": True}, {"min_up": 0}]:
+        for kw in ([{"min_cpu": c, "datacenter": True} for c in (16, 32)] + [{"min_cpu": c} for c in (16, 24, 32, 48, 64)]
+                   + [{"datacenter": True}, {"min_up": 0}]):
             of = next((x for x in offers(gpu=a.gpu, min_disk=a.disco, n=10000, **kw) if x["id"] == a.oferta), None)
             if of is not None:
                 break

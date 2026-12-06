@@ -85,7 +85,7 @@ def cmd_detectar(a):
         print(tz.name, len(fr), "frames", len(rows), "cajas", f"{time.time() - t0:.0f} s", flush=True)
 
 
-def tramos_de(out, fps, min_s=1.0, min_h=40, borde=4, W=1280, H=720):
+def tramos_de(out, fps, min_s=1.0, min_h=32, borde=4, W=1280, H=720):
     """Filas de `out` en tramos limpios (sin contacto) de ≥ `min_s` s, con caja ≥ `min_h` px y sin tocar el borde."""
     from .oraculo_cortes import contactos, cortar
     cont = contactos(out)
