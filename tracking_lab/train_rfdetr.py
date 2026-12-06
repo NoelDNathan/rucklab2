@@ -36,8 +36,15 @@ def relabel(d, min_vis, tmp):
 def build_coco(render_dirs, out, n_val=6, seed=0, quality=90, min_vis=None):
     out = Path(out)
     dirs = sorted(Path(d) for d in render_dirs if (Path(d) / "labels_yolo").exists())
-    random.Random(seed).shuffle(dirs)
-    split = {"valid": dirs[:n_val], "train": dirs[n_val:]}
+    # las dos cámaras de un mismo partido (`x` y `x_B`) van siempre al mismo lado: si no, la validación vería el mismo
+    # momento que el entrenamiento desde la otra banda. n_val cuenta partidos
+    grupos: dict[str, list[Path]] = {}
+    for d in dirs:
+        grupos.setdefault(d.name[:-2] if d.name.endswith("_B") else d.name, []).append(d)
+    claves = sorted(grupos)
+    random.Random(seed).shuffle(claves)
+    split = {"valid": [d for c in claves[:n_val] for d in grupos[c]],
+             "train": [d for c in claves[n_val:] for d in grupos[c]]}
     stats = {}
     for name, ds in split.items():
         dst = out / name

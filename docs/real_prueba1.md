@@ -455,3 +455,30 @@ izquierda, el césped de antes, turquesa; el resto, el nuevo con distintos HDRI)
 Queda una diferencia de **encuadre**, no de color: en el real el horizonte está al 40–45 % de la altura y se ve mucho
 cielo; en el render, al 25 % (cámara más picada). Por eso el percentil 95 de L sigue bajo. Coste: igual (25–27 s por
 fotograma a 1280×720 en 4 vCPU con personas BEDLAM).
+
+## Dos cámaras, una en cada banda (2026-12-06, CPU)
+
+Para entrenar con muchas más imágenes por partido simulado, el render admite una segunda cámara en la banda contraria
+que ve **la misma escena**: mismo partido, mismos jugadores con los mismos ids, el mismo instante.
+
+- `pipeline.py`: si el escenario trae `camera_b`, simula también un operador para ella (`side: lateral_opuesta`, otra
+  semilla) y lo guarda en `camera_b.npz`.
+- `render_seq.py`: las posturas se ponen una vez por frame y se renderiza desde las dos cámaras; la B va en
+  `<salida>_B` con la misma estructura (cajas, articulaciones, MOT, vídeos). Su aspecto de móvil se sortea aparte.
+  `render_meta.json` dice qué cámara es y cuál es la otra. `--una-camara` la ignora aunque exista.
+- `entorno.py` (`dos_bandas`): con dos cámaras, ninguna red ni porterías pequeñas en las bandas (taparían el campo a
+  la B, la regla de siempre: nada entre la cámara y el campo); barandilla baja en las dos y la gente de la banda
+  también junto a la B, a 12–40 m de ella.
+- `batch.py --camaras 2`: la altura y el retranqueo de la B salen de su propio generador (el plan de la A no cambia).
+- `train_rfdetr.build_coco`: las dos cámaras de un partido van siempre al mismo lado de la división (si no, la
+  validación vería los mismos momentos que el entrenamiento).
+- `scripts/gpu/compactar.py`: en la máquina de GPU, los renders terminados pasan a JPEG (calidad 95, ~375 KB por
+  imagen frente a 1,8 MB del PNG) y se borran los PNG limpios y los EXR.
+
+Coste en la CPU de la sesión (4 vCPU, 1280×720, 12 muestras, MPFB): 10,4–11,6 s por imagen y cámara, montaje de la
+escena 63–71 s (se monta una vez para las dos). Arriba la cámara A, abajo la B, en el mismo instante:
+
+![dos cámaras](img/veo2_dos_camaras.jpg)
+
+Tanda de GPU preparada: `scripts/gpu/run_tanda4.sh` (clips de 20 s a 30 fps y lote de 150 partidos de 30 s a 2 fps,
+todo con dos cámaras; RF-DETR afinado al final; tope de horas para no pasarse del presupuesto).

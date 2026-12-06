@@ -218,23 +218,134 @@ class _MeshCache:
         return out
 
 
+class _Vista:
+    """Una cámara del render: carpeta de salida, su pista de cámara y las etiquetas que se van acumulando."""
+
+    def __init__(self, out: Path, cam: CameraTrack, K: int, N: int, nkp: int, nombre: str):
+        self.out, self.cam, self.nombre = out, cam, nombre
+        for d in ("frames", "exr", "gt_frames"):
+            (out / d).mkdir(parents=True, exist_ok=True)
+        self.amodal = np.full((K, N, 4), np.nan, np.float32)
+        self.visible = np.full((K, N, 4), np.nan, np.float32)
+        self.vis = np.zeros((K, N), np.float32)
+        self.infr = np.zeros((K, N), np.float32)
+        self.area = np.zeros((K, N), np.float32)
+        self.kp = np.full((K, N, nkp, 3), np.nan, np.float32)
+        self.times = []
+
+    def cargar(self, k) -> bool:
+        """Reanudación: si este frame ya está hecho, carga sus etiquetas."""
+        gtf = self.out / "gt_frames" / f"{k:06d}.npz"
+        if not (gtf.exists() and (self.out / "frames" / f"{k:06d}.png").exists()):
+            return False
+        z = np.load(gtf)
+        self.amodal[k], self.visible[k], self.vis[k] = z["amodal"], z["visible"], z["vis"]
+        self.infr[k], self.area[k] = z["infr"], z["area"]
+        if "kp" in z:
+            self.kp[k] = z["kp"]
+        return True
+
+
+def _render_vista(v: _Vista, k, f, scene, camobj, caches, chars, has_kp, width, height, keep_exr):
+    """Renderiza el frame k desde la cámara de la vista y calcula su ground truth exacto por píxel."""
+    import bpy
+
+    from . import build as B
+    cam = v.cam
+    B.set_camera(camobj, cam.R(f), cam.C(f), float(cam.hfov[f]))
+    bpy.context.view_layer.update()
+    exr_path = v.out / "exr" / f"{k:06d}.exr"
+    im = scene.render.image_settings
+    im.media_type = "MULTI_LAYER_IMAGE"
+    im.file_format = "OPEN_EXR_MULTILAYER"
+    im.color_depth = "16"
+    scene.render.filepath = str(exr_path)
+    bpy.ops.render.render(write_still=True)
+    rr = bpy.data.images["Render Result"]
+    im.media_type = "IMAGE"
+    im.file_format = "PNG"
+    im.color_mode = "RGB"
+    im.color_depth = "8"
+    rr.save_render(filepath=str(v.out / "frames" / f"{k:06d}.png"), scene=scene)
+    idx = np.rint(_read_exr_index(exr_path)).astype(np.int32)
+    if not keep_exr:
+        exr_path.unlink()
+    # ground truth
+    for i in range(len(chars)):
+        polys = caches[i].polygons_world()
+        uvs, ok = [], True
+        allp = []
+        for W, plist in polys:
+            uv, dep = cam.project(f, W)
+            if (dep < 0.3).any():
+                ok = False
+                break
+            for p in plist:
+                allp.append(np.clip(uv[p], -1e4, 1e4).astype(np.int32))
+            uvs.append(uv)
+        if not ok or not uvs:
+            continue
+        U = np.concatenate(uvs)
+        x1, y1, x2, y2 = U[:, 0].min(), U[:, 1].min(), U[:, 0].max(), U[:, 1].max()
+        if x2 < 0 or y2 < 0 or x1 >= width or y1 >= height:
+            continue
+        full_area = max((x2 - x1) * (y2 - y1), 1e-6)
+        cx1, cy1, cx2, cy2 = max(x1, 0), max(y1, 0), min(x2, width - 1), min(y2, height - 1)
+        v.infr[k, i] = (cx2 - cx1) * (cy2 - cy1) / full_area
+        v.amodal[k, i] = (cx1, cy1, cx2, cy2)
+        ix1, iy1, ix2, iy2 = int(cx1), int(cy1), int(np.ceil(cx2)) + 1, int(np.ceil(cy2)) + 1
+        own = np.zeros((iy2 - iy1, ix2 - ix1), np.uint8)
+        cv2.fillPoly(own, [p - np.array([ix1, iy1], np.int32) for p in allp], 1)
+        full = int(own.sum())
+        m = idx[iy1:iy2, ix1:ix2] == (i + 1)
+        nv = int(m.sum())
+        if full == 0:
+            continue
+        v.vis[k, i] = min(1.0, nv / full)
+        v.area[k, i] = nv
+        if nv:
+            ys, xs = np.nonzero(m)
+            v.visible[k, i] = (xs.min() + ix1, ys.min() + iy1, xs.max() + ix1 + 1, ys.max() + iy1 + 1)
+    if has_kp:
+        nkp = v.kp.shape[2]
+        for i, ch in enumerate(chars):
+            uv, dep = cam.project(f, ch.keypoints_world())
+            ok = dep > 0.3
+            v.kp[k, i, :, :2] = np.where(ok[:, None], uv, np.nan)
+            u = np.clip(np.rint(uv[:, 0]).astype(int), 0, width - 1)
+            vv0 = np.clip(np.rint(uv[:, 1]).astype(int), 0, height - 1)
+            inside = ok & (uv[:, 0] >= 0) & (uv[:, 0] < width) & (uv[:, 1] >= 0) & (uv[:, 1] < height)
+            own = np.zeros(nkp, bool)
+            for d in ((0, 0), (3, 0), (-3, 0), (0, 3), (0, -3)):   # tolerancia: la articulación cae dentro del cuerpo
+                uu = np.clip(u + d[0], 0, width - 1)
+                vv = np.clip(vv0 + d[1], 0, height - 1)
+                own |= idx[vv, uu] == (i + 1)
+            v.kp[k, i, :, 2] = (inside & own).astype(np.float32)
+    np.savez(v.out / "gt_frames" / f"{k:06d}.npz", amodal=v.amodal[k], visible=v.visible[k], vis=v.vis[k],
+             infr=v.infr[k], area=v.area[k], **({"kp": v.kp[k]} if has_kp else {}))
+
+
 def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, height=540, samples=16,
                     seed=0, schema: LabelSchema | None = None, keep_exr=False, bitrate="6M", denoise=True,
-                    personas="maniqui", estilo=None):
+                    personas="maniqui", estilo=None, dos_camaras=None):
     """estilo="veo": como el vídeo real de Veo (720p muy comprimido, césped artificial casi siempre).
     estilo="veo2": además, luz y fondo de un HDRI real, césped artificial oscuro con líneas de varios deportes, vallas,
-    focos, porterías de fútbol, gente en la banda y equipaciones de club (ver `entorno.py`)."""
+    focos, porterías de fútbol, gente en la banda y equipaciones de club (ver `entorno.py`).
+    dos_camaras: renderiza también la cámara B de la secuencia (`camera_b.npz`, p. ej. en la otra banda) en
+    `<out_dir>_B`, con la misma estructura de salida. Es el mismo partido en la misma escena (mismas poses, mismos
+    ids): se construye una vez y cada frame se renderiza desde las dos cámaras. None = si la secuencia la tiene."""
     import bpy
 
     from . import build as B
 
     seq_dir, out = Path(seq_dir), Path(out_dir)
-    (out / "frames").mkdir(parents=True, exist_ok=True)
-    (out / "exr").mkdir(exist_ok=True)
-    (out / "gt_frames").mkdir(exist_ok=True)
     sim = SimResult.load(seq_dir)
     cam_full = CameraTrack.load(seq_dir / "camera.npz")
     cam = replace(cam_full, width=width, height=height)
+    pb = seq_dir / "camera_b.npz"
+    cam_b = None
+    if dos_camaras or (dos_camaras is None and pb.exists()):
+        cam_b = replace(CameraTrack.load(pb), width=width, height=height)
     end = sim.n_frames if end is None else min(end, sim.n_frames)
     frames = list(range(start, end, step))
     rng = np.random.default_rng(seed)
@@ -257,13 +368,14 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
             pass
         look["overcast"] = 0.9 if look["luz"] == "nublado" else 0.15
         cam_side = 1.0 if cam.C(0)[1] >= 0 else -1.0
+        dos_bandas = cam_b is not None and (1.0 if cam_b.C(0)[1] >= 0 else -1.0) != cam_side
         B.build_pitch(coll, sim.pitch, rng, material=E.turf_material(rng))
         lrng = np.random.default_rng(seed + 104729)          # materiales de las líneas (no cambia los demás sorteos)
         lin = bpy.data.objects.get("Lines")
         if lin is not None:
             lin.data.materials[0] = E.line_material("Lines_veo2", E.blanco_linea(lrng), lrng)
         E.multisport_lines(coll, sim.pitch, rng, rng_mat=lrng)
-        look["instalacion"] = E.build_surroundings_veo(coll, sim.pitch, rng, cam_side, sol=look)
+        look["instalacion"] = E.build_surroundings_veo(coll, sim.pitch, rng, cam_side, sol=look, dos_bandas=dos_bandas)
     else:
         sun_elev = float(rng.uniform(8, 60))
         look = {"sun_elev": sun_elev, "sun_azim": float(rng.uniform(0, 360)), "overcast": float(rng.random() ** 1.5)}
@@ -274,30 +386,25 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     chars, kits = B.build_players(coll, sim.agents, rng, personas=personas,
                                   kit_estilo="real" if estilo == "veo2" else None, detalle=estilo == "veo2")
     if estilo == "veo2" and personas in ("mpfb", "ia", "bedlam"):
-        look["gente_banda"] = (E.build_bystanders(coll, sim.pitch, rng, kits, cam_side,
-                                                                float(cam.C(0)[0])))
+        look["gente_banda"] = (E.build_bystanders(coll, sim.pitch, rng, kits, cam_side, float(cam.C(0)[0]),
+                                                  cam_b_x=float(cam_b.C(0)[0]) if dos_bandas else None))
     t_build = time.time() - t_build
     ball = B.build_ball(coll)
     camobj = B.build_camera(scene)
     caches = [_MeshCache(c) for c in chars]
     N = len(chars)
     K = len(frames)
-    amodal = np.full((K, N, 4), np.nan, np.float32)
-    visible = np.full((K, N, 4), np.nan, np.float32)
-    vis = np.zeros((K, N), np.float32)
-    infr = np.zeros((K, N), np.float32)
-    area = np.zeros((K, N), np.float32)
     # articulaciones 2D (solo personas MPFB): u, v, visible (1 = el píxel es del propio jugador)
     has_kp = all(hasattr(c, "keypoints_world") for c in chars)
     nkp = 14
-    kp = np.full((K, N, nkp, 3), np.nan, np.float32)
+    vistas = [_Vista(out, cam, K, N, nkp, "A")]
+    if cam_b is not None:
+        vistas.append(_Vista(out.parent / f"{out.name}_B", cam_b, K, N, nkp, "B"))
     dt = step / sim.fps
     caidas = pistas_caida(sim, seed)
     rucks = info_rucks(sim)
     team = np.array([a["team"] for a in sim.agents])
-    times = []
     for k, f in enumerate(frames):
-        t0 = time.time()
         # dirección del desplazamiento (puede no ser a donde mira: de lado o de espaldas)
         fa, fb = max(f - 1, 0), min(f + 1, sim.n_frames - 1)
         dv = sim.pos[fb, :, :2] - sim.pos[fa, :, :2]
@@ -319,115 +426,52 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
             v = sim.ball[f] - sim.ball[f - 1]
             if np.linalg.norm(v[:2]) > 1e-3:
                 ball.rotation_euler = (0.0, -np.arctan2(v[2], np.linalg.norm(v[:2])), np.arctan2(v[1], v[0]))
-        gtf = out / "gt_frames" / f"{k:06d}.npz"
-        if gtf.exists() and (out / "frames" / f"{k:06d}.png").exists():   # reanudación
-            z = np.load(gtf)
-            amodal[k], visible[k], vis[k], infr[k], area[k] = z["amodal"], z["visible"], z["vis"], z["infr"], z["area"]
-            if "kp" in z:
-                kp[k] = z["kp"]
-            continue
-        B.set_camera(camobj, cam.R(f), cam.C(f), float(cam.hfov[f]))
-        bpy.context.view_layer.update()
-        exr_path = out / "exr" / f"{k:06d}.exr"
-        im = scene.render.image_settings
-        im.media_type = "MULTI_LAYER_IMAGE"
-        im.file_format = "OPEN_EXR_MULTILAYER"
-        im.color_depth = "16"
-        scene.render.filepath = str(exr_path)
-        bpy.ops.render.render(write_still=True)
-        rr = bpy.data.images["Render Result"]
-        im.media_type = "IMAGE"
-        im.file_format = "PNG"
-        im.color_mode = "RGB"
-        im.color_depth = "8"
-        rr.save_render(filepath=str(out / "frames" / f"{k:06d}.png"), scene=scene)
-        idx = np.rint(_read_exr_index(exr_path)).astype(np.int32)
-        if not keep_exr:
-            exr_path.unlink()
-        # ground truth
-        for i in range(N):
-            polys = caches[i].polygons_world()
-            uvs, ok = [], True
-            allp = []
-            for W, plist in polys:
-                uv, dep = cam.project(f, W)
-                if (dep < 0.3).any():
-                    ok = False
-                    break
-                for p in plist:
-                    allp.append(np.clip(uv[p], -1e4, 1e4).astype(np.int32))
-                uvs.append(uv)
-            if not ok or not uvs:
+        for vi in vistas:
+            if vi.cargar(k):                                      # reanudación
                 continue
-            U = np.concatenate(uvs)
-            x1, y1, x2, y2 = U[:, 0].min(), U[:, 1].min(), U[:, 0].max(), U[:, 1].max()
-            if x2 < 0 or y2 < 0 or x1 >= width or y1 >= height:
-                continue
-            full_area = max((x2 - x1) * (y2 - y1), 1e-6)
-            cx1, cy1, cx2, cy2 = max(x1, 0), max(y1, 0), min(x2, width - 1), min(y2, height - 1)
-            infr[k, i] = (cx2 - cx1) * (cy2 - cy1) / full_area
-            amodal[k, i] = (cx1, cy1, cx2, cy2)
-            ix1, iy1, ix2, iy2 = int(cx1), int(cy1), int(np.ceil(cx2)) + 1, int(np.ceil(cy2)) + 1
-            own = np.zeros((iy2 - iy1, ix2 - ix1), np.uint8)
-            cv2.fillPoly(own, [p - np.array([ix1, iy1], np.int32) for p in allp], 1)
-            full = int(own.sum())
-            m = idx[iy1:iy2, ix1:ix2] == (i + 1)
-            nv = int(m.sum())
-            if full == 0:
-                continue
-            vis[k, i] = min(1.0, nv / full)
-            area[k, i] = nv
-            if nv:
-                ys, xs = np.nonzero(m)
-                visible[k, i] = (xs.min() + ix1, ys.min() + iy1, xs.max() + ix1 + 1, ys.max() + iy1 + 1)
-        if has_kp:
-            for i, ch in enumerate(chars):
-                uv, dep = cam.project(f, ch.keypoints_world())
-                ok = dep > 0.3
-                kp[k, i, :, :2] = np.where(ok[:, None], uv, np.nan)
-                u = np.clip(np.rint(uv[:, 0]).astype(int), 0, width - 1)
-                v = np.clip(np.rint(uv[:, 1]).astype(int), 0, height - 1)
-                inside = ok & (uv[:, 0] >= 0) & (uv[:, 0] < width) & (uv[:, 1] >= 0) & (uv[:, 1] < height)
-                own = np.zeros(nkp, bool)
-                for d in ((0, 0), (3, 0), (-3, 0), (0, 3), (0, -3)):   # tolerancia: la articulación cae dentro del cuerpo
-                    uu = np.clip(u + d[0], 0, width - 1)
-                    vv = np.clip(v + d[1], 0, height - 1)
-                    own |= idx[vv, uu] == (i + 1)
-                kp[k, i, :, 2] = (inside & own).astype(np.float32)
-        np.savez(gtf, amodal=amodal[k], visible=visible[k], vis=vis[k], infr=infr[k], area=area[k],
-                 **({"kp": kp[k]} if has_kp else {}))
-        times.append(time.time() - t0)
-        if k % 10 == 0:
-            print(f"frame {k + 1}/{K} ({f}) {times[-1]:.1f}s/frame", flush=True)
-    gt = BoxGT(amodal=amodal, visible=visible, vis=vis, in_frame=infr, area=area, width=width, height=height)
-    gt.save(out / "boxes.npz")
-    if has_kp:
-        from .humans import KEYPOINTS
-        np.savez_compressed(out / "keypoints.npz", kp=kp, names=np.array([n for n, _, _ in KEYPOINTS]))
+            t0 = time.time()
+            _render_vista(vi, k, f, scene, camobj, caches, chars, has_kp, width, height, keep_exr)
+            vi.times.append(time.time() - t0)
+            if k % 10 == 0:
+                print(f"frame {k + 1}/{K} ({f}) cámara {vi.nombre} {vi.times[-1]:.1f}s/frame", flush=True)
     ssim = slice_sim(sim, frames)
-    ssim.save(out)
-    cam_sl = CameraTrack(center=cam.center, yaw=cam.yaw[frames], tilt=cam.tilt[frames], roll=cam.roll[frames],
-                         hfov=cam.hfov[frames], width=width, height=height)
-    cam_sl.save(out / "camera.npz")
     schema = schema or LabelSchema(min_area=40.0 * (width * height) / (1920 * 1080))
-    write_mot_gt(out / "gt.txt", ssim, gt, schema)
-    write_seqinfo(out / "seqinfo.ini", out.name, ssim, gt)
-    write_cvat_video(out / "cvat_video.xml", ssim, gt, schema, task_name=out.name)
-    write_yolo_labels(out / "labels_yolo", ssim, gt, schema)
     from .postfx import PhoneLook, apply_phone_look, encode_video
-    plook = PhoneLook.random(rng, overcast=look["overcast"], width=width)
-    if estilo in ("veo", "veo2"):            # Veo a 720p: poco caudal, sin temblor de mano
-        plook.bitrate = f"{rng.uniform(2.0, 4.5):.1f}M"
-        plook.shutter = float(rng.uniform(0.05, 0.15))
-    homs = [cam.image_to_image(f - 1, f) if f > 0 else None for f in frames]
-    apply_phone_look(out / "frames", out / "frames_movil", cam_sl, plook, rng, homographies=homs)
-    encode_video(out / "frames_movil", out / "video.mp4", ssim.fps, plook.bitrate)
-    encode_video(out / "frames", out / "video_limpio.mp4", ssim.fps, "20M")
-    meta = {"source": str(seq_dir), "frames": frames, "width": width, "height": height, "samples": samples,
-            "seed": seed, "look": look, "personas": personas, "estilo": estilo, "build_s": t_build, "kits": [{"shirt": k.shirt, "pattern": k.pattern} for k in kits],
-            "sec_per_frame": float(np.mean(times)) if times else None, "phone_look": plook.__dict__}
-    (out / "render_meta.json").write_text(json.dumps(meta, indent=1, default=float))
-    return gt
+    gts = []
+    for vi in vistas:
+        o, c = vi.out, vi.cam
+        gt = BoxGT(amodal=vi.amodal, visible=vi.visible, vis=vi.vis, in_frame=vi.infr, area=vi.area, width=width,
+                   height=height)
+        gt.save(o / "boxes.npz")
+        gts.append(gt)
+        if has_kp:
+            from .humans import KEYPOINTS
+            np.savez_compressed(o / "keypoints.npz", kp=vi.kp, names=np.array([n for n, _, _ in KEYPOINTS]))
+        ssim.save(o)
+        cam_sl = CameraTrack(center=c.center, yaw=c.yaw[frames], tilt=c.tilt[frames], roll=c.roll[frames],
+                             hfov=c.hfov[frames], width=width, height=height)
+        cam_sl.save(o / "camera.npz")
+        write_mot_gt(o / "gt.txt", ssim, gt, schema)
+        write_seqinfo(o / "seqinfo.ini", o.name, ssim, gt)
+        write_cvat_video(o / "cvat_video.xml", ssim, gt, schema, task_name=o.name)
+        write_yolo_labels(o / "labels_yolo", ssim, gt, schema)
+        # aspecto de vídeo: la cámara A con el generador de siempre; la B con uno propio (otra cámara, otro aspecto)
+        rv = rng if vi.nombre == "A" else np.random.default_rng(seed + 2000003)
+        plook = PhoneLook.random(rv, overcast=look["overcast"], width=width)
+        if estilo in ("veo", "veo2"):            # Veo a 720p: poco caudal, sin temblor de mano
+            plook.bitrate = f"{rv.uniform(2.0, 4.5):.1f}M"
+            plook.shutter = float(rv.uniform(0.05, 0.15))
+        homs = [c.image_to_image(f - 1, f) if f > 0 else None for f in frames]
+        apply_phone_look(o / "frames", o / "frames_movil", cam_sl, plook, rv, homographies=homs)
+        encode_video(o / "frames_movil", o / "video.mp4", ssim.fps, plook.bitrate)
+        encode_video(o / "frames", o / "video_limpio.mp4", ssim.fps, "20M")
+        meta = {"source": str(seq_dir), "frames": frames, "width": width, "height": height, "samples": samples,
+                "seed": seed, "look": look, "personas": personas, "estilo": estilo, "build_s": t_build,
+                "kits": [{"shirt": kk.shirt, "pattern": kk.pattern} for kk in kits],
+                "sec_per_frame": float(np.mean(vi.times)) if vi.times else None, "phone_look": plook.__dict__,
+                "camara": vi.nombre, "otras_camaras": [w.out.name for w in vistas if w is not vi]}
+        (o / "render_meta.json").write_text(json.dumps(meta, indent=1, default=float))
+    return gts[0]                              # el de la cámara A, como antes
 
 
 def main():
@@ -445,9 +489,12 @@ def main():
     ap.add_argument("--no-denoise", action="store_true")
     ap.add_argument("--personas", default="maniqui", choices=["maniqui", "mpfb", "ia", "bedlam"],
                     help="maniquíes de primitivas o cuerpos MPFB con movimiento capturado")
+    ap.add_argument("--estilo", default=None, choices=["veo", "veo2"])
+    ap.add_argument("--una-camara", action="store_true", help="no renderizar la cámara B aunque la secuencia la tenga")
     a = ap.parse_args()
     render_sequence(a.seq_dir, a.out, a.start, a.end, a.step, a.width, a.height, a.samples, a.seed,
-                    keep_exr=a.keep_exr, denoise=not a.no_denoise, personas=a.personas)
+                    keep_exr=a.keep_exr, denoise=not a.no_denoise, personas=a.personas, estilo=a.estilo,
+                    dos_camaras=False if a.una_camara else None)
 
 
 if __name__ == "__main__":

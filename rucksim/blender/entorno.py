@@ -415,10 +415,12 @@ def football_goal(coll, x, y, heading, w, h, mat, net_mat):
     net.rotation_euler = (0, 0, heading)
 
 
-def build_surroundings_veo(coll, pitch, rng, cam_side, sol=None):
+def build_surroundings_veo(coll, pitch, rng, cam_side, sol=None, dos_bandas=False):
     """Instalación deportiva: valla alta en los fondos y en la banda lejana (en la de la cámara, solo postes y
     barandilla baja), torres de focos y porterías de fútbol
-    (los edificios y árboles los pone el HDRI)."""
+    (los edificios y árboles los pone el HDRI).
+    dos_bandas: hay una cámara en cada banda; las dos llevan barandilla baja (una red entre una cámara y el campo
+    taparía a todos en el índice de objetos)."""
     hl, hw = pitch.hl + pitch.in_goal, pitch.hw
     gx, gy = hl + rng.uniform(2, 6), hw + rng.uniform(3, 7)
     # suelo exterior solo hasta unos metros tras la valla: más allá se ve el suelo del propio HDRI (si el plano llega al
@@ -433,13 +435,15 @@ def build_surroundings_veo(coll, pitch, rng, cam_side, sol=None):
     net_mat = net_material(rng, float(rng.uniform(0.04, 0.14)))
     fh = float(rng.uniform(4, 7))
     far = -cam_side
-    fence(coll, (-gx, far * gy), (gx, far * gy), fh, rng, post_mat, net_mat)
+    if not dos_bandas:
+        fence(coll, (-gx, far * gy), (gx, far * gy), fh, rng, post_mat, net_mat)
     for s in (-1, 1):
         fence(coll, (s * gx, -gy), (s * gx, gy), fh + rng.uniform(0, 3), rng, post_mat, net_mat)
     # lado de la cámara: barandilla baja (detrás de la cámara no se ve)
-    fence(coll, (-gx, cam_side * gy), (gx, cam_side * gy), 1.1, rng, post_mat, None, spacing=2.5)
-    rail = add_obj("rail", mesh_box("rail", 2 * gx, 0.05, 0.05), coll, loc=(0, cam_side * gy, 1.1), mat=post_mat)
-    rail.hide_render = rng.random() < 0.3
+    for lado in ((cam_side, far) if dos_bandas else (cam_side,)):
+        fence(coll, (-gx, lado * gy), (gx, lado * gy), 1.1, rng, post_mat, None, spacing=2.5)
+        rail = add_obj("rail", mesh_box("rail", 2 * gx, 0.05, 0.05), coll, loc=(0, lado * gy, 1.1), mat=post_mat)
+        rail.hide_render = rng.random() < 0.3
     # torres de focos
     mast_mat = new_material("mast", tuple([rng.uniform(0.4, 0.7)] * 3), 0.5, metallic=0.5)
     head_mat = new_material("lamp_head", (0.15, 0.15, 0.16), 0.4, metallic=0.4)
@@ -454,7 +458,8 @@ def build_surroundings_veo(coll, pitch, rng, cam_side, sol=None):
     for s in (-1, 1):
         football_goal(coll, s * (gx - rng.uniform(0.5, 2.5)), rng.uniform(-8, 8), math.pi if s > 0 else 0.0,
                       7.32, 2.44, gm, gnet)
-    for _ in range(int(rng.integers(0, 4))):
+    # (con una cámara en cada banda no: su red quedaría entre la cámara B y el campo)
+    for _ in range(0 if dos_bandas else int(rng.integers(0, 4))):
         football_goal(coll, rng.uniform(-hl, hl), far * (gy - 1.0), math.pi / 2 * (-far), 5.0, 2.0, gm, gnet)
     out = {"valla_alto": fh, "valla_x": gx, "valla_y": gy}
     if sol is not None:
@@ -540,9 +545,10 @@ def bystander_kits(rng, kits):
     return out + list(kits)
 
 
-def build_bystanders(coll, pitch, rng, kits, cam_side, cam_x=0.0, n=None):
+def build_bystanders(coll, pitch, rng, kits, cam_side, cam_x=0.0, n=None, cam_b_x=None):
     """Gente de pie en las bandas (sobre todo en la de la cámara): suplentes, entrenadores, público. No son agentes:
-    `pass_index` 0, sin etiqueta."""
+    `pass_index` 0, sin etiqueta. cam_b_x: hay otra cámara en la banda lejana, a esa x; la gente de esa banda se pone a
+    12–40 m de ella, como en la de la cámara (no delante)."""
     from .humans import RealCharacter, ensure_mpfb, skin_material
     from .build import HAIR, SKIN_TONES
     from rucksim.tactical.enums import Pose
@@ -563,7 +569,10 @@ def build_bystanders(coll, pitch, rng, kits, cam_side, cam_x=0.0, n=None):
         if r < 0.5:
             groups.append(("banda", cam_x + rng.choice([-1, 1]) * rng.uniform(12, 40), cam_side))
         elif r < 0.8:
-            groups.append(("banda", rng.uniform(-hl * 0.8, hl * 0.8), -cam_side))
+            if cam_b_x is None:
+                groups.append(("banda", rng.uniform(-hl * 0.8, hl * 0.8), -cam_side))
+            else:
+                groups.append(("banda", cam_b_x + rng.choice([-1, 1]) * rng.uniform(12, 40), -cam_side))
         else:
             groups.append(("fondo", rng.choice([-1, 1]) * (hl + rng.uniform(1, 4)), rng.uniform(-hw * 0.8, hw * 0.8)))
     for k in range(n):

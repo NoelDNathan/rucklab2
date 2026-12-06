@@ -579,8 +579,10 @@ class Director:
                    "push_T": self.U(self.cfg.scrum_push), "angle": 0.0, "wheel": self.rng.normal(0, 0.08),
                    "push_dir": DIRS[winner], "push_v": self.U((0.1, 0.35))}
         if self.rd is not None:
-            self.st["espera"] = float(self.rd.uniform(*self.cfg.espera_mele))
-            self._respiro()
+            # escenario que empieza en la melé (ya colocados): lo de andar y esperar ya ha pasado
+            self.st["espera"] = float(self.rd.uniform(*((2.0, 6.0) if teleport else self.cfg.espera_mele)))
+            if not teleport:
+                self._respiro()
         self._new_lanes()
         fwds = [w.idx(tm, n) for tm in (0, 1) for n in range(1, 9)]
         if teleport:
@@ -683,8 +685,10 @@ class Director:
                    "setup_T": self.U(self.cfg.lineout_setup), "jk": k, "contest": contest,
                    "jumper": w.idx(throw, LINEOUT_NUMS[k])}
         if self.rd is not None:
-            self.st["setup_T"] = float(self.rd.uniform(*self.cfg.espera_touche))
-            self._respiro()
+            # escenario que empieza en la touche (ya colocados): saque enseguida
+            self.st["setup_T"] = float(self.rd.uniform(*((2.0, 5.0) if teleport else self.cfg.espera_touche)))
+            if not teleport:
+                self._respiro()
         self._new_lanes()
         self.side = -float(side)
         parts = [w.idx(tm, n) for tm in (0, 1) for n in LINEOUT_NUMS + [2]]

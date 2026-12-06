@@ -159,6 +159,9 @@ responder en español.
     plástico; peinar todo desde la coronilla hacía un casco con flequillo (delante, hacia arriba y atrás).
   - IMC > 30 en SMPL-X sale obeso, no musculado. Los ejes locales de sus huesos son los de SMPL (y arriba, z delante).
   - Al regenerar GLB, borrar sus `*.orient.json` (caché por nombre de archivo).
+- **Dos cámaras** (`batch --camaras 2`, `docs/real_prueba1.md`): la B en la otra banda, misma escena, salida en `<nombre>_B`.
+  La validación agrupa A y B del mismo partido. En la GPU, `compactar.py` mientras renderiza (si no, no cabe).
+  Parar una cola de `xargs` por PID: **padre primero** (si cae antes un hijo, xargs lanza el siguiente).
 - Lección: la variación por jugador de las poses es **aditiva**. Multiplicar los ángulos locales de
   una cadena (pelvis → muslo → pierna) descuadra la suma y salen posturas raras.
 

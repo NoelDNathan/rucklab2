@@ -34,6 +34,11 @@ def generate_sequence(scn: dict, seed: int, out_dir: str | Path, preview: bool =
     ocfg = operator_config_from_dict({**scn.get("camera", {}), "seed": seed})
     cam = simulate_operator(sim, ocfg)
     cam.save(out / "camera.npz")
+    if scn.get("camera_b"):
+        # segunda cámara (p. ej. en la otra banda) con su propio operador: el mismo partido visto desde otro sitio.
+        # Semilla aparte: no cambia la cámara A
+        ocfg_b = operator_config_from_dict({**scn["camera_b"], "seed": seed + 5003})
+        simulate_operator(sim, ocfg_b).save(out / "camera_b.npz")
     gt = render_boxes(sim, cam, scale=scn.get("raster_scale", 0.5))
     gt.save(out / "boxes.npz")
     schema = schema_from_dict(scn.get("labels", {}))
