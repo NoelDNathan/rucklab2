@@ -160,7 +160,11 @@ la caída entera (caer, tumbado y levantarse) sale de una captura real en vez de
   de cada clip se acelera o se frena (0,6–2,5×). Antes uno tocaba el suelo cuando el otro aún estaba de pie;
 - **entrada:** en los 0,4 s antes del contacto el placador mezcla la carrera con una postura de entrada
   (`humans.ENTRADA`): pecho adelante con la cabeza levantada, zancada larga y brazos al frente y abiertos para
-  agarrar (hasta el 85 %).
+  agarrar (hasta el 85 %);
+- **cada uno en su sitio:** la simulación deja las dos pelvis a menos de 1 m. Como los dos caen hacia el mismo lado
+  (el placado de espaldas, el placador de cara a él), el placado acababa sentado encima de la espalda del placador. El
+  placador se retrasa mientras cae lo que falte hasta ~1,3 m, y queda con la cabeza en los muslos del placado
+  (`pista["atras"]`).
 
 ## 6. Rucks
 
