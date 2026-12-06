@@ -179,6 +179,9 @@ class World:
         acc = (dv - self.vel) / 0.3
         an = np.linalg.norm(acc, axis=1) + 1e-9
         lim = self.amax * 1.5
+        if self.desorden > 0:
+            # en el suelo se frena enseguida (choque y roce con el césped): sin esto el placado se deslizaba 2 m
+            lim = np.where(self.pose == Pose.GROUND, 12.0, lim)
         acc *= np.minimum(1.0, lim / an)[:, None]
 
         # separación entre agentes (no entre los que están en contacto)

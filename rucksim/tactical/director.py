@@ -37,6 +37,9 @@ class TacticalConfig:
     ruck_defenders: tuple = (0, 2)
     p_jackal: float = 0.25
     p_turnover: float = 0.08
+    # con desorden: el primer defensor atado acaba en el suelo (limpiado) / un atacante se tira sobre el balón
+    p_limpieza: float = 0.4
+    p_sellar: float = 0.15
     # melé
     scrum_push: tuple = (2.0, 6.0)
     # touche / maul
@@ -437,7 +440,12 @@ class Director:
         self.flight = None
         self.phase = Phase.RUCK
         self.st = {"p": p, "D": D, "t0": t, "att_join": att_join, "def_join": def_join, "sh": int(sh),
-                   "tackled": int(c), "tackler": int(tackler)}
+                   "tackled": int(c), "tackler": int(tackler), "jackal": bool(jackal), "limpio": False}
+        if self.rd is not None:
+            # choque: los dos siguen juntos con la velocidad media (antes se cruzaban y cada uno caía al otro lado)
+            v = 0.5 * (w.vel[c] + w.vel[tackler])
+            w.vel[c] = v
+            w.vel[tackler] = v
         self._ev_start("ruck", [c, tackler] + att_join + def_join, p)
 
     def _bind(self, i, slot, heading, pose=Pose.BENT, near=1.2):
@@ -454,17 +462,26 @@ class Director:
         w, st, t = self.w, self.st, self.t
         a, d = self.att, 1 - self.att
         s = DIRS[a]
-        p = st["p"]
         tin = t - st["t0"]
+        if self.rd is not None and tin < 0.8:
+            st["p"] = w.pos[st["tackled"]].copy()         # el ruck se forma donde queda el placado
+        p = st["p"]
         self._fijo(st["att_join"], st["def_join"], st["tackled"], st["tackler"], st["sh"])
-        self.ball[:] = (p[0] + s * 0.4, p[1], 0.15)
+        if self.rd is None:
+            self.ball[:] = (p[0] + s * 0.4, p[1], 0.15)
+        else:
+            self.ball[:] = (p[0] - s * 0.6, p[1], 0.15)    # el placado lo deja hacia los suyos
         w.target[st["tackled"]] = p
         for k, i in enumerate(st["att_join"]):
             dx, dy = RUCK_ATT_SLOTS[k]
             self._bind(i, p + np.array([s * dx, dy]), _ang((s, 0)))
         for k, i in enumerate(st["def_join"]):
             dx, dy = RUCK_DEF_SLOTS[k]
+            if self.rd is not None and k == 0 and st["jackal"] and not st["limpio"]:
+                dx, dy = 0.25, 0.25                       # jackal: junto al placado, a por el balón
             self._bind(i, p + np.array([s * dx, dy]), _ang((-s, 0)))
+        if self.rd is not None:
+            self._limpieza(st, s, t)
         sh = st["sh"]
         w.target[sh] = p - np.array([s * 1.7, 0.0])
         w.speed_cmd[sh] = w.vmax[sh]
@@ -478,6 +495,24 @@ class Director:
             w.target[st["tackler"]] = p + np.array([s * 1.2, 1.0])
         if tin >= st["D"]:
             self._end_ruck()
+
+    def _limpieza(self, st, s, t):
+        """Con desorden: cuando chocan el primer atacante y el primer defensor atados, el defensor puede acabar en el
+        suelo, empujado hacia su lado (limpieza; más a menudo si hacía jackal), y a veces el atacante se va al suelo
+        encima del balón. Una vez por ruck; el limpiado vuelve a su línea al levantarse."""
+        w, rd, cfg = self.w, self.rd, self.cfg
+        if st["limpio"] or not st["att_join"] or not st["def_join"]:
+            return
+        i, j = st["att_join"][0], st["def_join"][0]
+        if not (w.pose[i] == Pose.BENT and w.pose[j] == Pose.BENT) or w.busy(j, t):
+            return
+        st["limpio"] = True
+        if rd.random() < cfg.p_limpieza + (0.25 if st["jackal"] else 0.0):
+            w.set_transient(j, Pose.GROUND, t + float(rd.uniform(0.8, 1.8)))
+            w.vel[j] = np.array([s * 3.5, float(rd.normal(0, 1.0))])
+            st["def_join"] = st["def_join"][1:]
+        if rd.random() < cfg.p_sellar:
+            w.set_transient(i, Pose.GROUND, t + float(rd.uniform(0.5, 1.2)))
 
     def _end_ruck(self):
         w, st, t = self.w, self.st, self.t

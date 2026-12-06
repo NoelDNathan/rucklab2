@@ -29,7 +29,12 @@ def test_swing_y_ejes_de_postura():
 
 def test_catalogo_de_ciclos():
     lib = MC.load_library()
-    assert set(lib["cls"].tolist()) == {"andar", "trotar", "correr"}
+    assert set(lib["cls"].tolist()) == {"andar", "trotar", "correr", "atras", "lado_i", "lado_d", "empujar"}
+    # cada clip de lado tiene su reflejo (lado_d = lado_i con «~»)
+    nombres = [str(x) for x in lib["names"]]
+    for k in np.nonzero(lib["cls"] == "lado_i")[0]:
+        assert lib["cls"][nombres.index(nombres[k] + "~")] == "lado_d"
+    assert len(lib["levanta_tipo"]) > 0 and len(lib["quieto_D"]) > 0
     n, f, b, _ = lib["D"].shape
     assert f == MC.N_FASE and b == len(MC.BONES) and n == len(lib["speed"])
     # cada clase en su rango de velocidad, y ciclos cerrados (la última fase enlaza con la primera)

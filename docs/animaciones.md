@@ -7,7 +7,7 @@ rucks. Plan en cuatro pasos:
 3. Rucks, mauls y melés.
 4. Movimiento sacado de vídeo, con GPU.
 
-Este documento recoge los pasos 1 y 2 y el principio del 3. Todo corre en CPU.
+Este documento recoge los pasos 1 y 2 y la mayor parte del 3. Todo corre en CPU.
 
 ## 1. Referencias reales (sin etiquetas)
 
@@ -122,22 +122,50 @@ Ahora:
 **Recorte de los clips:** el comienzo lo marca la cabeza, no la pelvis. Al incorporarse desde de lado se sienta
 antes de que suba la pelvis; recortando por la pelvis el clip empezaba sentado.
 
-## 6. Rucks (primer paso)
+**Placaje por parejas (`render_seq.pistas_caida`):** sobre la simulación completa se decide cómo cae cada uno:
+- el placador cae hacia el portador, boca abajo o de lado;
+- el portador placado de frente cae hacia atrás (boca arriba o de lado, la cabeza lejos del placador); placado
+  por detrás o de lado, hacia delante;
+- en un placaje fallado, el placador se lanza hacia donde corría;
+- dentro de un ruck, el defensor limpiado cae de espaldas lejos del balón y el atacante que se va al suelo, encima.
 
-Los jugadores agrupados (`BENT`) ya no son una pose fija: empujan con pasos cortos, con el ciclo de empujar de
-CMU a 0,25–0,6 m/s nominales.
+## 6. Rucks
 
-Queda para el paso 3:
-- uniones entre jugadores;
-- limpiezas y jackal con contacto;
-- rucks que se hunden;
-- maul y melé.
+**Simulación (`director.py`, `world.py`; solo con `desorden` > 0):**
+- **Choque:** portador y placador siguen juntos con la velocidad media y en el suelo se frenan enseguida
+  (12 m/s²). Antes se cruzaban y el placado se deslizaba 1,8 m de media (hasta 3 m) y acababa detrás de los
+  defensores; ahora 0,4 m (1,4 m como mucho, placajes por detrás a toda velocidad). Medido en 37 rucks.
+- **Sitio del ruck:** se forma donde queda el placado (lo sigue el primer 0,8 s).
+- **Balón:** el placado lo deja hacia los suyos (0,6 m), donde lo recoge el medio de melé. Antes quedaba del lado
+  de los defensores.
+- **Jackal:** el placador que se levanta a por el balón se pone junto al placado.
+- **Limpieza** (`p_limpieza` 0,4, +0,25 si hacía jackal): cuando chocan el primer atacante y el primer defensor, el
+  defensor acaba en el suelo empujado hacia su lado y, al levantarse, vuelve a su línea. Con `p_sellar` 0,15 el
+  atacante también se va al suelo encima del balón. En casi la mitad de los rucks queda un tercer jugador tumbado,
+  como en los partidos amateur.
+
+**Posturas (`humans._ruck_spec`, papel de `render_seq.roles_ruck`):** el ciclo de «empujar un objeto pesado» de
+CMU llevaba los brazos estirados y de lejos parecía que los jugadores volaban en horizontal sobre el montón. Ahora
+cada agrupado tiene un papel:
+
+| Papel | Quién | Postura |
+|---|---|---|
+| frente | los dos primeros de cada equipo cuando ya hay contacto | tronco casi horizontal, cabeza arriba y a un lado del rival, pies atrás, brazos agarrando |
+| atado | los demás | más erguido, un brazo sobre la espalda del compañero y el otro a su cintura |
+| jackal | el defensor junto al balón antes de que llegue ningún atacante | piernas abiertas, caderas altas, manos al balón |
+
+- Todos empujan con pasos cortos (0,9–1,5 pasos/s, el jackal la mitad), con la variación de cada jugador.
+- En el maul, sin papel, todos van «atados».
+
+Queda:
+- rucks que se hunden enteros;
+- maul y melé con más detalle.
 
 ## Pendiente
 
 - **Balón parado:** penaltis, conversiones y esperas largas. Es lo que más separa la simulación del real en
   velocidad.
-- **Placaje a dos:** el placador abrazando al portador. Por ahora cada uno cae por su lado, cerca del otro.
+- **Placaje a dos:** el placador abrazando al portador. Ya caen de forma coherente, pero cada uno con su clip.
 - **LaFAN1** (caídas y levantarse de mejor calidad), si se sube a R2 `rucklab2/lafan1/lafan1.zip`.
 - **Vídeos de YouTube**, bajados desde un PC, para extraer movimiento con GPU (GVHMR/WHAM), en un centro de datos
   y preguntando antes.

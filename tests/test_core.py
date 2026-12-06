@@ -115,3 +115,23 @@ def test_trackers_on_easy_case():
         tr = run_tracker(trk, D, c, T)
         m = trackeval_metrics(boxes, present, tr, T)
         assert m["IDF1"] > 0.95 and m["IDSW"] == 0
+
+
+def test_ruck_geometria():
+    """Con desorden: el placado se frena enseguida (no se desliza metros) y el balón queda de su lado del ruck."""
+    from rucksim.blender.render_seq import info_rucks
+    sim = run_tactical(TacticalConfig(duration_s=40, seed=3, start_phase="open_play", p_kick_per_s=0.01,
+                                      p_knock_per_s=0.003, ruck_attackers=(2, 3), ruck_defenders=(1, 2)))
+    team = np.array([a["team"] for a in sim.agents])
+    rucks = info_rucks(sim)
+    assert rucks
+    for r in rucks:
+        f0, f1, tk = r["f0"], r["f1"], r["tk"]
+        f = min(f0 + 30, f1)
+        assert np.linalg.norm(sim.pos[f, tk, :2] - sim.pos[f0, tk, :2]) < 1.6
+        mios = [i for i in r["parts"] if team[i] == team[tk] and i != tk]
+        suyos = [i for i in r["parts"] if team[i] != team[tk]]
+        if mios and suyos:
+            b = sim.ball[f1 - 1, :2]
+            assert np.linalg.norm(sim.pos[f1 - 1, mios, :2].mean(0) - b) < \
+                np.linalg.norm(sim.pos[f1 - 1, suyos, :2].mean(0) - b) + 0.5

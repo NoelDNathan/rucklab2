@@ -413,6 +413,22 @@ POSES = {
 }
 
 
+def _ruck_spec(rol, a):
+    """Postura en un ruck según el papel (`render_seq.roles_ruck`); a ∈ [−1, 1] es la fase del pataleo (empujan
+    con pasos cortos, alternando las piernas)."""
+    if rol == "frente":
+        # empuja contra el rival: tronco casi horizontal, cabeza levantada, pies atrás, brazos agarrando
+        return {**_spine(55, 15, 12, 8, -45, -25), **_legs(-40, 62, 10, 55, (14 * a, -14 * a)),
+                **_arms(35, 70, 80)}
+    if rol == "jackal":
+        # sobre el balón: piernas abiertas, caderas por encima de las rodillas, manos al suelo
+        return {**_spine(85, 15, 10, 5, -50, -25), **_legs(-30, 25, 22, 85, (3 * a, -3 * a)), **_arms(80, 110, 10)}
+    # atado detrás de un compañero: más erguido, un brazo sobre su espalda y el otro a la cintura
+    return {**_spine(40, 10, 8, 5, -30, -18), **_legs(-38, 50, 10, 40, (10 * a, -10 * a)),
+            "upperarm_l": (-65, 45, 0), "upperarm_r": (-45, -60, 0), "lowerarm_l": (0, 0, -30),
+            "lowerarm_r": (0, 0, 60)}
+
+
 def _jitter(spec, rng, deg=4.0):
     """Variación por jugador: ruido aditivo pequeño (multiplicativo descuadraría las sumas de la cadena)."""
     return {b: tuple(float(v) + (rng.normal(0, deg) if v else 0.0) for v in a) for b, a in spec.items()}
@@ -491,12 +507,14 @@ class RealCharacter:
         self._lev = {}
         self._suelo = None
         self.pista = None             # cómo caer en este placaje (render_seq.pistas_caida)
+        self.ruck = None              # papel en el ruck (render_seq.roles_ruck); sin papel (maul), "atado"
+        self._rk = {}
+        self.rr = np.random.default_rng([int(self.id) % 2 ** 31, int(self.phase * 2 ** 31), 17])
+        self.f_rk = float(self.rr.uniform(0.9, 1.5))     # pasos por segundo al empujar
+        self.ph_rk = float(self.rr.uniform(0, 1))
+        self.j_rk = {b: tuple(float(self.rr.normal(0, 4.0)) for _ in range(3)) for b in MC.BONES}
+        self.y_rk = float(self.rr.choice([-1, 1]) * self.rr.uniform(0.15, 0.35))   # la cabeza a un lado del rival
         self.v_lev = float(rf.uniform(2.0, 2.6))        # los clips de CMU son pausados; en un partido, más rápido
-        # agrupado (ruck, maul): empuja con pasos cortos en vez de quedarse en una pose fija
-        idx = np.nonzero(lib["cls"] == "empujar")[0]
-        self.empuje = rt.cycle(int(rf.choice(idx))) if len(idx) else None
-        self.v_emp = float(rf.uniform(0.25, 0.6))
-        self.ph_emp = float(rf.uniform(0, 1))
         self.pbs = [self.rig.pose.bones[b] for b in MC.BONES]
         for pb in self.pbs:
             pb.rotation_mode = "QUATERNION"
@@ -595,6 +613,18 @@ class RealCharacter:
         self.rig.rotation_quaternion = rot
         return True
 
+    def _ruck_pose(self, rol, dt):
+        """Postura de ruck de este papel con pataleo (8 fases precalculadas, con la variación de este jugador)."""
+        if rol not in self._rk:
+            fases = []
+            for n in range(8):
+                spec = _ruck_spec(rol, math.sin(2 * math.pi * n / 8))
+                spec = {b: tuple(v + (j if v else 0.0) for v, j in zip(a, self.j_rk[b])) for b, a in spec.items()}
+                fases.append(self.rt.static(spec))
+            self._rk[rol] = (np.stack([q for q, _ in fases]), np.stack([t for _, t in fases]), 0.0, 1.0)
+        self.ph_rk = (self.ph_rk + dt * self.f_rk * (0.5 if rol == "jackal" else 1.0)) % 1.0
+        return self._cycle_at(self._rk[rol], self.ph_rk)
+
     FAM_DIR = {"fwd": 0.0, "atras": math.pi, "lado_i": math.pi / 2, "lado_d": -math.pi / 2}
 
     def _familia(self, speed, heading, vel_dir):
@@ -681,9 +711,12 @@ class RealCharacter:
                 wi = _smooth((speed - 0.15) / 0.6)
                 if wi < 1:
                     Q, T = nlerp(Qi, Q, wi), (1 - wi) * Ti + wi * T
-        elif pose == Pose.BENT and self.empuje is not None:
-            self.ph_emp = (self.ph_emp + self.v_emp * dt / max(self.empuje[3], 0.2)) % 1.0
-            Q, T = self._cycle_at(self.empuje, self.ph_emp)
+        elif pose == Pose.BENT and self.agent["kind"] == Kind.PLAYER:
+            rol = self.ruck or "atado"
+            kind = ("ruck", rol)
+            Q, T = self._ruck_pose(rol, dt)
+            if rol == "frente":
+                heading += self.y_rk
         else:
             Q, T = self.static[pose]
         yaw = Quaternion((0, 0, 1), heading + math.pi / 2)

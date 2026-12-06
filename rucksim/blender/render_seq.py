@@ -43,6 +43,46 @@ def slice_sim(sim: SimResult, frames: list[int]) -> SimResult:
                    carrier=sim.carrier[idx], events=evs)
 
 
+def info_rucks(sim: SimResult) -> list[dict]:
+    """Rucks de la simulación: frames, placado (el portador justo antes) y participantes."""
+    out = []
+    for e in sim.events:
+        if e.get("type") != "ruck":
+            continue
+        f0 = int(e["start_frame"])
+        f1 = int(e["end_frame"]) if e.get("end_frame") is not None else sim.n_frames - 1
+        tk = int(sim.carrier[f0 - 1]) if f0 > 0 else -1
+        if tk < 0 or tk not in e["participants"]:
+            q = np.asarray(e["pos"][:2])
+            tk = int(min(e["participants"], key=lambda i: np.linalg.norm(sim.pos[f0, i, :2] - q)))
+        out.append({"f0": f0, "f1": f1, "tk": tk, "parts": set(int(i) for i in e["participants"])})
+    return out
+
+
+def roles_ruck(sim: SimResult, f: int, rucks: list[dict], team: np.ndarray) -> dict:
+    """Papel de cada agrupado (BENT) en un ruck en el frame f: agente → "frente" (los dos primeros de cada equipo,
+    empujando contra el rival), "atado" (detrás, agarrado a un compañero) o "jackal" (defensor sobre el balón antes
+    de que llegue ningún atacante)."""
+    from ..tactical.enums import Pose
+    out = {}
+    for r in rucks:
+        if not (r["f0"] <= f <= r["f1"]):
+            continue
+        q = sim.pos[f, r["tk"], :2]
+        ids = [i for i in r["parts"] if sim.pose[f, i] == int(Pose.BENT)]
+        dist = {i: float(np.linalg.norm(sim.pos[f, i, :2] - q)) for i in ids}
+        ta = team[r["tk"]]
+        att = sorted((i for i in ids if team[i] == ta), key=dist.get)
+        dfn = sorted((i for i in ids if team[i] != ta), key=dist.get)
+        contacto = any(dist[i] < 1.4 for i in att)
+        for lado in (att, dfn):
+            for k, i in enumerate(lado):
+                out[i] = "frente" if (k < 2 and contacto) else "atado"
+        if dfn and not contacto and dist[dfn[0]] < 1.1:
+            out[dfn[0]] = "jackal"
+    return out
+
+
 def pistas_caida(sim: SimResult, seed: int = 0) -> dict:
     """Cómo cae cada uno en cada placaje (sobre la simulación completa): agente → [(frame inicio, frame fin, pista)].
 
@@ -67,6 +107,8 @@ def pistas_caida(sim: SimResult, seed: int = 0) -> dict:
     def ang(v):
         return float(np.arctan2(v[1], v[0]))
 
+    rucks = info_rucks(sim)
+    team = np.array([a["team"] for a in sim.agents])
     for f in range(1, T):
         nuevos = [int(i) for i in np.nonzero(G[f] & ~G[f - 1])[0]]
         if not nuevos:
@@ -75,7 +117,15 @@ def pistas_caida(sim: SimResult, seed: int = 0) -> dict:
         cerca = [int(j) for j in np.nonzero(G[max(0, f - 3):f + 4].any(0))[0]]
         for i in nuevos:
             v = P[f, i] - P[max(0, f - 6), i]
-            if i == c:
+            rk = next((r for r in rucks if r["f0"] < f <= r["f1"] and i in r["parts"]), None)
+            if rk is not None:
+                # dentro de un ruck: el defensor limpiado cae hacia atrás, lejos del balón; el atacante, encima
+                q = P[f, rk["tk"]]
+                if team[i] == team[rk["tk"]]:
+                    pista = {"tipo": str(rng.choice(["abajo", "lado"], p=[0.7, 0.3])), "cabeza": ang(q - P[f, i])}
+                else:
+                    pista = {"tipo": str(rng.choice(["arriba", "lado"])), "cabeza": ang(P[f, i] - q)}
+            elif i == c:
                 otros = [j for j in cerca if j != c and np.linalg.norm(P[f, j] - P[f, c]) < 2.5]
                 if otros:
                     j = min(otros, key=lambda j: np.linalg.norm(P[f, j] - P[f, c]))
@@ -220,6 +270,8 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     kp = np.full((K, N, nkp, 3), np.nan, np.float32)
     dt = step / sim.fps
     caidas = pistas_caida(sim, seed)
+    rucks = info_rucks(sim)
+    team = np.array([a["team"] for a in sim.agents])
     times = []
     for k, f in enumerate(frames):
         t0 = time.time()
@@ -227,9 +279,11 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
         fa, fb = max(f - 1, 0), min(f + 1, sim.n_frames - 1)
         dv = sim.pos[fb, :, :2] - sim.pos[fa, :, :2]
         vdir = np.arctan2(dv[:, 1], dv[:, 0])
+        roles = roles_ruck(sim, f, rucks, team)
         for i, ch in enumerate(chars):
             if hasattr(ch, "pista"):
                 ch.pista = next((p for a, b, p in caidas.get(i, []) if a <= f <= b), None)
+                ch.ruck = roles.get(i)
             ch.set_pose(int(sim.pose[f, i]), float(sim.speed[f, i]), dt, sim.pos[f, i], float(sim.heading[f, i]),
                         vel_dir=float(vdir[i]))
         ball.location = tuple(float(v) for v in sim.ball[f])
