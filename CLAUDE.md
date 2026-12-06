@@ -90,8 +90,11 @@ responder en español.
     bajaron a 4 MB/s (unos 50 min pagando la máquina), igual con 8 conexiones. Bajar por orden de prioridad (pesos,
     logs, clips, lote) y no en paralelo: si se corta, se pierde solo el final.
   - Clip real (solo medir): el afinado de la tanda 4 da el mejor IDF1 (0,595) y menos cambios de id, pero HOTA 0,49
-    frente a 0,53 del de COCO. Sus cajas salen un 5 % más estrechas que las del GT, que tiene el estilo exacto del de
-    COCO: revisar en la simulación si la etiqueta (índice de objeto) es más ajustada que lo que se ve en la imagen.
+    frente a 0,53 del de COCO. **Por umbral de IoU** (`hota_por_iou.py`), hasta α 0,65 es igual o mejor que el de COCO
+    (HOTA@0,5 0,574 frente a 0,562). Toda la diferencia está en α ≥ 0,75: el de COCO aún empareja el 31 % con
+    IoU ≥ 0,95, así que el GT casi seguro salió de corregir cajas de un detector de COCO. Comparar detectores también
+    con HOTA@0,5, IDF1 y cambios de id. Sus cajas salen un 5 % más estrechas: revisar en la simulación si la etiqueta
+    (índice de objeto) es más ajustada que lo que se ve en la imagen.
   - `vast.py salud` necesita `vast.py url ID` antes (guarda la URL del túnel en el estado).
 
 ## Almacenamiento (Cloudflare R2, bucket `rucklab`)

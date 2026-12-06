@@ -535,6 +535,23 @@ Frente a la tanda 3b:
 El GT tiene exactamente el estilo de caja del de COCO, y el afinado aprende la silueta exacta del render. En jugadores
 de 20–40 px, 1 px por lado es ese 5 %, y en HOTA la localización cuenta en todos los umbrales de IoU.
 
+**HOTA por umbral de IoU** (`tracking_lab/hota_por_iou.py`, `docs/tracking/real_prueba1_hota_por_iou.json`). El HOTA
+habitual es la media de 19 umbrales, del 0,05 al 0,95:
+
+| α (IoU exigido) | 0,30 | 0,50 | 0,65 | 0,75 | 0,85 | 0,90 | 0,95 | media |
+|---|---|---|---|---|---|---|---|---|
+| HOTA RF-DETR COCO | 0,595 | 0,562 | **0,515** | **0,470** | **0,413** | **0,382** | **0,346** | **0,532** |
+| HOTA afinado tanda 3b | 0,585 | 0,561 | 0,522 | 0,455 | 0,276 | 0,120 | 0,010 | 0,484 |
+| HOTA afinado tanda 4 | **0,611** | **0,574** | 0,511 | 0,433 | 0,231 | 0,088 | 0,010 | 0,490 |
+| DetA COCO / tanda 4 | 0,788 / **0,797** | 0,715 / **0,727** | 0,619 / 0,619 | 0,532 / 0,479 | 0,422 / 0,216 | 0,368 / 0,073 | 0,312 / 0,005 | |
+| AssA COCO / tanda 4 | 0,449 / **0,469** | 0,441 / **0,453** | 0,428 / 0,422 | 0,415 / 0,391 | 0,404 / 0,248 | 0,398 / 0,106 | 0,383 / 0,020 | |
+
+**Hasta un 65 % de solape, el afinado de la tanda 4 es igual o mejor que el de COCO en detección y en asociación.**
+Toda la diferencia en la media está en α ≥ 0,75. Con IoU ≥ 0,95, el de COCO todavía empareja un 31 % de las cajas
+(DetA 0,31). Con cajas dibujadas a mano eso no pasa: lo más probable es que el GT se hiciera corrigiendo cajas de un
+detector de COCO. Si es así, el HOTA medio del clip premia parecerse a ese detector, no seguir mejor a los jugadores.
+Para comparar detectores en este clip, mirar también HOTA@0,5, IDF1 y los cambios de identidad.
+
 Siguiente prueba, con la simulación: comprobar si la caja de la etiqueta (índice de objeto, sin bordes suavizados) es
 más ajustada que lo que se ve en la imagen final tras el desenfoque y el aspecto de móvil. Corregir el ancho con un
 factor sacado de este GT sería ajustar con los datos reales.
