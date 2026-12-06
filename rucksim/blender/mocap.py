@@ -30,6 +30,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 CMU_DIR = ROOT / "outputs/assets/cmu"
 CICLOS = Path(__file__).resolve().parent / "data/cmu_ciclos.npz"     # 0,4 MB, en el repositorio
+LAFAN = ROOT / "outputs/assets/lafan1/lafan_caidas.npz"              # caídas de LaFAN1: no comercial, fuera de git
 HF = "https://huggingface.co/datasets/codepawl/cmu-mocap-glb/resolve/main/engine/{id}/{id}.glb"
 N_FASE = 48
 
@@ -633,6 +634,27 @@ class Retarget:
         T += (np.array([0, 0, 1.0]) @ Rp)[None] * (dz * np.linspace(0, 1, n) ** 2)[:, None]
         return Q, T, (n - 1) / FPS_UNICO
 
+    def caida(self, k):
+        """Caída k de LaFAN1 en este cuerpo: (Q (N, B, 4), traslación de pelvis (N, 3)). Los pies pisan el suelo al
+        empezar y al acabar (de pie); en medio la corrección pasa de una a otra y tumbado manda la altura del clip."""
+        n = int(self.lib["caida_n"][k])
+        D = mat_from_quat(self.lib["caida_D"][k][:n])
+        pel = self.lib["caida_pelvis"][k][:n] * self.ratio
+        Q = np.empty((n, len(BONES), 4))
+        T = np.empty((n, 3))
+        bas0 = None
+        for i in range(n):
+            Q[i], bas = self.from_deltas(D[i])
+            T[i] = self.pelvis_t(pel[i])
+            if i == 0:
+                bas0 = bas
+        dz0 = -self.sk.lowest(self.sk.fk(bas0, T[0])) - self.sole
+        dz1 = -self.sk.lowest(self.sk.fk(bas, T[-1])) - self.sole
+        Rp = self.sk.rest["pelvis"][:3, :3]
+        dz = dz0 + (dz1 - dz0) * np.linspace(0, 1, n)
+        T += (np.array([0, 0, 1.0]) @ Rp)[None] * dz[:, None]
+        return Q, T
+
     def quieto(self, k):
         """Bucle k de estar de pie: (Q (N, B, 4), traslación de pelvis (N, 3)) en este cuerpo, apoyado en el suelo."""
         D = mat_from_quat(self.lib["quieto_D"][k])
@@ -671,12 +693,18 @@ _LIB = None
 
 
 def load_library(path=CICLOS):
+    """Ciclos de CMU y, si están (`lafan.py`, fuera de git), las caídas de LaFAN1 (claves `caida_*`).
+    RUCKSIM_SIN_LAFAN=1 las deja fuera."""
     global _LIB
     if _LIB is None:
         if not Path(path).exists():
             raise FileNotFoundError(f"falta {path}: python -m rucksim.blender.mocap preparar")
         z = np.load(path)
         _LIB = {k: z[k] for k in z.files}
+        import os
+        if LAFAN.exists() and os.environ.get("RUCKSIM_SIN_LAFAN") != "1":
+            z = np.load(LAFAN)
+            _LIB.update({k: z[k] for k in z.files})
     return _LIB
 
 

@@ -515,6 +515,9 @@ class RealCharacter:
         self.j_rk = {b: tuple(float(self.rr.normal(0, 4.0)) for _ in range(3)) for b in MC.BONES}
         self.y_rk = float(self.rr.choice([-1, 1]) * self.rr.uniform(0.15, 0.35))   # la cabeza a un lado del rival
         self.v_lev = float(rf.uniform(2.0, 2.6))        # los clips de CMU son pausados; en un partido, más rápido
+        self.v_lev_l = float(self.rr.uniform(1.0, 1.25))  # los de LaFAN1 ya van a ritmo de partido
+        self._caidas = {}
+        self._cara = None                                 # hacia dónde miraba el cuerpo en el último frame
         self.pbs = [self.rig.pose.bones[b] for b in MC.BONES]
         for pb in self.pbs:
             pb.rotation_mode = "QUATERNION"
@@ -560,6 +563,9 @@ class RealCharacter:
         else:
             tipo = str(self.rf.choice(["abajo", "lado", "arriba"], p=[0.45, 0.35, 0.2]))
             cab = d + (math.pi if tipo == "arriba" else 0.0) + float(self.rf.normal(0, 0.35))
+        if "caida_D" in self.rt.lib:
+            self._a_suelo_lafan(tipo, cab, d, speed, heading, pos3)
+            return
         Q, T, dur, a0, pel0 = self._levanta(tipo)
         yaw = cab - a0
         sc = float(self.rig.matrix_world.to_scale()[0])
@@ -571,10 +577,87 @@ class RealCharacter:
                        "loc": Vector((float(L[0]), float(L[1]), float(pos3[2]))), "t": 0.0,
                        "Tf": float(self.rf.uniform(0.4, 0.6)), "prev": prev, "fase": "cae"}
 
+    def _elige_caida(self, tipo, rel, speed, dur=None):
+        """Caída de LaFAN1 que mejor encaja: cómo queda tumbado, hacia dónde la cabeza (respecto a hacia dónde mira al
+        empezar), velocidad y, si se sabe, cuánto va a estar en el suelo; entre las parecidas, al azar."""
+        L = self.rt.lib
+        tipos, cab, vel = L["caida_tipo"], L["caida_cabeza"], L["caida_vel"]
+        opuesto = {"abajo": "arriba", "arriba": "abajo"}.get(tipo)
+        c = np.where(tipos == tipo, 0.0, np.where(tipos == opuesto, 2.0, 1.0))
+        c = c + np.abs((cab - rel + math.pi) % (2 * math.pi) - math.pi) / math.pi * 2.0
+        c = c + 0.15 * np.abs(np.minimum(vel, 4.0) - min(speed, 4.0))
+        if dur is not None:                     # que no se quede revolcándose cuando ya debería estar levantándose
+            c = c + 0.5 * np.maximum(0.0, L["caida_sube"] / 30.0 - (dur + 0.6))
+        return int(np.argmin(c + self.rf.uniform(0, 0.4, len(c))))
+
+    def _a_suelo_lafan(self, tipo, cab, d, speed, heading, pos3):
+        """Caída entera de LaFAN1 (caer, tumbado, levantarse), alineada con hacia dónde mira el cuerpo."""
+        f = self._cara if self._cara is not None else heading
+        dur = self.pista.get("dur") if self.pista is not None else None
+        k = self._elige_caida(tipo, (cab - f + math.pi) % (2 * math.pi) - math.pi, speed, dur)
+        if k not in self._caidas:
+            self._caidas[k] = self.rt.caida(k)
+        Q, T = self._caidas[k]
+        L = self.rt.lib
+        self._suelo = {"modo": "lafan", "k": k, "Q": Q, "T": T, "n": len(Q), "llega": int(L["caida_llega"][k]),
+                       "quieto": int(L["caida_quieto"][k]), "sube": int(L["caida_sube"][k]),
+                       "yaw": Quaternion((0, 0, 1), f + math.pi / 2),
+                       "loc": Vector(tuple(float(v) for v in pos3)), "x": 0.0, "t": 0.0, "tb": 0.0,
+                       "fase": "cae", "prev": self._last, "desde": None,
+                       "v0": max(0.0, float(speed) - float(L["caida_vel"][k])), "d": d}
+
+    def _pose_suelo_lafan(self, pose, dt):
+        from .mocap import nlerp
+        S = self._suelo
+        S["t"] += dt
+        if pose == Pose.GROUND:
+            S["x"] = min(S["x"] + dt * 30.0, S["quieto"])            # cae y se queda quieto en el suelo
+        elif S["fase"] == "cae" and S["x"] < S["sube"]:
+            # la simulación lo levanta antes de que acabe la caída: sigue el clip deprisa (mezclar dos posturas muy
+            # distintas da posturas raras) hasta donde empieza a levantarse
+            S["x"] = min(S["x"] + 3 * dt * 30.0, float(S["sube"]))
+        elif S["fase"] == "cae":
+            # quieto en el suelo hasta aquí: salta (con mezcla) a donde empieza a levantarse, una postura parecida
+            S["fase"], S["desde"], S["x"], S["tb"] = "levanta", self._last, float(S["sube"]), 0.0
+        else:
+            S["x"] += dt * 30.0 * self.v_lev_l
+            S["tb"] += dt
+        n = S["n"]
+        x = min(S["x"], n - 1.0)
+        i = min(int(x), n - 2)
+        w = x - i
+        Q = nlerp(S["Q"][i], S["Q"][i + 1], w)
+        T = (1 - w) * S["T"][i] + w * S["T"][i + 1]
+        rot = S["yaw"].copy()
+        # sigue resbalando con la inercia de la carrera (lo que el clip no lleva)
+        tau = 0.2
+        s = S["v0"] * tau * (1 - math.exp(-S["t"] / tau))
+        loc = S["loc"] + Vector((s * math.cos(S["d"]), s * math.sin(S["d"]), 0.0))
+        if S["fase"] == "cae" and S["prev"] is not None and S["t"] < 0.2:
+            u = _smooth(S["t"] / 0.2)
+            Qf, Tf_, rf_, lf = S["prev"]
+            Q, T, rot = nlerp(Qf, Q, u), (1 - u) * Tf_ + u * T, rf_.slerp(rot, u)
+        if S["fase"] == "levanta" and S["desde"] is not None and S["tb"] < 0.3:
+            u = _smooth(S["tb"] / 0.3)
+            Qf, Tf_, _, _ = S["desde"]
+            Q, T = nlerp(Qf, Q, u), (1 - u) * Tf_ + u * T
+        if S["fase"] == "levanta" and S["x"] >= n - 1:
+            self._suelo = None
+            self._kind = "levanta"
+        self._last = (Q, T, rot.copy(), loc.copy())
+        for pb, q in zip(self.pbs, Q):
+            pb.rotation_quaternion = q
+        self.pbs[0].location = T
+        self.rig.location = loc
+        self.rig.rotation_quaternion = rot
+        return True
+
     def _pose_suelo(self, pose, dt):
         """Caída, tumbado o levantarse; devuelve False cuando ha terminado de levantarse."""
         from .mocap import nlerp
         S = self._suelo
+        if S.get("modo") == "lafan":
+            return self._pose_suelo_lafan(pose, dt)
         Ql, Tl = S["Q"][0], S["T"][0]
         if pose == Pose.GROUND and S["fase"] == "levanta":
             # vuelve al suelo a medio levantarse: nueva caída desde aquí
@@ -720,6 +803,7 @@ class RealCharacter:
         else:
             Q, T = self.static[pose]
         yaw = Quaternion((0, 0, 1), heading + math.pi / 2)
+        self._cara = heading
         loc = Vector(tuple(float(v) for v in pos3))
         if pose == Pose.GROUND:
             rot = yaw @ Quaternion((1, 0, 0), math.pi / 2)

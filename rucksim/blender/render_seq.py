@@ -142,7 +142,9 @@ def pistas_caida(sim: SimResult, seed: int = 0) -> dict:
                 pista = {"tipo": str(rng.choice(["abajo", "lado"], p=[0.6, 0.4])), "cabeza": ang(P[f, c] - P[f, i])}
             else:
                 pista = {"tipo": str(rng.choice(["abajo", "lado"], p=[0.7, 0.3])), "cabeza": ang(v)}
-            out.setdefault(i, []).append((f, fin(f, i), pista))
+            g = fin(f, i)
+            pista["dur"] = (g - f + 1) / sim.fps                 # cuánto va a estar en el suelo
+            out.setdefault(i, []).append((f, g, pista))
     return out
 
 

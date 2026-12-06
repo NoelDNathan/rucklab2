@@ -180,6 +180,15 @@ responder en español.
   −90°: `(h_y, −h_x)`. Los `127_13/14` «side-step» son carreras con quiebro, no pasos laterales.
 - **CMU de levantarse:** el comienzo lo marca la cabeza; por la pelvis empezaba sentado. Reproducir a 2–2,6×.
 - **Semillas de personaje:** el público de la banda tiene ids negativos; las semillas deben ser no negativas.
+- **LaFAN1** (caídas reales, `lafan.py`): CC BY-NC-ND, como BEDLAM: el zip y `lafan_caidas.npz` solo en
+  `outputs/assets/lafan1/` y R2 `rucklab2/lafan1/`, nunca en git. GitHub da 403 desde aquí, pero
+  `media.githubusercontent.com` (LFS) sí baja. En una máquina de GPU, subir el npz con `vast.py subir` (sin él, CMU).
+  - Las tomas empiezan en postura T: los giros se pasan al reposo de CMU y sirve el retarget de siempre.
+  - Al levantar antes de tiempo, seguir el clip deprisa en vez de mezclar posturas lejanas (salen brazos raros).
+  - Las tomas de peleas/deportes se levantan con acrobacias, y las de `ground` son arrastrarse: fuera.
+- **Ruck:** el ciclo de «empujar un objeto pesado» de CMU parecía gente volando sobre el montón. Posturas por papel
+  (frente, atado, jackal) en `humans._ruck_spec`. Los ángulos nominales de la columna salen a ~0,7× en el cuerpo:
+  comprobar siempre con un primer plano.
 
 ## Lecciones de trabajo (no de GPU)
 - **No editar un módulo mientras un lote lanza procesos con él**: cada proceso nuevo carga el código

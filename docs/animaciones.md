@@ -122,6 +122,28 @@ Ahora:
 **Recorte de los clips:** el comienzo lo marca la cabeza, no la pelvis. Al incorporarse desde de lado se sienta
 antes de que suba la pelvis; recortando por la pelvis el clip empezaba sentado.
 
+**Caídas reales de LaFAN1 (`rucksim/blender/lafan.py`, `bvh.py`):** si está `outputs/assets/lafan1/lafan_caidas.npz`,
+la caída entera (caer, tumbado y levantarse) sale de una captura real en vez de la interpolación de arriba.
+- **Datos:** LaFAN1 (Ubisoft La Forge; Harvey et al., «Robust Motion In-betweening», SIGGRAPH 2020), licencia
+  CC BY-NC-ND 4.0. El zip y lo que se saca de él están solo en `outputs/assets/lafan1/` y en R2 `rucklab2/lafan1/`,
+  **nunca en git**. Sin el archivo, el render usa CMU como antes. `RUCKSIM_SIN_LAFAN=1` lo desactiva.
+- **Conversión:** cada toma empieza en postura T, como el reposo de CMU de la biblioteca. Cada hueso se expresa
+  respecto a esa postura T y se pasa al reposo de CMU, así que el retarget de siempre sirve tal cual.
+- **Qué caídas:** de las tomas de caer y levantarse, de empujones y de tropiezos se buscan los momentos en que el
+  cuerpo pasa del 90 % de su altura al suelo en 1 s como mucho y se levanta en 3 s como mucho: 34 caídas (boca
+  abajo 10, de lado 16, boca arriba 8). Llegan al suelo en 0,8 s (mediana) y se levantan en 2 s.
+  - Descartadas: las tomas de arrastrarse por el suelo y de obstáculos (se tumban despacio) y las de peleas,
+    deportes y varias acciones (se levantan con acrobacias, como en una salida de velocista).
+- **Cuál se usa:** la que mejor encaja con la pista del placaje (cómo queda tumbado y hacia dónde la cabeza,
+  respecto a hacia dónde mira al empezar), con la velocidad y con cuánto va a estar en el suelo; entre las
+  parecidas, al azar.
+- **Reproducción:**
+  - cae a velocidad real y se queda quieto en el suelo mientras la simulación diga «suelo»;
+  - si la simulación lo levanta antes de que acabe la caída, el clip sigue a velocidad triple hasta donde empieza
+    a levantarse (mezclar dos posturas muy distintas daba posturas raras, como un brazo levantado);
+  - se levanta a 1–1,25× (ya van a ritmo de partido);
+  - además resbala con la inercia de la carrera que el clip no lleva (hasta ~1 m a 5 m/s).
+
 **Placaje por parejas (`render_seq.pistas_caida`):** sobre la simulación completa se decide cómo cae cada uno:
 - el placador cae hacia el portador, boca abajo o de lado;
 - el portador placado de frente cae hacia atrás (boca arriba o de lado, la cabeza lejos del placador); placado
@@ -166,6 +188,6 @@ Queda:
 - **Balón parado:** penaltis, conversiones y esperas largas. Es lo que más separa la simulación del real en
   velocidad.
 - **Placaje a dos:** el placador abrazando al portador. Ya caen de forma coherente, pero cada uno con su clip.
-- **LaFAN1** (caídas y levantarse de mejor calidad), si se sube a R2 `rucklab2/lafan1/lafan1.zip`.
+- **LaFAN1, más usos:** apartarse rodando del ruck (tomas `ground`), tropiezos sin llegar a caer (`pushAndStumble`).
 - **Vídeos de YouTube**, bajados desde un PC, para extraer movimiento con GPU (GVHMR/WHAM), en un centro de datos
   y preguntando antes.

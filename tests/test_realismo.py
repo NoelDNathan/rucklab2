@@ -45,3 +45,36 @@ def test_catalogo_de_ciclos():
     seam = np.abs(np.sum(q[:, 0] * q[:, -1], -1))
     step = np.abs(np.sum(q[:, 1:] * q[:, :-1], -1)).min(1)
     assert np.all(seam.min(1) >= step.min() - 0.02)
+
+
+def test_bvh_lector(tmp_path):
+    """Lector de BVH: offsets en cm a metros, Y arriba → Z arriba y giros encadenados de padre a hijo."""
+    from rucksim.blender.bvh import leer
+    p = tmp_path / "a.bvh"
+    p.write_text("""HIERARCHY
+ROOT Hips
+{
+  OFFSET 0 0 0
+  CHANNELS 6 Xposition Yposition Zposition Zrotation Yrotation Xrotation
+  JOINT Spine
+  {
+    OFFSET 0 10 0
+    CHANNELS 3 Zrotation Yrotation Xrotation
+    End Site
+    {
+      OFFSET 0 10 0
+    }
+  }
+}
+MOTION
+Frames: 2
+Frame Time: 0.033333
+0 100 0 0 0 0 0 0 0
+0 100 0 90 0 0 0 0 0
+""")
+    nombres, padres, offs, G, fps = leer(p)
+    assert nombres == ["Hips", "Spine"] and padres == [-1, 0] and abs(fps - 30) < 0.1
+    np.testing.assert_allclose(G[0, 0, :3, 3], [0, 0, 1.0], atol=1e-6)        # 100 cm en Y → 1 m en Z
+    np.testing.assert_allclose(G[0, 1, :3, 3], [0, 0, 1.1], atol=1e-6)
+    # girar la cadera 90° en Z (eje del BVH) tumba la columna hacia −X
+    np.testing.assert_allclose(G[1, 1, :3, 3], [-0.1, 0, 1.0], atol=1e-6)
