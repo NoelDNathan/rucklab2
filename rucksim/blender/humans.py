@@ -460,12 +460,42 @@ class RealCharacter:
         lib = rt.lib
         # un ciclo por clase (estilos distintos entre jugadores), ordenados por velocidad
         self.cycles = []
-        for c in sorted(set(lib["cls"].tolist())):
+        for c in sorted(set(lib["cls"].tolist()) & {"andar", "trotar", "correr"}):
             idx = np.nonzero(lib["cls"] == c)[0]
             self.cycles.append(rt.cycle(int(rng.choice(idx))))
         self.cycles.sort(key=lambda c: c[2])
         self.static = {k: rt.static(_jitter(spec, rng), ground=(k != Pose.GROUND)) for k, spec in POSES.items()}
         self.phase = float(rng.uniform(0, 1))
+        # de lado, de espaldas y de pie (si están en el catálogo): con su propio sorteo, para no cambiar el resto
+        rf = np.random.default_rng([int(self.id) % 2 ** 31, int(self.phase * 2 ** 31)])     # ids < 0: público
+        self.fams = {"fwd": self.cycles}
+        for fam in ("atras", "lado_i"):
+            idx = np.nonzero(lib["cls"] == fam)[0]
+            if len(idx) == 0:
+                continue
+            idx = idx[np.argsort(lib["speed"][idx])]
+            mitad = max(1, len(idx) // 2)
+            elegidos = sorted({int(rf.choice(idx[:mitad])), int(rf.choice(idx[mitad:] if len(idx) > 1 else idx))})
+            self.fams[fam] = sorted((rt.cycle(c) for c in elegidos), key=lambda c: c[2])
+            if fam == "lado_i":       # el mismo estilo reflejado
+                nombres = [str(n) for n in lib["names"]]
+                gem = [nombres.index(nombres[c] + "~") for c in elegidos]
+                self.fams["lado_d"] = sorted((rt.cycle(c) for c in gem), key=lambda c: c[2])
+        self._fam = "fwd"
+        self.quieto = None
+        if "quieto_D" in lib:
+            self.quieto = rt.quieto(int(rf.integers(len(lib["quieto_D"]))))
+            self.q_t = float(rf.uniform(0, 4.0))
+        # caer y levantarse (si el catálogo trae clips de levantarse): se retargetean al usarlos por primera vez
+        self.rt, self.rf = rt, rf
+        self._lev = {}
+        self._suelo = None
+        self.v_lev = float(rf.uniform(2.0, 2.6))        # los clips de CMU son pausados; en un partido, más rápido
+        # agrupado (ruck, maul): empuja con pasos cortos en vez de quedarse en una pose fija
+        idx = np.nonzero(lib["cls"] == "empujar")[0]
+        self.empuje = rt.cycle(int(rf.choice(idx))) if len(idx) else None
+        self.v_emp = float(rf.uniform(0.25, 0.6))
+        self.ph_emp = float(rf.uniform(0, 1))
         self.pbs = [self.rig.pose.bones[b] for b in MC.BONES]
         for pb in self.pbs:
             pb.rotation_mode = "QUATERNION"
@@ -487,9 +517,114 @@ class RealCharacter:
         from .mocap import nlerp
         return nlerp(Q[i], Q[j], w), (1 - w) * T[i] + w * T[j]
 
-    def _locomotion(self, speed, dt):
+    # ------------------------------------------------------------------ al suelo y arriba
+    def _levanta(self, tipo):
+        """Clip de levantarse de este tipo (abajo, lado, arriba) en este cuerpo, con la dirección de la cabeza al
+        empezar (ángulo en el marco del esqueleto) y la posición de la pelvis tumbada."""
+        if tipo not in self._lev:
+            idx = np.nonzero(self.rt.lib["levanta_tipo"] == tipo)[0]
+            Q, T, dur = self.rt.levanta(int(self.rf.choice(idx)))
+            sk = self.rt.sk
+            from .mocap import BONES, mat_from_quat
+            bas = {b: mat_from_quat(Q[0][i]) for i, b in enumerate(BONES)}
+            pose = sk.fk(bas, T[0])
+            pel, cab = pose["pelvis"][:3, 3], pose["head"][:3, 3]
+            self._lev[tipo] = (Q, T, dur, float(np.arctan2(cab[1] - pel[1], cab[0] - pel[0])), pel[:2].copy())
+        return self._lev[tipo]
+
+    def _a_suelo(self, speed, heading, vel_dir, pos3):
+        """Empieza a caer: elige cómo queda tumbado y dónde."""
+        tipo = str(self.rf.choice(["abajo", "lado", "arriba"], p=[0.45, 0.35, 0.2]))
+        Q, T, dur, a0, pel0 = self._levanta(tipo)
+        d = vel_dir if (vel_dir is not None and speed > 0.8) else heading
+        cab = d + (math.pi if tipo == "arriba" else 0.0) + float(self.rf.normal(0, 0.35))
+        yaw = cab - a0
+        sc = float(self.rig.matrix_world.to_scale()[0])
+        c, s_ = math.cos(yaw), math.sin(yaw)
+        p = np.array([float(pos3[0]), float(pos3[1])]) + min(speed, 6.0) * 0.12 * np.array([math.cos(d), math.sin(d)])
+        L = p - sc * np.array([c * pel0[0] - s_ * pel0[1], s_ * pel0[0] + c * pel0[1]])
+        prev = self._last
+        self._suelo = {"Q": Q, "T": T, "dur": dur, "yaw": Quaternion((0, 0, 1), yaw),
+                       "loc": Vector((float(L[0]), float(L[1]), float(pos3[2]))), "t": 0.0,
+                       "Tf": float(self.rf.uniform(0.4, 0.6)), "prev": prev, "fase": "cae"}
+
+    def _pose_suelo(self, pose, dt):
+        """Caída, tumbado o levantarse; devuelve False cuando ha terminado de levantarse."""
         from .mocap import nlerp
-        cyc = self.cycles
+        S = self._suelo
+        Ql, Tl = S["Q"][0], S["T"][0]
+        if pose == Pose.GROUND and S["fase"] == "levanta":
+            # vuelve al suelo a medio levantarse: nueva caída desde aquí
+            return None
+        if pose == Pose.GROUND:
+            S["t"] += dt
+            u = min(S["t"] / S["Tf"], 1.0)
+            if S["prev"] is None or u >= 1.0:
+                Q, T, rot, loc = Ql, Tl, S["yaw"], S["loc"]
+            else:
+                Qf, Tf_, rf_, lf = S["prev"]
+                g = u * u                                   # cae acelerando
+                Q = nlerp(Qf, Ql, _smooth(u))
+                T = (1 - g) * Tf_ + g * Tl
+                rot = rf_.slerp(S["yaw"], _smooth(u))
+                loc = lf.lerp(S["loc"], g)
+        else:
+            if S["fase"] != "levanta":
+                S["fase"], S["t"] = "levanta", 0.0
+            S["t"] += dt * self.v_lev
+            n = len(S["Q"])
+            x = min(S["t"] / S["dur"], 1.0) * (n - 1)
+            i = min(int(x), n - 2)
+            w = x - i
+            Q = nlerp(S["Q"][i], S["Q"][i + 1], w)
+            T = (1 - w) * S["T"][i] + w * S["T"][i + 1]
+            rot, loc = S["yaw"], S["loc"]
+            if x >= n - 1:
+                self._suelo = None
+                self._kind = "levanta"
+        self._last = (Q, T, rot.copy(), loc.copy())
+        for pb, q in zip(self.pbs, Q):
+            pb.rotation_quaternion = q
+        self.pbs[0].location = T
+        self.rig.location = loc
+        self.rig.rotation_quaternion = rot
+        return True
+
+    FAM_DIR = {"fwd": 0.0, "atras": math.pi, "lado_i": math.pi / 2, "lado_d": -math.pi / 2}
+
+    def _familia(self, speed, heading, vel_dir):
+        """De frente, de lado o de espaldas según el ángulo entre el desplazamiento y la cara (con margen de 10°)."""
+        if vel_dir is None or speed < 0.3 or len(self.fams) == 1:
+            return self._fam
+        rel = (vel_dir - heading + math.pi) % (2 * math.pi) - math.pi
+        a = math.degrees(abs(rel))
+        cand = "fwd" if a < 55 else ("atras" if a > 125 else ("lado_i" if rel > 0 else "lado_d"))
+        if cand not in self.fams:
+            cand = "fwd"
+        cur = self._fam
+        if cand != cur:
+            lim = 55 if {cand, cur} & {"fwd"} else 125
+            if cur in ("lado_i", "lado_d") and cand in ("lado_i", "lado_d"):
+                lim = None
+            if lim is None or abs(a - lim) >= 10:
+                self._fam = cand
+        return self._fam
+
+    def _idle(self, dt):
+        if self.quieto is None:
+            return self.static["idle"]
+        from .mocap import nlerp
+        Q, T = self.quieto
+        self.q_t = (self.q_t + dt) % 4.0
+        x = self.q_t / 4.0 * len(Q)
+        i = int(x) % len(Q)
+        j = (i + 1) % len(Q)
+        w = x - math.floor(x)
+        return nlerp(Q[i], Q[j], w), (1 - w) * T[i] + w * T[j]
+
+    def _locomotion(self, speed, dt, cyc=None):
+        from .mocap import nlerp
+        cyc = self.cycles if cyc is None else cyc
         vs = [c[2] for c in cyc]
         if speed <= vs[0]:
             a = b = 0
@@ -513,19 +648,37 @@ class RealCharacter:
         return nlerp(Qa, Qb, w), (1 - w) * Ta + w * Tb
 
     # ------------------------------------------------------------------ pose por frame
-    def set_pose(self, pose: int, speed: float, dt: float, pos3, heading: float):
+    def set_pose(self, pose: int, speed: float, dt: float, pos3, heading: float, vel_dir=None):
+        """vel_dir: dirección del desplazamiento; si se aleja de `heading` se usa el ciclo de lado o de espaldas y
+        el cuerpo se orienta para que los pies vayan con el desplazamiento."""
         from .mocap import nlerp
         pose = int(pose)
+        # al suelo y arriba con los clips de levantarse (si los hay)
+        if "levanta_D" in self.rt.lib and self.agent["kind"] == Kind.PLAYER:
+            if pose == Pose.GROUND and (self._suelo is None or self._suelo["fase"] == "levanta"):
+                self._a_suelo(speed, heading, vel_dir, pos3)
+            if self._suelo is not None and self._pose_suelo(pose, dt):
+                return
+            if self._kind == "levanta":           # acaba de levantarse: mezcla con lo que diga la simulación
+                self._from, self._t = self._last, 0.0
+                self._kind = None
         kind = "loco" if pose == Pose.UPRIGHT else pose
         if kind == "loco":
-            Qi, Ti = self.static["idle"]
+            Qi, Ti = self._idle(dt)
+            fam = self._familia(speed, heading, vel_dir)
+            if fam != "fwd" and vel_dir is not None and speed >= 0.15:
+                heading = vel_dir - self.FAM_DIR[fam]
+            kind = ("loco", fam)
             if speed < 0.15:
                 Q, T = Qi, Ti
             else:
-                Q, T = self._locomotion(speed, dt)
+                Q, T = self._locomotion(speed, dt, self.fams[fam])
                 wi = _smooth((speed - 0.15) / 0.6)
                 if wi < 1:
                     Q, T = nlerp(Qi, Q, wi), (1 - wi) * Ti + wi * T
+        elif pose == Pose.BENT and self.empuje is not None:
+            self.ph_emp = (self.ph_emp + self.v_emp * dt / max(self.empuje[3], 0.2)) % 1.0
+            Q, T = self._cycle_at(self.empuje, self.ph_emp)
         else:
             Q, T = self.static[pose]
         yaw = Quaternion((0, 0, 1), heading + math.pi / 2)

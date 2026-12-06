@@ -66,7 +66,9 @@ def config_from_dict(d: dict) -> TacticalConfig:
 def run_tactical(cfg: TacticalConfig) -> SimResult:
     rng = np.random.default_rng(cfg.seed)
     pitch = Pitch.random(rng, small=cfg.pitch_small) if cfg.random_pitch else Pitch()
-    world = World(pitch, rng, amateur_factor=cfg.amateur_factor, include_officials=cfg.include_officials)
+    # el desorden sortea con su propio generador: con desorden=0 las secuencias son las de antes
+    world = World(pitch, rng, amateur_factor=cfg.amateur_factor, include_officials=cfg.include_officials,
+                  desorden=cfg.desorden, rng_d=np.random.default_rng([cfg.seed, 7919]))
     director = Director(world, cfg, rng)
     director.start()
     dt = 1.0 / cfg.fps

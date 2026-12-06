@@ -1,0 +1,143 @@
+# Animaciones: desorden en el juego abierto, caídas, levantarse y rucks (2026-12-06)
+
+El usuario veía a los jugadores «muy ordenados y super bien alineados», y pedía mejorar ir al suelo, placar y los
+rucks. Plan en cuatro pasos:
+1. Desorden en el juego abierto.
+2. Caídas y placajes.
+3. Rucks, mauls y melés.
+4. Movimiento sacado de vídeo, con GPU.
+
+Este documento recoge los pasos 1 y 2 y el principio del 3. Todo corre en CPU.
+
+## 1. Referencias reales (sin etiquetas)
+
+| Fuente | Qué hay | Estado |
+|---|---|---|
+| Vídeos propios (Sant Boi, Daventry, `video_720p`) | partidos amateur, planos abiertos | en `outputs/real/otros/` |
+| archive.org | Kanto University Spring Game 2022 (Teikyo v Meiji, 95 min, 540p, TV) | R2 `rucklab2/referencias/` |
+| Wikimedia Commons (CC BY / BY-SA) | 7 clips cortos de partidos (Maroochydore, Nambour, Uruguay…) | R2 `rucklab2/referencias/`; `catalogo.json` con autor y licencia |
+| YouTube | 60 vídeos de entrenamiento de placaje, ruck, jackal y maul de adultos (173 min) | catálogo en `docs/referencias/youtube_entrenos.md`; **hay que bajarlos desde un PC** |
+
+Notas:
+- **YouTube no deja descargar desde la nube.** A las IP de centros de datos les pide «confirmar que no eres un
+  bot». No se intenta saltar.
+- **Wikimedia** limita los originales a clientes automáticos (429). Las versiones transcodificadas (720p) sí se
+  bajan, pero solo las que están en su caché; el script para tras tres 429 seguidos.
+- **Precauciones:**
+  - nada de vídeos de menores (se descartaron 11 por el título y se revisarán al procesarlos);
+  - uso interno: medir y extraer movimiento, nunca en git;
+  - el clip etiquetado `prueba1-80s` no se usa para nada de esto (es solo para medir el tracking).
+
+## 2. Métrica de «orden» frente a vídeo real (`scripts/orden_jugadores.py`)
+
+Para comparar vídeo real (cualquier cámara, sin calibrar) con la simulación táctica (sin render) se mide en
+alturas de persona en la imagen:
+- **Alineados:** fracción en la fila más larga. Una recta del campo es recta en la imagen.
+- **Huecos:** regularidad de los huecos dentro de esa fila.
+- **Quietos:** fracción a menos de 0,5 m/s.
+- **v50 y v90:** mediana y percentil 90 de la velocidad.
+
+Real: YOLO11n con el movimiento de cámara compensado (ORB + homografía). Simulación: las cajas proyectadas, más
+ruido de detector. Solo planos abiertos.
+
+| | Sant Boi | Daventry | 720p | Universidad | sim antes | sim ahora |
+|---|---|---|---|---|---|---|
+| alineados | 0,61 | 0,58 | 0,59 | 0,30 | 0,53 | 0,51 |
+| huecos (cv) | 0,77 | 0,64 | 0,65 | 0,75 | 0,69 | 0,69 |
+| quietos | 0,55 | 0,46 | 0,61 | 0,48 | 0,30 | 0,30 |
+| v50 (m/s) | 0,59 | 0,74 | 0,58 | 0,60 | 1,68 | 1,20 |
+| v90 (m/s) | 1,42 | 2,15 | 1,31 | 1,66 | 2,98 | 2,60 |
+
+La simulación son 10 semillas × 60 s con el escenario `partido` y la cámara `veo2`.
+
+Lo que dicen los números:
+- **La colocación no distingue.** Con cámara baja, los jugadores a la misma distancia de la cámara salen en fila
+  también en el real (alineados 0,6) y los huecos son igual de irregulares. Lo de «demasiado ordenado» que se ve
+  a ojo era la línea de defensa perfecta y que todos se movieran a la vez; eso se corrige abajo.
+- **La diferencia grande está en el movimiento.**
+  - En el real la mitad de los jugadores está casi quieta y la mediana es 0,6 m/s.
+  - La simulación iba al triple (1,7 m/s); ahora va a 1,2 m/s.
+  - Lo que queda viene sobre todo del ritmo del partido simulado: casi no hay balón parado (penaltis,
+    conversiones, esperas de touche y melé). Es lo siguiente que habría que añadir.
+- Con 3 semillas la medida era muy ruidosa (un cambio altera qué fases salen); hacen falta 10.
+
+## 3. Juego abierto con desorden (`rucksim/tactical/world.py`, `director.py`)
+
+`TacticalConfig.desorden` vale 1 por defecto. Con 0 las secuencias son idénticas a las de antes (comprobado),
+porque el desorden sortea con su propio generador.
+
+**Por jugador:**
+- **Reacción:** el objetivo efectivo sigue al del director con 0,15–0,5 s de retraso.
+- **Deambular:** desvío lento del objetivo (Ornstein-Uhlenbeck, σ 0,4–1,2 m, 4–10 s).
+- **Zona muerta:** quien está a 1–3 m de su sitio se para, con histéresis.
+- **Esfuerzo:** varía con el tiempo y con la personalidad.
+- **Distancia al balón:** solo va a tope quien está a menos de 6–12 m; más lejos anda o trota suave.
+- **Hacia dónde mira:** a ritmo bajo, con el balón de lado o detrás, no se gira. Se desplaza de lado (hasta
+  2,4–3,4 m/s) o de espaldas (hasta 2 m/s) mirando al balón.
+- **Tras una agrupación:** vuelve andando 1–4 s.
+- **Tras estar en el suelo:** se queda agachado 1,1–1,7 s, el tiempo de levantarse.
+
+**Defensa:**
+- Huecos desiguales y ancho de 18–28 m.
+- Algunos jugadores retrasados hasta 4 m.
+- El triángulo de atrás descolocado unos metros.
+
+**Fijos:** portador, receptor, placadores, agrupados y fila de touche siguen al director al pie de la letra.
+
+**Touche y melé:** se va andando; el saque espera a que la fila esté formada (máximo 25 s).
+
+## 4. Locomoción en todas las direcciones y de pie (`rucksim/blender/mocap.py`, `humans.py`)
+
+La biblioteca de CMU pasa de 23 a 58 clips. El archivo `cmu_ciclos.npz` ocupa 0,45 MB y está en git.
+
+| Familia | Clips | Velocidades |
+|---|---|---|
+| de frente (como antes) | 23 | 1,2–6,9 m/s |
+| de espaldas | 9 (andar normal, inclinado, pasos largos) | 0,6–2,8 m/s |
+| de lado | 7 a cada lado (andar de lado, sigilo, defensa de baloncesto) | 0,35–3,1 m/s |
+| empujar agachado | 4 (empujar algo pesado) | 0,5–0,9 m/s |
+| de pie | 6 bucles de 4 s (esperar, cambiar el peso) | — |
+| levantarse | 9 (boca abajo, de lado, boca arriba) | 2–4 s |
+
+- **Alineación por la cara:** los clips de lado o de espaldas se alinean con la cara, no con la trayectoria. La
+  cara sale de la línea de caderas. Se guarda la dirección del paso respecto al cuerpo.
+- **Reflejo:** el lado derecho es el izquierdo reflejado (cuaternión `(w, x, −y, −z)` y huesos `_l` ↔ `_r`).
+- **Elección en el render:** el personaje elige la familia por el ángulo entre desplazamiento y cara (55° y 125°,
+  con 10° de margen) y gira el cuerpo para que los pies vayan con el desplazamiento. `render_seq` le pasa la
+  dirección del desplazamiento.
+- **De pie:** quien está quieto reproduce un bucle de espera en vez de una pose fija.
+
+## 5. Caer, quedarse tumbado y levantarse
+
+Antes, `GROUND` era una pose fija a la que se llegaba en 0,3 s girando el cuerpo entero.
+
+Ahora:
+1. **Caída (0,4–0,6 s):** acelera hasta la primera pose de un clip de levantarse elegido al azar: boca abajo
+   45 %, de lado 35 %, boca arriba 20 %. La cabeza queda hacia donde iba el jugador, o al revés si cae de
+   espaldas.
+2. **Tumbado:** mantiene esa pose.
+3. **Levantarse:** al acabar el suelo reproduce el clip a 2,0–2,6× (los de CMU son pausados) y luego mezcla
+   0,3 s con lo que diga la simulación.
+
+**Recorte de los clips:** el comienzo lo marca la cabeza, no la pelvis. Al incorporarse desde de lado se sienta
+antes de que suba la pelvis; recortando por la pelvis el clip empezaba sentado.
+
+## 6. Rucks (primer paso)
+
+Los jugadores agrupados (`BENT`) ya no son una pose fija: empujan con pasos cortos, con el ciclo de empujar de
+CMU a 0,25–0,6 m/s nominales.
+
+Queda para el paso 3:
+- uniones entre jugadores;
+- limpiezas y jackal con contacto;
+- rucks que se hunden;
+- maul y melé.
+
+## Pendiente
+
+- **Balón parado:** penaltis, conversiones y esperas largas. Es lo que más separa la simulación del real en
+  velocidad.
+- **Placaje a dos:** el placador abrazando al portador. Por ahora cada uno cae por su lado, cerca del otro.
+- **LaFAN1** (caídas y levantarse de mejor calidad), si se sube a R2 `rucklab2/lafan1/lafan1.zip`.
+- **Vídeos de YouTube**, bajados desde un PC, para extraer movimiento con GPU (GVHMR/WHAM), en un centro de datos
+  y preguntando antes.

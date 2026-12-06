@@ -549,7 +549,7 @@ class Character:
             self.elbows.append(el)
         self.phase = float(rng.uniform(0, 2 * math.pi))
 
-    def set_pose(self, pose: int, speed: float, dt: float, pos3, heading: float):
+    def set_pose(self, pose: int, speed: float, dt: float, pos3, heading: float, vel_dir=None):
         a = min(speed / 8.0, 1.0)
         self.phase += 2 * math.pi * speed * dt / (1.2 + 0.35 * speed)
         ph = self.phase

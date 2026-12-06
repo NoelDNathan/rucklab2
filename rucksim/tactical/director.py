@@ -24,6 +24,7 @@ class TacticalConfig:
     include_officials: bool = True
     random_pitch: bool = True
     pitch_small: bool = False             # campos pequeños (estilo Veo, multideporte)
+    desorden: float = 1.0                 # 0 = movimiento de antes (todos a su sitio a la vez); ver World._init_desorden
     # juego abierto
     pass_interval: tuple = (1.2, 3.5)
     p_kick_per_s: float = 0.05
@@ -92,6 +93,8 @@ class Director:
         self.st: dict = {}
         self.side = 1.0
         self.lanes = {0: {}, 1: {}}
+        self.rd = world.rd if world.desorden > 0 else None      # sorteos del desorden (no tocan self.rng)
+        self.dshape = {0: None, 1: None}
         self._new_lanes()
 
     # ================================================================ utilidades
@@ -104,6 +107,31 @@ class Director:
                                 for n, (d, l) in ATT_SHAPE.items()}
         b = self.ball[1]
         self.side = -np.sign(b) if abs(b) > 8 else float(self.rng.choice([-1.0, 1.0]))
+        if self.rd is not None:
+            # forma de la defensa en esta fase: huecos desiguales, ancho variable, jugadores retrasados o adelantados
+            rd, g = self.rd, self.w.desorden
+            for team in (0, 1):
+                self.dshape[team] = {
+                    "jit": rd.normal(0, 0.18 * g, 15),                       # en unidades de u ∈ [−1, 1]
+                    "ancho": rd.uniform(18.0, 28.0),
+                    "prof": {n: float(np.clip(rd.gamma(1.5, 0.7 * g) - 0.4 * g, -0.6, 4.0)) for n in range(1, 16)},
+                    "atras": {n: rd.normal(0, 3.0 * g, 2) for n in (11, 14, 15)},
+                }
+
+    def _fijo(self, *ids):
+        """Estos agentes siguen al director al pie de la letra (sin deambular ni retraso)."""
+        if self.rd is not None:
+            for i in ids:
+                if isinstance(i, (list, tuple, np.ndarray)):
+                    self.w.libre[list(i)] = False
+                elif i is not None and i >= 0:
+                    self.w.libre[int(i)] = False
+
+    def _despacio(self, ids, T=(1.0, 4.0)):
+        """Tras una agrupación: vuelven a su sitio andando un rato."""
+        if self.rd is not None:
+            for i in ids:
+                self.w.slow_until[int(i)] = self.t + float(self.rd.uniform(*T))
 
     def _ev_start(self, typ, participants, pos):
         self._ev_end()
@@ -153,23 +181,32 @@ class Director:
         ex = set(exclude) | set(rushers)
         back3 = [w.idx(team, n) for n in (11, 14, 15)]
         line = [i for i in w.team_idx(team) if i not in ex and i not in back3]
+        ds = self.dshape[team]
         if line:
             u = np.linspace(-1, 1, len(line))
-            offs = np.sign(u) * np.abs(u) ** 1.3 * 24.0
+            ancho = 24.0
+            if ds is not None:
+                u = np.sort(np.clip(u + ds["jit"][:len(line)], -1.1, 1.1))
+                ancho = ds["ancho"]
+            offs = np.sign(u) * np.abs(u) ** 1.3 * ancho
             offs = self._fit_offsets(ref_xy[1], offs)
             order = np.argsort(w.pos[line, 1])
             tg = np.zeros((len(line), 2))
             for rank, li in enumerate(order):
-                tg[li] = (ref_xy[0] - sd * gap, ref_xy[1] + offs[rank])
+                prof = ds["prof"][int(w.number[line[li]])] if ds is not None else 0.0
+                tg[li] = (ref_xy[0] - sd * (gap + prof), ref_xy[1] + offs[rank])
             w.target[line] = self.p.clamp(tg, margin=1.0)
             w.speed_cmd[line] = w.vmax[line] * speed_frac
         for n, (dx, y) in {15: (gap + 20, ref_xy[1] * 0.4), 11: (gap + 9, -22.0), 14: (gap + 9, 22.0)}.items():
             i = w.idx(team, n)
             if i in ex:
                 continue
+            if ds is not None:
+                dx, y = dx + ds["atras"][n][0], y + ds["atras"][n][1]
             w.target[i] = self.p.clamp(np.array([ref_xy[0] - sd * dx, y]), margin=1.0)
             w.speed_cmd[i] = w.vmax[i] * speed_frac
         for i in rushers:
+            self._fijo(i)
             if self.carrier >= 0:
                 c = self.carrier
                 w.target[i] = w.pos[c] + w.vel[c] * 0.35
@@ -225,6 +262,8 @@ class Director:
     def update(self, dt: float):
         w = self.w
         w.pose[:] = Pose.UPRIGHT
+        if self.rd is not None:
+            w.libre[:] = True
         w.fixed_heading[:] = np.nan
         w.sep[:] = True
         w.z_target[:] = 0.0
@@ -306,6 +345,7 @@ class Director:
                 st["drift"] = -np.sign(w.pos[c, 1]) * 5.0
             w.target[c] = w.pos[c] + np.array([s * 12.0, st["drift"]])
             w.speed_cmd[c] = st["carrier_speed"]
+            self._fijo(c)
             excl.append(c)
             ref = w.pos[c].copy()
         self._attack_targets(a, ref, exclude=excl)
@@ -313,6 +353,7 @@ class Director:
             r = self.flight["receiver"]
             w.target[r] = self.flight["p1"][:2]
             w.speed_cmd[r] = w.vmax[r]
+            self._fijo(r)
         rushers = []
         if c >= 0:
             cand = [i for i in w.team_idx(d) if not w.busy(i, t)]
@@ -415,6 +456,7 @@ class Director:
         s = DIRS[a]
         p = st["p"]
         tin = t - st["t0"]
+        self._fijo(st["att_join"], st["def_join"], st["tackled"], st["tackler"], st["sh"])
         self.ball[:] = (p[0] + s * 0.4, p[1], 0.15)
         w.target[st["tackled"]] = p
         for k, i in enumerate(st["att_join"]):
@@ -441,7 +483,8 @@ class Director:
         w, st, t = self.w, self.st, self.t
         a, d = self.att, 1 - self.att
         self._ev_end()
-        w.set_transient(st["tackled"], Pose.CROUCH, t + 0.7)
+        w.set_transient(st["tackled"], Pose.CROUCH, t + (0.7 if self.rd is None else float(self.rd.uniform(1.1, 1.7))))
+        self._despacio(st["att_join"] + st["def_join"] + [st["tackled"], st["tackler"]])
         p = st["p"]
         if self.rng.random() < self.cfg.p_turnover:
             cands = [i for i in w.team_idx(d) if not w.busy(i, t)]
@@ -500,6 +543,7 @@ class Director:
         tin = t - st["sub_t"]
         pi = st["put_in"]
         sp = DIRS[pi]
+        self._fijo([w.idx(tm, n) for tm in (0, 1) for n in range(1, 10)])
         if sub == "push":
             st["m"][0] += st["push_dir"] * st["push_v"] * dt
             st["angle"] += st["wheel"] * dt
@@ -512,7 +556,7 @@ class Director:
                 w.target[i] = slot
                 dist = np.linalg.norm(w.pos[i] - slot)
                 if sub == "gather":
-                    w.speed_cmd[i] = 3.0
+                    w.speed_cmd[i] = 3.0 if self.rd is None else 1.6 + 0.6 * (dist > 6)
                     all_close &= dist < 1.0
                     if dist < 1.5:
                         w.fixed_heading[i] = _ang((s, 0)) + st["angle"]
@@ -539,7 +583,7 @@ class Director:
             excl = [w.idx(tm, n) for n in range(1, 10)]
             self._attack_targets(tm, m - np.array([s * 4.0, 0.0]), exclude=excl, speed_frac=0.6)
         # transición de subfases
-        if sub == "gather" and (all_close or tin > 12.0):
+        if sub == "gather" and (all_close or tin > (12.0 if self.rd is None else 25.0)):
             st["sub"], st["sub_t"] = "crouch", t
         elif sub == "crouch" and tin > 1.2:
             st["sub"], st["sub_t"] = "set", t
@@ -551,6 +595,7 @@ class Director:
             for tm in (0, 1):
                 for n in (1, 2, 3):
                     w.set_transient(w.idx(tm, n), Pose.CROUCH, t + 0.4)
+            self._despacio([w.idx(tm, n) for tm in (0, 1) for n in range(1, 9)], T=(1.5, 5.0))
             self.ball[:2] = w.pos[sh]
             self._enter_open_play(carrier=-1)
             self.att = pi
@@ -588,22 +633,22 @@ class Director:
             for k, num in enumerate(LINEOUT_NUMS):
                 i = w.idx(tm, num)
                 w.target[i] = (xm - s * 0.5, sig * (hw - 5 - k * 10 / (n - 1)))
-                w.speed_cmd[i] = 3.5
+                w.speed_cmd[i] = 3.5 if self.rd is None else st.get("v_anda", 2.0)
                 w.fixed_heading[i] = _ang((0, sig)) if np.linalg.norm(w.pos[i] - w.target[i]) < 1.5 else np.nan
             w.target[w.idx(tm, 9)] = (xm - s * 1.5, sig * (hw - 17))
-            w.speed_cmd[w.idx(tm, 9)] = 4.0
+            w.speed_cmd[w.idx(tm, 9)] = 4.0 if self.rd is None else st.get("v_anda", 2.0) + 0.5
             for k, num in enumerate((10, 12, 13, 15, 14, 11)):
                 i = w.idx(tm, num)
                 depth = 10 + (k * 1.2 if tm == thr else 0.0)
                 y = sig * (hw - 18 - k * 7)
                 w.target[i] = self.p.clamp(np.array([xm - s * depth, y]), margin=1.0)
-                w.speed_cmd[i] = 4.0
+                w.speed_cmd[i] = 4.0 if self.rd is None else st.get("v_anda", 2.0) + 0.5
         h = w.idx(thr, 2)
         w.target[h] = (xm, sig * (hw + 0.4))
         w.fixed_heading[h] = _ang((0, -sig))
         oh = w.idx(1 - thr, 2)
         w.target[oh] = (xm - DIRS[1 - thr] * 1.0, sig * (hw - 2.5))
-        w.speed_cmd[[h, oh]] = 3.5
+        w.speed_cmd[[h, oh]] = 3.5 if self.rd is None else st.get("v_anda", 2.0)
 
     def _upd_lineout(self, dt):
         w, st, t = self.w, self.st, self.t
@@ -616,9 +661,17 @@ class Director:
         lifters = [w.idx(thr, LINEOUT_NUMS[q]) for q in (jk - 1, jk + 1) if 0 <= q < len(LINEOUT_NUMS)]
         opp_j = w.idx(1 - thr, LINEOUT_NUMS[jk])
         h = w.idx(thr, 2)
+        self._fijo([w.idx(tm, n) for tm in (0, 1) for n in LINEOUT_NUMS + [2, 9]])
         if sub == "setup":
             self.ball[:] = (w.pos[h][0], w.pos[h][1], 1.0)
-            if tin > st["setup_T"]:
+            listos = True
+            if self.rd is not None:
+                if "v_anda" not in st:
+                    st["v_anda"] = float(self.rd.uniform(1.4, 2.4))
+                # el saque espera a que la fila esté formada (o a 25 s)
+                fila = [w.idx(tm, n) for tm in (0, 1) for n in LINEOUT_NUMS] + [h]
+                listos = bool(np.all(np.linalg.norm(w.pos[fila] - w.target[fila], axis=1) < 1.5)) or tin > 25.0
+            if tin > st["setup_T"] and listos:
                 st["sub"], st["sub_t"] = "throw", t
                 p1 = np.array([w.target[jumper][0], w.target[jumper][1], 3.0])
                 self._start_flight((w.pos[h][0], w.pos[h][1], 2.2), p1, 0.75, 0.6,
@@ -672,6 +725,7 @@ class Director:
         st["center"] = st["center"] + np.array([s * st["v"], st["drift"]]) * dt
         cen = st["center"]
         c = st["carrier"]
+        self._fijo(st["att_join"], st["def_join"], c)
         self._bind(c, cen + np.array([-s * 1.1, 0.0]), _ang((s, 0)), near=1.5)
         for k, i in enumerate(st["att_join"]):
             fx, fy = MAUL_ATT_SLOTS[k]
@@ -685,6 +739,7 @@ class Director:
         self._defense_targets(d, cen, gap=2.2, exclude=st["def_join"])
         if t - st["t0"] > st["D"]:
             self._ev_end()
+            self._despacio(st["att_join"] + st["def_join"])
             if self.rng.random() < self.cfg.p_maul_collapse:
                 self.carrier = c
                 tackler = st["def_join"][0]
@@ -734,6 +789,7 @@ class Director:
         for i in st["receivers"]:
             w.target[i] = land
             w.speed_cmd[i] = w.vmax[i]
+        self._fijo(st["receivers"])
 
     def _kick_land(self):
         w, st = self.w, self.st
@@ -817,6 +873,7 @@ class Director:
         w.target[:30] = st["form"]
         w.speed_cmd[:30] = 2.5
         kicker = w.idx(k, 10)
+        self._fijo(kicker)
         if self.t - st["t0"] > st["setup_T"]:
             w.target[kicker] = (0.0, 0.0)
             w.speed_cmd[kicker] = 4.0

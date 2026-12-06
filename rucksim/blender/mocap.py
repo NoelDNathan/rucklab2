@@ -45,6 +45,32 @@ CLIPS = ["16_15-walk", "35_01-walk", "07_12-brisk-walk", "08_04-slow-walk",
          "09_01-run", "09_02-run", "09_04-run", "09_05-run", "09_06-run", "09_10-run", "16_55-run", "127_03-run",
          "127_06-run", "127_07-run", "113_07-run", "141_01-run", "141_03-run"]
 CLASES = [("andar", 0.0, 2.4), ("trotar", 2.4, 4.2), ("correr", 4.2, 99.0)]
+# desplazarse mirando a otro lado (defensa que recula o se desliza): se alinean por la cara, no por la trayectoria,
+# y se guarda la dirección del paso respecto al cuerpo. El lado derecho sale reflejando el izquierdo.
+CLIPS_ATRAS = ["136_25-normal-walk-backwards", "136_26-normal-walk-backwards", "111_01-walk-backwards",
+               "113_01-walk-backwards", "132_13-walk-backwards", "141_31-walk-backwards", "143_39-walk-backwards",
+               "76_09-walking-backwards", "76_11-quick-large-steps-backwards", "136_03-walk-backwards-bent-forward",
+               "136_04-walk-backwards-bent-forward"]
+CLIPS_LADO = ["111_26-walk-sideways", "113_17-walk-sideway", "113_18-walk-sideways", "143_40-walk-sideways",
+              "141_33-walk-sideways-foot-to-foot", "139_14-sneak-sideways", "139_15-sneak-sideways",
+              "102_27-defensivemovesidetoside", "102_28-defensivemovesidetoside"]
+# empujar agachado con pasos cortos (agrupaciones: ruck, maul)
+CLIPS_EMPUJE = ["81_05-push-heavy-object", "81_06-push-heavy-box", "82_06-pushing-on-heavy-object",
+                "82_07-pushing-on-heavy-object"]
+# de pie sin desplazarse (cambiar el peso, mirar alrededor): bucles de unos segundos en vez de una pose fija
+CLIPS_QUIETO = ["140_06-idle", "140_07-idle", "111_28-standing-still", "113_21-standing-still", "137_28-normal-wait",
+                "141_20-waiting", "77_02-standing"]
+N_QUIETO = 120              # 4 s a 30 fps
+# levantarse del suelo (una sola vez, no cíclicos): tipo según cómo empieza
+CLIPS_LEVANTA = {"140_01-get-up-face-down": "abajo", "140_02-get-up-face-down": "abajo",
+                 "139_16-get-up-from-ground": "abajo", "139_17-get-up-from-ground": "abajo",
+                 "140_03-get-up-laying-on-side": "lado", "140_04-get-up-laying-on-side": "lado",
+                 "140_08-get-up-from-ground-laying-on-back": "arriba",
+                 "140_09-get-up-from-ground-laying-on-back": "arriba",
+                 "139_18-get-up-from-ground-laying-on-back": "arriba"}
+FPS_UNICO = 30
+FAMILIAS = {"atras": np.pi, "lado_i": np.pi / 2, "lado_d": -np.pi / 2}     # dirección del paso respecto a la cara
+L_R = [(BONES.index(b), BONES.index(b[:-1] + "r")) for b in BONES if b.endswith("_l")]
 
 
 # ----------------------------------------------------------------------------- rotaciones (numpy)
@@ -175,8 +201,24 @@ def _sample_clip(path):
     return rest, np.stack(P)
 
 
-def _cycle(rest, P, fps=60):
-    """Ciclo de dos pasos en el sitio. Devuelve D (N_FASE, B, 4), pelvis (N_FASE, 3), velocidad, periodo."""
+def _cara(P, k=slice(None)):
+    """Orientación (yaw) a la que mira el cuerpo: perpendicular a la línea de caderas (izquierda → derecha, −90°)."""
+    h = (P[k, 1 + BONES.index("thigh_l"), :3, 3] - P[k, 1 + BONES.index("thigh_r"), :3, 3]).mean(0)
+    return float(np.arctan2(-h[0], h[1]))
+
+
+def _wrap(a):
+    return (a + np.pi) % (2 * np.pi) - np.pi
+
+
+def _cycle(rest, P, fps=60, por_cara=False, tramo=None):
+    """Ciclo de dos pasos en el sitio. Devuelve D (N_FASE, B, 4), pelvis (N_FASE, 3), velocidad, periodo, dirección.
+
+    por_cara: el marco se alinea con la cara (el cuerpo mira a −y) y `dirección` es la del paso respecto a ella
+    (0 de frente, π de espaldas, +π/2 hacia la izquierda); si no, con la trayectoria (dirección 0).
+    tramo: (k0, k1) frames a usar (clips que van y vuelven)."""
+    if tramo is not None:
+        P = P[tramo[0]:tramo[1]]
     root = P[:, 0, :3, 3].copy()
     root[:, 2] = 0
     iL, iR = 1 + BONES.index("foot_l"), 1 + BONES.index("foot_r")
@@ -185,10 +227,16 @@ def _cycle(rest, P, fps=60):
     if np.linalg.norm(d[:2]) < 0.3:
         raise ValueError("el clip no avanza")
     yaw = np.arctan2(d[1], d[0])
-    # gira para que el avance sea −y: ángulo −π/2 − yaw
+    phi = 0.0
+    if por_cara:
+        cara = _cara(P)
+        phi = float(_wrap(yaw - cara))
+        yaw = cara
+    # gira para que el avance (o la cara) sea −y: ángulo −π/2 − yaw
     a = -np.pi / 2 - yaw
     Y0 = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
-    fwd = (P[:, iL, :3, 3] - P[:, iR, :3, 3]) @ (Y0.T @ np.array([0, -1, 0]))
+    mov = np.array([np.sin(phi), -np.cos(phi), 0.0])          # −y girado phi
+    fwd = (P[:, iL, :3, 3] - P[:, iR, :3, 3]) @ (Y0.T @ mov)
     # periodo: autocorrelación de la diferencia de pies (zancada = 2 pasos)
     s = fwd - fwd.mean()
     T = len(s)
@@ -247,33 +295,220 @@ def _cycle(rest, P, fps=60):
     fw = (1 - w) * fwd[k0 + i0] + w * fwd[k0 + i0 + 1]
     sh = int(np.argmax(fw))
     Qs, pels = np.roll(Qs, -sh, 0), np.roll(pels, -sh, 0)
-    return Qs.astype(np.float32), pels.astype(np.float32), speed, per / fps
+    return Qs.astype(np.float32), pels.astype(np.float32), speed, per / fps, phi
+
+
+def espejo(Q, pel):
+    """Refleja un ciclo izquierda ↔ derecha (plano x = 0 del marco en el que el cuerpo mira a −y): la rotación
+    M·R·M de un cuaternión (w, x, y, z) es (w, x, −y, −z), y se cambian los huesos _l por los _r."""
+    Q = np.array(Q, copy=True)
+    Q[..., 2:] *= -1
+    for a, b in L_R:
+        Q[:, [a, b]] = Q[:, [b, a]]
+    pel = np.array(pel, copy=True)
+    pel[:, 0] *= -1
+    return Q, pel
+
+
+def _tramos_rectos(P, fps=60, minimo=1.2):
+    """Clips que van y vuelven (de lado a lado): tramos entre cambios de sentido, del más largo al más corto."""
+    root = P[:, 0, :2, 3]
+    v = np.gradient(root, axis=0) * fps
+    sp = np.linalg.norm(v, axis=1)
+    k = int(0.25 * fps)
+    out, i0 = [], 0
+    for i in range(k, len(P) - k, k):
+        a, b = root[i] - root[i - k], root[i + k] - root[i]
+        if np.dot(a, b) < 0 and sp[i] < 1.0:
+            if i - i0 > minimo * fps:
+                out.append((i0, i))
+            i0 = i
+    if len(P) - i0 > minimo * fps:
+        out.append((i0, len(P)))
+    return sorted(out, key=lambda t: -(t[1] - t[0]))
+
+
+def _quieto(rest, P, fps=60):
+    """Bucle de N_QUIETO muestras (30 fps) de estar de pie: el tramo de 4 s que menos se desplaza y mejor cierra."""
+    n = int(4 * fps)
+    if len(P) < n + 2:
+        raise ValueError("clip demasiado corto")
+    root = P[:, 0, :3, 3].copy()
+    root[:, 2] = 0
+    best = None
+    for k in range(0, len(P) - n - 1, int(fps / 4)):
+        mov = float(np.linalg.norm(root[k:k + n] - root[k], axis=1).max())
+        cierre = float(np.sum((P[k, 1:, :3, :3] - P[k + n, 1:, :3, :3]) ** 2))
+        c = mov * 4 + cierre
+        if best is None or c < best[0]:
+            best = (c, k, mov)
+    _, k0, mov = best
+    if mov > 0.5:
+        raise ValueError(f"se desplaza {mov:.2f} m")
+    cara = _cara(P, slice(k0, k0 + n))
+    a = -np.pi / 2 - cara
+    Y0 = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
+    win = np.arange(k0, k0 + n + 1)
+    D = np.einsum("ij,tbjk,blk->tbil", Y0, P[win, 1:, :3, :3], rest[1:, :3, :3])
+    Q = quat_from_mat(D)
+    for t in range(1, len(Q)):
+        flip = np.sum(Q[t] * Q[t - 1], -1) < 0
+        Q[t, flip] *= -1
+    # el centro del cuerpo queda en el origen (la pelvis se mueve respecto a la media de los pies)
+    pies = 0.5 * (P[win, 1 + BONES.index("foot_l"), :3, 3] + P[win, 1 + BONES.index("foot_r"), :3, 3])
+    base = pies.mean(0)
+    base[2] = 0
+    pel = (P[win, 1, :3, 3] - base) @ Y0.T
+    x = np.linspace(0, n, N_QUIETO, endpoint=False)
+    i0 = np.floor(x).astype(int)
+    w = x - i0
+    Qs = nlerp(Q[i0], Q[i0 + 1], w[:, None])
+    pels = (1 - w)[:, None] * pel[i0] + w[:, None] * pel[i0 + 1]
+    gap = qmul(Q[0], qinv(Q[n]))
+    frac = np.arange(N_QUIETO) / N_QUIETO
+    Qs = qmul(qpow(gap[None], frac[:, None]), Qs)
+    pels += frac[:, None] * (pel[0] - pel[n])[None]
+    return Qs.astype(np.float32), pels.astype(np.float32)
+
+
+def _levantarse(rest, P, fps=60):
+    """Tramo de levantarse: desde algo antes de que la pelvis empiece a subir hasta que queda de pie y quieta.
+    Marco: el cuerpo acaba mirando a −y con el punto medio de los pies en el origen. Devuelve D (N, B, 4) a
+    FPS_UNICO, pelvis (N, 3) y la duración (s)."""
+    z = P[:, 1, 2, 3]
+    n5 = int(0.5 * fps)
+    z_lie, z_up = float(np.median(z[:n5])), float(np.median(z[-n5:]))
+    if z_up - z_lie < 0.4:
+        raise ValueError("no se levanta")
+    sube = np.nonzero(z > z_lie + 0.15 * (z_up - z_lie))[0]
+    # el comienzo lo marca la cabeza (al incorporarse sube antes que la pelvis: tumbado de lado → sentado)
+    hz = P[:, 1 + BONES.index("head"), 2, 3]
+    h_lie = float(np.median(hz[:n5]))
+    sube_c = np.nonzero(hz > h_lie + 0.2)[0]
+    k0 = max(0, int(min(sube[0], sube_c[0] if len(sube_c) else sube[0])) - int(0.25 * fps))
+    arriba = z >= z_up - 0.04
+    k1 = None
+    w = int(0.3 * fps)
+    for k in range(int(sube[0]), len(z) - w):
+        if arriba[k:k + w].all():
+            k1 = min(len(z) - 1, k + int(0.2 * fps))
+            break
+    if k1 is None:
+        raise ValueError("no acaba de pie")
+    cara = _cara(P, slice(max(k1 - 10, 0), k1 + 1))
+    a = -np.pi / 2 - cara
+    Y0 = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
+    pies = 0.5 * (P[k1, 1 + BONES.index("foot_l"), :3, 3] + P[k1, 1 + BONES.index("foot_r"), :3, 3])
+    base = np.array([pies[0], pies[1], 0.0])
+    win = np.arange(k0, k1 + 1)
+    D = np.einsum("ij,tbjk,blk->tbil", Y0, P[win, 1:, :3, :3], rest[1:, :3, :3])
+    Q = quat_from_mat(D)
+    for t in range(1, len(Q)):
+        flip = np.sum(Q[t] * Q[t - 1], -1) < 0
+        Q[t, flip] *= -1
+    pel = (P[win, 1, :3, 3] - base) @ Y0.T
+    dur = (k1 - k0) / fps
+    x = np.linspace(0, len(win) - 1, int(round(dur * FPS_UNICO)) + 1)
+    i0 = np.minimum(np.floor(x).astype(int), len(win) - 2)
+    w_ = x - i0
+    Qs = nlerp(Q[i0], Q[i0 + 1], w_[:, None])
+    pels = (1 - w_)[:, None] * pel[i0] + w_[:, None] * pel[i0 + 1]
+    return Qs.astype(np.float32), pels.astype(np.float32), dur
 
 
 def prepare(out=CICLOS):
-    names, cls, Ds, pels, speeds, periods = [], [], [], [], [], []
+    names, cls, Ds, pels, speeds, periods, dirs = [], [], [], [], [], [], []
     rest_ref = None
-    for cid in CLIPS:
-        rest, P = _sample_clip(_download(cid))
-        try:
-            D, pel, v, per = _cycle(rest, P)
-        except ValueError as e:
-            print(f"  {cid}: descartado ({e})", flush=True)
-            continue
-        if rest_ref is None:
-            rest_ref = rest
-        c = next(n for n, a, b in CLASES if a <= v < b)
+
+    def guarda(cid, c, D, pel, v, per, phi):
         names.append(cid)
         cls.append(c)
         Ds.append(D)
         pels.append(pel)
         speeds.append(v)
         periods.append(per)
-        print(f"  {c:7s} {cid:22s} {v:4.2f} m/s, ciclo {per:.2f} s, zancada {v * per:.2f} m", flush=True)
+        dirs.append(phi)
+        print(f"  {c:7s} {cid:42s} {v:4.2f} m/s, ciclo {per:.2f} s, zancada {v * per:.2f} m, "
+              f"dirección {np.degrees(phi):6.1f}°", flush=True)
+
+    for cid in CLIPS:
+        rest, P = _sample_clip(_download(cid))
+        try:
+            D, pel, v, per, phi = _cycle(rest, P)
+        except ValueError as e:
+            print(f"  {cid}: descartado ({e})", flush=True)
+            continue
+        if rest_ref is None:
+            rest_ref = rest
+        guarda(cid, next(n for n, a, b in CLASES if a <= v < b), D, pel, v, per, phi)
+    for cid in CLIPS_EMPUJE:
+        rest, P = _sample_clip(_download(cid))
+        try:
+            D, pel, v, per, phi = _cycle(rest, P, por_cara=True)
+        except ValueError as e:
+            print(f"  {cid}: descartado ({e})", flush=True)
+            continue
+        guarda(cid, "empujar", D, pel, v, per, phi)
+    for cid in CLIPS_ATRAS + CLIPS_LADO:
+        rest, P = _sample_clip(_download(cid))
+        hechos = 0
+        for tramo in (_tramos_rectos(P) if "sidetoside" in cid else [None]):
+            try:
+                D, pel, v, per, phi = _cycle(rest, P, por_cara=True, tramo=tramo)
+            except ValueError as e:
+                print(f"  {cid} {tramo}: descartado ({e})", flush=True)
+                continue
+            nombre = cid if tramo is None else f"{cid}@{hechos}"
+            fam = min(FAMILIAS, key=lambda f: abs(_wrap(phi - FAMILIAS[f])))
+            if abs(_wrap(phi - FAMILIAS[fam])) > np.radians(30):
+                print(f"  {cid}: descartado (dirección {np.degrees(phi):.0f}°)", flush=True)
+                continue
+            if fam == "atras":
+                guarda(nombre, "atras", D, pel, v, per, phi)
+            else:
+                # se guarda en los dos sentidos
+                Dm, pm = espejo(D, pel)
+                izq = fam == "lado_i"
+                guarda(nombre, "lado_i", *((D, pel) if izq else (Dm, pm)), v, per, abs(phi))
+                guarda(nombre + "~", "lado_d", *((Dm, pm) if izq else (D, pel)), v, per, -abs(phi))
+            hechos += 1
+            if hechos >= 2:
+                break
+    qD, qP, qN = [], [], []
+    for cid in CLIPS_QUIETO:
+        rest, P = _sample_clip(_download(cid))
+        try:
+            D, pel = _quieto(rest, P)
+        except ValueError as e:
+            print(f"  {cid}: descartado ({e})", flush=True)
+            continue
+        qD.append(D)
+        qP.append(pel)
+        qN.append(cid)
+        print(f"  quieto  {cid}", flush=True)
+    lD, lP, lN, lT, lL = [], [], [], [], []
+    for cid, tipo in CLIPS_LEVANTA.items():
+        rest, P = _sample_clip(_download(cid))
+        try:
+            D, pel, dur = _levantarse(rest, P)
+        except ValueError as e:
+            print(f"  {cid}: descartado ({e})", flush=True)
+            continue
+        lD.append(D)
+        lP.append(pel)
+        lN.append(cid)
+        lT.append(tipo)
+        lL.append(len(D))
+        print(f"  levanta {tipo:6s} {cid:42s} {dur:.2f} s", flush=True)
+    nmax = max(lL)
+    pad = lambda A: np.stack([np.concatenate([a, np.repeat(a[-1:], nmax - len(a), 0)]) for a in A])
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(out, names=np.array(names), cls=np.array(cls), D=np.stack(Ds), pelvis=np.stack(pels),
-                        speed=np.array(speeds), period=np.array(periods), rest=rest_ref[1:],
-                        hip_h=float(rest_ref[1 + BONES.index("thigh_l"), 2, 3]))
+    np.savez_compressed(out, names=np.array(names), cls=np.array(cls), D=np.stack(Ds).astype(np.float16),
+                        pelvis=np.stack(pels), speed=np.array(speeds), period=np.array(periods),
+                        dir=np.array(dirs), rest=rest_ref[1:], hip_h=float(rest_ref[1 + BONES.index("thigh_l"), 2, 3]),
+                        quieto_D=np.stack(qD).astype(np.float16), quieto_pelvis=np.stack(qP), quieto_names=np.array(qN),
+                        levanta_D=pad(lD).astype(np.float16), levanta_pelvis=pad(lP), levanta_n=np.array(lL),
+                        levanta_names=np.array(lN), levanta_tipo=np.array(lT))
     print("guardado", out)
 
 
@@ -381,6 +616,41 @@ class Retarget:
         T += (Rp.T @ np.array([0, 0, dz]))[None]
         v = float(self.lib["speed"][c]) * self.ratio
         return Q, T, v, v * float(self.lib["period"][c])
+
+    def levanta(self, k):
+        """Clip k de levantarse en este cuerpo: (Q (N, B, 4), traslación de pelvis (N, 3), duración en s).
+        Al final los pies pisan el suelo; la corrección crece desde 0 (tumbado se respeta la altura del clip)."""
+        n = int(self.lib["levanta_n"][k])
+        D = mat_from_quat(self.lib["levanta_D"][k][:n])
+        pel = self.lib["levanta_pelvis"][k][:n] * self.ratio
+        Q = np.empty((n, len(BONES), 4))
+        T = np.empty((n, 3))
+        for i in range(n):
+            Q[i], bas = self.from_deltas(D[i])
+            T[i] = self.pelvis_t(pel[i])
+        dz = -self.sk.lowest(self.sk.fk(bas, T[-1])) - self.sole
+        Rp = self.sk.rest["pelvis"][:3, :3]
+        T += (np.array([0, 0, 1.0]) @ Rp)[None] * (dz * np.linspace(0, 1, n) ** 2)[:, None]
+        return Q, T, (n - 1) / FPS_UNICO
+
+    def quieto(self, k):
+        """Bucle k de estar de pie: (Q (N, B, 4), traslación de pelvis (N, 3)) en este cuerpo, apoyado en el suelo."""
+        D = mat_from_quat(self.lib["quieto_D"][k])
+        pel = self.lib["quieto_pelvis"][k] * self.ratio
+        Q = np.empty((len(D), len(BONES), 4))
+        T = np.empty((len(D), 3))
+        low = np.empty(len(D))
+        for n in range(len(D)):
+            Q[n], bas = self.from_deltas(D[n])
+            T[n] = self.pelvis_t(pel[n])
+            low[n] = self.sk.lowest(self.sk.fk(bas, T[n]))
+        # cada instante apoya el pie más bajo (de pie no hay vuelo): corrección suavizada
+        dz = -low - self.sole
+        k_ = 5
+        dz = np.convolve(np.r_[dz[-k_:], dz, dz[:k_]], np.ones(2 * k_ + 1) / (2 * k_ + 1), "same")[k_:-k_]
+        Rp = self.sk.rest["pelvis"][:3, :3]
+        T += (np.array([0, 0, 1.0]) @ Rp)[None] * dz[:, None]
+        return Q, T
 
     def static(self, spec: dict, lift=0.0, ground=True):
         """Pose procedural: spec hueso → (rx, ry, rz) en grados, rotaciones locales en ejes de postura T."""

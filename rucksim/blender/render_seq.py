@@ -169,8 +169,13 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     times = []
     for k, f in enumerate(frames):
         t0 = time.time()
+        # dirección del desplazamiento (puede no ser a donde mira: de lado o de espaldas)
+        fa, fb = max(f - 1, 0), min(f + 1, sim.n_frames - 1)
+        dv = sim.pos[fb, :, :2] - sim.pos[fa, :, :2]
+        vdir = np.arctan2(dv[:, 1], dv[:, 0])
         for i, ch in enumerate(chars):
-            ch.set_pose(int(sim.pose[f, i]), float(sim.speed[f, i]), dt, sim.pos[f, i], float(sim.heading[f, i]))
+            ch.set_pose(int(sim.pose[f, i]), float(sim.speed[f, i]), dt, sim.pos[f, i], float(sim.heading[f, i]),
+                        vel_dir=float(vdir[i]))
         ball.location = tuple(float(v) for v in sim.ball[f])
         if f > 0:
             v = sim.ball[f] - sim.ball[f - 1]

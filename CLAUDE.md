@@ -162,6 +162,25 @@ responder en español.
 - Lección: la variación por jugador de las poses es **aditiva**. Multiplicar los ángulos locales de
   una cadena (pelvis → muslo → pierna) descuadra la suma y salen posturas raras.
 
+## Animaciones (`docs/animaciones.md`)
+- **Referencias de internet:**
+  - YouTube no deja descargar desde la nube (pide iniciar sesión a IP de centros de datos): el usuario las baja
+    desde su PC (`docs/referencias/youtube_entrenos.md`).
+  - Wikimedia da 429 a los originales. Las transcodificaciones `…/transcoded/a/ab/N/N.720p.vp9.webm` solo si están
+    en caché; parar tras tres 429.
+  - archive.org va bien (partidos completos de TV).
+  - Nada de vídeos de menores; uso interno, nunca en git.
+- **Métrica `scripts/orden_jugadores.py`:**
+  - En planos abiertos reales la mitad de los jugadores está casi quieta y la mediana va a ~0,6 m/s.
+  - Con cámara baja, «alineados» y la regularidad de huecos no distinguen real de simulado.
+  - Usar ≥ 10 semillas: con 3, un cambio cambia las fases y el resultado es ruido.
+- **`TacticalConfig.desorden`** (1 por defecto): sortea con su propio generador. Con 0, las secuencias son
+  idénticas a las de antes.
+- **CMU de lado o de espaldas:** alinear por la cara, no por la trayectoria. La cara es la línea de caderas girada
+  −90°: `(h_y, −h_x)`. Los `127_13/14` «side-step» son carreras con quiebro, no pasos laterales.
+- **CMU de levantarse:** el comienzo lo marca la cabeza; por la pelvis empezaba sentado. Reproducir a 2–2,6×.
+- **Semillas de personaje:** el público de la banda tiene ids negativos; las semillas deben ser no negativas.
+
 ## Lecciones de trabajo (no de GPU)
 - **No editar un módulo mientras un lote lanza procesos con él**: cada proceso nuevo carga el código
   del momento y los resultados quedan mezclados. Me pasó con `calib_lineas.py`: parar el lote (por PID),
