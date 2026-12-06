@@ -80,6 +80,15 @@ responder en español.
   Los Spaces de HF sin cuenta agotan el cupo de ZeroGPU enseguida. `hf_transfer` se colgaba y el CDN de HF iba a
   3 MB/s por conexión en ese host: `aria2c -x16 -s16 -j4` llega a ~29 MB/s. open3d choca con la libstdc++ de conda:
   módulo vacío en `$HOME/stubs`. Medido: Z-Image ~6 s/foto, TRELLIS ~20 s/modelo; 24 jugadores por **0,73 $**.
+- Cuarta tanda (2026-12-06, Alemania 0,467 $/h, `run_tanda4.sh`, dos cámaras veo2): 130 partidos de 30 s × 2 cámaras
+  (15.600 imágenes) + 4 clips de 20 s a 30 fps × 2 cámaras en 3 h 34 min con 7 procesos; RF-DETR-M 10 épocas en 75 min.
+  - En el render la GPU va al **17 %** y la CPU al 28 % (32 vCPU): manda la memoria de GPU (7 procesos, pico 22,8 GB) y
+    la parte en Python de cada proceso. Para renderizar, una 3090 de 24 GB rendiría casi igual por la mitad; para
+    entrenar, la 4090 (70 %).
+  - **Mirar `inet_up` de la oferta**: este host subía a 40 Mbps y los 13 GB bajaron a 4 MB/s (unos 50 min pagando
+    la máquina), igual con 8 conexiones. Bajar por orden de prioridad (pesos, logs, clips, lote) y no en paralelo: si
+    se corta, se pierde solo el final.
+  - `vast.py salud` necesita `vast.py url ID` antes (guarda la URL del túnel en el estado).
 
 ## Almacenamiento (Cloudflare R2, bucket `rucklab`)
 - El token de `api.cloudflare.com` es un secreto de red del entorno (lo inyecta el proxy). `scripts/r2.py`
