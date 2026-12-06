@@ -97,6 +97,14 @@ responder en español.
   - **Las etiquetas del render son ~1 px por lado más ajustadas** que las cajas de un detector de COCO sobre los mismos
     frames (`cajas_convencion.py`, medido solo en la simulación). Es la huella del pase de índice sin suavizar. Sumar
     esos márgenes a las cajas del afinado sube el HOTA real de 0,490 a 0,509. Entrenar con `train_rfdetr --margen`.
+- Quinta tanda (2026-12-06, España 0,433 $/h, `run_tanda5.sh`): reentrenar con `--margen` (mismo lote desde R2,
+  subido con `subir_trozos.py` a 22 MB/s; el túnel no acepta cuerpos grandes: piezas de 90 MB). 62 min de
+  entrenamiento, GPU al 86 %; **0,55 $**. En el clip real, HOTA 0,501 / IDF1 0,574: lo mismo que sumar el margen a
+  posteriori.
+  - **El GT de prueba1-80s lleva un tercio de cajas copiadas del RF-DETR de COCO** (IoU ≥ 0,98 con él; el usuario
+    confirma: manual más algunas detecciones de ese modelo). El HOTA medio favorece a ese detector. Al 50 % de solape
+    todos empatan (0,56–0,57). Comparar con HOTA@0,5, IDF1 y cambios de id, y conseguir un clip etiquetado desde cero.
+  - El detector ya no es el cuello de botella: la asociación (AssA 0,40–0,43; oráculo 0,79) es donde está la ganancia.
   - `vast.py salud` necesita `vast.py url ID` antes (guarda la URL del túnel en el estado).
 
 ## Almacenamiento (Cloudflare R2, bucket `rucklab`)

@@ -581,3 +581,48 @@ Prueba única en el clip real: a las cajas del afinado de la tanda 4 se les suma
 La diferencia con el de COCO se reduce a la mitad (de 0,042 a 0,023). Lo que queda está en α ≥ 0,8: un margen fijo
 no arregla una regresión de cajas aprendida con otra convención. El arreglo limpio es **reentrenar con las etiquetas
 agrandadas con esos márgenes de la simulación** (mismas imágenes del lote de la tanda 4, en R2). Hace falta GPU.
+
+### Tanda 5: reentrenar con las etiquetas agrandadas (2026-12-06)
+
+RTX 4090 en España (0,433 $/h, 745 Mbps de subida), `scripts/gpu/run_tanda5.sh`:
+
+- **Datos:** el lote de la tanda 4 bajado de R2 y subido a la máquina en piezas de 90 MB con 4 conexiones
+  (`subir_trozos.py`): 12,6 GB a 22 MB/s.
+- **Entrenamiento:** la misma receta y el mismo reparto que la tanda 4, más `--margen 0.89 0.9 0.94 1.09`. 62 min, GPU
+  al 86 %.
+- **Validación sintética** (con las cajas agrandadas): mAP50 0,986, mAP50:95 0,791. Umbral de mejor F1: 0,45.
+- **Gasto: 0,55 $** (1 h 17 min de máquina; tope 1 $). En R2, en `rucklab2/tanda5/`.
+
+Clip real (una sola medida, detecciones `rfdetrveo2mal`):
+
+| Detector | recall | montones | precisión≈ | HOTA | DetA | AssA | IDF1 | cambios/j | HOTA@0,5 | @0,9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| RF-DETR COCO | **0,877** | **0,813** | 0,817 | **0,532** | **0,660** | **0,433** | 0,583 | 10,9 | 0,562 | **0,382** |
+| afinado tanda 4 | 0,856 | 0,786 | 0,891 | 0,490 | 0,614 | 0,395 | **0,595** | 8,0 | **0,574** | 0,088 |
+| tanda 4 + márgenes a posteriori | 0,854 | 0,786 | 0,890 | 0,509 | 0,628 | 0,419 | 0,588 | — | 0,570 | 0,226 |
+| **tanda 5 (entrenado con márgenes)** | 0,844 | 0,769 | **0,897** | 0,501 | 0,632 | 0,405 | 0,574 | **7,8** | 0,561 | 0,238 |
+
+Reentrenar con la convención corregida da lo mismo que sumar el margen a posteriori. Las diferencias entre los
+afinados (±0,01–0,02) están dentro del ruido de un clip de 30 s con 31 jugadores.
+
+**Por qué ningún otro detector alcanza al de COCO en los α altos:** se mide, para cada caja del GT, la IoU con la
+mejor detección.
+
+| Detector | IoU ≥ 0,5 | ≥ 0,9 | ≥ 0,95 | ≥ 0,98 |
+|---|---|---|---|---|
+| RF-DETR COCO | 0,907 | 0,533 | 0,466 | **0,320** |
+| afinado tanda 4 | 0,864 | 0,134 | 0,009 | 0,000 |
+| tanda 5 | 0,851 | 0,330 | 0,124 | 0,013 |
+
+Un tercio de las cajas del GT coincide con las del RF-DETR de COCO con IoU ≥ 0,98: son sus propuestas aceptadas sin
+retocar (el usuario lo confirma: GT manual con algunas detecciones de ese modelo). Ningún otro detector puede copiar
+esas cajas, así que el HOTA medio de este clip lleva un sesgo a favor del de COCO.
+
+**Conclusión:**
+
+- **Al 50 % de solape, los cuatro detectores empatan** (HOTA 0,56–0,57).
+- Los afinados hacen ~27 % menos cambios de identidad, pero pierden algo de recall en los montones.
+- El detector ya no es el cuello de botella: el oráculo de asociación perfecta con nuestras detecciones da 0,79, y la
+  AssA está en 0,40–0,43.
+- Siguiente paso: la asociación (re-ID y cruces), y un segundo clip etiquetado a mano desde cero para medir sin este
+  sesgo.
