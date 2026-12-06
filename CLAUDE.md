@@ -256,3 +256,7 @@ responder en español.
   positivos en montones (HOTA 0,45); con 0,5: precisión 0,93 pero recall en montones 0,71 (HOTA 0,48). El COCO sigue
   mejor (0,53). No elegir `min_vis` mirando el GT real.
 - Oráculos de cruces (`docs/cruces.md`): la geometría casi no ayuda; la apariencia sí, con peso alto.
+- **Asociación en el clip real (`oraculo_cortes.py`):** el 99 % de los cambios de id ocurre en contactos y el 68 % entre
+  compañeros. Los tramos de pista sin contacto son puros (0,997); los tramos en contacto, no (0,83), y con la cámara
+  baja el 69 % de las cajas toca a otra. Cortar en los contactos y unir perfectamente da 0,649 / IDF1 0,80 (hoy
+  0,532 / 0,58). Elegir los cortes y los pesos de la unión con la simulación, no con el GT real.

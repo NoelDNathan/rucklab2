@@ -626,3 +626,45 @@ esas cajas, así que el HOTA medio de este clip lleva un sesgo a favor del de CO
   AssA está en 0,40–0,43.
 - Siguiente paso: la asociación (re-ID y cruces), y un segundo clip etiquetado a mano desde cero para medir sin este
   sesgo.
+
+## Asociación: ¿cortar las pistas en los contactos y volver a unirlas? (2026-12-06, oráculo)
+
+Diagnóstico de los cambios de identidad del mejor sistema (RF-DETR COCO, `best_pipeline_v3`), solo para medir:
+
+- 337 cambios en 30 s para 31 jugadores;
+- el **99 %** ocurre cuando el jugador toca a otro;
+- en el 68 % la caja pasa a la pista de un **compañero**, en el 6 % a la de un rival;
+- el 26 % son pistas nuevas;
+- el 30 % vuelven a la identidad anterior en < 0,5 s.
+
+Con el afinado de la tanda 4 hay 247 cambios, con el mismo reparto.
+
+`tracking_lab/oraculo_cortes.py`:
+
+- Se corta cada pista, sin etiquetas, cuando entra o sale de un contacto (caja agrandada un 10 % que toca otra) o tras
+  un hueco de más de 0,5 s.
+- Se mide la pureza de los tramos y el HOTA si cada tramo se uniera perfectamente a su jugador.
+- Resultados en `docs/tracking/real_prueba1_oraculo_cortes.json`.
+
+| RF-DETR COCO | HOTA | AssA | IDF1 | cambios/j |
+|---|---|---|---|---|
+| sistema actual (52 pistas, pureza 0,76) | 0,532 | 0,433 | 0,583 | 10,9 |
+| pistas actuales unidas perfectamente | 0,574 | 0,509 | 0,697 | 10,3 |
+| solo cortar (375 tramos, mediana 0,7 s) | 0,348 | 0,182 | 0,319 | 20,1 |
+| **cortar y unir perfectamente** | **0,649** | **0,642** | **0,804** | 9,8 |
+| (asociación perfecta con estas detecciones) | 0,787 | 0,804 | 0,958 | — |
+
+Pureza de los tramos:
+
+- tramos sin contacto: **0,997** (147 tramos);
+- tramos en contacto: **0,828** (228 tramos).
+
+Con la cámara baja, el **69 % de las cajas toca a otra** en la imagen, así que los tramos en contacto son largos y
+ahí siguen los intercambios. Con el afinado de la tanda 4: 0,490 → 0,594, IDF1 0,806.
+
+Lectura:
+
+- Cortar y unir tiene un techo de **+0,12 de HOTA y +0,22 de IDF1**.
+- Para acercarse a 0,79 hay que cortar también dentro de los contactos, cuando cambia con quién se toca o la caja da
+  un salto. Así los tramos son más cortos y más puros, pero más difíciles de unir.
+- Ese equilibrio, y los pesos de la unión, se eligen con la simulación (clips con GT del render), nunca con este GT.

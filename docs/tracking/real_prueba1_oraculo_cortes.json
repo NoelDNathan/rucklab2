@@ -1,0 +1,118 @@
+{
+ "rfdetr": {
+  "actual": {
+   "HOTA": 0.5316674588009596,
+   "AssA": 0.4331463997761098,
+   "DetA": 0.6602615114650944,
+   "IDF1": 0.5833668678739101,
+   "ids_por_jugador": 1.7741935483870968,
+   "cambios_id_por_jugador": 10.870967741935484
+  },
+  "pistas_actuales_unidas_perfecto": {
+   "HOTA": 0.5738975121246825,
+   "AssA": 0.5086731739729595,
+   "DetA": 0.6531376914258037,
+   "IDF1": 0.6965560252234773,
+   "ids_por_jugador": 1.096774193548387,
+   "cambios_id_por_jugador": 10.32258064516129
+  },
+  "solo_cortar": {
+   "HOTA": 0.3482237038173782,
+   "AssA": 0.18241564630719537,
+   "DetA": 0.6769246805684999,
+   "IDF1": 0.31857813547954394,
+   "ids_por_jugador": 12.612903225806452,
+   "cambios_id_por_jugador": 20.096774193548388
+  },
+  "cortar_y_unir_perfecto": {
+   "HOTA": 0.6492158650091515,
+   "AssA": 0.6417680084359659,
+   "DetA": 0.6593867188045085,
+   "IDF1": 0.8036058353977429,
+   "ids_por_jugador": 1.5161290322580645,
+   "cambios_id_por_jugador": 9.838709677419354
+  },
+  "pureza_pistas_actuales": {
+   "tramos": 52,
+   "cajas": 6502,
+   "pureza": 0.758
+  },
+  "pureza_tramos": {
+   "todos": {
+    "tramos": 375,
+    "cajas": 6502,
+    "pureza": 0.883
+   },
+   "limpio": {
+    "tramos": 147,
+    "cajas": 2126,
+    "pureza": 0.997
+   },
+   "contacto": {
+    "tramos": 228,
+    "cajas": 4376,
+    "pureza": 0.828
+   }
+  },
+  "duracion_tramo_s_mediana": 0.7,
+  "filas_en_contacto": 0.686
+ },
+ "rfdetrveo2al": {
+  "actual": {
+   "HOTA": 0.48998178140519544,
+   "AssA": 0.39452340631239885,
+   "DetA": 0.613853911267106,
+   "IDF1": 0.5947174857907055,
+   "ids_por_jugador": 1.5806451612903225,
+   "cambios_id_por_jugador": 7.967741935483871
+  },
+  "pistas_actuales_unidas_perfecto": {
+   "HOTA": 0.5159397517647996,
+   "AssA": 0.44291773431283543,
+   "DetA": 0.6053600892690036,
+   "IDF1": 0.6742944317315027,
+   "ids_por_jugador": 1.1612903225806452,
+   "cambios_id_por_jugador": 7.67741935483871
+  },
+  "solo_cortar": {
+   "HOTA": 0.332169246411187,
+   "AssA": 0.17830234947020704,
+   "DetA": 0.6312118461573566,
+   "IDF1": 0.34450016716817117,
+   "ids_por_jugador": 12.64516129032258,
+   "cambios_id_por_jugador": 17.451612903225808
+  },
+  "cortar_y_unir_perfecto": {
+   "HOTA": 0.5940729641327056,
+   "AssA": 0.5784443139365295,
+   "DetA": 0.61276458171153,
+   "IDF1": 0.8061391541609823,
+   "ids_por_jugador": 1.7419354838709677,
+   "cambios_id_por_jugador": 7.483870967741935
+  },
+  "pureza_pistas_actuales": {
+   "tramos": 43,
+   "cajas": 6543,
+   "pureza": 0.731
+  },
+  "pureza_tramos": {
+   "todos": {
+    "tramos": 369,
+    "cajas": 6543,
+    "pureza": 0.892
+   },
+   "limpio": {
+    "tramos": 157,
+    "cajas": 2223,
+    "pureza": 0.996
+   },
+   "contacto": {
+    "tramos": 212,
+    "cajas": 4320,
+    "pureza": 0.838
+   }
+  },
+  "duracion_tramo_s_mediana": 0.53,
+  "filas_en_contacto": 0.674
+ }
+}
