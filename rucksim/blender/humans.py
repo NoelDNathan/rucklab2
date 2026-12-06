@@ -490,6 +490,7 @@ class RealCharacter:
         self.rt, self.rf = rt, rf
         self._lev = {}
         self._suelo = None
+        self.pista = None             # cómo caer en este placaje (render_seq.pistas_caida)
         self.v_lev = float(rf.uniform(2.0, 2.6))        # los clips de CMU son pausados; en un partido, más rápido
         # agrupado (ruck, maul): empuja con pasos cortos en vez de quedarse en una pose fija
         idx = np.nonzero(lib["cls"] == "empujar")[0]
@@ -534,10 +535,14 @@ class RealCharacter:
 
     def _a_suelo(self, speed, heading, vel_dir, pos3):
         """Empieza a caer: elige cómo queda tumbado y dónde."""
-        tipo = str(self.rf.choice(["abajo", "lado", "arriba"], p=[0.45, 0.35, 0.2]))
-        Q, T, dur, a0, pel0 = self._levanta(tipo)
         d = vel_dir if (vel_dir is not None and speed > 0.8) else heading
-        cab = d + (math.pi if tipo == "arriba" else 0.0) + float(self.rf.normal(0, 0.35))
+        if self.pista is not None:
+            tipo = self.pista["tipo"]
+            cab = self.pista["cabeza"] + float(self.rf.normal(0, 0.2))
+        else:
+            tipo = str(self.rf.choice(["abajo", "lado", "arriba"], p=[0.45, 0.35, 0.2]))
+            cab = d + (math.pi if tipo == "arriba" else 0.0) + float(self.rf.normal(0, 0.35))
+        Q, T, dur, a0, pel0 = self._levanta(tipo)
         yaw = cab - a0
         sc = float(self.rig.matrix_world.to_scale()[0])
         c, s_ = math.cos(yaw), math.sin(yaw)

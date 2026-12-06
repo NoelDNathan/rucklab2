@@ -43,6 +43,59 @@ def slice_sim(sim: SimResult, frames: list[int]) -> SimResult:
                    carrier=sim.carrier[idx], events=evs)
 
 
+def pistas_caida(sim: SimResult, seed: int = 0) -> dict:
+    """Cómo cae cada uno en cada placaje (sobre la simulación completa): agente → [(frame inicio, frame fin, pista)].
+
+    El portador (`sim.carrier` justo antes) y el placador (el otro que cae a la vez a menos de 2,5 m):
+    - el placador cae hacia el portador, boca abajo o de lado;
+    - el portador placado de frente cae hacia atrás (boca arriba o de lado, la cabeza lejos del placador); por
+      detrás o de lado, hacia delante;
+    - un placaje fallado (cae sin portador cerca): el placador se lanza hacia donde corría."""
+    from ..tactical.enums import Pose
+    rng = np.random.default_rng([seed % 2 ** 31, 104723])
+    G = sim.pose == int(Pose.GROUND)
+    T = sim.n_frames
+    P = sim.pos[:, :, :2]
+    out = {}
+
+    def fin(f, i):
+        g = f
+        while g + 1 < T and G[g + 1, i]:
+            g += 1
+        return g
+
+    def ang(v):
+        return float(np.arctan2(v[1], v[0]))
+
+    for f in range(1, T):
+        nuevos = [int(i) for i in np.nonzero(G[f] & ~G[f - 1])[0]]
+        if not nuevos:
+            continue
+        c = int(sim.carrier[f - 1])
+        cerca = [int(j) for j in np.nonzero(G[max(0, f - 3):f + 4].any(0))[0]]
+        for i in nuevos:
+            v = P[f, i] - P[max(0, f - 6), i]
+            if i == c:
+                otros = [j for j in cerca if j != c and np.linalg.norm(P[f, j] - P[f, c]) < 2.5]
+                if otros:
+                    j = min(otros, key=lambda j: np.linalg.norm(P[f, j] - P[f, c]))
+                    d = P[f, c] - P[f, j]                       # del placador al portador
+                    de_frente = np.dot(v, d) < -0.3 * np.linalg.norm(v) * np.linalg.norm(d)
+                    if de_frente:
+                        pista = {"tipo": str(rng.choice(["arriba", "lado"], p=[0.6, 0.4])), "cabeza": ang(d)}
+                    else:
+                        pista = {"tipo": str(rng.choice(["abajo", "lado"], p=[0.6, 0.4])),
+                                 "cabeza": ang(v / (np.linalg.norm(v) + 1e-6) + 0.5 * d / (np.linalg.norm(d) + 1e-6))}
+                else:
+                    pista = {"tipo": str(rng.choice(["abajo", "lado"])), "cabeza": ang(v)}
+            elif c >= 0 and np.linalg.norm(P[f, i] - P[f, c]) < 2.5:
+                pista = {"tipo": str(rng.choice(["abajo", "lado"], p=[0.6, 0.4])), "cabeza": ang(P[f, c] - P[f, i])}
+            else:
+                pista = {"tipo": str(rng.choice(["abajo", "lado"], p=[0.7, 0.3])), "cabeza": ang(v)}
+            out.setdefault(i, []).append((f, fin(f, i), pista))
+    return out
+
+
 def _read_exr_index(path: Path):
     """Lee el pase de índice de objeto de un EXR multicapa (Blender lo escribe en varias partes)."""
     import OpenEXR
@@ -166,6 +219,7 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
     nkp = 14
     kp = np.full((K, N, nkp, 3), np.nan, np.float32)
     dt = step / sim.fps
+    caidas = pistas_caida(sim, seed)
     times = []
     for k, f in enumerate(frames):
         t0 = time.time()
@@ -174,6 +228,8 @@ def render_sequence(seq_dir, out_dir, start=0, end=None, step=1, width=960, heig
         dv = sim.pos[fb, :, :2] - sim.pos[fa, :, :2]
         vdir = np.arctan2(dv[:, 1], dv[:, 0])
         for i, ch in enumerate(chars):
+            if hasattr(ch, "pista"):
+                ch.pista = next((p for a, b, p in caidas.get(i, []) if a <= f <= b), None)
             ch.set_pose(int(sim.pose[f, i]), float(sim.speed[f, i]), dt, sim.pos[f, i], float(sim.heading[f, i]),
                         vel_dir=float(vdir[i]))
         ball.location = tuple(float(v) for v in sim.ball[f])
