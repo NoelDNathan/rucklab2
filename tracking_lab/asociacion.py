@@ -364,14 +364,55 @@ def cmd_sim(a):
     Path(a.out).write_text(json.dumps(res, indent=1, default=lambda x: x.tolist() if hasattr(x, "tolist") else str(x)))
 
 
+def cmd_real(a):
+    """Medida ÚNICA en el clip real con lo elegido en la simulación (nada se ajusta aquí)."""
+    from .eval_real import image_cmc, load_real, track_quality
+    from .eval_real30 import to10
+    from .eval_real_octubre import band_filter
+    from .eval_real_reidtrack import eer_threshold, self_pairs
+    from .eval_render import crops_for
+    from .hota_por_iou import hota_curves
+    from .reid import hist_embed
+    from .team_classifier import fit_assign, region_features
+    src = Path("outputs/real/prueba1-corte")
+    c10 = load_real(Path("outputs/real/prueba1-80s"))
+    fr = sorted((src / "frames30").glob("*.jpg"))
+    c30 = {"T": len(fr), "frames": fr, "fps": 30}
+    Hs = image_cmc(fr)
+    d = band_filter(np.load(src / "dets30_rfdetr.npy")[:, :9],
+                    json.loads(Path("outputs/real/prueba1-corte-equipos/lines.json").read_text()))
+    d[:, 6], _ = fit_assign(d, region_features(src / "frames30", d))
+    Hh = hist_embed(crops_for(src / "frames30", d))
+    res = {}
+    for nombre, cfg_path, emb in a.casos:
+        E = np.load(T6 / "emb" / f"real_{emb}.npy").astype(np.float32)
+        assert len(E) == len(d)
+        Ec = E - E.mean(0)
+        Ec /= np.linalg.norm(Ec, axis=1, keepdims=True) + 1e-9
+        thr, _ = eer_threshold(*self_pairs(d, Ec))
+        cfg = None if cfg_path == "v3" else json.loads(Path(cfg_path).read_text())["elegida"]
+        o10 = to10(sistema(c30, d, Ec, Hh, thr, Hs, cfg))
+        r = track_quality(c10, o10)
+        h = hota_curves(c10, o10)
+        r["HOTA@0.5"] = float(h["HOTA"][9]) if isinstance(h, dict) else None
+        res[nombre] = r
+        print(f"{nombre:30s} HOTA {r['HOTA']:.3f} HOTA@0,5 {r['HOTA@0.5']:.3f} AssA {r['AssA']:.3f} "
+              f"IDF1 {r['IDF1']:.3f} cambios/j {r['cambios_id_por_jugador']:.2f}", flush=True)
+    Path(a.out).write_text(json.dumps(res, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("sim")
     p.add_argument("--emb", default="clean")
     p.add_argument("--out", default="docs/tracking/sim_asociacion_clean.json")
+    p = sub.add_parser("real")
+    p.add_argument("--caso", dest="casos", nargs=3, action="append", metavar=("NOMBRE", "CFG|v3", "EMB"),
+                   required=True)
+    p.add_argument("--out", default="docs/tracking/real_prueba1_asociacion.json")
     a = ap.parse_args()
-    {"sim": cmd_sim}[a.cmd](a)
+    {"sim": cmd_sim, "real": cmd_real}[a.cmd](a)
 
 
 if __name__ == "__main__":
