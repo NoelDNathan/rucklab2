@@ -810,7 +810,74 @@ se ajusta con el GT de prueba1: el clip real solo aparece para contar lecturas d
 
 ### 1. Ablación de los errores de las cajas (`tracking_lab/diag_cajas.py`)
 
-PENDIENTE_DIAG
+Para cada clip, las detecciones de RF-DETR se emparejan con las cajas visibles de los jugadores (IoU ≥ 0,5) y se
+corrige un tipo de error cada vez. El sistema v3 y sus parámetros no cambian.
+
+- **L (localización):** cada detección emparejada toma la caja del GT (y la apariencia de ese recorte).
+- **R (recall):** se añaden las cajas del GT de los jugadores no detectados.
+- **P (precisión):** se quitan las detecciones sin pareja.
+
+Qué falla en el detector (8 clips):
+
+- Sin pareja: el 17–36 % de las detecciones. Por tipo: duplicado de un jugador que ya tiene su caja 38 %, árbitro
+  o juez de línea 25 % (son personas, pero el GT de jugadores no los cuenta), mal colocada 14 %, caja que junta a
+  dos 13 %, nada 10 %.
+- Sin detectar: el 12–27 % de las cajas de jugadores. En `partido`, 7–8 de cada 10 de esos jugadores se ven más de
+  la mitad; en las meles, solo 3 de cada 10.
+
+| corrección (media de 8 clips) | HOTA | DetA | AssA | IDF1 | cambios de id por jugador |
+|---|---|---|---|---|---|
+| ninguna (v3) | 0,495 | 0,533 | 0,474 | 0,568 | 13,1 |
+| P: quitar las sobrantes | 0,517 | 0,570 | 0,484 | **0,618** | **8,8** |
+| R: añadir las que faltan | 0,556 | 0,668 | 0,473 | 0,607 | 27,2 |
+| L: cajas exactas | **0,581** | 0,647 | 0,524 | 0,576 | 10,0 |
+| L + P | 0,662 | 0,716 | 0,613 | 0,680 | 5,7 |
+| R + P | 0,624 | 0,742 | 0,535 | 0,710 | 19,7 |
+| L + R | 0,684 | 0,818 | 0,574 | 0,658 | 13,5 |
+| L + R + P (cajas perfectas) | 0,815 | 0,930 | 0,717 | 0,808 | 7,5 |
+| L, solo la caja | 0,583 | 0,650 | 0,525 | 0,574 | 11,1 |
+| L, solo la apariencia del recorte del GT | 0,494 | 0,533 | 0,473 | 0,567 | 12,4 |
+| P, solo árbitros y jueces de línea | 0,511 | 0,560 | 0,480 | 0,594 | 12,9 |
+| P, todo menos árbitros y jueces | 0,506 | 0,542 | 0,486 | 0,597 | 9,2 |
+
+Quitar un solo tipo de sobrante, en los 4 clips de elegir (v3: 0,492 / IDF1 0,585 / 8,4 cambios):
+
+| se quitan solo | HOTA | IDF1 | cambios por jugador |
+|---|---|---|---|
+| duplicados | 0,495 | 0,591 | 7,2 |
+| cajas que juntan a dos | 0,482 | 0,574 | 7,1 |
+| mal colocadas | 0,488 | 0,582 | 8,5 |
+
+Resultados en `docs/tracking/sim_diag_cajas.json` y `sim_diag_cajas_tipos.json`.
+
+Lo que dice:
+
+1. **Lo que más sube el HOTA es la localización** de las cajas emparejadas (+0,09), y es la caja, no la apariencia: el
+   recorte limpio solo no aporta nada. Pero sube sobre todo DetA; el IDF1 casi no cambia (+0,006) y los cambios de id
+   bajan un 15 %.
+2. **Los cambios de id los provocan sobre todo las detecciones sobrantes.** Quitarlas todas los baja un 33 % y sube
+   el IDF1 +0,05 (sin tocar árbitros y jueces, −29 %). Ningún tipo lo explica solo: quitar solo las cajas que juntan a
+   dos, o solo las mal colocadas, empeora, porque a veces eran la única caja de alguien.
+3. **Más recall sin mejor asociación empeora la identidad:** añadir los jugadores que faltan dobla los cambios de id
+   (de 13 a 27 por jugador). Es lo mismo que se vio en el real al combinar detectores.
+4. Los errores se refuerzan entre sí: corregir los tres da 0,815, mucho más que la suma de cada uno por separado.
+5. **Ni con cajas perfectas se arreglan las meles:** 0,67–0,72 de HOTA y 11–18 cambios por jugador (partido y
+   rucks: 0,85–0,89). Dentro de una mele, seguir a cada jugador no funciona. Sería mejor tratarla como un grupo y
+   reidentificar a cada uno al salir.
+
+**Prueba práctica: filtro de calidad de las cajas** (`tracking_lab/calidad_det.py`). Un *gradient boosting* con
+rasgos que no usan el GT:
+
+- confianza;
+- alto frente al esperado en esa fila de la imagen;
+- solapes y contención con otras cajas;
+- estabilidad con el frame anterior y el siguiente.
+
+Aprende a separar las cajas buenas (de jugador, árbitro o juez) de las malas: AUC 0,97–0,99 en ELEGIR, donde se
+entrenó, y 0,78–0,93 en COMPROBAR. El umbral se elige en ELEGIR con el sistema entero (0,2): +0,011 de HOTA. **En
+COMPROBAR no mejora:** 0,496 frente a 0,498 de HOTA, IDF1 0,553 frente a 0,550 y un 6 % menos de cambios. Por eso
+no se mide en el real (`docs/tracking/sim_calidad_det.json`). Quitar las sobrantes solo ayuda si se aciertan casi
+todas; los errores del filtro se comen la ganancia.
 
 ### 2. El dorsal como pista de identidad (`tracking_lab/dorsal_sim.py`)
 
@@ -866,3 +933,13 @@ minutos), que este banco de 20 s no mide.
   o 15 con confianza 0,3–0,6. No llega al umbral, así que no mete lecturas falsas, pero tampoco lee.
 - Para que sirva en vídeo real harían falta 1080p o 4K, más tipografías en el render (números perfilados, de dos
   colores) y un número que contraste con las rayas o aros (en los clubes, sobre un parche liso).
+
+### Qué queda
+
+- **Detector en los montones:** las cajas mal colocadas y los duplicados son lo que más pesa. El RF-DETR afinado con
+  la simulación localiza mejor en la simulación, pero en el real no ganó al de COCO (tanda 5). Se podría probar a
+  entrenarlo con más montones y medir en este mismo banco.
+- **Meles (y algún maul) como grupo:** no seguir a cada jugador dentro. Ni con cajas perfectas se mantienen las
+  identidades; reidentificar a la salida.
+- **Dorsal:** aparcado para clips cortos. Para un partido entero hace falta vídeo a 1080p o 4K y más tipografías en
+  el render.

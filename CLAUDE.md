@@ -283,6 +283,12 @@ responder en español.
     **peor que `clean`** (sim 0,55–0,60 frente a 0,64; real 0,49–0,51 frente a 0,53). Atajo probable: mismo tramo =
     mismo fondo y sitio. La validación «recorte frente al prototipo del mismo tramo» se satura (0,97): no sirve para
     elegir.
+- **Errores de las cajas (`tracking_lab/diag_cajas.py`, banco de simulación, 2026-12-07):** las cajas exactas (L) son
+  lo que más sube el HOTA (+0,09, sobre todo DetA; la apariencia del recorte limpio no aporta). Los cambios de id los
+  causan las detecciones sobrantes (quitarlas todas: −33 % de cambios, IDF1 +0,05), pero ningún tipo solo, y un filtro
+  aprendido (`calidad_det.py`, AUC 0,78–0,93 fuera de muestra) no mejora en COMPROBAR. Añadir los no detectados dobla
+  los cambios. Con cajas perfectas las meles siguen en 0,67–0,72. El 25 % de las sobrantes son árbitro y jueces de
+  línea (el GT de la simulación solo cuenta jugadores).
 - **Dorsal (`tracking_lab/dorsal_sim.py`, 2026-12-07):** en clips de 20 s **casi no ayuda a la asociación**, ni con un
   lector perfecto en todo lo que se ve de espaldas (+0,003–0,009 de HOTA): los cambios de id ocurren en contactos,
   donde no se ve. Sirve, si acaso, para reidentificar a lo largo de un partido entero.
