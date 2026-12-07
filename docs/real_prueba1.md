@@ -802,3 +802,67 @@ Por qué creo que el re-ID empeora:
     de otro partido, nunca de prueba1.
 - Un re-ID entrenado en la simulación con negativos simultáneos y positivos a ambos lados de los contactos se puede
   medir con el mismo banco (`asociacion.py sim`) sin tocar el real.
+
+## 7 de diciembre: qué errores de las cajas rompen las identidades, y el dorsal (simulación, CPU)
+
+Dos preguntas, contestadas con el banco de simulación (los 8 clips de la tanda 4, RF-DETR de COCO, sistema v3). Nada
+se ajusta con el GT de prueba1: el clip real solo aparece para contar lecturas de dorsal, sin mirar sus etiquetas.
+
+### 1. Ablación de los errores de las cajas (`tracking_lab/diag_cajas.py`)
+
+PENDIENTE_DIAG
+
+### 2. El dorsal como pista de identidad (`tracking_lab/dorsal_sim.py`)
+
+**Lector de la tanda 2** (entrenado con `dorsal_dataset`, personas MPFB, recortes del torso a 128 px), sobre todas las
+detecciones de los 8 clips, comparado con el número verdadero de la caja del GT emparejada (IoU ≥ 0,5):
+
+| lector | lecturas con conf. ≥ 0,9 | precisión | lecturas con conf. ≥ 0,99 | precisión |
+|---|---|---|---|---|
+| tanda 2 (MPFB, `dorsal_dataset`) | 0,5 % de las cajas | 0,58 | 0,05 % | 0,77 |
+| **reentrenado con el lote veo2** | **5,2 %** | **0,86** | **1,8 %** | **0,94** |
+
+- **El fallo era del lector, no de la imagen.** De espaldas y con la caja ≥ 60 px, el número se lee bien a ojo en
+  estos renders, pero el lector antiguo lo confundía (6 → 3, 5 u 8). Por debajo de 80 px no daba ni una lectura.
+- **Reentreno** (`dorsal_sim.py entrenar`, 10 épocas en la CPU, 13 min, desde los pesos de la tanda 2): 82 secuencias
+  del lote de la tanda 4 (dos de las siete partes de R2), con la etiqueta «legible» sacada de la geometría: de espaldas
+  (≤ 60°), visible ≥ 60 % y caja ≥ 60 px. **Solo en camisetas lisas**: el número es blanco o negro según la camiseta,
+  y en las de rayas, aros o mitades el segundo color a veces lo tapa (número negro sobre rayas negras); ese color no
+  se guarda en `render_meta.json`, así que esas espaldas no se usan como «legibles». 6.300 recortes (3.400 legibles).
+  Pesos en R2 `rucklab2/modelos/dorsal_veo2/`.
+- **Umbral elegido en ELEGIR** (máximas lecturas buenas con precisión ≥ 0,95): confianza 0,99 y caja ≥ 100 px.
+  Precisión 0,955 en ELEGIR y **0,945 en COMPROBAR**, pero solo el 1 % de las cajas. Con él, un jugador tiene alguna
+  lectura buena en el 0–12 % de sus ventanas de 5 s (`docs/tracking/sim_dorsal_lecturas_veo2.json`).
+
+**¿Cuánto ayudaría a la asociación?** Dos formas de usarlo:
+- identidad global por dorsal (`identidad_dorsal.relabel_by_numbers`) sobre la salida de v3;
+- cortar en los contactos y unir con un término de dorsal en `asociacion.unir`: rebaja si coincide, veto si no, y
+  huecos de hasta 20 s entre tramos con el mismo dorsal. Elegido en ELEGIR con lecturas del oráculo «lector bueno».
+
+Con tres niveles de lectura: el lector reentrenado; un **lector bueno** (oráculo: el número verdadero en toda caja de
+espaldas ≤ 60°, ≥ 60 px y visible ≥ 60 %, lo que se lee a ojo: el 12 % de las cajas y el 10 % de los tramos); y el
+dorsal **siempre** conocido (el número verdadero en toda caja emparejada: el 72 %).
+
+| HOTA / IDF1 (media de 4 clips) | ELEGIR | COMPROBAR |
+|---|---|---|
+| v3 | 0,492 / 0,585 | 0,498 / 0,550 |
+| v3 + identidad por dorsal, lector reentrenado | 0,495 / 0,591 | 0,498 / 0,550 |
+| v3 + identidad por dorsal, **lector bueno** (oráculo) | 0,501 / 0,599 | 0,501 / 0,554 |
+| v3 + identidad por dorsal, dorsal **siempre** (oráculo) | 0,538 / 0,661 | 0,516 / 0,582 |
+| cortar + unir sin dorsal (lo de la tanda 6) | 0,493 / 0,599 | 0,488 / 0,546 |
+| cortar + unir con dorsal, lector bueno (oráculo) | 0,500 / 0,610 | 0,487 / 0,548 |
+
+(`docs/tracking/sim_dorsal_union.json` y `sim_dorsal_union_veo2.json`.)
+
+**En clips de 20 s, el dorsal casi no ayuda**, ni con un lector perfecto en todo lo que se ve: +0,003 a +0,009 de
+HOTA. Los cambios de id ocurren en los contactos, y ahí el número no se ve; al salir de un montón, la mayoría de los
+tramos no tiene ninguna lectura antes del siguiente contacto. Ni sabiendo el dorsal del 72 % de las cajas se pasa de
++0,02–0,05. Su papel es otro: **reidentificar a lo largo de un partido entero** (jugadores que salen y vuelven a los
+minutos), que este banco de 20 s no mide.
+
+**Clip real, sin mirar el GT** (`dorsal_sim.py real`): con el umbral de la simulación, **1 lectura en 31.000 cajas**.
+- Las cajas son pequeñas: mediana de 55 px, solo el 2,8 % mide ≥ 80 px y el 0,3 % ≥ 100 px.
+- En las pocas grandes, el número se ve a ojo, pero con otra tipografía: un 11 perfilado que el lector toma por 13, 14
+  o 15 con confianza 0,3–0,6. No llega al umbral, así que no mete lecturas falsas, pero tampoco lee.
+- Para que sirva en vídeo real harían falta 1080p o 4K, más tipografías en el render (números perfilados, de dos
+  colores) y un número que contraste con las rayas o aros (en los clubes, sobre un parche liso).

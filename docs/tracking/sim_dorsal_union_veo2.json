@@ -1,0 +1,1219 @@
+{
+ "thr": 0.99,
+ "hmin": 100,
+ "asociacion": {
+  "corte": {
+   "hueco": 15,
+   "salto": 0.5
+  },
+  "union": {
+   "w_app": 4.0,
+   "beta": 3.0,
+   "max_gap_s": 8.0,
+   "w_orig": 1.0
+  }
+ },
+ "modo_rejilla": "geometria",
+ "clips": {
+  "partido_s4600": {
+   "v3": {
+    "HOTA": 0.4974567622535956,
+    "AssA": 0.4548845996054438,
+    "DetA": 0.5598136698836399,
+    "IDF1": 0.572604431030935,
+    "cambios_id_por_jugador": 7.833333333333333
+   },
+   "cortar_unir": {
+    "HOTA": 0.5204387793931192,
+    "AssA": 0.4958293987522796,
+    "DetA": 0.5601030919685326,
+    "IDF1": 0.6333767748130873,
+    "cambios_id_por_jugador": 8.266666666666667
+   },
+   "v3+identidad_lector": {
+    "HOTA": 0.5048565714446148,
+    "AssA": 0.46907020257644755,
+    "DetA": 0.5598136698836399,
+    "IDF1": 0.5859112421976816,
+    "cambios_id_por_jugador": 7.8
+   },
+   "cortar_unir_dorsal_lector": {
+    "HOTA": 0.5204387793931192,
+    "AssA": 0.4958293987522796,
+    "DetA": 0.5601030919685326,
+    "IDF1": 0.6333767748130873,
+    "cambios_id_por_jugador": 8.266666666666667
+   },
+   "v3+identidad_lector_perfecto": {
+    "HOTA": 0.5048565714446148,
+    "AssA": 0.46907020257644755,
+    "DetA": 0.5598136698836399,
+    "IDF1": 0.5859112421976816,
+    "cambios_id_por_jugador": 7.8
+   },
+   "cortar_unir_dorsal_lector_perfecto": {
+    "HOTA": 0.5204387793931192,
+    "AssA": 0.4958293987522796,
+    "DetA": 0.5601030919685326,
+    "IDF1": 0.6333767748130873,
+    "cambios_id_por_jugador": 8.266666666666667
+   },
+   "v3+identidad_geometria": {
+    "HOTA": 0.5118794754348712,
+    "AssA": 0.48194174021467273,
+    "DetA": 0.5598136698836399,
+    "IDF1": 0.5992180533644282,
+    "cambios_id_por_jugador": 7.766666666666667
+   },
+   "cortar_unir_dorsal_geometria": {
+    "HOTA": 0.5360473070557369,
+    "AssA": 0.5255297510876682,
+    "DetA": 0.5601030919685326,
+    "IDF1": 0.6562864393991358,
+    "cambios_id_por_jugador": 8.166666666666666
+   },
+   "v3+identidad_siempre": {
+    "HOTA": 0.558805727727821,
+    "AssA": 0.5676161890666297,
+    "DetA": 0.5613781567558295,
+    "IDF1": 0.6759036970985665,
+    "cambios_id_por_jugador": 7.8
+   },
+   "cortar_unir_dorsal_siempre": {
+    "HOTA": 0.5124521966271531,
+    "AssA": 0.4774555521686185,
+    "DetA": 0.5611462420737341,
+    "IDF1": 0.6178064339117909,
+    "cambios_id_por_jugador": 8.933333333333334
+   },
+   "tramos_con_dorsal": {
+    "lector": 0.012413793103448275,
+    "lector_perfecto": 0.013793103448275862,
+    "geometria": 0.08275862068965517,
+    "siempre": 0.5089655172413793
+   },
+   "filas_con_lectura": {
+    "lector": 0.018875388527832722,
+    "lector_perfecto": 0.018875388527832722,
+    "geometria": 0.13037581237637752,
+    "siempre": 0.7135914100028257
+   }
+  },
+  "partido_s4600_B": {
+   "v3": {
+    "HOTA": 0.4928228689570611,
+    "AssA": 0.47673052202502303,
+    "DetA": 0.5150989301419293,
+    "IDF1": 0.6212834854283191,
+    "cambios_id_por_jugador": 5.166666666666667
+   },
+   "cortar_unir": {
+    "HOTA": 0.4897133953071497,
+    "AssA": 0.4666726593035428,
+    "DetA": 0.5192518494379962,
+    "IDF1": 0.6296732410950839,
+    "cambios_id_por_jugador": 5.233333333333333
+   },
+   "v3+identidad_lector": {
+    "HOTA": 0.4976410977699097,
+    "AssA": 0.48737584073989365,
+    "DetA": 0.5150989301419293,
+    "IDF1": 0.6309979393582573,
+    "cambios_id_por_jugador": 5.133333333333334
+   },
+   "cortar_unir_dorsal_lector": {
+    "HOTA": 0.5015783014416628,
+    "AssA": 0.4915669091256256,
+    "DetA": 0.5190134742931459,
+    "IDF1": 0.6442449219899912,
+    "cambios_id_por_jugador": 5.166666666666667
+   },
+   "v3+identidad_lector_perfecto": {
+    "HOTA": 0.4976410977699097,
+    "AssA": 0.48737584073989365,
+    "DetA": 0.5150989301419293,
+    "IDF1": 0.6309979393582573,
+    "cambios_id_por_jugador": 5.133333333333334
+   },
+   "cortar_unir_dorsal_lector_perfecto": {
+    "HOTA": 0.5015783014416628,
+    "AssA": 0.4915669091256256,
+    "DetA": 0.5190134742931459,
+    "IDF1": 0.6442449219899912,
+    "cambios_id_por_jugador": 5.166666666666667
+   },
+   "v3+identidad_geometria": {
+    "HOTA": 0.5014169415700229,
+    "AssA": 0.4947046145806069,
+    "DetA": 0.5150989301419293,
+    "IDF1": 0.6418899028554607,
+    "cambios_id_por_jugador": 5.033333333333333
+   },
+   "cortar_unir_dorsal_geometria": {
+    "HOTA": 0.5015783014416628,
+    "AssA": 0.4915669091256256,
+    "DetA": 0.5190134742931459,
+    "IDF1": 0.6442449219899912,
+    "cambios_id_por_jugador": 5.166666666666667
+   },
+   "v3+identidad_siempre": {
+    "HOTA": 0.533104636261883,
+    "AssA": 0.545936994136795,
+    "DetA": 0.5244390965326322,
+    "IDF1": 0.7038563438327936,
+    "cambios_id_por_jugador": 5.166666666666667
+   },
+   "cortar_unir_dorsal_siempre": {
+    "HOTA": 0.45566509873370065,
+    "AssA": 0.4015254786246853,
+    "DetA": 0.5216710823131998,
+    "IDF1": 0.5557109214012363,
+    "cambios_id_por_jugador": 5.766666666666667
+   },
+   "tramos_con_dorsal": {
+    "lector": 0.031055900621118012,
+    "lector_perfecto": 0.031055900621118012,
+    "geometria": 0.09627329192546584,
+    "siempre": 0.5652173913043478
+   },
+   "filas_con_lectura": {
+    "lector": 0.02263540824575586,
+    "lector_perfecto": 0.02263540824575586,
+    "geometria": 0.13485705886675975,
+    "siempre": 0.8339090174175057
+   }
+  },
+  "rucks_s4601": {
+   "v3": {
+    "HOTA": 0.4557938331993621,
+    "AssA": 0.3929796139191084,
+    "DetA": 0.5309902446696727,
+    "IDF1": 0.5473239766996364,
+    "cambios_id_por_jugador": 9.206896551724139
+   },
+   "cortar_unir": {
+    "HOTA": 0.425165368914537,
+    "AssA": 0.34345140079956327,
+    "DetA": 0.5286195228513909,
+    "IDF1": 0.5102623245631182,
+    "cambios_id_por_jugador": 9.655172413793103
+   },
+   "v3+identidad_lector": {
+    "HOTA": 0.4557938331993621,
+    "AssA": 0.3929796139191084,
+    "DetA": 0.5309902446696727,
+    "IDF1": 0.5473239766996364,
+    "cambios_id_por_jugador": 9.206896551724139
+   },
+   "cortar_unir_dorsal_lector": {
+    "HOTA": 0.425165368914537,
+    "AssA": 0.34345140079956327,
+    "DetA": 0.5286195228513909,
+    "IDF1": 0.5102623245631182,
+    "cambios_id_por_jugador": 9.655172413793103
+   },
+   "v3+identidad_lector_perfecto": {
+    "HOTA": 0.4557938331993621,
+    "AssA": 0.3929796139191084,
+    "DetA": 0.5309902446696727,
+    "IDF1": 0.5473239766996364,
+    "cambios_id_por_jugador": 9.206896551724139
+   },
+   "cortar_unir_dorsal_lector_perfecto": {
+    "HOTA": 0.425165368914537,
+    "AssA": 0.34345140079956327,
+    "DetA": 0.5286195228513909,
+    "IDF1": 0.5102623245631182,
+    "cambios_id_por_jugador": 9.655172413793103
+   },
+   "v3+identidad_geometria": {
+    "HOTA": 0.4557938331993621,
+    "AssA": 0.3929796139191084,
+    "DetA": 0.5309902446696727,
+    "IDF1": 0.5473239766996364,
+    "cambios_id_por_jugador": 9.206896551724139
+   },
+   "cortar_unir_dorsal_geometria": {
+    "HOTA": 0.425165368914537,
+    "AssA": 0.34345140079956327,
+    "DetA": 0.5286195228513909,
+    "IDF1": 0.5102623245631182,
+    "cambios_id_por_jugador": 9.655172413793103
+   },
+   "v3+identidad_siempre": {
+    "HOTA": 0.4908775081956519,
+    "AssA": 0.45317176500234896,
+    "DetA": 0.5330988029133703,
+    "IDF1": 0.5903280034403221,
+    "cambios_id_por_jugador": 9.310344827586206
+   },
+   "cortar_unir_dorsal_siempre": {
+    "HOTA": 0.42536863397594493,
+    "AssA": 0.34092891026938676,
+    "DetA": 0.5337479940444095,
+    "IDF1": 0.5044763282380077,
+    "cambios_id_por_jugador": 10.275862068965518
+   },
+   "tramos_con_dorsal": {
+    "lector": 0.0,
+    "lector_perfecto": 0.0,
+    "geometria": 0.06028368794326241,
+    "siempre": 0.6063829787234043
+   },
+   "filas_con_lectura": {
+    "lector": 0.0,
+    "lector_perfecto": 0.0,
+    "geometria": 0.07331821617535904,
+    "siempre": 0.7311894454751597
+   }
+  },
+  "rucks_s4601_B": {
+   "v3": {
+    "HOTA": 0.522040038633977,
+    "AssA": 0.4810058226273395,
+    "DetA": 0.5819303359550481,
+    "IDF1": 0.6002618780396558,
+    "cambios_id_por_jugador": 11.310344827586206
+   },
+   "cortar_unir": {
+    "HOTA": 0.5351207918705685,
+    "AssA": 0.5049314149264504,
+    "DetA": 0.5815086173059372,
+    "IDF1": 0.6216485846115476,
+    "cambios_id_por_jugador": 11.310344827586206
+   },
+   "v3+identidad_lector": {
+    "HOTA": 0.522040038633977,
+    "AssA": 0.4810058226273395,
+    "DetA": 0.5819303359550481,
+    "IDF1": 0.6002618780396558,
+    "cambios_id_por_jugador": 11.310344827586206
+   },
+   "cortar_unir_dorsal_lector": {
+    "HOTA": 0.5351207918705685,
+    "AssA": 0.5049314149264504,
+    "DetA": 0.5815086173059372,
+    "IDF1": 0.6216485846115476,
+    "cambios_id_por_jugador": 11.310344827586206
+   },
+   "v3+identidad_lector_perfecto": {
+    "HOTA": 0.522040038633977,
+    "AssA": 0.4810058226273395,
+    "DetA": 0.5819303359550481,
+    "IDF1": 0.6002618780396558,
+    "cambios_id_por_jugador": 11.310344827586206
+   },
+   "cortar_unir_dorsal_lector_perfecto": {
+    "HOTA": 0.5351207918705685,
+    "AssA": 0.5049314149264504,
+    "DetA": 0.5815086173059372,
+    "IDF1": 0.6216485846115476,
+    "cambios_id_por_jugador": 11.310344827586206
+   },
+   "v3+identidad_geometria": {
+    "HOTA": 0.5329666425776708,
+    "AssA": 0.4995459689106054,
+    "DetA": 0.5831525316473001,
+    "IDF1": 0.6080558673151266,
+    "cambios_id_por_jugador": 11.379310344827585
+   },
+   "cortar_unir_dorsal_geometria": {
+    "HOTA": 0.536871970698353,
+    "AssA": 0.5076415496818582,
+    "DetA": 0.5820167943016145,
+    "IDF1": 0.6290061104875919,
+    "cambios_id_por_jugador": 11.241379310344827
+   },
+   "v3+identidad_siempre": {
+    "HOTA": 0.567392665842287,
+    "AssA": 0.555300884392861,
+    "DetA": 0.591382594887464,
+    "IDF1": 0.6741488963711186,
+    "cambios_id_por_jugador": 11.89655172413793
+   },
+   "cortar_unir_dorsal_siempre": {
+    "HOTA": 0.541564391702913,
+    "AssA": 0.5140244700312132,
+    "DetA": 0.5843941526644306,
+    "IDF1": 0.635677765307395,
+    "cambios_id_por_jugador": 12.0
+   },
+   "tramos_con_dorsal": {
+    "lector": 0.0014144271570014145,
+    "lector_perfecto": 0.0014144271570014145,
+    "geometria": 0.10891089108910891,
+    "siempre": 0.5997171145685997
+   },
+   "filas_con_lectura": {
+    "lector": 0.00019830449655445937,
+    "lector_perfecto": 0.00019830449655445937,
+    "geometria": 0.19022358831986516,
+    "siempre": 0.7400723811412424
+   }
+  },
+  "mele_s4602": {
+   "v3": {
+    "HOTA": 0.435759827759584,
+    "AssA": 0.36775425135540407,
+    "DetA": 0.5290553474342368,
+    "IDF1": 0.49124866227085995,
+    "cambios_id_por_jugador": 24.678571428571427
+   },
+   "cortar_unir": {
+    "HOTA": 0.4252723470790325,
+    "AssA": 0.3539674085984771,
+    "DetA": 0.52375608632377,
+    "IDF1": 0.48779645803845756,
+    "cambios_id_por_jugador": 24.642857142857142
+   },
+   "v3+identidad_lector": {
+    "HOTA": 0.435759827759584,
+    "AssA": 0.36775425135540407,
+    "DetA": 0.5290553474342368,
+    "IDF1": 0.49124866227085995,
+    "cambios_id_por_jugador": 24.678571428571427
+   },
+   "cortar_unir_dorsal_lector": {
+    "HOTA": 0.4252723470790325,
+    "AssA": 0.3539674085984771,
+    "DetA": 0.52375608632377,
+    "IDF1": 0.48779645803845756,
+    "cambios_id_por_jugador": 24.642857142857142
+   },
+   "v3+identidad_lector_perfecto": {
+    "HOTA": 0.435759827759584,
+    "AssA": 0.36775425135540407,
+    "DetA": 0.5290553474342368,
+    "IDF1": 0.49124866227085995,
+    "cambios_id_por_jugador": 24.678571428571427
+   },
+   "cortar_unir_dorsal_lector_perfecto": {
+    "HOTA": 0.4252723470790325,
+    "AssA": 0.3539674085984771,
+    "DetA": 0.52375608632377,
+    "IDF1": 0.48779645803845756,
+    "cambios_id_por_jugador": 24.642857142857142
+   },
+   "v3+identidad_geometria": {
+    "HOTA": 0.4489051005805111,
+    "AssA": 0.3912955775260542,
+    "DetA": 0.5274681228559559,
+    "IDF1": 0.5078192425863914,
+    "cambios_id_por_jugador": 24.714285714285715
+   },
+   "cortar_unir_dorsal_geometria": {
+    "HOTA": 0.42798159075490344,
+    "AssA": 0.35674376813414055,
+    "DetA": 0.526480013777328,
+    "IDF1": 0.4980840266510167,
+    "cambios_id_por_jugador": 24.678571428571427
+   },
+   "v3+identidad_siempre": {
+    "HOTA": 0.47343213809252155,
+    "AssA": 0.4240325692527193,
+    "DetA": 0.5401898856833703,
+    "IDF1": 0.5359892291227949,
+    "cambios_id_por_jugador": 25.535714285714285
+   },
+   "cortar_unir_dorsal_siempre": {
+    "HOTA": 0.43096046873341054,
+    "AssA": 0.35607139932655385,
+    "DetA": 0.5341584237481815,
+    "IDF1": 0.4950460869265026,
+    "cambios_id_por_jugador": 24.928571428571427
+   },
+   "tramos_con_dorsal": {
+    "lector": 0.012944983818770227,
+    "lector_perfecto": 0.012944983818770227,
+    "geometria": 0.16181229773462782,
+    "siempre": 0.6472491909385113
+   },
+   "filas_con_lectura": {
+    "lector": 0.0018316991703480228,
+    "lector_perfecto": 0.0018316991703480228,
+    "geometria": 0.06378622993211938,
+    "siempre": 0.7076823618144596
+   }
+  },
+  "mele_s4602_B": {
+   "v3": {
+    "HOTA": 0.4559150246316601,
+    "AssA": 0.4704193066485688,
+    "DetA": 0.45336216768483956,
+    "IDF1": 0.5135831846123339,
+    "cambios_id_por_jugador": 20.5
+   },
+   "cortar_unir": {
+    "HOTA": 0.4308050046191381,
+    "AssA": 0.4215055341812574,
+    "DetA": 0.4533426582249667,
+    "IDF1": 0.48562363672417214,
+    "cambios_id_por_jugador": 20.75
+   },
+   "v3+identidad_lector": {
+    "HOTA": 0.4559150246316601,
+    "AssA": 0.4704193066485688,
+    "DetA": 0.45336216768483956,
+    "IDF1": 0.5135831846123339,
+    "cambios_id_por_jugador": 20.5
+   },
+   "cortar_unir_dorsal_lector": {
+    "HOTA": 0.4308050046191381,
+    "AssA": 0.4215055341812574,
+    "DetA": 0.4533426582249667,
+    "IDF1": 0.48562363672417214,
+    "cambios_id_por_jugador": 20.75
+   },
+   "v3+identidad_lector_perfecto": {
+    "HOTA": 0.4559150246316601,
+    "AssA": 0.4704193066485688,
+    "DetA": 0.45336216768483956,
+    "IDF1": 0.5135831846123339,
+    "cambios_id_por_jugador": 20.5
+   },
+   "cortar_unir_dorsal_lector_perfecto": {
+    "HOTA": 0.4308050046191381,
+    "AssA": 0.4215055341812574,
+    "DetA": 0.4533426582249667,
+    "IDF1": 0.48562363672417214,
+    "cambios_id_por_jugador": 20.75
+   },
+   "v3+identidad_geometria": {
+    "HOTA": 0.4559150246316601,
+    "AssA": 0.4704193066485688,
+    "DetA": 0.45336216768483956,
+    "IDF1": 0.5135831846123339,
+    "cambios_id_por_jugador": 20.5
+   },
+   "cortar_unir_dorsal_geometria": {
+    "HOTA": 0.4306173580198929,
+    "AssA": 0.4213029527980507,
+    "DetA": 0.45322288262590216,
+    "IDF1": 0.487606583382907,
+    "cambios_id_por_jugador": 20.785714285714285
+   },
+   "v3+identidad_siempre": {
+    "HOTA": 0.4543179161184369,
+    "AssA": 0.4619970089410591,
+    "DetA": 0.4584626530411782,
+    "IDF1": 0.515500033049111,
+    "cambios_id_por_jugador": 22.928571428571427
+   },
+   "cortar_unir_dorsal_siempre": {
+    "HOTA": 0.428752843457863,
+    "AssA": 0.42169353653269953,
+    "DetA": 0.44849378405641965,
+    "IDF1": 0.4924317535858285,
+    "cambios_id_por_jugador": 21.071428571428573
+   },
+   "tramos_con_dorsal": {
+    "lector": 0.0,
+    "lector_perfecto": 0.0,
+    "geometria": 0.09022556390977443,
+    "siempre": 0.46115288220551376
+   },
+   "filas_con_lectura": {
+    "lector": 9.92358836955443e-05,
+    "lector_perfecto": 9.92358836955443e-05,
+    "geometria": 0.10251066785749727,
+    "siempre": 0.6442393569514736
+   }
+  },
+  "touche_maul_s4603": {
+   "v3": {
+    "HOTA": 0.5535627990415061,
+    "AssA": 0.5657541474038897,
+    "DetA": 0.5520343693853998,
+    "IDF1": 0.6152427585768339,
+    "cambios_id_por_jugador": 10.2
+   },
+   "cortar_unir": {
+    "HOTA": 0.5498701957937878,
+    "AssA": 0.5628536456467118,
+    "DetA": 0.5476162258966415,
+    "IDF1": 0.6175320339575848,
+    "cambios_id_por_jugador": 10.666666666666666
+   },
+   "v3+identidad_lector": {
+    "HOTA": 0.5535627990415061,
+    "AssA": 0.5657541474038897,
+    "DetA": 0.5520343693853998,
+    "IDF1": 0.6152427585768339,
+    "cambios_id_por_jugador": 10.2
+   },
+   "cortar_unir_dorsal_lector": {
+    "HOTA": 0.5498701957937878,
+    "AssA": 0.5628536456467118,
+    "DetA": 0.5476162258966415,
+    "IDF1": 0.6175320339575848,
+    "cambios_id_por_jugador": 10.666666666666666
+   },
+   "v3+identidad_lector_perfecto": {
+    "HOTA": 0.5535627990415061,
+    "AssA": 0.5657541474038897,
+    "DetA": 0.5520343693853998,
+    "IDF1": 0.6152427585768339,
+    "cambios_id_por_jugador": 10.2
+   },
+   "cortar_unir_dorsal_lector_perfecto": {
+    "HOTA": 0.5498701957937878,
+    "AssA": 0.5628536456467118,
+    "DetA": 0.5476162258966415,
+    "IDF1": 0.6175320339575848,
+    "cambios_id_por_jugador": 10.666666666666666
+   },
+   "v3+identidad_geometria": {
+    "HOTA": 0.5535627990415061,
+    "AssA": 0.5657541474038897,
+    "DetA": 0.5520343693853998,
+    "IDF1": 0.6152427585768339,
+    "cambios_id_por_jugador": 10.2
+   },
+   "cortar_unir_dorsal_geometria": {
+    "HOTA": 0.5433373840557236,
+    "AssA": 0.5459155734907185,
+    "DetA": 0.5499329196783234,
+    "IDF1": 0.6142888938348542,
+    "cambios_id_por_jugador": 10.733333333333333
+   },
+   "v3+identidad_siempre": {
+    "HOTA": 0.5717133434868744,
+    "AssA": 0.5989372182774072,
+    "DetA": 0.554972225190064,
+    "IDF1": 0.6514896187720581,
+    "cambios_id_por_jugador": 10.266666666666667
+   },
+   "cortar_unir_dorsal_siempre": {
+    "HOTA": 0.5451595982534927,
+    "AssA": 0.5506808232654362,
+    "DetA": 0.5508527992856179,
+    "IDF1": 0.6122539823852977,
+    "cambios_id_por_jugador": 11.0
+   },
+   "tramos_con_dorsal": {
+    "lector": 0.05057471264367816,
+    "lector_perfecto": 0.04827586206896552,
+    "geometria": 0.135632183908046,
+    "siempre": 0.5103448275862069
+   },
+   "filas_con_lectura": {
+    "lector": 0.02606080855329101,
+    "lector_perfecto": 0.024867548088396734,
+    "geometria": 0.07441172259080713,
+    "siempre": 0.6764354923392678
+   }
+  },
+  "touche_maul_s4603_B": {
+   "v3": {
+    "HOTA": 0.5451603650761673,
+    "AssA": 0.580049098233677,
+    "DetA": 0.5386854173177782,
+    "IDF1": 0.5793495023131922,
+    "cambios_id_por_jugador": 15.535714285714286
+   },
+   "cortar_unir": {
+    "HOTA": 0.5448752093801563,
+    "AssA": 0.5797605107890003,
+    "DetA": 0.5378856517146771,
+    "IDF1": 0.5928781718771905,
+    "cambios_id_por_jugador": 15.642857142857142
+   },
+   "v3+identidad_lector": {
+    "HOTA": 0.5451603650761673,
+    "AssA": 0.580049098233677,
+    "DetA": 0.5386854173177782,
+    "IDF1": 0.5793495023131922,
+    "cambios_id_por_jugador": 15.535714285714286
+   },
+   "cortar_unir_dorsal_lector": {
+    "HOTA": 0.5448752093801563,
+    "AssA": 0.5797605107890003,
+    "DetA": 0.5378856517146771,
+    "IDF1": 0.5928781718771905,
+    "cambios_id_por_jugador": 15.642857142857142
+   },
+   "v3+identidad_lector_perfecto": {
+    "HOTA": 0.5451603650761673,
+    "AssA": 0.580049098233677,
+    "DetA": 0.5386854173177782,
+    "IDF1": 0.5793495023131922,
+    "cambios_id_por_jugador": 15.535714285714286
+   },
+   "cortar_unir_dorsal_lector_perfecto": {
+    "HOTA": 0.5448752093801563,
+    "AssA": 0.5797605107890003,
+    "DetA": 0.5378856517146771,
+    "IDF1": 0.5928781718771905,
+    "cambios_id_por_jugador": 15.642857142857142
+   },
+   "v3+identidad_geometria": {
+    "HOTA": 0.5451603650761673,
+    "AssA": 0.580049098233677,
+    "DetA": 0.5386854173177782,
+    "IDF1": 0.5793495023131922,
+    "cambios_id_por_jugador": 15.535714285714286
+   },
+   "cortar_unir_dorsal_geometria": {
+    "HOTA": 0.5448752093801563,
+    "AssA": 0.5797605107890003,
+    "DetA": 0.5378856517146771,
+    "IDF1": 0.5928781718771905,
+    "cambios_id_por_jugador": 15.642857142857142
+   },
+   "v3+identidad_siempre": {
+    "HOTA": 0.5647847846118443,
+    "AssA": 0.6129353886643275,
+    "DetA": 0.5433460913798941,
+    "IDF1": 0.626945184354409,
+    "cambios_id_por_jugador": 16.714285714285715
+   },
+   "cortar_unir_dorsal_siempre": {
+    "HOTA": 0.5487675488303531,
+    "AssA": 0.5909087404124681,
+    "DetA": 0.5338342464060059,
+    "IDF1": 0.5982756203560914,
+    "cambios_id_por_jugador": 16.0
+   },
+   "tramos_con_dorsal": {
+    "lector": 0.002898550724637681,
+    "lector_perfecto": 0.002898550724637681,
+    "geometria": 0.04927536231884058,
+    "siempre": 0.5014492753623189
+   },
+   "filas_con_lectura": {
+    "lector": 0.004571858864027539,
+    "lector_perfecto": 0.004571858864027539,
+    "geometria": 0.20175344234079173,
+    "siempre": 0.6926635111876076
+   }
+  }
+ },
+ "rejilla_union": [
+  {
+   "w_dorsal": 1.0,
+   "veto": true,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 3,
+   "HOTA": 0.4999157370275724,
+   "AssA": 0.46704740267367884,
+   "DetA": 0.547438220853671,
+   "IDF1": 0.6099499491099593,
+   "cambios_id_por_jugador": 8.557471264367816
+  },
+  {
+   "w_dorsal": 1.0,
+   "veto": false,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 3,
+   "HOTA": 0.4999157370275724,
+   "AssA": 0.46704740267367884,
+   "DetA": 0.547438220853671,
+   "IDF1": 0.6099499491099593,
+   "cambios_id_por_jugador": 8.557471264367816
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": true,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 2,
+   "HOTA": 0.49920439423924046,
+   "AssA": 0.4651478562373068,
+   "DetA": 0.5478991042675061,
+   "IDF1": 0.6101513171590469,
+   "cambios_id_por_jugador": 8.574425287356322
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": false,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 2,
+   "HOTA": 0.49920439423924046,
+   "AssA": 0.4651478562373068,
+   "DetA": 0.5478991042675061,
+   "IDF1": 0.6101513171590469,
+   "cambios_id_por_jugador": 8.574425287356322
+  },
+  {
+   "w_dorsal": 1.0,
+   "veto": true,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 2,
+   "HOTA": 0.4984982762591835,
+   "AssA": 0.4637936836394113,
+   "DetA": 0.5479776820277497,
+   "IDF1": 0.6098395575880281,
+   "cambios_id_por_jugador": 8.565804597701149
+  },
+  {
+   "w_dorsal": 1.0,
+   "veto": false,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 2,
+   "HOTA": 0.4984982762591835,
+   "AssA": 0.4637936836394113,
+   "DetA": 0.5479776820277497,
+   "IDF1": 0.6098395575880281,
+   "cambios_id_por_jugador": 8.565804597701149
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": true,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 3,
+   "HOTA": 0.4998022039138108,
+   "AssA": 0.4666760381430691,
+   "DetA": 0.5475609777608876,
+   "IDF1": 0.6083925818547211,
+   "cambios_id_por_jugador": 8.582758620689654
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": false,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 3,
+   "HOTA": 0.4998022039138108,
+   "AssA": 0.4666760381430691,
+   "DetA": 0.5475609777608876,
+   "IDF1": 0.6083925818547211,
+   "cambios_id_por_jugador": 8.582758620689654
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": true,
+   "max_gap_dorsal_s": null,
+   "min_reads": 3,
+   "HOTA": 0.49932222352771827,
+   "AssA": 0.4657363623634755,
+   "DetA": 0.5475609777608876,
+   "IDF1": 0.6079270858673824,
+   "cambios_id_por_jugador": 8.607758620689655
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": false,
+   "max_gap_dorsal_s": null,
+   "min_reads": 3,
+   "HOTA": 0.49932222352771827,
+   "AssA": 0.4657363623634755,
+   "DetA": 0.5475609777608876,
+   "IDF1": 0.6079270858673824,
+   "cambios_id_por_jugador": 8.607758620689655
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": true,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 3,
+   "HOTA": 0.49928039840609995,
+   "AssA": 0.46592525442700705,
+   "DetA": 0.5474255006985792,
+   "IDF1": 0.60681676542122,
+   "cambios_id_por_jugador": 8.566091954022989
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": false,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 3,
+   "HOTA": 0.49928039840609995,
+   "AssA": 0.46592525442700705,
+   "DetA": 0.5474255006985792,
+   "IDF1": 0.60681676542122,
+   "cambios_id_por_jugador": 8.566091954022989
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": true,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 5,
+   "HOTA": 0.4989460218840104,
+   "AssA": 0.4651189731065001,
+   "DetA": 0.5472739064152017,
+   "IDF1": 0.6070645836781787,
+   "cambios_id_por_jugador": 8.625
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": false,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 5,
+   "HOTA": 0.4989460218840104,
+   "AssA": 0.4651189731065001,
+   "DetA": 0.5472739064152017,
+   "IDF1": 0.6070645836781787,
+   "cambios_id_por_jugador": 8.625
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": true,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 2,
+   "HOTA": 0.49786293763771106,
+   "AssA": 0.46267153539273953,
+   "DetA": 0.5479649618726579,
+   "IDF1": 0.6067063738992888,
+   "cambios_id_por_jugador": 8.574425287356322
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": false,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 2,
+   "HOTA": 0.49786293763771106,
+   "AssA": 0.46267153539273953,
+   "DetA": 0.5479649618726579,
+   "IDF1": 0.6067063738992888,
+   "cambios_id_por_jugador": 8.574425287356322
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": true,
+   "max_gap_dorsal_s": null,
+   "min_reads": 2,
+   "HOTA": 0.4972344106480501,
+   "AssA": 0.4613597668670407,
+   "DetA": 0.54741923687964,
+   "IDF1": 0.6061900896438895,
+   "cambios_id_por_jugador": 8.591091954022989
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": false,
+   "max_gap_dorsal_s": null,
+   "min_reads": 2,
+   "HOTA": 0.4972344106480501,
+   "AssA": 0.4613597668670407,
+   "DetA": 0.54741923687964,
+   "IDF1": 0.6061900896438895,
+   "cambios_id_por_jugador": 8.591091954022989
+  },
+  {
+   "w_dorsal": 1.0,
+   "veto": true,
+   "max_gap_dorsal_s": null,
+   "min_reads": 2,
+   "HOTA": 0.49652829266799314,
+   "AssA": 0.46000559426914533,
+   "DetA": 0.5474978146398836,
+   "IDF1": 0.6058783300728707,
+   "cambios_id_por_jugador": 8.582471264367816
+  },
+  {
+   "w_dorsal": 1.0,
+   "veto": true,
+   "max_gap_dorsal_s": null,
+   "min_reads": 3,
+   "HOTA": 0.49652829266799314,
+   "AssA": 0.46000559426914533,
+   "DetA": 0.5474978146398836,
+   "IDF1": 0.6058783300728707,
+   "cambios_id_por_jugador": 8.582471264367816
+  },
+  {
+   "w_dorsal": 1.0,
+   "veto": false,
+   "max_gap_dorsal_s": null,
+   "min_reads": 2,
+   "HOTA": 0.49652829266799314,
+   "AssA": 0.46000559426914533,
+   "DetA": 0.5474978146398836,
+   "IDF1": 0.6058783300728707,
+   "cambios_id_por_jugador": 8.582471264367816
+  },
+  {
+   "w_dorsal": 1.0,
+   "veto": false,
+   "max_gap_dorsal_s": null,
+   "min_reads": 3,
+   "HOTA": 0.49652829266799314,
+   "AssA": 0.46000559426914533,
+   "DetA": 0.5474978146398836,
+   "IDF1": 0.6058783300728707,
+   "cambios_id_por_jugador": 8.582471264367816
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": true,
+   "max_gap_dorsal_s": null,
+   "min_reads": 5,
+   "HOTA": 0.4967692882622289,
+   "AssA": 0.4606416294689436,
+   "DetA": 0.5472739064152017,
+   "IDF1": 0.6042992643172751,
+   "cambios_id_por_jugador": 8.625
+  },
+  {
+   "w_dorsal": 2.0,
+   "veto": false,
+   "max_gap_dorsal_s": null,
+   "min_reads": 5,
+   "HOTA": 0.4967692882622289,
+   "AssA": 0.4606416294689436,
+   "DetA": 0.5472739064152017,
+   "IDF1": 0.6042992643172751,
+   "cambios_id_por_jugador": 8.625
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": true,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 5,
+   "HOTA": 0.496511715786998,
+   "AssA": 0.4601463065293062,
+   "DetA": 0.5473707703909643,
+   "IDF1": 0.6044676474172214,
+   "cambios_id_por_jugador": 8.591379310344827
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": false,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 5,
+   "HOTA": 0.496511715786998,
+   "AssA": 0.4601463065293062,
+   "DetA": 0.5473707703909643,
+   "IDF1": 0.6044676474172214,
+   "cambios_id_por_jugador": 8.591379310344827
+  },
+  {
+   "w_dorsal": 1.0,
+   "veto": true,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 5,
+   "HOTA": 0.496511715786998,
+   "AssA": 0.4601463065293062,
+   "DetA": 0.5473707703909643,
+   "IDF1": 0.6044676474172214,
+   "cambios_id_por_jugador": 8.591379310344827
+  },
+  {
+   "w_dorsal": 1.0,
+   "veto": false,
+   "max_gap_dorsal_s": 20.0,
+   "min_reads": 5,
+   "HOTA": 0.496511715786998,
+   "AssA": 0.4601463065293062,
+   "DetA": 0.5473707703909643,
+   "IDF1": 0.6044676474172214,
+   "cambios_id_por_jugador": 8.591379310344827
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": true,
+   "max_gap_dorsal_s": null,
+   "min_reads": 5,
+   "HOTA": 0.49609049796104704,
+   "AssA": 0.4593280605802934,
+   "DetA": 0.5473707703909643,
+   "IDF1": 0.6040389486038596,
+   "cambios_id_por_jugador": 8.59971264367816
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": false,
+   "max_gap_dorsal_s": null,
+   "min_reads": 5,
+   "HOTA": 0.49609049796104704,
+   "AssA": 0.4593280605802934,
+   "DetA": 0.5473707703909643,
+   "IDF1": 0.6040389486038596,
+   "cambios_id_por_jugador": 8.59971264367816
+  },
+  {
+   "w_dorsal": 1.0,
+   "veto": true,
+   "max_gap_dorsal_s": null,
+   "min_reads": 5,
+   "HOTA": 0.49609049796104704,
+   "AssA": 0.4593280605802934,
+   "DetA": 0.5473707703909643,
+   "IDF1": 0.6040389486038596,
+   "cambios_id_por_jugador": 8.59971264367816
+  },
+  {
+   "w_dorsal": 1.0,
+   "veto": false,
+   "max_gap_dorsal_s": null,
+   "min_reads": 5,
+   "HOTA": 0.49609049796104704,
+   "AssA": 0.4593280605802934,
+   "DetA": 0.5473707703909643,
+   "IDF1": 0.6040389486038596,
+   "cambios_id_por_jugador": 8.59971264367816
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": true,
+   "max_gap_dorsal_s": null,
+   "min_reads": 2,
+   "HOTA": 0.4958929540465207,
+   "AssA": 0.45888344602247355,
+   "DetA": 0.5474850944847918,
+   "IDF1": 0.6027451463841315,
+   "cambios_id_por_jugador": 8.591091954022989
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": true,
+   "max_gap_dorsal_s": null,
+   "min_reads": 3,
+   "HOTA": 0.4958929540465207,
+   "AssA": 0.45888344602247355,
+   "DetA": 0.5474850944847918,
+   "IDF1": 0.6027451463841315,
+   "cambios_id_por_jugador": 8.591091954022989
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": false,
+   "max_gap_dorsal_s": null,
+   "min_reads": 2,
+   "HOTA": 0.4958929540465207,
+   "AssA": 0.45888344602247355,
+   "DetA": 0.5474850944847918,
+   "IDF1": 0.6027451463841315,
+   "cambios_id_por_jugador": 8.591091954022989
+  },
+  {
+   "w_dorsal": 0.5,
+   "veto": false,
+   "max_gap_dorsal_s": null,
+   "min_reads": 3,
+   "HOTA": 0.4958929540465207,
+   "AssA": 0.45888344602247355,
+   "DetA": 0.5474850944847918,
+   "IDF1": 0.6027451463841315,
+   "cambios_id_por_jugador": 8.591091954022989
+  }
+ ],
+ "union_elegida": {
+  "w_dorsal": 1.0,
+  "veto": true,
+  "max_gap_dorsal_s": 20.0,
+  "min_reads": 3
+ },
+ "media_elegir": {
+  "v3": {
+   "HOTA": 0.49202837576099895,
+   "AssA": 0.4514001395442287,
+   "IDF1": 0.5853684427996365,
+   "cambios_id_por_jugador": 8.379310344827587
+  },
+  "cortar_unir": {
+   "HOTA": 0.49260958387134357,
+   "AssA": 0.452721218445459,
+   "IDF1": 0.5987402312707093,
+   "cambios_id_por_jugador": 8.616379310344827
+  },
+  "v3+identidad_lector": {
+   "HOTA": 0.4950828852619659,
+   "AssA": 0.4576078699656973,
+   "IDF1": 0.5911237590738078,
+   "cambios_id_por_jugador": 8.36264367816092
+  },
+  "cortar_unir_dorsal_lector": {
+   "HOTA": 0.49557581040497184,
+   "AssA": 0.4589447809009798,
+   "IDF1": 0.602383151494436,
+   "cambios_id_por_jugador": 8.59971264367816
+  },
+  "v3+identidad_lector_perfecto": {
+   "HOTA": 0.4950828852619659,
+   "AssA": 0.4576078699656973,
+   "IDF1": 0.5911237590738078,
+   "cambios_id_por_jugador": 8.36264367816092
+  },
+  "cortar_unir_dorsal_lector_perfecto": {
+   "HOTA": 0.49557581040497184,
+   "AssA": 0.4589447809009798,
+   "IDF1": 0.602383151494436,
+   "cambios_id_por_jugador": 8.59971264367816
+  },
+  "v3+identidad_geometria": {
+   "HOTA": 0.5005142231954818,
+   "AssA": 0.46729298440624834,
+   "IDF1": 0.599121950058663,
+   "cambios_id_por_jugador": 8.346551724137932
+  },
+  "cortar_unir_dorsal_geometria": {
+   "HOTA": 0.4999157370275724,
+   "AssA": 0.46704740267367884,
+   "IDF1": 0.6099499491099593,
+   "cambios_id_por_jugador": 8.557471264367816
+  },
+  "v3+identidad_siempre": {
+   "HOTA": 0.5375451345069108,
+   "AssA": 0.5305064581496587,
+   "IDF1": 0.6610592351857003,
+   "cambios_id_por_jugador": 8.543390804597701
+  },
+  "cortar_unir_dorsal_siempre": {
+   "HOTA": 0.4837625802599279,
+   "AssA": 0.433483602773476,
+   "IDF1": 0.5784178622146076,
+   "cambios_id_por_jugador": 9.24396551724138
+  }
+ },
+ "media_comprobar": {
+  "v3": {
+   "HOTA": 0.4975995041272293,
+   "AssA": 0.49599420091038493,
+   "IDF1": 0.5498560269433049,
+   "cambios_id_por_jugador": 17.72857142857143
+  },
+  "cortar_unir": {
+   "HOTA": 0.48770568921802865,
+   "AssA": 0.4795217748038616,
+   "IDF1": 0.5459575751493513,
+   "cambios_id_por_jugador": 17.925595238095237
+  },
+  "v3+identidad_lector": {
+   "HOTA": 0.4975995041272293,
+   "AssA": 0.49599420091038493,
+   "IDF1": 0.5498560269433049,
+   "cambios_id_por_jugador": 17.72857142857143
+  },
+  "cortar_unir_dorsal_lector": {
+   "HOTA": 0.48770568921802865,
+   "AssA": 0.4795217748038616,
+   "IDF1": 0.5459575751493513,
+   "cambios_id_por_jugador": 17.925595238095237
+  },
+  "v3+identidad_lector_perfecto": {
+   "HOTA": 0.4975995041272293,
+   "AssA": 0.49599420091038493,
+   "IDF1": 0.5498560269433049,
+   "cambios_id_por_jugador": 17.72857142857143
+  },
+  "cortar_unir_dorsal_lector_perfecto": {
+   "HOTA": 0.48770568921802865,
+   "AssA": 0.4795217748038616,
+   "IDF1": 0.5459575751493513,
+   "cambios_id_por_jugador": 17.925595238095237
+  },
+  "v3+identidad_geometria": {
+   "HOTA": 0.5008858223324612,
+   "AssA": 0.5018795324530474,
+   "IDF1": 0.5539986720221879,
+   "cambios_id_por_jugador": 17.7375
+  },
+  "cortar_unir_dorsal_geometria": {
+   "HOTA": 0.4867028855526691,
+   "AssA": 0.47593070130297754,
+   "IDF1": 0.5482144189364921,
+   "cambios_id_por_jugador": 17.960119047619045
+  },
+  "v3+identidad_siempre": {
+   "HOTA": 0.5160620455774193,
+   "AssA": 0.5244755462838783,
+   "IDF1": 0.5824810163245933,
+   "cambios_id_por_jugador": 18.861309523809524
+  },
+  "cortar_unir_dorsal_siempre": {
+   "HOTA": 0.48841011481877983,
+   "AssA": 0.4798386248842894,
+   "IDF1": 0.5495018608134301,
+   "cambios_id_por_jugador": 18.25
+  }
+ }
+}

@@ -283,3 +283,14 @@ responder en español.
     **peor que `clean`** (sim 0,55–0,60 frente a 0,64; real 0,49–0,51 frente a 0,53). Atajo probable: mismo tramo =
     mismo fondo y sitio. La validación «recorte frente al prototipo del mismo tramo» se satura (0,97): no sirve para
     elegir.
+- **Dorsal (`tracking_lab/dorsal_sim.py`, 2026-12-07):** en clips de 20 s **casi no ayuda a la asociación**, ni con un
+  lector perfecto en todo lo que se ve de espaldas (+0,003–0,009 de HOTA): los cambios de id ocurren en contactos,
+  donde no se ve. Sirve, si acaso, para reidentificar a lo largo de un partido entero.
+  - El lector de la tanda 2 no leía los renders veo2 (precisión 0,58 con confianza 0,9). Reentrenado en la CPU con el
+    lote de la tanda 4 (`outputs/modelos/dorsal_veo2`, R2 `rucklab2/modelos/dorsal_veo2/`): 0,86; con 0,99 y caja
+    ≥ 100 px, 0,95.
+  - En el render, el color del número solo contrasta con el color principal: **las rayas/aros/mitades lo tapan** a
+    menudo (número negro sobre rayas negras). El segundo color no está en `render_meta.json`: etiquetar «legible»
+    solo en camisetas lisas.
+  - Clip real: cajas de 55 px de mediana y números perfilados (otra tipografía): el lector no lee nada útil.
+  - Un trozo `.partNN` (≥ 01) de un tar partido con `split` se puede extraer solo: tar salta a la siguiente cabecera.

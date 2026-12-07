@@ -1,0 +1,11 @@
+{
+ "detecciones": 31062,
+ "alto_mediano": 54.64262390136719,
+ "p_legible_media": 0.04461456843813217,
+ "lecturas": 1,
+ "fraccion": 3.2193677161805424e-05,
+ "fraccion_conf_0.9": 0.001674071212413882,
+ "numeros_leidos": {
+  "10": 1
+ }
+}

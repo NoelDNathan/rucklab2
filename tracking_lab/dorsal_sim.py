@@ -38,14 +38,17 @@ MODOS = ("lector", "lector_perfecto", "geometria", "siempre")
 
 
 # ------------------------------------------------------------------------------------------------ lectura
-def leer_clip(n, modelo, bs=512, sufijo=""):
+def leer_clip(n, modelo, bs=512, sufijo="", alto_min=0):
+    """`alto_min`: solo se leen las cajas con ese alto o más (las demás quedan como no legibles: número −1)."""
     from .dorsal import DorsalNet, torso_crop
     rd, t6 = SIM / n, T6 / "sim" / n
     d = np.load(t6 / "dets30_final.npy")
     fr = sorted((rd / "frames30").glob("*.jpg"))
     net = DorsalNet.load(modelo)
     P = np.zeros((len(d), 3), np.float32)
+    P[:, 0] = -1
     orden = np.argsort(d[:, 0], kind="stable")
+    orden = orden[(d[orden, 4] - d[orden, 2]) >= alto_min]
     X, idx, cur, img = [], [], -1, None
     for j in orden:
         f = int(d[j, 0])
@@ -307,9 +310,9 @@ def cmd_union(a):
                                   for m in MODOS}
         r["filas_con_lectura"] = {m: float((D[n][m][:, 7] >= 0).mean()) for m in MODOS}
         res["clips"][n] = r
-        print(n, {k: round(v["HOTA"], 3) for k, v in r.items() if isinstance(v, dict)}, flush=True)
+        print(n, {k: round(v["HOTA"], 3) for k, v in r.items() if "HOTA" in v}, flush=True)
     for nombre, grupo in (("elegir", ELEGIR), ("comprobar", COMPROBAR)):
-        claves = [k for k, v in res["clips"][grupo[0]].items() if isinstance(v, dict)]
+        claves = [k for k, v in res["clips"][grupo[0]].items() if "HOTA" in v]
         res[f"media_{nombre}"] = {k: {x: float(np.mean([res["clips"][n][k][x] for n in grupo]))
                                       for x in ("HOTA", "AssA", "IDF1", "cambios_id_por_jugador")} for k in claves}
         print("MEDIA", nombre, {k: (round(v["HOTA"], 3), round(v["IDF1"], 3)) for k, v in
@@ -503,6 +506,7 @@ def main():
     s.add_argument("--sufijo", default="", help="lecturas en dorsal<sufijo>.npy (otro modelo)")
     s.add_argument("--modelo", default="outputs/modelos/dorsal_mpfb/dorsal.pt")
     s.add_argument("--clips", nargs="*", default=ELEGIR + COMPROBAR)
+    s.add_argument("--alto-min", type=float, default=0, help="no leer cajas más bajas (px)")
     s = sub.add_parser("medir")
     s.add_argument("--sufijo", default="", help="lecturas en dorsal<sufijo>.npy (otro modelo)")
     s.add_argument("--precision-min", type=float, default=0.95)
@@ -532,7 +536,7 @@ def main():
         import time
         for n in a.clips:
             t0 = time.time()
-            P = leer_clip(n, a.modelo, sufijo=a.sufijo)
+            P = leer_clip(n, a.modelo, sufijo=a.sufijo, alto_min=a.alto_min)
             print(f"{n}: {len(P)} detecciones, legibles {np.mean(P[:, 1] >= 0.5):.3f}, "
                   f"conf≥0,9 {np.mean((P[:, 1] >= 0.5) & (P[:, 2] >= 0.9)):.3f} ({time.time() - t0:.0f} s)",
                   flush=True)
