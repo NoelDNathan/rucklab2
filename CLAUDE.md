@@ -301,6 +301,7 @@ responder en español.
     menudo (número negro sobre rayas negras). El segundo color no está en `render_meta.json`: etiquetar «legible»
     solo en camisetas lisas.
   - Clip real: cajas de 55 px de mediana y números perfilados (otra tipografía): el lector no lee nada útil.
+  - Un trozo `.partNN` (≥ 01) de un tar partido con `split` se puede extraer solo: tar salta a la siguiente cabecera.
 - **Melés como grupo (`tracking_lab/grupos.py`, 2026-12-07):** cortar las pistas al entrar y salir de un grupo y unir
   en conjunto cerrado **empata con v3** con el re-ID actual (COMPROBAR 0,499 frente a 0,498; real 0,529 frente a 0,532,
   IDF1 0,589 frente a 0,583).
@@ -312,4 +313,3 @@ responder en español.
     `clean` 0,68 y los de la tanda 6 0,59–0,65. Hace falta ≥ 0,9.
   - No fiarse del rank-1 por caja: un ruido sintético con el mismo rank-1 da 0,94, porque se cancela al promediar el
     tramo y el error real no.
-  - Un trozo `.partNN` (≥ 01) de un tar partido con `split` se puede extraer solo: tar salta a la siguiente cabecera.
