@@ -65,6 +65,56 @@ def emparejar(d, c):
     return gid, fallos
 
 
+def _cubre(a, b):
+    """Fracción de cada caja de `b` cubierta por cada caja de `a` (matriz a × b)."""
+    x1 = np.maximum(a[:, None, 0], b[None, :, 0])
+    y1 = np.maximum(a[:, None, 1], b[None, :, 1])
+    x2 = np.minimum(a[:, None, 2], b[None, :, 2])
+    y2 = np.minimum(a[:, None, 3], b[None, :, 3])
+    inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
+    return inter / np.maximum(((b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1]))[None, :], 1)
+
+
+TIPOS = ("arbitro", "junta_dos", "duplicado", "mal_colocada", "nada")
+
+
+def tipos_sin_pareja(n, c, gt, d, gid):
+    """Tipo de cada detección sin pareja ('' si la tiene): árbitro o juez de línea (IoU ≥ 0,3 con uno; el GT de
+    jugadores no los cuenta), caja que cubre ≥ 60 % de dos jugadores, duplicado (IoU ≥ 0,3 con un jugador que ya tiene
+    su detección), mal colocada (IoU ≥ 0,1 con alguno) o nada."""
+    from rucksim.tactical.sim import SimResult
+    kind = np.array([a["kind"] for a in SimResult.load(SIM / n).agents])
+    otros = np.nonzero(kind != 0)[0]
+    tipo = np.array([""] * len(d), dtype=object)
+    for f in range(c["T"]):
+        en_f = d[:, 0] == f
+        k = np.nonzero(en_f & (gid < 0))[0]
+        if not len(k):
+            continue
+        vo = otros[gt.vis[f, otros] > 0.05]
+        io_o = iou_matrix(d[k, 1:5], gt.visible[f, vo]).max(1) if len(vo) else np.zeros(len(k))
+        p = np.nonzero(c["present"][f])[0]
+        emp = set(gid[en_f & (gid >= 0)].tolist())
+        if len(p):
+            G = c["visible"][f, p]
+            iou = iou_matrix(d[k, 1:5], G)
+            cov = _cubre(d[k, 1:5], G)
+        for a, j in enumerate(k):
+            if io_o[a] >= 0.3:
+                tipo[j] = "arbitro"
+            elif not len(p):
+                tipo[j] = "nada"
+            elif (cov[a] >= 0.6).sum() >= 2:
+                tipo[j] = "junta_dos"
+            elif iou[a].max() >= 0.3 and p[iou[a].argmax()] in emp:
+                tipo[j] = "duplicado"
+            elif iou[a].max() >= 0.1:
+                tipo[j] = "mal_colocada"
+            else:
+                tipo[j] = "nada"
+    return tipo
+
+
 def cache_gt(n, c, gt):
     """Embedding `clean`, histograma y rasgos de color de la caja del GT de cada jugador presente (caché)."""
     from .eval_render import crops_for
@@ -100,17 +150,22 @@ def cache_det(n, d):
     return out
 
 
-def variante(d, E, H, F, gid, G, L, R, P, vis_min=0.0):
-    """Detecciones corregidas según (L, R, P). Devuelve d, E, H, F."""
+def variante(d, E, H, F, gid, G, L, R, P, vis_min=0.0, quitar=None):
+    """Detecciones corregidas según (L, R, P). `quitar`: máscara de detecciones que se quitan (en vez de P, para
+    quitar solo un tipo de las que no tienen pareja). Devuelve d, E, H, F."""
     idx_gt = {(int(f), int(i)): k for k, (f, i) in enumerate(G["R"][:, [0, 9]])}
     keep = np.ones(len(d), bool) if not P else gid >= 0
+    if quitar is not None:
+        keep &= ~quitar
     dd, EE, HH, FF = d[keep].copy(), E[keep].copy(), H[keep].copy(), F[keep].copy()
     gg = gid[keep]
-    if L:
+    if L:                    # 1: caja y apariencia del GT; "caja" o "apariencia": solo una de las dos
         for j in np.nonzero(gg >= 0)[0]:
             k = idx_gt[(int(dd[j, 0]), int(gg[j]))]
-            dd[j, 1:5] = G["R"][k, 1:5]
-            EE[j], HH[j], FF[j] = G["E"][k], G["H"][k], G["F"][k]
+            if L != "apariencia":
+                dd[j, 1:5] = G["R"][k, 1:5]
+            if L != "caja":
+                EE[j], HH[j], FF[j] = G["E"][k], G["H"][k], G["F"][k]
     if R:
         hit = {(int(f), int(i)) for f, i in zip(dd[:, 0], gg) if i >= 0}
         add = [k for k, (f, i) in enumerate(G["R"][:, [0, 9]]) if (int(f), int(i)) not in hit and G["vis"][k] >= vis_min]
@@ -142,7 +197,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--clips", nargs="+", default=CLIPS)
     ap.add_argument("--out", default="docs/tracking/sim_diag_cajas.json")
+    ap.add_argument("--solo", nargs="*", default=None, help="con --por-tipo: solo estas variantes")
+    ap.add_argument("--por-tipo", action="store_true",
+                    help="quitar cada tipo de detección sin pareja por separado (con y sin corregir L)")
     a = ap.parse_args()
+    if a.por_tipo:
+        return por_tipo(a)
     variantes = [(L, R, P, 0.0) for L, R, P in itertools.product((0, 1), repeat=3)] + [(0, 1, 0, 0.5), (1, 1, 1, 0.5)]
     res = {"clips": {}, "media": {}}
     for n in a.clips:
@@ -170,6 +230,39 @@ def main():
         res["media"][k] = {m: round(float(np.mean([res["clips"][n]["variantes"][k][m] for n in res["clips"]])), 4)
                            for m in ("HOTA", "DetA", "AssA", "IDF1", "cambios_id_por_jugador")}
         print("MEDIA", k, res["media"][k], flush=True)
+    Path(a.out).write_text(json.dumps(res, indent=1))
+
+
+def por_tipo(a):
+    res = {"clips": {}, "media": {}}
+    for n in a.clips:
+        c, gt = gt_clip(n)
+        d = np.load(T6 / "sim" / n / "dets30_final.npy")
+        E = np.load(T6 / "emb" / f"sim_{n}_clean.npy").astype(np.float32)
+        Hs = [None] + list(np.load(T6 / "sim" / n / "Hs.npy"))[1:]
+        G = cache_gt(n, c, gt)
+        D = cache_det(n, d)
+        gid, _ = emparejar(d, c)
+        tipo = tipos_sin_pareja(n, c, gt, d, gid)
+        r = {"fraccion_sin_pareja": {t: float((tipo == t).sum() / max((gid < 0).sum(), 1)) for t in TIPOS}}
+        casos = [("base", 0, None), ("P", 0, gid < 0)] + [(f"P_{t}", 0, tipo == t) for t in TIPOS] + \
+                [("P_sin_arbitro", 0, (gid < 0) & (tipo != "arbitro")), ("L+P_arbitro", 1, tipo == "arbitro"),
+                 ("L_caja", "caja", None), ("L_apariencia", "apariencia", None), ("L", 1, None)]
+        if a.solo:
+            casos = [x for x in casos if x[0] in a.solo]
+        for k, L, q in casos:
+            dd, EE, HH, FF = variante(d, E, D["H"], D["F"], gid, G, L, 0, 0, quitar=q)
+            r[k] = correr(c, dd, EE, HH, FF, Hs)
+            print(f"{n:22s} {k:16s} HOTA {r[k]['HOTA']:.3f} DetA {r[k]['DetA']:.3f} AssA {r[k]['AssA']:.3f} "
+                  f"IDF1 {r[k]['IDF1']:.3f} cambios/j {r[k]['cambios_id_por_jugador']:.1f}", flush=True)
+        res["clips"][n] = r
+        Path(a.out).write_text(json.dumps(res, indent=1))
+    for k in [x for x in res["clips"][a.clips[0]] if x != "fraccion_sin_pareja"]:
+        res["media"][k] = {m: round(float(np.mean([res["clips"][n][k][m] for n in res["clips"]])), 4)
+                           for m in ("HOTA", "DetA", "AssA", "IDF1", "cambios_id_por_jugador")}
+        print("MEDIA", k, res["media"][k], flush=True)
+    res["media"]["fraccion_sin_pareja"] = {t: round(float(np.mean([res["clips"][n]["fraccion_sin_pareja"][t]
+                                                                   for n in res["clips"]])), 3) for t in TIPOS}
     Path(a.out).write_text(json.dumps(res, indent=1))
 
 

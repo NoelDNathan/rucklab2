@@ -1,0 +1,114 @@
+{
+ "partido_s4600": {
+  "sin_pareja": 5068,
+  "junta_dos": 0.119,
+  "duplicado": 0.32,
+  "mal_colocada": 0.139,
+  "fuera_o_nada": 0.422,
+  "conf_media": {
+   "junta_dos": 0.538,
+   "duplicado": 0.361,
+   "mal_colocada": 0.398,
+   "fuera_o_nada": 0.561
+  },
+  "arbitros": 0.232
+ },
+ "partido_s4600_B": {
+  "sin_pareja": 2260,
+  "junta_dos": 0.094,
+  "duplicado": 0.417,
+  "mal_colocada": 0.166,
+  "fuera_o_nada": 0.323,
+  "conf_media": {
+   "junta_dos": 0.443,
+   "duplicado": 0.362,
+   "mal_colocada": 0.408,
+   "fuera_o_nada": 0.723
+  },
+  "arbitros": 0.396
+ },
+ "rucks_s4601": {
+  "sin_pareja": 3912,
+  "junta_dos": 0.118,
+  "duplicado": 0.503,
+  "mal_colocada": 0.197,
+  "fuera_o_nada": 0.181,
+  "conf_media": {
+   "junta_dos": 0.438,
+   "duplicado": 0.348,
+   "mal_colocada": 0.354,
+   "fuera_o_nada": 0.699
+  },
+  "arbitros": 0.241
+ },
+ "rucks_s4601_B": {
+  "sin_pareja": 5243,
+  "junta_dos": 0.123,
+  "duplicado": 0.502,
+  "mal_colocada": 0.189,
+  "fuera_o_nada": 0.185,
+  "conf_media": {
+   "junta_dos": 0.431,
+   "duplicado": 0.343,
+   "mal_colocada": 0.346,
+   "fuera_o_nada": 0.627
+  },
+  "arbitros": 0.231
+ },
+ "mele_s4602": {
+  "sin_pareja": 5426,
+  "junta_dos": 0.186,
+  "duplicado": 0.455,
+  "mal_colocada": 0.186,
+  "fuera_o_nada": 0.173,
+  "conf_media": {
+   "junta_dos": 0.441,
+   "duplicado": 0.332,
+   "mal_colocada": 0.329,
+   "fuera_o_nada": 0.633
+  },
+  "arbitros": 0.237
+ },
+ "mele_s4602_B": {
+  "sin_pareja": 7170,
+  "junta_dos": 0.125,
+  "duplicado": 0.288,
+  "mal_colocada": 0.155,
+  "fuera_o_nada": 0.432,
+  "conf_media": {
+   "junta_dos": 0.453,
+   "duplicado": 0.33,
+   "mal_colocada": 0.352,
+   "fuera_o_nada": 0.593
+  },
+  "arbitros": 0.182
+ },
+ "touche_maul_s4603": {
+  "sin_pareja": 6779,
+  "junta_dos": 0.137,
+  "duplicado": 0.297,
+  "mal_colocada": 0.184,
+  "fuera_o_nada": 0.382,
+  "conf_media": {
+   "junta_dos": 0.416,
+   "duplicado": 0.355,
+   "mal_colocada": 0.366,
+   "fuera_o_nada": 0.494
+  },
+  "arbitros": 0.238
+ },
+ "touche_maul_s4603_B": {
+  "sin_pareja": 5714,
+  "junta_dos": 0.17,
+  "duplicado": 0.498,
+  "mal_colocada": 0.226,
+  "fuera_o_nada": 0.107,
+  "conf_media": {
+   "junta_dos": 0.453,
+   "duplicado": 0.323,
+   "mal_colocada": 0.368,
+   "fuera_o_nada": 0.74
+  },
+  "arbitros": 0.212
+ }
+}
