@@ -778,7 +778,7 @@ Por qué creo que el re-ID empeora:
 - **Máquina:** RTX 3090 en un centro de datos de Chequia, 0,437 $/h, 24 vCPU, del 6-12 23:07 al 7-12 00:29 UTC. La
   primera instancia (4090 en un centro de datos de Reino Unido) no arrancó por un fallo del host (la GPU no se podía
   asignar al contenedor) y se destruyó enseguida.
-- **Gasto real:** crédito 6,654 $ → 5,992 $, **0,66 $** de un tope de 2 $.
+- **Gasto real:** crédito 6,654 $ → 5,958 $ (cobro final), **0,70 $** de un tope de 2 $.
 - **Tiempos** (`run_tanda6.sh`):
   - entorno: 1 min;
   - frames: 1 min;

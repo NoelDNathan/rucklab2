@@ -107,7 +107,7 @@ responder en español.
   - El detector ya no es el cuello de botella: la asociación (AssA 0,40–0,43; oráculo 0,79) es donde está la ganancia.
   - `vast.py salud` necesita `vast.py url ID` antes (guarda la URL del túnel en el estado).
 - Sexta tanda (2026-12-06/07, RTX 3090 en un centro de datos de Chequia, 0,437 $/h, `run_tanda6.sh`): re-ID con vídeo
-  real sin etiquetas + detecciones y embeddings de la simulación. 1 h 22 min, **0,66 $** (tope 2 $). En R2
+  real sin etiquetas + detecciones y embeddings de la simulación. 1 h 22 min, **0,70 $** (tope 2 $). En R2
   `rucklab2/tanda6/`.
   - Una 4090 de Reino Unido quedó «created/stopped» con un error CDI de la GPU: host roto. Mirar `status_msg` de la
     instancia, destruir y buscar otra. `vast.py crear` ya busca también centros de datos con vCPU.
