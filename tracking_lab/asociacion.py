@@ -170,10 +170,13 @@ def tramos_info(o, tipo, d, Ec, Hs, fps, n_ext=15):
 
 
 def unir(o, info, fps, w_app=1.0, w_mov=1.0, w_gap=0.2, beta=1.5, max_gap_s=5.0, vmax_h=3.0, w_app_contacto=None,
-         w_orig=0.0):
+         w_orig=0.0, coste_extra=None, permitir=None, vetar=None, coste_permitido=0.5):
     """Húngaro finales × principios con la opción de no unir (coste β por lado). Devuelve `o` con los ids unidos.
     `w_orig`: rebaja del coste de seguir con el trozo siguiente de la misma pista del tracker (lo que el tracker ya
-    había enlazado solo se deshace si la apariencia o el movimiento lo contradicen)."""
+    había enlazado solo se deshace si la apariencia o el movimiento lo contradicen).
+    Pistas externas (matrices n × n en el orden de `sorted(info)`, fila = tramo que acaba): `coste_extra` se suma a
+    los enlaces posibles, `permitir` abre enlaces que los límites de hueco y distancia cerraban (con coste
+    `coste_permitido` más el extra) y `vetar` los cierra. Las usa el dorsal (`dorsal_sim`)."""
     ids = sorted(info)
     n = len(ids)
     BIG = 1e6
@@ -204,6 +207,12 @@ def unir(o, info, fps, w_app=1.0, w_mov=1.0, w_gap=0.2, beta=1.5, max_gap_s=5.0,
     od = np.array([x["orden"] for x in I])
     sigue = (og[:, None] == og[None, :]) & (od[None, :] == od[:, None] + 1)
     C = np.where(ok, w_mov * dist / lim + wa * (1 - sim) + w_gap * g - w_orig * sigue, BIG)
+    if permitir is not None:
+        C = np.where(~ok & permitir & (gap > 0), coste_permitido, C)
+    if coste_extra is not None:
+        C = np.where(C < BIG, C + coste_extra, C)
+    if vetar is not None:
+        C = np.where(vetar, BIG, C)
     # matriz aumentada: [C | β en la diagonal] / [β en la diagonal | 0]
     M = np.full((2 * n, 2 * n), BIG)
     M[:n, :n] = C
