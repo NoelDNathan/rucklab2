@@ -1,5 +1,11 @@
 # Plan de la noche del 2026-12-06: mejorar la asociación
 
+> **Resultado** (detalle en `docs/real_prueba1.md`, «Noche del 6 al 7 de diciembre»):
+> - Aprobado todo y ejecutado por 0,66 $.
+> - La simulación reproduce el problema real y ordenó bien las opciones.
+> - Ni cortar + unir ni los re-ID nuevos superan al sistema actual (v3 + `clean`): se queda como está.
+> - Sant Boi en R2 resultó ser una sola grabación duplicada.
+
 **Objetivo:** subir la asociación (AssA 0,40–0,43; IDF1 0,58) en el clip real.
 
 **Techo medido** (`oraculo_cortes.py`): cortar las pistas en los contactos y unir los trozos sin errores daría

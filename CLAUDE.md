@@ -106,6 +106,19 @@ responder en español.
     todos empatan (0,56–0,57). Comparar con HOTA@0,5, IDF1 y cambios de id, y conseguir un clip etiquetado desde cero.
   - El detector ya no es el cuello de botella: la asociación (AssA 0,40–0,43; oráculo 0,79) es donde está la ganancia.
   - `vast.py salud` necesita `vast.py url ID` antes (guarda la URL del túnel en el estado).
+- Sexta tanda (2026-12-06/07, RTX 3090 en un centro de datos de Chequia, 0,437 $/h, `run_tanda6.sh`): re-ID con vídeo
+  real sin etiquetas + detecciones y embeddings de la simulación. 1 h 22 min, **0,66 $** (tope 2 $). En R2
+  `rucklab2/tanda6/`.
+  - Una 4090 de Reino Unido quedó «created/stopped» con un error CDI de la GPU: host roto. Mirar `status_msg` de la
+    instancia, destruir y buscar otra. `vast.py crear` ya busca también centros de datos con vCPU.
+  - Los embeddings (un proceso por clip y modelo, preproceso en Python) fueron el paso más lento (29 min): cargar
+    cada modelo una vez y preprocesar en paralelo.
+  - Un script en marcha no se edita, pero un módulo de Python sí se puede resubir con `vast.py subir` entre pasos:
+    cada paso lo carga de nuevo.
+- **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
+  fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en
+  `outputs/videos_privados/intervalos_danados.json` (se calculan con los paquetes de `ffprobe` que caen en bloques a
+  cero).
 
 ## Almacenamiento (Cloudflare R2, bucket `rucklab`)
 - El token de `api.cloudflare.com` es un secreto de red del entorno (lo inyecta el proxy). `scripts/r2.py`
@@ -260,3 +273,13 @@ responder en español.
   compañeros. Los tramos de pista sin contacto son puros (0,997); los tramos en contacto, no (0,83), y con la cámara
   baja el 69 % de las cajas toca a otra. Cortar en los contactos y unir perfectamente da 0,649 / IDF1 0,80 (hoy
   0,532 / 0,58). Elegir los cortes y los pesos de la unión con la simulación, no con el GT real.
+- **Banco de asociación en la simulación (`tracking_lab/asociacion.py sim`)**: los 8 clips de la tanda 4 con RF-DETR
+  reproducen el real (HOTA 0,44–0,55, el 97–100 % de los cambios en contacto, pureza 0,64–0,92 en contacto, techo
+  0,51–0,62) y **ordenaron bien** lo que luego se midió en el real. Usarlo para decidir. Con detecciones perfectas v3
+  ya da 0,95: el problema son las cajas de los montones.
+  - Cortar + unir (húngaro con «no unir» y rebaja por seguir la pista del tracker) **no supera a v3** con `clean`: sin
+    una pista de identidad mejor, la unión no sabe quién es quién al salir del contacto.
+  - Re-ID con tramos limpios de vídeo real sin etiquetas (positivos del mismo tramo, negativos simultáneos):
+    **peor que `clean`** (sim 0,55–0,60 frente a 0,64; real 0,49–0,51 frente a 0,53). Atajo probable: mismo tramo =
+    mismo fondo y sitio. La validación «recorte frente al prototipo del mismo tramo» se satura (0,97): no sirve para
+    elegir.

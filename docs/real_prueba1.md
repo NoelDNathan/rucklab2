@@ -668,3 +668,137 @@ Lectura:
 - Para acercarse a 0,79 hay que cortar también dentro de los contactos, cuando cambia con quién se toca o la caja da
   un salto. Así los tramos son más cortos y más puros, pero más difíciles de unir.
 - Ese equilibrio, y los pesos de la unión, se eligen con la simulación (clips con GT del render), nunca con este GT.
+
+## Noche del 6 al 7 de diciembre: cortar y unir, y re-ID con vídeo real sin etiquetas (tanda 6)
+
+Plan en `docs/plan_noche_2026-12-06.md`. Regla: todo se elige con la simulación o con vídeo sin etiquetas. El GT de
+prueba1 solo se mide una vez al final.
+
+### La simulación reproduce el problema real
+
+Los 8 clips de la tanda 4 (20 s a 30 fps, dos cámaras) se pasan con el mismo RF-DETR de COCO y el mismo sistema v3
+(`tracking_lab/sim_asociacion.py`, `asociacion.py`). Detecciones y embeddings, en la GPU.
+
+| | simulación (8 clips) | clip real |
+|---|---|---|
+| HOTA del sistema actual (v3) | 0,44–0,55 | 0,532 |
+| IDF1 | 0,49–0,62 | 0,583 |
+| cambios de id que ocurren en contacto | 97–100 % | 99 % |
+| pureza de los tramos sin contacto | 0,99–1,00 | 0,997 |
+| pureza de los tramos en contacto | 0,64–0,92 | 0,828 |
+| techo cortar + unir perfecto | 0,51–0,62 | 0,649 |
+| re-ID `clean`: acierto entre compañeros | 0,49–0,72 | 0,73 |
+
+Con detecciones perfectas (GT del render como detecciones), v3 da 0,947. El problema está en las cajas de los
+montones, y solo aparece con un detector de verdad.
+
+### Fase 1: cortes dentro de los contactos y unión global (CPU)
+
+**Cortes.** Además de cortar al entrar o salir de un contacto, se corta cuando cambia con quién se toca, cuando el
+centro salta (> 0,5 alturas por frame) o cuando el alto cambia más de un 25 %.
+
+| corte (4 clips para elegir) | pureza de los tramos en contacto | tramos | techo con unión perfecta |
+|---|---|---|---|
+| entrar/salir del contacto | 0,893 | 561 | 0,597 |
+| + salto de la caja | 0,910 | 583 | 0,602 |
+| + salto + cambio de alto | 0,942 | 692 | 0,611 |
+| + cambio de pareja | 0,979 | 1.835 | 0,619 |
+
+**Unión.**
+
+- Húngaro de finales × principios, con la opción de «no unir» (coste β).
+- Coste: movimiento en la imagen estabilizada + apariencia (prototipo de re-ID del tramo) + hueco.
+- Rebaja `w_orig` si se sigue con el trozo siguiente de la misma pista del tracker. Sin ella, la unión deshacía
+  enlaces buenos y quedaba por debajo de v3.
+- Rejilla de 5 cortes × 72 uniones en `partido` y `rucks` (cámaras A y B); comprobación en `mele` y `touche_maul`.
+- Resultados en `docs/tracking/sim_asociacion_clean.json`.
+
+| | HOTA | IDF1 |
+|---|---|---|
+| v3, clips para elegir | 0,492 | 0,585 |
+| mejor corte + unión, clips para elegir | 0,493 | 0,599 |
+| v3, clips para comprobar | **0,498** | **0,550** |
+| corte + unión elegido, clips para comprobar | 0,488 | 0,546 |
+
+**No mejora.** En los clips para comprobar queda por debajo de v3. Al salir de un contacto, la unión no sabe quién es
+quién: el re-ID acierta entre compañeros solo el 50–70 % de las veces. El techo de 0,65 exige saberlo, y la geometría
+no basta.
+
+### Fase 2: re-ID entre compañeros con vídeo real sin etiquetas (GPU)
+
+`tracking_lab/tramos_reales.py` y `train_reid_tramos.py`:
+
+- **Tramos:** se minan los tramos sin contacto. Son puros: 0,997 en el clip etiquetado.
+- **Positivos:** dos recortes del mismo tramo.
+- **Negativos:** solo tramos simultáneos, primero los del mismo equipo.
+- **Pérdida:** SupCon + triplete con margen blando.
+- **Aumentos:** tapado por otro jugador, jugador lejano, borrado parcial.
+
+Datos:
+
+- **Sant Boi** (11,5 min): 803 tramos y 10.700 recortes. Las dos «partes» que hay en R2 son la misma grabación con
+  bloques a cero distintos (los fotogramas son idénticos). Se usó una sola y se quitaron 8 s dañados.
+- **Daventry** (2 min 46 s, solo validación): 173 tramos.
+- **Resto de prueba1** fuera de 1:15–1:55, solo en la variante C: 148 tramos y 2.900 recortes.
+
+Modelos:
+
+- small desde `clean` (6 bloques descongelados) y base desde DINOv2 de ImageNet (4 bloques);
+- 4.000 pasos de 16 × 4, unos 4 min cada uno en una RTX 3090.
+
+**La validación sin etiquetas se satura.** Recorte frente al prototipo del mismo tramo limpio, entre tramos
+simultáneos del mismo equipo: `clean` ya da 0,97 en Daventry (140 casos) y todos los modelos quedan en 0,94–0,98. No
+sirve para elegir, así que se elige con la simulación, que sí tiene identidades.
+
+| re-ID | acierto entre compañeros (GT de la simulación, 3.419 casos) | real (solo medir): HOTA | HOTA@0,5 | AssA | IDF1 |
+|---|---|---|---|---|---|
+| **`clean` (octubre)** | **0,642** | **0,532** | **0,562** | **0,433** | **0,583** |
+| A small (Sant Boi) | 0,573 | 0,500 | 0,530 | 0,380 | 0,538 |
+| A base | 0,547 | 0,491 | 0,519 | 0,372 | 0,532 |
+| C small (+ resto de prueba1) | 0,549 | 0,514 | 0,546 | 0,405 | 0,554 |
+| C base | 0,599 | 0,511 | 0,541 | 0,401 | 0,568 |
+| unión elegida en la simulación + `clean` | — | 0,506 | 0,538 | 0,389 | 0,568 |
+
+- Las columnas del real son la medida única (`docs/tracking/real_prueba1_asociacion.json`); no cambian la elección.
+- A small es la versión guardada en el paso 500 (la del «mejor» de la validación saturada).
+- La simulación de la tabla está en `docs/tracking/sim_rank1_reid_tanda6.json`.
+
+**Ninguno supera a `clean`**, ni en la simulación ni en el real, y la simulación ordenó bien. Se queda `clean` y v3.
+
+Por qué creo que el re-ID empeora:
+
+- **Atajo:** los positivos salen del mismo tramo corto (mismo fondo, misma postura, mismo sitio de la imagen) y los
+  negativos son jugadores en otras zonas. La red aprende «mismo sitio = misma persona», no rasgos de la persona.
+  Para evitarlo harían falta positivos separados por un contacto (el mismo jugador antes y después), que son
+  justamente los que no se pueden sacar sin etiquetas.
+- **Pocos datos:** 11,5 min de un solo partido.
+
+### Gasto y tiempos
+
+- **Máquina:** RTX 3090 en un centro de datos de Chequia, 0,437 $/h, 24 vCPU, del 6-12 23:07 al 7-12 00:29 UTC. La
+  primera instancia (4090 en un centro de datos de Reino Unido) no arrancó por un fallo del host (la GPU no se podía
+  asignar al contenedor) y se destruyó enseguida.
+- **Gasto real:** crédito 6,654 $ → 5,992 $, **0,66 $** de un tope de 2 $.
+- **Tiempos** (`run_tanda6.sh`):
+  - entorno: 1 min;
+  - frames: 1 min;
+  - detección: 18 min (8 clips sintéticos a 25 fps; 26.000 frames reales a ~29 fps por lotes);
+  - tramos: 8 min;
+  - 4 re-ID: 16 min;
+  - embeddings: 29 min. Es el paso más lento: un proceso por clip y modelo, con el preproceso en Python. Para la
+    próxima, cargar cada modelo una vez y preprocesar en paralelo.
+- **Uso de GPU:** 48 % de media.
+- **Aceleración de RF-DETR-M a 960:** ~0,035 s/frame en la 3090 por lotes, frente a ~0,85 s/frame en la CPU de la
+  sesión: **×24**.
+- **En R2 `rucklab2/tanda6/`:** pesos de los 4 re-ID, tramos y recortes (de vídeos privados, solo en R2), embeddings,
+  detecciones de la simulación y logs.
+
+### Qué queda
+
+- La asociación necesita **otra pista de identidad** al salir de los contactos. El color y el re-ID entre compañeros
+  no bastan, ni con la geometría. Candidatos:
+  - el **dorsal** (ya hay lector, `dorsal.py`);
+  - positivos que crucen contactos: con la simulación, que tiene identidades, o con unos pocos minutos etiquetados
+    de otro partido, nunca de prueba1.
+- Un re-ID entrenado en la simulación con negativos simultáneos y positivos a ambos lados de los contactos se puede
+  medir con el mismo banco (`asociacion.py sim`) sin tocar el real.
