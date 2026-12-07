@@ -288,7 +288,9 @@ responder en español.
   causan las detecciones sobrantes (quitarlas todas: −33 % de cambios, IDF1 +0,05), pero ningún tipo solo, y un filtro
   aprendido (`calidad_det.py`, AUC 0,78–0,93 fuera de muestra) no mejora en COMPROBAR. Añadir los no detectados dobla
   los cambios. Con cajas perfectas las meles siguen en 0,67–0,72. El 25 % de las sobrantes son árbitro y jueces de
-  línea (el GT de la simulación solo cuenta jugadores).
+  línea (el GT de la simulación solo cuenta jugadores). **El clip real (solo medida, `diag_cajas_real.py`) lo
+  confirma**: quitar sobrantes −35 % de cambios, añadir las que faltan los sube, L + P 0,651 (sim 0,662), cajas
+  perfectas 0,762; L y R solos ayudan menos que en la simulación.
 - **Dorsal (`tracking_lab/dorsal_sim.py`, 2026-12-07):** en clips de 20 s **casi no ayuda a la asociación**, ni con un
   lector perfecto en todo lo que se ve de espaldas (+0,003–0,009 de HOTA): los cambios de id ocurren en contactos,
   donde no se ve. Sirve, si acaso, para reidentificar a lo largo de un partido entero.

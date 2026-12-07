@@ -865,6 +865,40 @@ Lo que dice:
    rucks: 0,85–0,89). Dentro de una mele, seguir a cada jugador no funciona. Sería mejor tratarla como un grupo y
    reidentificar a cada uno al salir.
 
+**El mismo diagnóstico en el clip real** (`tracking_lab/diag_cajas_real.py`, solo medida). El etiquetado se usa como
+oráculo: a 30 fps se interpola entre los frames etiquetados, y la medida se hace en los frames etiquetados. No se
+elige ni se ajusta nada con él.
+
+| corrección | real: HOTA | HOTA@0,5 | IDF1 | cambios por jugador | simulación (8 clips): HOTA | IDF1 | cambios |
+|---|---|---|---|---|---|---|---|
+| ninguna (v3) | 0,532 | 0,562 | 0,583 | 10,9 | 0,495 | 0,568 | 13,1 |
+| P: quitar las sobrantes | 0,557 | 0,602 | 0,599 | **7,1** | 0,517 | 0,618 | **8,8** |
+| R: añadir las que faltan | 0,539 | 0,572 | 0,559 | **14,7** | 0,556 | 0,607 | **27,2** |
+| L: cajas exactas | 0,552 | 0,547 | 0,551 | 7,2 | 0,581 | 0,576 | 10,0 |
+| L, solo la caja | 0,572 | 0,569 | 0,580 | 8,3 | 0,583 | 0,574 | 11,1 |
+| L, solo la apariencia | 0,508 | 0,540 | 0,548 | 10,2 | 0,494 | 0,567 | 12,4 |
+| L + P | **0,651** | 0,649 | 0,651 | 3,5 | **0,662** | 0,680 | 5,7 |
+| R + P | 0,598 | 0,655 | 0,622 | 7,6 | 0,624 | 0,710 | 19,7 |
+| L + R | 0,596 | 0,596 | 0,553 | 8,1 | 0,684 | 0,658 | 13,5 |
+| L + R + P | 0,762 | 0,761 | 0,733 | 3,2 | 0,815 | 0,808 | 7,5 |
+
+(`docs/tracking/real_prueba1_diag_cajas.json`.)
+
+**El real confirma lo principal:**
+
+- Quitar las sobrantes baja los cambios de id un tercio (−35 % en el real, −33 % en la simulación).
+- Añadir las que faltan los sube en los dos.
+- Lo que cuenta es la caja, no la apariencia de un recorte limpio.
+- L + P da lo mismo en los dos (0,65–0,66).
+
+Diferencias:
+
+- En el real, la localización sola (L) y el recall solo (R) ayudan menos.
+- En el real, L baja el IDF1. Un tercio de las cajas del etiquetado ya son del RF-DETR de COCO, y el etiquetado
+  marca solo la parte visible. Por eso la caja exacta cambia el recorte y la apariencia, y no siempre a mejor.
+- Lo que P quita en el real (el 31 % de las detecciones) incluye a personas que el etiquetado no marca porque no se
+  ven claras.
+
 **Prueba práctica: filtro de calidad de las cajas** (`tracking_lab/calidad_det.py`). Un *gradient boosting* con
 rasgos que no usan el GT:
 
