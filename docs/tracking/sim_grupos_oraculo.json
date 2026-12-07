@@ -1,0 +1,563 @@
+{
+ "grupo": {
+  "modo": "imagen",
+  "min_tam": 3,
+  "min_dur_s": 1.5
+ },
+ "clips": {
+  "partido_s4600": {
+   "eventos": 7,
+   "filas_en_grupo": 0.29,
+   "filas_fase_monton_en_grupo": 0.34,
+   "filas_fuera_de_fase_en_grupo": 0.278,
+   "v3": {
+    "HOTA": 0.4975,
+    "DetA": 0.5598,
+    "AssA": 0.4549,
+    "IDF1": 0.5726,
+    "cambios_id_por_jugador": 7.8333
+   },
+   "v3_pistas_unidas_perfecto": {
+    "HOTA": 0.5661,
+    "DetA": 0.5596,
+    "AssA": 0.5845,
+    "IDF1": 0.7411,
+    "cambios_id_por_jugador": 6.8333
+   },
+   "asociacion_perfecta": {
+    "HOTA": 0.6286,
+    "DetA": 0.5732,
+    "AssA": 0.6992,
+    "IDF1": 0.8182,
+    "cambios_id_por_jugador": 0.0
+   },
+   "entrada_salida_tramos": 180,
+   "entrada_salida_oraculo_grupo": {
+    "HOTA": 0.5152,
+    "DetA": 0.5603,
+    "AssA": 0.4863,
+    "IDF1": 0.5946,
+    "cambios_id_por_jugador": 8.5333
+   },
+   "entrada_salida_oraculo_libre": {
+    "HOTA": 0.5953,
+    "DetA": 0.5602,
+    "AssA": 0.6431,
+    "IDF1": 0.7811,
+    "cambios_id_por_jugador": 4.9667
+   },
+   "caja_negra_oraculo_grupo": {
+    "HOTA": 0.4127,
+    "DetA": 0.4174,
+    "AssA": 0.4176,
+    "IDF1": 0.5245,
+    "cambios_id_por_jugador": 3.5667
+   },
+   "ventana15_tramos": 466,
+   "ventana15_oraculo_grupo": {
+    "HOTA": 0.5206,
+    "DetA": 0.5656,
+    "AssA": 0.4916,
+    "IDF1": 0.5937,
+    "cambios_id_por_jugador": 9.6667
+   },
+   "ventana15_oraculo_libre": {
+    "HOTA": 0.6072,
+    "DetA": 0.5656,
+    "AssA": 0.662,
+    "IDF1": 0.7978,
+    "cambios_id_por_jugador": 6.0
+   }
+  },
+  "partido_s4600_B": {
+   "eventos": 5,
+   "filas_en_grupo": 0.181,
+   "filas_fase_monton_en_grupo": 0.238,
+   "filas_fuera_de_fase_en_grupo": 0.166,
+   "v3": {
+    "HOTA": 0.4928,
+    "DetA": 0.5151,
+    "AssA": 0.4767,
+    "IDF1": 0.6213,
+    "cambios_id_por_jugador": 5.1667
+   },
+   "v3_pistas_unidas_perfecto": {
+    "HOTA": 0.5133,
+    "DetA": 0.5144,
+    "AssA": 0.5189,
+    "IDF1": 0.6862,
+    "cambios_id_por_jugador": 4.5
+   },
+   "asociacion_perfecta": {
+    "HOTA": 0.5883,
+    "DetA": 0.535,
+    "AssA": 0.6517,
+    "IDF1": 0.7887,
+    "cambios_id_por_jugador": 0.0
+   },
+   "entrada_salida_tramos": 125,
+   "entrada_salida_oraculo_grupo": {
+    "HOTA": 0.5186,
+    "DetA": 0.5194,
+    "AssA": 0.5224,
+    "IDF1": 0.6703,
+    "cambios_id_por_jugador": 5.5
+   },
+   "entrada_salida_oraculo_libre": {
+    "HOTA": 0.5403,
+    "DetA": 0.514,
+    "AssA": 0.5735,
+    "IDF1": 0.7389,
+    "cambios_id_por_jugador": 4.7
+   },
+   "caja_negra_oraculo_grupo": {
+    "HOTA": 0.4698,
+    "DetA": 0.4416,
+    "AssA": 0.5037,
+    "IDF1": 0.6249,
+    "cambios_id_por_jugador": 3.1667
+   },
+   "ventana15_tramos": 281,
+   "ventana15_oraculo_grupo": {
+    "HOTA": 0.5299,
+    "DetA": 0.5236,
+    "AssA": 0.5405,
+    "IDF1": 0.6816,
+    "cambios_id_por_jugador": 6.2667
+   },
+   "ventana15_oraculo_libre": {
+    "HOTA": 0.5561,
+    "DetA": 0.5221,
+    "AssA": 0.5976,
+    "IDF1": 0.7605,
+    "cambios_id_por_jugador": 4.8667
+   }
+  },
+  "rucks_s4601": {
+   "eventos": 6,
+   "filas_en_grupo": 0.276,
+   "filas_fase_monton_en_grupo": 0.345,
+   "filas_fuera_de_fase_en_grupo": 0.245,
+   "v3": {
+    "HOTA": 0.4558,
+    "DetA": 0.531,
+    "AssA": 0.393,
+    "IDF1": 0.5473,
+    "cambios_id_por_jugador": 9.2069
+   },
+   "v3_pistas_unidas_perfecto": {
+    "HOTA": 0.5001,
+    "DetA": 0.5305,
+    "AssA": 0.4726,
+    "IDF1": 0.6551,
+    "cambios_id_por_jugador": 8.3103
+   },
+   "asociacion_perfecta": {
+    "HOTA": 0.6096,
+    "DetA": 0.5467,
+    "AssA": 0.6802,
+    "IDF1": 0.7932,
+    "cambios_id_por_jugador": 0.0
+   },
+   "entrada_salida_tramos": 171,
+   "entrada_salida_oraculo_grupo": {
+    "HOTA": 0.4739,
+    "DetA": 0.5329,
+    "AssA": 0.4231,
+    "IDF1": 0.5453,
+    "cambios_id_por_jugador": 10.3448
+   },
+   "entrada_salida_oraculo_libre": {
+    "HOTA": 0.5575,
+    "DetA": 0.5332,
+    "AssA": 0.5834,
+    "IDF1": 0.7341,
+    "cambios_id_por_jugador": 8.3103
+   },
+   "caja_negra_oraculo_grupo": {
+    "HOTA": 0.4145,
+    "DetA": 0.411,
+    "AssA": 0.4189,
+    "IDF1": 0.5106,
+    "cambios_id_por_jugador": 5.1034
+   },
+   "ventana15_tramos": 391,
+   "ventana15_oraculo_grupo": {
+    "HOTA": 0.4956,
+    "DetA": 0.5394,
+    "AssA": 0.4566,
+    "IDF1": 0.5698,
+    "cambios_id_por_jugador": 10.6897
+   },
+   "ventana15_oraculo_libre": {
+    "HOTA": 0.5857,
+    "DetA": 0.5404,
+    "AssA": 0.6351,
+    "IDF1": 0.763,
+    "cambios_id_por_jugador": 7.5172
+   }
+  },
+  "rucks_s4601_B": {
+   "eventos": 3,
+   "filas_en_grupo": 0.354,
+   "filas_fase_monton_en_grupo": 0.368,
+   "filas_fuera_de_fase_en_grupo": 0.348,
+   "v3": {
+    "HOTA": 0.522,
+    "DetA": 0.5819,
+    "AssA": 0.481,
+    "IDF1": 0.6003,
+    "cambios_id_por_jugador": 11.3103
+   },
+   "v3_pistas_unidas_perfecto": {
+    "HOTA": 0.5495,
+    "DetA": 0.5777,
+    "AssA": 0.5337,
+    "IDF1": 0.6976,
+    "cambios_id_por_jugador": 9.9655
+   },
+   "asociacion_perfecta": {
+    "HOTA": 0.6516,
+    "DetA": 0.6075,
+    "AssA": 0.7074,
+    "IDF1": 0.8472,
+    "cambios_id_por_jugador": 0.0
+   },
+   "entrada_salida_tramos": 179,
+   "entrada_salida_oraculo_grupo": {
+    "HOTA": 0.5501,
+    "DetA": 0.5851,
+    "AssA": 0.5284,
+    "IDF1": 0.6555,
+    "cambios_id_por_jugador": 12.5517
+   },
+   "entrada_salida_oraculo_libre": {
+    "HOTA": 0.5904,
+    "DetA": 0.5789,
+    "AssA": 0.6113,
+    "IDF1": 0.7755,
+    "cambios_id_por_jugador": 10.7586
+   },
+   "caja_negra_oraculo_grupo": {
+    "HOTA": 0.4542,
+    "DetA": 0.3937,
+    "AssA": 0.5302,
+    "IDF1": 0.574,
+    "cambios_id_por_jugador": 4.5517
+   },
+   "ventana15_tramos": 576,
+   "ventana15_oraculo_grupo": {
+    "HOTA": 0.5753,
+    "DetA": 0.5933,
+    "AssA": 0.5686,
+    "IDF1": 0.6922,
+    "cambios_id_por_jugador": 14.0
+   },
+   "ventana15_oraculo_libre": {
+    "HOTA": 0.6358,
+    "DetA": 0.5948,
+    "AssA": 0.6877,
+    "IDF1": 0.8315,
+    "cambios_id_por_jugador": 9.9655
+   }
+  },
+  "mele_s4602": {
+   "eventos": 2,
+   "filas_en_grupo": 0.503,
+   "filas_fase_monton_en_grupo": 0.518,
+   "filas_fuera_de_fase_en_grupo": 0.435,
+   "v3": {
+    "HOTA": 0.4358,
+    "DetA": 0.5291,
+    "AssA": 0.3678,
+    "IDF1": 0.4912,
+    "cambios_id_por_jugador": 24.6786
+   },
+   "v3_pistas_unidas_perfecto": {
+    "HOTA": 0.4868,
+    "DetA": 0.5165,
+    "AssA": 0.4663,
+    "IDF1": 0.6115,
+    "cambios_id_por_jugador": 23.3571
+   },
+   "asociacion_perfecta": {
+    "HOTA": 0.6019,
+    "DetA": 0.5602,
+    "AssA": 0.6517,
+    "IDF1": 0.8114,
+    "cambios_id_por_jugador": 0.0
+   },
+   "entrada_salida_tramos": 89,
+   "entrada_salida_oraculo_grupo": {
+    "HOTA": 0.4454,
+    "DetA": 0.5317,
+    "AssA": 0.3816,
+    "IDF1": 0.5044,
+    "cambios_id_por_jugador": 25.0714
+   },
+   "entrada_salida_oraculo_libre": {
+    "HOTA": 0.4931,
+    "DetA": 0.5174,
+    "AssA": 0.4772,
+    "IDF1": 0.6213,
+    "cambios_id_por_jugador": 23.5
+   },
+   "caja_negra_oraculo_grupo": {
+    "HOTA": 0.3863,
+    "DetA": 0.3014,
+    "AssA": 0.4962,
+    "IDF1": 0.4368,
+    "cambios_id_por_jugador": 1.5357
+   },
+   "ventana15_tramos": 576,
+   "ventana15_oraculo_grupo": {
+    "HOTA": 0.4789,
+    "DetA": 0.5422,
+    "AssA": 0.4297,
+    "IDF1": 0.5753,
+    "cambios_id_por_jugador": 31.3929
+   },
+   "ventana15_oraculo_libre": {
+    "HOTA": 0.5613,
+    "DetA": 0.5445,
+    "AssA": 0.5831,
+    "IDF1": 0.7593,
+    "cambios_id_por_jugador": 23.3214
+   }
+  },
+  "mele_s4602_B": {
+   "eventos": 3,
+   "filas_en_grupo": 0.473,
+   "filas_fase_monton_en_grupo": 0.449,
+   "filas_fuera_de_fase_en_grupo": 0.576,
+   "v3": {
+    "HOTA": 0.4559,
+    "DetA": 0.4534,
+    "AssA": 0.4704,
+    "IDF1": 0.5136,
+    "cambios_id_por_jugador": 20.5
+   },
+   "v3_pistas_unidas_perfecto": {
+    "HOTA": 0.4742,
+    "DetA": 0.4479,
+    "AssA": 0.5122,
+    "IDF1": 0.5789,
+    "cambios_id_por_jugador": 19.4286
+   },
+   "asociacion_perfecta": {
+    "HOTA": 0.5434,
+    "DetA": 0.4759,
+    "AssA": 0.6279,
+    "IDF1": 0.737,
+    "cambios_id_por_jugador": 0.0
+   },
+   "entrada_salida_tramos": 149,
+   "entrada_salida_oraculo_grupo": {
+    "HOTA": 0.458,
+    "DetA": 0.4568,
+    "AssA": 0.4713,
+    "IDF1": 0.5178,
+    "cambios_id_por_jugador": 21.4286
+   },
+   "entrada_salida_oraculo_libre": {
+    "HOTA": 0.5035,
+    "DetA": 0.4543,
+    "AssA": 0.5678,
+    "IDF1": 0.6345,
+    "cambios_id_por_jugador": 18.2143
+   },
+   "caja_negra_oraculo_grupo": {
+    "HOTA": 0.3978,
+    "DetA": 0.272,
+    "AssA": 0.5837,
+    "IDF1": 0.4373,
+    "cambios_id_por_jugador": 2.6786
+   },
+   "ventana15_tramos": 639,
+   "ventana15_oraculo_grupo": {
+    "HOTA": 0.4776,
+    "DetA": 0.4629,
+    "AssA": 0.503,
+    "IDF1": 0.5599,
+    "cambios_id_por_jugador": 26.9286
+   },
+   "ventana15_oraculo_libre": {
+    "HOTA": 0.5388,
+    "DetA": 0.4636,
+    "AssA": 0.633,
+    "IDF1": 0.7216,
+    "cambios_id_por_jugador": 20.5357
+   }
+  },
+  "touche_maul_s4603": {
+   "eventos": 3,
+   "filas_en_grupo": 0.452,
+   "filas_fase_monton_en_grupo": 0.415,
+   "filas_fuera_de_fase_en_grupo": 0.511,
+   "v3": {
+    "HOTA": 0.5536,
+    "DetA": 0.552,
+    "AssA": 0.5658,
+    "IDF1": 0.6152,
+    "cambios_id_por_jugador": 10.2
+   },
+   "v3_pistas_unidas_perfecto": {
+    "HOTA": 0.5919,
+    "DetA": 0.5476,
+    "AssA": 0.652,
+    "IDF1": 0.6849,
+    "cambios_id_por_jugador": 9.4
+   },
+   "asociacion_perfecta": {
+    "HOTA": 0.6397,
+    "DetA": 0.5672,
+    "AssA": 0.7322,
+    "IDF1": 0.8005,
+    "cambios_id_por_jugador": 0.0
+   },
+   "entrada_salida_tramos": 116,
+   "entrada_salida_oraculo_grupo": {
+    "HOTA": 0.5607,
+    "DetA": 0.5558,
+    "AssA": 0.5756,
+    "IDF1": 0.6298,
+    "cambios_id_por_jugador": 10.6333
+   },
+   "entrada_salida_oraculo_libre": {
+    "HOTA": 0.5981,
+    "DetA": 0.5487,
+    "AssA": 0.6638,
+    "IDF1": 0.7062,
+    "cambios_id_por_jugador": 9.6
+   },
+   "caja_negra_oraculo_grupo": {
+    "HOTA": 0.4465,
+    "DetA": 0.3296,
+    "AssA": 0.6092,
+    "IDF1": 0.5223,
+    "cambios_id_por_jugador": 1.6667
+   },
+   "ventana15_tramos": 566,
+   "ventana15_oraculo_grupo": {
+    "HOTA": 0.5822,
+    "DetA": 0.5596,
+    "AssA": 0.6149,
+    "IDF1": 0.6767,
+    "cambios_id_por_jugador": 13.0
+   },
+   "ventana15_oraculo_libre": {
+    "HOTA": 0.6342,
+    "DetA": 0.56,
+    "AssA": 0.7284,
+    "IDF1": 0.7792,
+    "cambios_id_por_jugador": 9.5
+   }
+  },
+  "touche_maul_s4603_B": {
+   "eventos": 3,
+   "filas_en_grupo": 0.472,
+   "filas_fase_monton_en_grupo": 0.46,
+   "filas_fuera_de_fase_en_grupo": 0.489,
+   "v3": {
+    "HOTA": 0.5452,
+    "DetA": 0.5387,
+    "AssA": 0.58,
+    "IDF1": 0.5793,
+    "cambios_id_por_jugador": 15.5357
+   },
+   "v3_pistas_unidas_perfecto": {
+    "HOTA": 0.5769,
+    "DetA": 0.534,
+    "AssA": 0.6461,
+    "IDF1": 0.6777,
+    "cambios_id_por_jugador": 13.6786
+   },
+   "asociacion_perfecta": {
+    "HOTA": 0.6339,
+    "DetA": 0.5604,
+    "AssA": 0.7358,
+    "IDF1": 0.8029,
+    "cambios_id_por_jugador": 0.0
+   },
+   "entrada_salida_tramos": 116,
+   "entrada_salida_oraculo_grupo": {
+    "HOTA": 0.5546,
+    "DetA": 0.5375,
+    "AssA": 0.599,
+    "IDF1": 0.6087,
+    "cambios_id_por_jugador": 16.3929
+   },
+   "entrada_salida_oraculo_libre": {
+    "HOTA": 0.5943,
+    "DetA": 0.5293,
+    "AssA": 0.688,
+    "IDF1": 0.7243,
+    "cambios_id_por_jugador": 13.9643
+   },
+   "caja_negra_oraculo_grupo": {
+    "HOTA": 0.4457,
+    "DetA": 0.3225,
+    "AssA": 0.6265,
+    "IDF1": 0.4746,
+    "cambios_id_por_jugador": 4.6429
+   },
+   "ventana15_tramos": 529,
+   "ventana15_oraculo_grupo": {
+    "HOTA": 0.5735,
+    "DetA": 0.5482,
+    "AssA": 0.6247,
+    "IDF1": 0.649,
+    "cambios_id_por_jugador": 20.4286
+   },
+   "ventana15_oraculo_libre": {
+    "HOTA": 0.6208,
+    "DetA": 0.5493,
+    "AssA": 0.7206,
+    "IDF1": 0.7942,
+    "cambios_id_por_jugador": 14.6429
+   }
+  }
+ },
+ "media": {
+  "v3": {
+   "HOTA": 0.4948,
+   "AssA": 0.4737,
+   "IDF1": 0.5676
+  },
+  "v3_pistas_unidas_perfecto": {
+   "HOTA": 0.5324,
+   "AssA": 0.5483,
+   "IDF1": 0.6666
+  },
+  "asociacion_perfecta": {
+   "HOTA": 0.6121,
+   "AssA": 0.6858,
+   "IDF1": 0.7999
+  },
+  "entrada_salida_oraculo_grupo": {
+   "HOTA": 0.5096,
+   "AssA": 0.4985,
+   "IDF1": 0.5908
+  },
+  "entrada_salida_oraculo_libre": {
+   "HOTA": 0.5591,
+   "AssA": 0.601,
+   "IDF1": 0.7145
+  },
+  "caja_negra_oraculo_grupo": {
+   "HOTA": 0.4284,
+   "AssA": 0.5232,
+   "IDF1": 0.5131
+  },
+  "ventana15_oraculo_grupo": {
+   "HOTA": 0.5292,
+   "AssA": 0.5287,
+   "IDF1": 0.6248
+  },
+  "ventana15_oraculo_libre": {
+   "HOTA": 0.5925,
+   "AssA": 0.6559,
+   "IDF1": 0.7759
+  }
+ }
+}

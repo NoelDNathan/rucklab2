@@ -974,6 +974,95 @@ minutos), que este banco de 20 s no mide.
   la simulación localiza mejor en la simulación, pero en el real no ganó al de COCO (tanda 5). Se podría probar a
   entrenarlo con más montones y medir en este mismo banco.
 - **Meles (y algún maul) como grupo:** no seguir a cada jugador dentro. Ni con cajas perfectas se mantienen las
-  identidades; reidentificar a la salida.
+  identidades; reidentificar a la salida. *(Probado en la sección siguiente: con el re-ID actual empata.)*
 - **Dorsal:** aparcado para clips cortos. Para un partido entero hace falta vídeo a 1080p o 4K y más tipografías en
   el render.
+
+## 7 de diciembre (tarde): melés y montones como grupo (simulación, CPU; una medida en el real)
+
+`tracking_lab/grupos.py`. La idea: dejar de pelear por cada jugador dentro de una melé, ruck o maul, y decidir a la
+salida quién es quién entre los que entraron (conjunto cerrado).
+
+**Cómo funciona.**
+1. **Grupos:** en cada frame, las cajas de v3 agrandadas un 10 % que se tocan forman componentes. Cuentan las de ≥ 3
+   cajas que duran ≥ 1,5 s, enlazadas entre frames si comparten pistas.
+   - Se probó también el contacto «por los pies» (misma profundidad y cerca en horizontal), pensando en la cámara
+     baja. Da lo mismo.
+   - Elegido con la rejilla en ELEGIR.
+2. **Cortes:** cada pista se parte al entrar y al salir de cada grupo. Una pista que nace o muere a menos de una altura
+   del grupo cuenta como suya.
+3. **Unión:** húngaro global de finales × principios con la opción «no unir».
+   - Solo se enlaza un tramo que acaba en un grupo con otro que empieza en ese grupo, o con el trozo siguiente de su
+     pista (con rebaja).
+   - Coste: apariencia (prototipo del tramo), posición relativa al grupo y hueco. Se vetan los equipos distintos.
+
+**Techo (uniones perfectas con el GT de la simulación, media de los 8 clips, `grupos.py oraculo`):**
+
+| | HOTA | IDF1 |
+|---|---|---|
+| v3 | 0,495 | 0,568 |
+| cortar al entrar y salir + unir perfecto **dentro del grupo** | 0,510 | 0,591 |
+| … y además cortar cada 0,5 s dentro del grupo | 0,529 | 0,625 |
+| «caja negra»: quitar las cajas de dentro de los grupos | 0,428 | 0,513 |
+| unir perfecto las pistas de v3, sin cortar (solo fragmentación) | 0,532 | 0,667 |
+| asociación perfecta con nuestras cajas | 0,612 | 0,800 |
+
+- El techo del enfoque es pequeño: +0,015, o +0,034 cortando también dentro.
+- En las melés: 0,436 → 0,445 / 0,479 y 0,456 → 0,458 / 0,478. Con asociación perfecta no pasan de 0,54–0,60.
+- En las melés manda la caja (DetA 0,45–0,53), no la asociación.
+- Quitar lo de dentro (no dar cajas en la melé) cuesta mucho más DetA de lo que gana en AssA.
+
+**Con el re-ID actual (`clean`) empata** (`grupos.py sim`, rejilla de 24 grupos × 54 uniones en ELEGIR):
+
+| | HOTA | AssA | IDF1 |
+|---|---|---|---|
+| ELEGIR v3 | 0,492 | 0,451 | 0,585 |
+| ELEGIR grupos (mejor de la rejilla) | 0,494 | 0,456 | 0,593 |
+| COMPROBAR v3 | 0,498 | 0,496 | 0,550 |
+| COMPROBAR grupos | 0,499 | 0,500 | 0,557 |
+| **Real (prueba1, medida única)** v3 | 0,532 | 0,433 | 0,583 |
+| **Real (prueba1, medida única)** grupos | 0,529 | 0,431 | 0,589 |
+
+- En el real, HOTA@0,5 baja de 0,562 a 0,557. No se adopta.
+- La posición relativa al grupo empeora siempre: en una melé de la simulación, la gente no sale por donde entró.
+
+**¿Y con un re-ID mejor?** (`grupos.py reid`, oráculo)
+- Embeddings sintéticos: equipo + identidad del jugador + ruido σ por dimensión.
+- Medidos HOTA y **cruces**: de los pasos de un jugador por un grupo del GT, cuántos salen con el mismo id con el que
+  entraron (id mayoritario en los 10 frames de fuera antes y después).
+
+| re-ID | rank-1 entre compañeros | v3 HOTA (ELEGIR / COMPROBAR) | v3 + grupos HOTA | cruces v3 → grupos (ELEGIR) |
+|---|---|---|---|---|
+| `clean` (el de verdad) | 0,67 / 0,62 | 0,492 / 0,498 | 0,493 / 0,498 | 0,72 → 0,72 |
+| sintético σ 0,5 | 0,64 / 0,63 | 0,484 / 0,489 | 0,511 / 0,505 | 0,68 → 0,73 |
+| sintético σ 0,35 | 0,86 / 0,87 | 0,483 / 0,491 | 0,525 / 0,512 | 0,69 → 0,79 |
+| sintético σ 0,2 | 1,00 / 1,00 | 0,501 / 0,499 | 0,529 / 0,522 | 0,71 → 0,81 |
+
+- **v3 casi no aprovecha un re-ID mejor:** con uno perfecto pasa de 0,49 a 0,50. Los grupos sí: +0,02–0,04, y los
+  cruces suben del 70 % al 80 %. Si llega un re-ID mejor, se conecta por aquí.
+- En COMPROBAR hay pocos cruces medibles (40), así que esa columna es ruidosa.
+
+**Por qué el sintético con el mismo rank-1 sí ayuda y el real no** (`grupos.py salida`):
+- La medida es la decisión exacta de la unión: a la salida de un grupo, ¿el prototipo más parecido entre los que
+  entraron es el del mismo jugador?
+- El ruido sintético es independiente en cada caja y se cancela al promediar el tramo. El error del real está
+  correlacionado dentro del tramo (postura, luz, vecinos pegados) y no se cancela.
+
+| re-ID | acierto a la salida (240 casos, azar 0,15) |
+|---|---|
+| `clean` | 0,68 |
+| tanda 6 (vídeo real sin etiquetas): A_base / A_small / C_base / C_small | 0,59 / 0,65 / 0,62 / 0,59 |
+| sintético σ 0,5 (mismo rank-1 por caja que `clean`) | 0,94 |
+| sintético σ 0,3 | 0,96 |
+
+**Conclusiones.**
+- Con el re-ID actual, los grupos no ganan. Su techo es pequeño, porque en las melés el límite son las cajas.
+- Si se entrena un re-ID nuevo (los positivos antes y después de un contacto, en la GPU, con permiso), el objetivo es el
+  **acierto a la salida**: pasar de 0,68 a ≥ 0,9.
+  - Es la validación que faltaba: la de «recorte frente al prototipo del mismo tramo» se saturaba en 0,97.
+  - Se mide en la simulación, sin tocar el real.
+  - Con ≥ 0,9, el enfoque de grupos daría unos +0,02–0,03 de HOTA y menos jugadores que salen de un montón con otro id.
+
+JSON en `docs/tracking/`: `sim_grupos.json` (rejilla y comprobación), `sim_grupos_oraculo.json` (techos),
+`sim_grupos_reid.json` (barrido de re-ID; grupos de ≥ 3 cajas y ≥ 0,5 s), `sim_grupos_salida.json` (acierto a la
+salida) y `real_prueba1_grupos.json` (medida única).

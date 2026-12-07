@@ -1,0 +1,349 @@
+{
+ "grupo": {
+  "modo": "imagen",
+  "min_tam": 3,
+  "min_dur_s": 1.5
+ },
+ "clips": {
+  "partido_s4600": {
+   "real": [
+    29,
+    39,
+    6.74
+   ],
+   "sintetico_0.5": [
+    38,
+    39,
+    6.74
+   ],
+   "sintetico_0.3": [
+    38,
+    39,
+    6.74
+   ],
+   "emb_A_base": [
+    30,
+    39,
+    6.74
+   ],
+   "emb_A_small": [
+    32,
+    39,
+    6.74
+   ],
+   "emb_C_base": [
+    31,
+    39,
+    6.74
+   ],
+   "emb_C_small": [
+    31,
+    39,
+    6.74
+   ]
+  },
+  "partido_s4600_B": {
+   "real": [
+    20,
+    28,
+    4.47
+   ],
+   "sintetico_0.5": [
+    27,
+    28,
+    4.47
+   ],
+   "sintetico_0.3": [
+    28,
+    28,
+    4.47
+   ],
+   "emb_A_base": [
+    16,
+    28,
+    4.47
+   ],
+   "emb_A_small": [
+    18,
+    28,
+    4.47
+   ],
+   "emb_C_base": [
+    17,
+    28,
+    4.47
+   ],
+   "emb_C_small": [
+    14,
+    28,
+    4.47
+   ]
+  },
+  "rucks_s4601": {
+   "real": [
+    30,
+    50,
+    5.49
+   ],
+   "sintetico_0.5": [
+    44,
+    50,
+    5.49
+   ],
+   "sintetico_0.3": [
+    46,
+    50,
+    5.49
+   ],
+   "emb_A_base": [
+    33,
+    50,
+    5.49
+   ],
+   "emb_A_small": [
+    29,
+    50,
+    5.49
+   ],
+   "emb_C_base": [
+    29,
+    50,
+    5.49
+   ],
+   "emb_C_small": [
+    30,
+    50,
+    5.49
+   ]
+  },
+  "rucks_s4601_B": {
+   "real": [
+    24,
+    45,
+    3.94
+   ],
+   "sintetico_0.5": [
+    43,
+    45,
+    3.94
+   ],
+   "sintetico_0.3": [
+    44,
+    45,
+    3.94
+   ],
+   "emb_A_base": [
+    17,
+    45,
+    3.94
+   ],
+   "emb_A_small": [
+    24,
+    45,
+    3.94
+   ],
+   "emb_C_base": [
+    18,
+    45,
+    3.94
+   ],
+   "emb_C_small": [
+    19,
+    45,
+    3.94
+   ]
+  },
+  "mele_s4602": {
+   "real": [
+    12,
+    13,
+    3.03
+   ],
+   "sintetico_0.5": [
+    13,
+    13,
+    3.03
+   ],
+   "sintetico_0.3": [
+    13,
+    13,
+    3.03
+   ],
+   "emb_A_base": [
+    10,
+    13,
+    3.03
+   ],
+   "emb_A_small": [
+    12,
+    13,
+    3.03
+   ],
+   "emb_C_base": [
+    10,
+    13,
+    3.03
+   ],
+   "emb_C_small": [
+    11,
+    13,
+    3.03
+   ]
+  },
+  "mele_s4602_B": {
+   "real": [
+    13,
+    20,
+    2.85
+   ],
+   "sintetico_0.5": [
+    20,
+    20,
+    2.85
+   ],
+   "sintetico_0.3": [
+    20,
+    20,
+    2.85
+   ],
+   "emb_A_base": [
+    9,
+    20,
+    2.85
+   ],
+   "emb_A_small": [
+    9,
+    20,
+    2.85
+   ],
+   "emb_C_base": [
+    11,
+    20,
+    2.85
+   ],
+   "emb_C_small": [
+    8,
+    20,
+    2.85
+   ]
+  },
+  "touche_maul_s4603": {
+   "real": [
+    14,
+    18,
+    4.13
+   ],
+   "sintetico_0.5": [
+    16,
+    18,
+    4.13
+   ],
+   "sintetico_0.3": [
+    16,
+    18,
+    4.13
+   ],
+   "emb_A_base": [
+    13,
+    18,
+    4.13
+   ],
+   "emb_A_small": [
+    16,
+    18,
+    4.13
+   ],
+   "emb_C_base": [
+    16,
+    18,
+    4.13
+   ],
+   "emb_C_small": [
+    13,
+    18,
+    4.13
+   ]
+  },
+  "touche_maul_s4603_B": {
+   "real": [
+    21,
+    27,
+    5.21
+   ],
+   "sintetico_0.5": [
+    24,
+    27,
+    5.21
+   ],
+   "sintetico_0.3": [
+    26,
+    27,
+    5.21
+   ],
+   "emb_A_base": [
+    14,
+    27,
+    5.21
+   ],
+   "emb_A_small": [
+    16,
+    27,
+    5.21
+   ],
+   "emb_C_base": [
+    16,
+    27,
+    5.21
+   ],
+   "emb_C_small": [
+    16,
+    27,
+    5.21
+   ]
+  }
+ },
+ "total": {
+  "real": {
+   "aciertos": 163,
+   "casos": 240,
+   "acierto": 0.679,
+   "azar": 0.149
+  },
+  "sintetico_0.5": {
+   "aciertos": 225,
+   "casos": 240,
+   "acierto": 0.938,
+   "azar": 0.149
+  },
+  "sintetico_0.3": {
+   "aciertos": 231,
+   "casos": 240,
+   "acierto": 0.963,
+   "azar": 0.149
+  },
+  "emb_A_base": {
+   "aciertos": 142,
+   "casos": 240,
+   "acierto": 0.592,
+   "azar": 0.149
+  },
+  "emb_A_small": {
+   "aciertos": 156,
+   "casos": 240,
+   "acierto": 0.65,
+   "azar": 0.149
+  },
+  "emb_C_base": {
+   "aciertos": 148,
+   "casos": 240,
+   "acierto": 0.617,
+   "azar": 0.149
+  },
+  "emb_C_small": {
+   "aciertos": 142,
+   "casos": 240,
+   "acierto": 0.592,
+   "azar": 0.149
+  }
+ }
+}

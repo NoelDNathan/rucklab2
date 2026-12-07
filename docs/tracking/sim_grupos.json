@@ -1,0 +1,4754 @@
+{
+ "rejilla": [
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4941082484581367,
+   "AssA": 0.4558173516074275,
+   "IDF1": 0.5925083377219559,
+   "cambios_id_por_jugador": 8.378735632183908
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4947504708712669,
+   "AssA": 0.45680500111232625,
+   "IDF1": 0.5917579885099189,
+   "cambios_id_por_jugador": 8.446551724137931
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.494317512751725,
+   "AssA": 0.45514291790328737,
+   "IDF1": 0.59215215621553,
+   "cambios_id_por_jugador": 8.387931034482758
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.494317512751725,
+   "AssA": 0.45514291790328737,
+   "IDF1": 0.59215215621553,
+   "cambios_id_por_jugador": 8.387931034482758
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4946560228615654,
+   "AssA": 0.4566425908602119,
+   "IDF1": 0.591378223260339,
+   "cambios_id_por_jugador": 8.446551724137931
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.49363585342122224,
+   "AssA": 0.4540954695198011,
+   "IDF1": 0.591432015806892,
+   "cambios_id_por_jugador": 8.387931034482758
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4947185652553433,
+   "AssA": 0.45637732271754305,
+   "IDF1": 0.5899055584688494,
+   "cambios_id_por_jugador": 8.497701149425287
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4932595779787439,
+   "AssA": 0.4544868064005783,
+   "IDF1": 0.5911259190970923,
+   "cambios_id_por_jugador": 8.412643678160919
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.49277086581862545,
+   "AssA": 0.45297028291867913,
+   "IDF1": 0.5912000432900535,
+   "cambios_id_por_jugador": 8.379310344827585
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4932998118222932,
+   "AssA": 0.45406410293299254,
+   "IDF1": 0.5905346406740318,
+   "cambios_id_por_jugador": 8.379310344827585
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.49289225240836204,
+   "AssA": 0.4525549084089331,
+   "IDF1": 0.5908066051246728,
+   "cambios_id_por_jugador": 8.413793103448276
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49351676266266836,
+   "AssA": 0.4538431023376666,
+   "IDF1": 0.5901225049656661,
+   "cambios_id_por_jugador": 8.388218390804598
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4930939053928426,
+   "AssA": 0.4536946377707654,
+   "IDF1": 0.5902414314007999,
+   "cambios_id_por_jugador": 8.379310344827585
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4930939053928426,
+   "AssA": 0.4536946377707654,
+   "IDF1": 0.5902414314007999,
+   "cambios_id_por_jugador": 8.379310344827585
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4930939053928426,
+   "AssA": 0.4536946377707654,
+   "IDF1": 0.5902414314007999,
+   "cambios_id_por_jugador": 8.379310344827585
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4925166177854077,
+   "AssA": 0.4517157227982488,
+   "IDF1": 0.5908066051246728,
+   "cambios_id_por_jugador": 8.413793103448276
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49230195897078244,
+   "AssA": 0.45201122608298117,
+   "IDF1": 0.5901744196296512,
+   "cambios_id_por_jugador": 8.35344827586207
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49230195897078244,
+   "AssA": 0.45201122608298117,
+   "IDF1": 0.5901744196296512,
+   "cambios_id_por_jugador": 8.35344827586207
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4929003825132949,
+   "AssA": 0.4523149048045914,
+   "IDF1": 0.5894912874293499,
+   "cambios_id_por_jugador": 8.447413793103449
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4928882417981882,
+   "AssA": 0.4531832638983403,
+   "IDF1": 0.5886664759434377,
+   "cambios_id_por_jugador": 8.412643678160919
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49302085800472756,
+   "AssA": 0.45348970086218315,
+   "IDF1": 0.588491141198123,
+   "cambios_id_por_jugador": 8.36235632183908
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49302085800472756,
+   "AssA": 0.45348970086218315,
+   "IDF1": 0.588491141198123,
+   "cambios_id_por_jugador": 8.36235632183908
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4920457626532144,
+   "AssA": 0.4512402025448464,
+   "IDF1": 0.5894014203115552,
+   "cambios_id_por_jugador": 8.35344827586207
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49271207313396037,
+   "AssA": 0.45279888699151427,
+   "IDF1": 0.5887059356076213,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49271207313396037,
+   "AssA": 0.45279888699151427,
+   "IDF1": 0.5887059356076213,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4916952078579569,
+   "AssA": 0.45088797746746384,
+   "IDF1": 0.5896558077843652,
+   "cambios_id_por_jugador": 8.370689655172415
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.49427901889072623,
+   "AssA": 0.4559620881070954,
+   "IDF1": 0.5869860119096083,
+   "cambios_id_por_jugador": 8.489367816091955
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4925852564395662,
+   "AssA": 0.45259249858463224,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4925852564395662,
+   "AssA": 0.45259249858463224,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4926348313820983,
+   "AssA": 0.45249031949139396,
+   "IDF1": 0.588491141198123,
+   "cambios_id_por_jugador": 8.370977011494253
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49254416073482166,
+   "AssA": 0.4525662597480574,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49254416073482166,
+   "AssA": 0.4525662597480574,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49254416073482166,
+   "AssA": 0.4525662597480574,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49254416073482166,
+   "AssA": 0.4525662597480574,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.492141488183211,
+   "AssA": 0.4523291137156179,
+   "IDF1": 0.5889249945180741,
+   "cambios_id_por_jugador": 8.421264367816093
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4924964546297238,
+   "AssA": 0.4525327176214665,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49231290254495547,
+   "AssA": 0.4519284555564616,
+   "IDF1": 0.5887059356076213,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49231290254495547,
+   "AssA": 0.4519284555564616,
+   "IDF1": 0.5887059356076213,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49231290254495547,
+   "AssA": 0.4519284555564616,
+   "IDF1": 0.5887059356076213,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49231290254495547,
+   "AssA": 0.4519284555564616,
+   "IDF1": 0.5887059356076213,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.49222444477498556,
+   "AssA": 0.45194024653249154,
+   "IDF1": 0.5887141827963909,
+   "cambios_id_por_jugador": 8.38735632183908
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4921255216330622,
+   "AssA": 0.45176703871205737,
+   "IDF1": 0.5887453587534928,
+   "cambios_id_por_jugador": 8.370402298850575
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.49212210316403127,
+   "AssA": 0.45177054010569123,
+   "IDF1": 0.5887453587534928,
+   "cambios_id_por_jugador": 8.378735632183908
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.49212210316403127,
+   "AssA": 0.45177054010569123,
+   "IDF1": 0.5887453587534928,
+   "cambios_id_por_jugador": 8.378735632183908
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49229630834068905,
+   "AssA": 0.4522113794971991,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49229630834068905,
+   "AssA": 0.4522113794971991,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49229630834068905,
+   "AssA": 0.4522113794971991,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49229630834068905,
+   "AssA": 0.4522113794971991,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49229630834068905,
+   "AssA": 0.4522113794971991,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49229630834068905,
+   "AssA": 0.4522113794971991,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49229630834068905,
+   "AssA": 0.4522113794971991,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49229630834068905,
+   "AssA": 0.4522113794971991,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922865776531271,
+   "AssA": 0.4521934683168465,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922865776531271,
+   "AssA": 0.4521934683168465,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922865776531271,
+   "AssA": 0.4521934683168465,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922865776531271,
+   "AssA": 0.4521934683168465,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.49210570632462036,
+   "AssA": 0.4514582652319732,
+   "IDF1": 0.588748490990169,
+   "cambios_id_por_jugador": 8.36235632183908
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.49210570632462036,
+   "AssA": 0.4514582652319732,
+   "IDF1": 0.588748490990169,
+   "cambios_id_por_jugador": 8.36235632183908
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49208137003591257,
+   "AssA": 0.4514113093288477,
+   "IDF1": 0.588748490990169,
+   "cambios_id_por_jugador": 8.36235632183908
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49208137003591257,
+   "AssA": 0.4514113093288477,
+   "IDF1": 0.588748490990169,
+   "cambios_id_por_jugador": 8.36235632183908
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49255431186840803,
+   "AssA": 0.45174640883295913,
+   "IDF1": 0.588197931924891,
+   "cambios_id_por_jugador": 8.379597701149425
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49219541775314046,
+   "AssA": 0.45174438148261253,
+   "IDF1": 0.5885469624268171,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49219541775314046,
+   "AssA": 0.45174438148261253,
+   "IDF1": 0.5885469624268171,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49214499014581675,
+   "AssA": 0.45169582831300475,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49214499014581675,
+   "AssA": 0.45169582831300475,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49212065385710896,
+   "AssA": 0.4516488724098792,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49212065385710896,
+   "AssA": 0.4516488724098792,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.492434747350424,
+   "AssA": 0.4523302308420819,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.492434747350424,
+   "AssA": 0.4523302308420819,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.491588881163747,
+   "AssA": 0.45079909279430447,
+   "IDF1": 0.5890711104427494,
+   "cambios_id_por_jugador": 8.35344827586207
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.49182393911371025,
+   "AssA": 0.45103860951063685,
+   "IDF1": 0.588748490990169,
+   "cambios_id_por_jugador": 8.36235632183908
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.49182393911371025,
+   "AssA": 0.45103860951063685,
+   "IDF1": 0.588748490990169,
+   "cambios_id_por_jugador": 8.36235632183908
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49216239345581325,
+   "AssA": 0.45166618781391127,
+   "IDF1": 0.5883629765569319,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49216239345581325,
+   "AssA": 0.45166618781391127,
+   "IDF1": 0.5883629765569319,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4922805858216207,
+   "AssA": 0.45214982634608447,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4922805858216207,
+   "AssA": 0.45214982634608447,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4922696599423011,
+   "AssA": 0.4521343622060401,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922696599423011,
+   "AssA": 0.4521343622060401,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4922696599423011,
+   "AssA": 0.4521343622060401,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922696599423011,
+   "AssA": 0.4521343622060401,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4923061204117193,
+   "AssA": 0.451309157064716,
+   "IDF1": 0.5881847816022104,
+   "cambios_id_por_jugador": 8.387931034482758
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922500793670528,
+   "AssA": 0.4522081308943491,
+   "IDF1": 0.5882179730017327,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49198430105804764,
+   "AssA": 0.451494401231102,
+   "IDF1": 0.588475553219572,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49198430105804764,
+   "AssA": 0.451494401231102,
+   "IDF1": 0.588475553219572,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4920268296560786,
+   "AssA": 0.4515105963737743,
+   "IDF1": 0.5884101314326422,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4920268296560786,
+   "AssA": 0.4515105963737743,
+   "IDF1": 0.5884101314326422,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4924013767172711,
+   "AssA": 0.45243889196432563,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4924013767172711,
+   "AssA": 0.45243889196432563,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4924013767172711,
+   "AssA": 0.45243889196432563,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49186307077541436,
+   "AssA": 0.4512760809786683,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49186307077541436,
+   "AssA": 0.4512760809786683,
+   "IDF1": 0.5885691046134464,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.492198986519497,
+   "AssA": 0.4519980023429132,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.492198986519497,
+   "AssA": 0.4519980023429132,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.492198986519497,
+   "AssA": 0.4519980023429132,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.492198986519497,
+   "AssA": 0.4519980023429132,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4922321154420568,
+   "AssA": 0.45130179032704987,
+   "IDF1": 0.5881847816022104,
+   "cambios_id_por_jugador": 8.379310344827585
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49218242523787925,
+   "AssA": 0.45196664440963097,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49218242523787925,
+   "AssA": 0.45196664440963097,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4923481596120226,
+   "AssA": 0.4523026138174693,
+   "IDF1": 0.5880495751103985,
+   "cambios_id_por_jugador": 8.370689655172413
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4923481596120226,
+   "AssA": 0.4523026138174693,
+   "IDF1": 0.5880495751103985,
+   "cambios_id_por_jugador": 8.370689655172413
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4923147024267085,
+   "AssA": 0.45222894684703613,
+   "IDF1": 0.5880495751103985,
+   "cambios_id_por_jugador": 8.370689655172413
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49232995701997045,
+   "AssA": 0.4523110946455502,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49232995701997045,
+   "AssA": 0.4523110946455502,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49232995701997045,
+   "AssA": 0.4523110946455502,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49232995701997045,
+   "AssA": 0.4523110946455502,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49232995701997045,
+   "AssA": 0.4523110946455502,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49232995701997045,
+   "AssA": 0.4523110946455502,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4915092211606572,
+   "AssA": 0.450053958608827,
+   "IDF1": 0.5887779011695174,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4922295870810459,
+   "AssA": 0.4521529781699809,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4922289093711454,
+   "AssA": 0.4521518199611835,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922289093711454,
+   "AssA": 0.4521518199611835,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922289093711454,
+   "AssA": 0.4521518199611835,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922289093711454,
+   "AssA": 0.4521518199611835,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922289093711454,
+   "AssA": 0.4521518199611835,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4922289093711454,
+   "AssA": 0.4521518199611835,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49219609459711966,
+   "AssA": 0.4520793470780696,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49219541688721913,
+   "AssA": 0.4520781888692722,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49199448105667454,
+   "AssA": 0.4514335605704544,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49199448105667454,
+   "AssA": 0.4514335605704544,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49199448105667454,
+   "AssA": 0.4514335605704544,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49199448105667454,
+   "AssA": 0.4514335605704544,
+   "IDF1": 0.588226145562757,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4912971349422254,
+   "AssA": 0.4501687892954448,
+   "IDF1": 0.5888781509674326,
+   "cambios_id_por_jugador": 8.395977011494253
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4919189720963274,
+   "AssA": 0.4512677828593838,
+   "IDF1": 0.5882451896525035,
+   "cambios_id_por_jugador": 8.370402298850575
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49148258107660203,
+   "AssA": 0.4504972958344378,
+   "IDF1": 0.5881873237623352,
+   "cambios_id_por_jugador": 8.370977011494253
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.491572576490736,
+   "AssA": 0.4506704805273388,
+   "IDF1": 0.5877364895898369,
+   "cambios_id_por_jugador": 8.38706896551724
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.49129811456010053,
+   "AssA": 0.4500361999315534,
+   "IDF1": 0.5879652196377066,
+   "cambios_id_por_jugador": 8.439655172413794
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4912938031783332,
+   "AssA": 0.45017827309914404,
+   "IDF1": 0.5878939572432265,
+   "cambios_id_por_jugador": 8.379310344827585
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.4911962205244802,
+   "AssA": 0.44994207556816757,
+   "IDF1": 0.5876273737399804,
+   "cambios_id_por_jugador": 8.369827586206895
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49308303602089937,
+   "AssA": 0.4527256002614348,
+   "IDF1": 0.5855727745784545,
+   "cambios_id_por_jugador": 8.39655172413793
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4930287753234189,
+   "AssA": 0.4526236332940754,
+   "IDF1": 0.5855727745784545,
+   "cambios_id_por_jugador": 8.405172413793103
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49302082882651177,
+   "AssA": 0.45254176999278006,
+   "IDF1": 0.5855727745784545,
+   "cambios_id_por_jugador": 8.39655172413793
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4910118396321813,
+   "AssA": 0.44963693139343686,
+   "IDF1": 0.587574906574813,
+   "cambios_id_por_jugador": 8.370402298850575
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4929665706552109,
+   "AssA": 0.45243980251703475,
+   "IDF1": 0.5855727745784545,
+   "cambios_id_por_jugador": 8.405172413793103
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49164160429902215,
+   "AssA": 0.45081660369351473,
+   "IDF1": 0.5866721576062175,
+   "cambios_id_por_jugador": 8.404597701149426
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 2.0
+   },
+   "HOTA": 0.49153979701788564,
+   "AssA": 0.4506409813087056,
+   "IDF1": 0.5867033335633194,
+   "cambios_id_por_jugador": 8.395977011494253
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4931174160514487,
+   "AssA": 0.4535780628374759,
+   "IDF1": 0.5850109269118253,
+   "cambios_id_por_jugador": 8.413793103448276
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4925103236432261,
+   "AssA": 0.45164674322356485,
+   "IDF1": 0.5855167996141291,
+   "cambios_id_por_jugador": 8.39683908045977
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4921165913365504,
+   "AssA": 0.4521061736816973,
+   "IDF1": 0.5858823868720849,
+   "cambios_id_por_jugador": 8.39655172413793
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4921165913365504,
+   "AssA": 0.4521061736816973,
+   "IDF1": 0.5858823868720849,
+   "cambios_id_por_jugador": 8.39655172413793
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49242814556626496,
+   "AssA": 0.4516359688757796,
+   "IDF1": 0.5855167996141291,
+   "cambios_id_por_jugador": 8.388218390804598
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.49090620813023134,
+   "AssA": 0.44929603250292677,
+   "IDF1": 0.5868167601957669,
+   "cambios_id_por_jugador": 8.404310344827586
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4906602150356867,
+   "AssA": 0.448753585240498,
+   "IDF1": 0.5870038545979427,
+   "cambios_id_por_jugador": 8.378448275862068
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4906602150356867,
+   "AssA": 0.448753585240498,
+   "IDF1": 0.5870038545979427,
+   "cambios_id_por_jugador": 8.378448275862068
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4906504468695604,
+   "AssA": 0.44873567406014536,
+   "IDF1": 0.5870038545979427,
+   "cambios_id_por_jugador": 8.378448275862068
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4906504468695604,
+   "AssA": 0.44873567406014536,
+   "IDF1": 0.5870038545979427,
+   "cambios_id_por_jugador": 8.378448275862068
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49182174917088634,
+   "AssA": 0.451126656728823,
+   "IDF1": 0.5853684427996365,
+   "cambios_id_por_jugador": 8.379310344827587
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4917863600467566,
+   "AssA": 0.4512945025963908,
+   "IDF1": 0.5853684427996365,
+   "cambios_id_por_jugador": 8.370689655172413
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49165261939460386,
+   "AssA": 0.4510797531354912,
+   "IDF1": 0.5853684427996365,
+   "cambios_id_por_jugador": 8.370689655172413
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4915857404879852,
+   "AssA": 0.4511074296144844,
+   "IDF1": 0.5853911443664288,
+   "cambios_id_por_jugador": 8.370689655172413
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49261400125376986,
+   "AssA": 0.45254419991167455,
+   "IDF1": 0.58403480630171,
+   "cambios_id_por_jugador": 8.422126436781609
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.491650497441246,
+   "AssA": 0.4503828417819557,
+   "IDF1": 0.5844803191441074,
+   "cambios_id_por_jugador": 8.480172413793104
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4900862713825649,
+   "AssA": 0.4475966411758192,
+   "IDF1": 0.5858091388663691,
+   "cambios_id_por_jugador": 8.472988505747127
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49172506444174235,
+   "AssA": 0.45137982956085393,
+   "IDF1": 0.5836905305816835,
+   "cambios_id_por_jugador": 8.387931034482758
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.49013650532062025,
+   "AssA": 0.4482153626793602,
+   "IDF1": 0.5849164758308434,
+   "cambios_id_por_jugador": 8.370402298850575
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4907244330035383,
+   "AssA": 0.44752631577778695,
+   "IDF1": 0.5834815790814654,
+   "cambios_id_por_jugador": 8.413505747126436
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.49071891947315505,
+   "AssA": 0.44751596927722426,
+   "IDF1": 0.5834815790814654,
+   "cambios_id_por_jugador": 8.413505747126436
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49129217952071297,
+   "AssA": 0.45022514182464185,
+   "IDF1": 0.5827100120556669,
+   "cambios_id_por_jugador": 8.379310344827587
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.49170236122662503,
+   "AssA": 0.45093092995356276,
+   "IDF1": 0.5817861632880633,
+   "cambios_id_por_jugador": 8.447988505747126
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4916287515073119,
+   "AssA": 0.4507210928100297,
+   "IDF1": 0.5817369806620913,
+   "cambios_id_por_jugador": 8.39626436781609
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.49041629137342746,
+   "AssA": 0.44852650228541663,
+   "IDF1": 0.5826904647707848,
+   "cambios_id_por_jugador": 8.38735632183908
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.490572771330407,
+   "AssA": 0.44872741679038436,
+   "IDF1": 0.5824167059126732,
+   "cambios_id_por_jugador": 8.438793103448276
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4899494429705529,
+   "AssA": 0.4461966753312936,
+   "IDF1": 0.5820155327153056,
+   "cambios_id_por_jugador": 8.422126436781609
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4899439294401696,
+   "AssA": 0.4461863288307309,
+   "IDF1": 0.5820155327153056,
+   "cambios_id_por_jugador": 8.422126436781609
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.490440703754611,
+   "AssA": 0.448739244289356,
+   "IDF1": 0.5810725378136887,
+   "cambios_id_por_jugador": 8.38764367816092
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4904401492230787,
+   "AssA": 0.44873827456668997,
+   "IDF1": 0.5810725378136887,
+   "cambios_id_por_jugador": 8.38764367816092
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4889941731985381,
+   "AssA": 0.4450933863842959,
+   "IDF1": 0.5819857392136326,
+   "cambios_id_por_jugador": 8.49080459770115
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.48991821146833064,
+   "AssA": 0.4462692377210007,
+   "IDF1": 0.5810319002595189,
+   "cambios_id_por_jugador": 8.472701149425287
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.48947781728613743,
+   "AssA": 0.44545919679276647,
+   "IDF1": 0.5813474642165297,
+   "cambios_id_por_jugador": 8.396264367816093
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.49121622663139364,
+   "AssA": 0.44962522260967874,
+   "IDF1": 0.5788718624814442,
+   "cambios_id_por_jugador": 8.404885057471265
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.488694881624511,
+   "AssA": 0.44412867074888146,
+   "IDF1": 0.57988141785037,
+   "cambios_id_por_jugador": 8.404885057471263
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.48859718629464405,
+   "AssA": 0.4450155233614872,
+   "IDF1": 0.5798651152131158,
+   "cambios_id_por_jugador": 8.481896551724137
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.48880750098424053,
+   "AssA": 0.44409651433267383,
+   "IDF1": 0.5795582788539052,
+   "cambios_id_por_jugador": 8.456609195402299
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4886343319598356,
+   "AssA": 0.4437530038076154,
+   "IDF1": 0.5791168591610524,
+   "cambios_id_por_jugador": 8.473850574712642
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4906281660725397,
+   "AssA": 0.448573719377257,
+   "IDF1": 0.5769386752523038,
+   "cambios_id_por_jugador": 8.413505747126436
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4889926627505611,
+   "AssA": 0.44517137126766415,
+   "IDF1": 0.5782528540627248,
+   "cambios_id_por_jugador": 8.473563218390805
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.49004904297989715,
+   "AssA": 0.4477644404026754,
+   "IDF1": 0.5769754724262809,
+   "cambios_id_por_jugador": 8.421551724137931
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.4899302991899013,
+   "AssA": 0.4475398351426734,
+   "IDF1": 0.5769386752523038,
+   "cambios_id_por_jugador": 8.421551724137931
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 2.0
+   },
+   "HOTA": 0.4870196075760996,
+   "AssA": 0.44219173833775394,
+   "IDF1": 0.5796440243341081,
+   "cambios_id_por_jugador": 8.482183908045975
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.49005905479955914,
+   "AssA": 0.447557394489887,
+   "IDF1": 0.5761387490131002,
+   "cambios_id_por_jugador": 8.523563218390805
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.48913852238144817,
+   "AssA": 0.44448431944298744,
+   "IDF1": 0.5765971403342143,
+   "cambios_id_por_jugador": 8.465229885057472
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.48649082376928493,
+   "AssA": 0.44149263259107785,
+   "IDF1": 0.5789071450623607,
+   "cambios_id_por_jugador": 8.421264367816091
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.48827843526686615,
+   "AssA": 0.44304095963949375,
+   "IDF1": 0.5750219781181979,
+   "cambios_id_por_jugador": 8.473850574712642
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.487357182082529,
+   "AssA": 0.4420205143961042,
+   "IDF1": 0.5757549911200522,
+   "cambios_id_por_jugador": 8.525
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.48686973443693554,
+   "AssA": 0.4412302719496001,
+   "IDF1": 0.5751582378855,
+   "cambios_id_por_jugador": 8.429597701149426
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.48752122795404357,
+   "AssA": 0.4427195709023376,
+   "IDF1": 0.574477490166925,
+   "cambios_id_por_jugador": 8.429885057471264
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.48778086535754894,
+   "AssA": 0.4436732648528341,
+   "IDF1": 0.5720909486015356,
+   "cambios_id_por_jugador": 8.439080459770114
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 1.0
+   },
+   "HOTA": 0.48632235925421397,
+   "AssA": 0.43940228098496825,
+   "IDF1": 0.5732824641985943,
+   "cambios_id_por_jugador": 8.516666666666666
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.48821140157830295,
+   "AssA": 0.44401850901330664,
+   "IDF1": 0.5707688872234221,
+   "cambios_id_por_jugador": 8.539942528735633
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.48687762808597823,
+   "AssA": 0.44149455094047424,
+   "IDF1": 0.5720350060732471,
+   "cambios_id_por_jugador": 8.566666666666666
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4858708573256991,
+   "AssA": 0.43868162445598013,
+   "IDF1": 0.5726589450565567,
+   "cambios_id_por_jugador": 8.516666666666666
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4849011899947478,
+   "AssA": 0.43741113727154346,
+   "IDF1": 0.5726117527499592,
+   "cambios_id_por_jugador": 8.576724137931034
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.486235753705414,
+   "AssA": 0.43979532030136914,
+   "IDF1": 0.5708368164211585,
+   "cambios_id_por_jugador": 8.61580459770115
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.48685518882352674,
+   "AssA": 0.44107878459780897,
+   "IDF1": 0.5698941491167305,
+   "cambios_id_por_jugador": 8.584195402298851
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4849345381165888,
+   "AssA": 0.43751138489441604,
+   "IDF1": 0.5710837828405404,
+   "cambios_id_por_jugador": 8.516666666666666
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.4841855177236739,
+   "AssA": 0.4359862430595578,
+   "IDF1": 0.5717402927896996,
+   "cambios_id_por_jugador": 8.55948275862069
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4862594201239111,
+   "AssA": 0.4409327658631105,
+   "IDF1": 0.5694108459843854,
+   "cambios_id_por_jugador": 8.684770114942529
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4847487942431351,
+   "AssA": 0.43658709671462465,
+   "IDF1": 0.5689952404892562,
+   "cambios_id_por_jugador": 8.516954022988505
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.48616367920374426,
+   "AssA": 0.43909651282459333,
+   "IDF1": 0.5674548573195815,
+   "cambios_id_por_jugador": 8.592241379310344
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.48261146843440605,
+   "AssA": 0.4331991250213472,
+   "IDF1": 0.5695604364155147,
+   "cambios_id_por_jugador": 8.635919540229885
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 2.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.48381445872046536,
+   "AssA": 0.4354380788379693,
+   "IDF1": 0.5674200782732399,
+   "cambios_id_por_jugador": 8.516954022988505
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4830366994537196,
+   "AssA": 0.43405353983593975,
+   "IDF1": 0.5650981242887787,
+   "cambios_id_por_jugador": 8.633333333333333
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4842982263001107,
+   "AssA": 0.43650761796731724,
+   "IDF1": 0.5635496322646926,
+   "cambios_id_por_jugador": 8.710919540229886
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4810250574743723,
+   "AssA": 0.4299120365704303,
+   "IDF1": 0.5666666021404532,
+   "cambios_id_por_jugador": 8.533908045977011
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.48186941408665884,
+   "AssA": 0.4310365336461197,
+   "IDF1": 0.565348298243001,
+   "cambios_id_por_jugador": 8.644540229885058
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.48057512134631325,
+   "AssA": 0.4305105309660827,
+   "IDF1": 0.5663666849300625,
+   "cambios_id_por_jugador": 8.602011494252874
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 1.0
+   },
+   "HOTA": 0.48101091423166403,
+   "AssA": 0.4310769200764092,
+   "IDF1": 0.5655768749221148,
+   "cambios_id_por_jugador": 8.593390804597702
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4801648811619791,
+   "AssA": 0.42850151496743294,
+   "IDF1": 0.5650914399244369,
+   "cambios_id_por_jugador": 8.542528735632185
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4804180868850351,
+   "AssA": 0.42891194861093607,
+   "IDF1": 0.5630739685819626,
+   "cambios_id_por_jugador": 8.594252873563217
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.48070111882694927,
+   "AssA": 0.4284707097157626,
+   "IDF1": 0.5621745311727072,
+   "cambios_id_por_jugador": 8.577011494252874
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.48184038381838434,
+   "AssA": 0.4305888914845348,
+   "IDF1": 0.5536114807454278,
+   "cambios_id_por_jugador": 8.846551724137932
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4753894444802915,
+   "AssA": 0.42003014607007044,
+   "IDF1": 0.5583250702738236,
+   "cambios_id_por_jugador": 8.713505747126437
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4793055346615636,
+   "AssA": 0.4253897313670626,
+   "IDF1": 0.5479071056137778,
+   "cambios_id_por_jugador": 9.017816091954023
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 0.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4736030637744698,
+   "AssA": 0.4159753103623247,
+   "IDF1": 0.5522121699041571,
+   "cambios_id_por_jugador": 8.730459770114942
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.4742540580350256,
+   "AssA": 0.4175738906817315,
+   "IDF1": 0.5463299149396079,
+   "cambios_id_por_jugador": 8.857758620689655
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.4733485985640229,
+   "AssA": 0.4150032424751502,
+   "IDF1": 0.5468013792498597,
+   "cambios_id_por_jugador": 8.866954022988505
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 1.0,
+    "beta": 0.5
+   },
+   "HOTA": 0.47410284917128037,
+   "AssA": 0.4164237017365753,
+   "IDF1": 0.5439048048349039,
+   "cambios_id_por_jugador": 8.840229885057472
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 1.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.47349110246931947,
+   "AssA": 0.4139922867389564,
+   "IDF1": 0.5430569957982291,
+   "cambios_id_por_jugador": 8.89310344827586
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.47515621651244727,
+   "AssA": 0.4185001952275501,
+   "IDF1": 0.5401854212993823,
+   "cambios_id_por_jugador": 8.940229885057471
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 0.5,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.47311675486471955,
+   "AssA": 0.41454787789347536,
+   "IDF1": 0.5397359517601859,
+   "cambios_id_por_jugador": 8.940804597701149
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.46336545023007303,
+   "AssA": 0.39657880103246285,
+   "IDF1": 0.5182764015111554,
+   "cambios_id_por_jugador": 9.289367816091954
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "union": {
+    "w_app": 2.0,
+    "w_pos": 1.0,
+    "w_orig": 0.5,
+    "beta": 0.5
+   },
+   "HOTA": 0.46080805645963224,
+   "AssA": 0.3918625524587147,
+   "IDF1": 0.5139517521345998,
+   "cambios_id_por_jugador": 9.375
+  }
+ ],
+ "elegida": {
+  "grupo": {
+   "modo": "imagen",
+   "min_tam": 3,
+   "min_dur_s": 1.5
+  },
+  "union": {
+   "w_app": 2.0,
+   "w_pos": 0.0,
+   "w_orig": 1.0,
+   "beta": 1.0
+  }
+ },
+ "v3": {
+  "partido_s4600": {
+   "HOTA": 0.4975,
+   "DetA": 0.5598,
+   "AssA": 0.4549,
+   "IDF1": 0.5726,
+   "cambios_id_por_jugador": 7.8333
+  },
+  "partido_s4600_B": {
+   "HOTA": 0.4928,
+   "DetA": 0.5151,
+   "AssA": 0.4767,
+   "IDF1": 0.6213,
+   "cambios_id_por_jugador": 5.1667
+  },
+  "rucks_s4601": {
+   "HOTA": 0.4558,
+   "DetA": 0.531,
+   "AssA": 0.393,
+   "IDF1": 0.5473,
+   "cambios_id_por_jugador": 9.2069
+  },
+  "rucks_s4601_B": {
+   "HOTA": 0.522,
+   "DetA": 0.5819,
+   "AssA": 0.481,
+   "IDF1": 0.6003,
+   "cambios_id_por_jugador": 11.3103
+  },
+  "mele_s4602": {
+   "HOTA": 0.4358,
+   "DetA": 0.5291,
+   "AssA": 0.3678,
+   "IDF1": 0.4912,
+   "cambios_id_por_jugador": 24.6786
+  },
+  "mele_s4602_B": {
+   "HOTA": 0.4559,
+   "DetA": 0.4534,
+   "AssA": 0.4704,
+   "IDF1": 0.5136,
+   "cambios_id_por_jugador": 20.5
+  },
+  "touche_maul_s4603": {
+   "HOTA": 0.5536,
+   "DetA": 0.552,
+   "AssA": 0.5658,
+   "IDF1": 0.6152,
+   "cambios_id_por_jugador": 10.2
+  },
+  "touche_maul_s4603_B": {
+   "HOTA": 0.5452,
+   "DetA": 0.5387,
+   "AssA": 0.58,
+   "IDF1": 0.5793,
+   "cambios_id_por_jugador": 15.5357
+  }
+ },
+ "etapa1": [
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.49216239345581325,
+   "AssA": 0.45166618781391127,
+   "IDF1": 0.5883629765569319,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.49216239345581325,
+   "AssA": 0.45166618781391127,
+   "IDF1": 0.5883629765569319,
+   "cambios_id_por_jugador": 8.353735632183907
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.4922295870810459,
+   "AssA": 0.4521529781699809,
+   "IDF1": 0.5880339871318475,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 4,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.4917150979406452,
+   "AssA": 0.45118446235539444,
+   "IDF1": 0.587379292032708,
+   "cambios_id_por_jugador": 8.35344827586207
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 6,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.49202837576099895,
+   "AssA": 0.4514001395442287,
+   "IDF1": 0.5853684427996365,
+   "cambios_id_por_jugador": 8.379310344827587
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 6,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.49202837576099895,
+   "AssA": 0.4514001395442287,
+   "IDF1": 0.5853684427996365,
+   "cambios_id_por_jugador": 8.379310344827587
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.4,
+    "k_x": 0.3,
+    "min_tam": 6,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.49202837576099895,
+   "AssA": 0.4514001395442287,
+   "IDF1": 0.5853684427996365,
+   "cambios_id_por_jugador": 8.379310344827587
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.4,
+    "k_x": 0.3,
+    "min_tam": 6,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.49202837576099895,
+   "AssA": 0.4514001395442287,
+   "IDF1": 0.5853684427996365,
+   "cambios_id_por_jugador": 8.379310344827587
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.6,
+    "k_x": 0.5,
+    "min_tam": 6,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.4919368831929497,
+   "AssA": 0.4512209517785234,
+   "IDF1": 0.5853528548210856,
+   "cambios_id_por_jugador": 8.370689655172415
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 4,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.4916696250680813,
+   "AssA": 0.450850615474091,
+   "IDF1": 0.5853684427996365,
+   "cambios_id_por_jugador": 8.379310344827587
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 6,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.4916674060226375,
+   "AssA": 0.4510908955861921,
+   "IDF1": 0.5853684427996365,
+   "cambios_id_por_jugador": 8.370689655172413
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 6,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.4916674060226375,
+   "AssA": 0.4510908955861921,
+   "IDF1": 0.5853684427996365,
+   "cambios_id_por_jugador": 8.370689655172413
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.4,
+    "k_x": 0.3,
+    "min_tam": 4,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.49159074044563433,
+   "AssA": 0.45069616444034616,
+   "IDF1": 0.5853528548210856,
+   "cambios_id_por_jugador": 8.370689655172415
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.4,
+    "k_x": 0.3,
+    "min_tam": 4,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.49159074044563433,
+   "AssA": 0.45069616444034616,
+   "IDF1": 0.5853528548210856,
+   "cambios_id_por_jugador": 8.370689655172415
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.4915780808667274,
+   "AssA": 0.4506715107165138,
+   "IDF1": 0.5853528548210856,
+   "cambios_id_por_jugador": 8.370689655172415
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.25,
+    "k_x": 0.2,
+    "min_tam": 4,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.4915780808667274,
+   "AssA": 0.4506715107165138,
+   "IDF1": 0.5853528548210856,
+   "cambios_id_por_jugador": 8.370689655172415
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.6,
+    "k_x": 0.5,
+    "min_tam": 4,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.49154596487482904,
+   "AssA": 0.4509320268063612,
+   "IDF1": 0.5853380145828562,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.6,
+    "k_x": 0.5,
+    "min_tam": 6,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.4916849930143523,
+   "AssA": 0.4508148712093639,
+   "IDF1": 0.5851034471642705,
+   "cambios_id_por_jugador": 8.370689655172415
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.6,
+    "k_x": 0.5,
+    "min_tam": 4,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.4911056643110515,
+   "AssA": 0.45003535850972076,
+   "IDF1": 0.5853380145828562,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "imagen",
+    "min_tam": 4,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.49082595848842564,
+   "AssA": 0.44959254633821644,
+   "IDF1": 0.5845266919578856,
+   "cambios_id_por_jugador": 8.344827586206897
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.4,
+    "k_x": 0.3,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.4899181158755551,
+   "AssA": 0.44796230577533186,
+   "IDF1": 0.5854341982425243,
+   "cambios_id_por_jugador": 8.362068965517242
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.6,
+    "k_x": 0.5,
+    "min_tam": 3,
+    "min_dur_s": 0.5
+   },
+   "HOTA": 0.48972695825320633,
+   "AssA": 0.4469323976692546,
+   "IDF1": 0.5852345403631667,
+   "cambios_id_por_jugador": 8.370689655172415
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.6,
+    "k_x": 0.5,
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.48972695825320633,
+   "AssA": 0.4469323976692546,
+   "IDF1": 0.5852345403631667,
+   "cambios_id_por_jugador": 8.370689655172415
+  },
+  {
+   "grupo": {
+    "modo": "pies",
+    "k_y": 0.4,
+    "k_x": 0.3,
+    "min_tam": 3,
+    "min_dur_s": 1.5
+   },
+   "HOTA": 0.489104524515634,
+   "AssA": 0.4465249173939775,
+   "IDF1": 0.582581598167702,
+   "cambios_id_por_jugador": 8.370689655172413
+  }
+ ],
+ "elegir_media_v3": {
+  "HOTA": 0.492025,
+  "AssA": 0.4514,
+  "IDF1": 0.585375,
+  "cambios_id_por_jugador": 8.379299999999999
+ },
+ "comprobacion": {
+  "mele_s4602": {
+   "v3": {
+    "HOTA": 0.4358,
+    "DetA": 0.5291,
+    "AssA": 0.3678,
+    "IDF1": 0.4912,
+    "cambios_id_por_jugador": 24.6786
+   },
+   "grupos": {
+    "HOTA": 0.4377,
+    "DetA": 0.5222,
+    "AssA": 0.3754,
+    "IDF1": 0.5011,
+    "cambios_id_por_jugador": 24.6429
+   }
+  },
+  "mele_s4602_B": {
+   "v3": {
+    "HOTA": 0.4559,
+    "DetA": 0.4534,
+    "AssA": 0.4704,
+    "IDF1": 0.5136,
+    "cambios_id_por_jugador": 20.5
+   },
+   "grupos": {
+    "HOTA": 0.456,
+    "DetA": 0.4522,
+    "AssA": 0.4718,
+    "IDF1": 0.519,
+    "cambios_id_por_jugador": 20.5714
+   }
+  },
+  "touche_maul_s4603": {
+   "v3": {
+    "HOTA": 0.5536,
+    "DetA": 0.552,
+    "AssA": 0.5658,
+    "IDF1": 0.6152,
+    "cambios_id_por_jugador": 10.2
+   },
+   "grupos": {
+    "HOTA": 0.5562,
+    "DetA": 0.55,
+    "AssA": 0.5724,
+    "IDF1": 0.6212,
+    "cambios_id_por_jugador": 10.2
+   }
+  },
+  "touche_maul_s4603_B": {
+   "v3": {
+    "HOTA": 0.5452,
+    "DetA": 0.5387,
+    "AssA": 0.58,
+    "IDF1": 0.5793,
+    "cambios_id_por_jugador": 15.5357
+   },
+   "grupos": {
+    "HOTA": 0.5445,
+    "DetA": 0.5376,
+    "AssA": 0.5797,
+    "IDF1": 0.588,
+    "cambios_id_por_jugador": 15.5714
+   }
+  }
+ },
+ "comprobacion_media_v3": {
+  "HOTA": 0.4976,
+  "AssA": 0.496,
+  "IDF1": 0.5498,
+  "cambios_id_por_jugador": 17.7286
+ },
+ "comprobacion_media_grupos": {
+  "HOTA": 0.4986,
+  "AssA": 0.4998,
+  "IDF1": 0.5573,
+  "cambios_id_por_jugador": 17.7464
+ }
+}

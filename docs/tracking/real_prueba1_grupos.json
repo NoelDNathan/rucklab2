@@ -1,0 +1,33 @@
+{
+ "config": {
+  "grupo": {
+   "modo": "imagen",
+   "min_tam": 3,
+   "min_dur_s": 1.5
+  },
+  "union": {
+   "w_app": 2.0,
+   "w_pos": 0.0,
+   "w_orig": 1.0,
+   "beta": 1.0
+  }
+ },
+ "eventos": 5,
+ "filas_en_grupo": 0.519,
+ "v3": {
+  "HOTA": 0.5317,
+  "DetA": 0.6603,
+  "AssA": 0.4331,
+  "IDF1": 0.5834,
+  "cambios_id_por_jugador": 10.871,
+  "HOTA@0.5": 0.562
+ },
+ "grupos": {
+  "HOTA": 0.5289,
+  "DetA": 0.6567,
+  "AssA": 0.4308,
+  "IDF1": 0.589,
+  "cambios_id_por_jugador": 10.9032,
+  "HOTA@0.5": 0.557
+ }
+}

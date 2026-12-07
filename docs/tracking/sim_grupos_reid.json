@@ -1,0 +1,7977 @@
+{
+ "grupo": {
+  "modo": "imagen",
+  "min_tam": 3,
+  "min_dur_s": 0.5
+ },
+ "sigmas": {
+  "-1.0": {
+   "union": {
+    "w_app": 3.0,
+    "w_pos": 0.0,
+    "w_orig": 2.0,
+    "beta": 1.5
+   },
+   "clips": {
+    "partido_s4600": {
+     "rank1": 0.714,
+     "v3": {
+      "HOTA": 0.4975,
+      "DetA": 0.5598,
+      "AssA": 0.4549,
+      "IDF1": 0.5726,
+      "cambios_id_por_jugador": 7.8333,
+      "cruces": [
+       23,
+       32,
+       65
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4981,
+       "DetA": 0.5603,
+       "AssA": 0.4556,
+       "IDF1": 0.5782,
+       "cambios_id_por_jugador": 7.8667,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "1": {
+       "HOTA": 0.4982,
+       "DetA": 0.5601,
+       "AssA": 0.456,
+       "IDF1": 0.5796,
+       "cambios_id_por_jugador": 7.8667,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "2": {
+       "HOTA": 0.4967,
+       "DetA": 0.5602,
+       "AssA": 0.4533,
+       "IDF1": 0.5726,
+       "cambios_id_por_jugador": 7.8333,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "3": {
+       "HOTA": 0.4973,
+       "DetA": 0.5602,
+       "AssA": 0.4543,
+       "IDF1": 0.574,
+       "cambios_id_por_jugador": 7.8333,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "4": {
+       "HOTA": 0.4821,
+       "DetA": 0.5635,
+       "AssA": 0.4264,
+       "IDF1": 0.5294,
+       "cambios_id_por_jugador": 8.3333,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "5": {
+       "HOTA": 0.4974,
+       "DetA": 0.5624,
+       "AssA": 0.4531,
+       "IDF1": 0.5788,
+       "cambios_id_por_jugador": 8.0,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "6": {
+       "HOTA": 0.4986,
+       "DetA": 0.56,
+       "AssA": 0.4567,
+       "IDF1": 0.5723,
+       "cambios_id_por_jugador": 7.8667,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "7": {
+       "HOTA": 0.4992,
+       "DetA": 0.5603,
+       "AssA": 0.4575,
+       "IDF1": 0.5796,
+       "cambios_id_por_jugador": 7.8667,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "8": {
+       "HOTA": 0.4574,
+       "DetA": 0.5637,
+       "AssA": 0.3856,
+       "IDF1": 0.4873,
+       "cambios_id_por_jugador": 9.2667,
+       "cruces": [
+        21,
+        32,
+        65
+       ]
+      },
+      "9": {
+       "HOTA": 0.4878,
+       "DetA": 0.5628,
+       "AssA": 0.4367,
+       "IDF1": 0.5444,
+       "cambios_id_por_jugador": 8.5333,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "10": {
+       "HOTA": 0.4855,
+       "DetA": 0.5625,
+       "AssA": 0.4328,
+       "IDF1": 0.5384,
+       "cambios_id_por_jugador": 8.3,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "11": {
+       "HOTA": 0.4953,
+       "DetA": 0.5623,
+       "AssA": 0.4496,
+       "IDF1": 0.562,
+       "cambios_id_por_jugador": 8.0667,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      }
+     }
+    },
+    "partido_s4600_B": {
+     "rank1": 0.681,
+     "v3": {
+      "HOTA": 0.4928,
+      "DetA": 0.5151,
+      "AssA": 0.4767,
+      "IDF1": 0.6213,
+      "cambios_id_por_jugador": 5.1667,
+      "cruces": [
+       18,
+       21,
+       60
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4911,
+       "DetA": 0.5154,
+       "AssA": 0.4732,
+       "IDF1": 0.623,
+       "cambios_id_por_jugador": 5.1333,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "1": {
+       "HOTA": 0.4873,
+       "DetA": 0.5171,
+       "AssA": 0.4647,
+       "IDF1": 0.6134,
+       "cambios_id_por_jugador": 5.2333,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "2": {
+       "HOTA": 0.4928,
+       "DetA": 0.5151,
+       "AssA": 0.4767,
+       "IDF1": 0.623,
+       "cambios_id_por_jugador": 5.1333,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "3": {
+       "HOTA": 0.4927,
+       "DetA": 0.5149,
+       "AssA": 0.4766,
+       "IDF1": 0.623,
+       "cambios_id_por_jugador": 5.1333,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "4": {
+       "HOTA": 0.4816,
+       "DetA": 0.5219,
+       "AssA": 0.4504,
+       "IDF1": 0.5826,
+       "cambios_id_por_jugador": 5.5667,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "5": {
+       "HOTA": 0.4826,
+       "DetA": 0.5197,
+       "AssA": 0.454,
+       "IDF1": 0.6027,
+       "cambios_id_por_jugador": 5.3,
+       "cruces": [
+        17,
+        21,
+        60
+       ]
+      },
+      "6": {
+       "HOTA": 0.492,
+       "DetA": 0.5181,
+       "AssA": 0.4727,
+       "IDF1": 0.6107,
+       "cambios_id_por_jugador": 5.2,
+       "cruces": [
+        17,
+        21,
+        60
+       ]
+      },
+      "7": {
+       "HOTA": 0.4928,
+       "DetA": 0.5151,
+       "AssA": 0.4767,
+       "IDF1": 0.623,
+       "cambios_id_por_jugador": 5.1333,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "8": {
+       "HOTA": 0.4587,
+       "DetA": 0.5275,
+       "AssA": 0.4059,
+       "IDF1": 0.5286,
+       "cambios_id_por_jugador": 6.4333,
+       "cruces": [
+        11,
+        21,
+        60
+       ]
+      },
+      "9": {
+       "HOTA": 0.4765,
+       "DetA": 0.5262,
+       "AssA": 0.4379,
+       "IDF1": 0.5776,
+       "cambios_id_por_jugador": 5.9,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "10": {
+       "HOTA": 0.4718,
+       "DetA": 0.5259,
+       "AssA": 0.4299,
+       "IDF1": 0.5581,
+       "cambios_id_por_jugador": 5.8,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "11": {
+       "HOTA": 0.4849,
+       "DetA": 0.5192,
+       "AssA": 0.4586,
+       "IDF1": 0.5943,
+       "cambios_id_por_jugador": 5.4333,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      }
+     }
+    },
+    "rucks_s4601": {
+     "rank1": 0.634,
+     "v3": {
+      "HOTA": 0.4558,
+      "DetA": 0.531,
+      "AssA": 0.393,
+      "IDF1": 0.5473,
+      "cambios_id_por_jugador": 9.2069,
+      "cruces": [
+       24,
+       33,
+       67
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4557,
+       "DetA": 0.5292,
+       "AssA": 0.3941,
+       "IDF1": 0.5473,
+       "cambios_id_por_jugador": 9.1724,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "1": {
+       "HOTA": 0.4557,
+       "DetA": 0.5292,
+       "AssA": 0.3941,
+       "IDF1": 0.5473,
+       "cambios_id_por_jugador": 9.1724,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "2": {
+       "HOTA": 0.4557,
+       "DetA": 0.5292,
+       "AssA": 0.3941,
+       "IDF1": 0.5473,
+       "cambios_id_por_jugador": 9.1724,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "3": {
+       "HOTA": 0.4557,
+       "DetA": 0.5292,
+       "AssA": 0.3941,
+       "IDF1": 0.5473,
+       "cambios_id_por_jugador": 9.1724,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "4": {
+       "HOTA": 0.4446,
+       "DetA": 0.5345,
+       "AssA": 0.3718,
+       "IDF1": 0.5184,
+       "cambios_id_por_jugador": 9.8621,
+       "cruces": [
+        22,
+        33,
+        67
+       ]
+      },
+      "5": {
+       "HOTA": 0.4613,
+       "DetA": 0.5289,
+       "AssA": 0.4042,
+       "IDF1": 0.5506,
+       "cambios_id_por_jugador": 9.5172,
+       "cruces": [
+        23,
+        33,
+        67
+       ]
+      },
+      "6": {
+       "HOTA": 0.4554,
+       "DetA": 0.5345,
+       "AssA": 0.39,
+       "IDF1": 0.5462,
+       "cambios_id_por_jugador": 9.2759,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "7": {
+       "HOTA": 0.4557,
+       "DetA": 0.5292,
+       "AssA": 0.3941,
+       "IDF1": 0.5473,
+       "cambios_id_por_jugador": 9.1724,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "8": {
+       "HOTA": 0.4059,
+       "DetA": 0.541,
+       "AssA": 0.3075,
+       "IDF1": 0.4482,
+       "cambios_id_por_jugador": 11.7241,
+       "cruces": [
+        17,
+        33,
+        67
+       ]
+      },
+      "9": {
+       "HOTA": 0.4377,
+       "DetA": 0.538,
+       "AssA": 0.3582,
+       "IDF1": 0.5058,
+       "cambios_id_por_jugador": 10.069,
+       "cruces": [
+        22,
+        33,
+        67
+       ]
+      },
+      "10": {
+       "HOTA": 0.4239,
+       "DetA": 0.5368,
+       "AssA": 0.3369,
+       "IDF1": 0.4894,
+       "cambios_id_por_jugador": 9.8621,
+       "cruces": [
+        22,
+        33,
+        67
+       ]
+      },
+      "11": {
+       "HOTA": 0.4465,
+       "DetA": 0.5329,
+       "AssA": 0.3762,
+       "IDF1": 0.5261,
+       "cambios_id_por_jugador": 9.4483,
+       "cruces": [
+        23,
+        33,
+        67
+       ]
+      }
+     }
+    },
+    "rucks_s4601_B": {
+     "rank1": 0.634,
+     "v3": {
+      "HOTA": 0.522,
+      "DetA": 0.5819,
+      "AssA": 0.481,
+      "IDF1": 0.6003,
+      "cambios_id_por_jugador": 11.3103,
+      "cruces": [
+       8,
+       16,
+       41
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5215,
+       "DetA": 0.5815,
+       "AssA": 0.4802,
+       "IDF1": 0.6077,
+       "cambios_id_por_jugador": 11.2414,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "1": {
+       "HOTA": 0.5214,
+       "DetA": 0.5815,
+       "AssA": 0.4802,
+       "IDF1": 0.6077,
+       "cambios_id_por_jugador": 11.2414,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "2": {
+       "HOTA": 0.5235,
+       "DetA": 0.5815,
+       "AssA": 0.4838,
+       "IDF1": 0.6099,
+       "cambios_id_por_jugador": 11.2759,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "3": {
+       "HOTA": 0.5235,
+       "DetA": 0.5815,
+       "AssA": 0.4838,
+       "IDF1": 0.6099,
+       "cambios_id_por_jugador": 11.2759,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "4": {
+       "HOTA": 0.5309,
+       "DetA": 0.5812,
+       "AssA": 0.4971,
+       "IDF1": 0.6196,
+       "cambios_id_por_jugador": 11.6207,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "5": {
+       "HOTA": 0.5236,
+       "DetA": 0.5815,
+       "AssA": 0.4839,
+       "IDF1": 0.6042,
+       "cambios_id_por_jugador": 11.4138,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "6": {
+       "HOTA": 0.5198,
+       "DetA": 0.5814,
+       "AssA": 0.4775,
+       "IDF1": 0.5996,
+       "cambios_id_por_jugador": 11.3448,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "7": {
+       "HOTA": 0.5235,
+       "DetA": 0.5815,
+       "AssA": 0.4838,
+       "IDF1": 0.6099,
+       "cambios_id_por_jugador": 11.2759,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "8": {
+       "HOTA": 0.5177,
+       "DetA": 0.5874,
+       "AssA": 0.4697,
+       "IDF1": 0.5796,
+       "cambios_id_por_jugador": 12.5517,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "9": {
+       "HOTA": 0.5334,
+       "DetA": 0.5809,
+       "AssA": 0.5018,
+       "IDF1": 0.6274,
+       "cambios_id_por_jugador": 11.6897,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "10": {
+       "HOTA": 0.5241,
+       "DetA": 0.5823,
+       "AssA": 0.4844,
+       "IDF1": 0.6049,
+       "cambios_id_por_jugador": 11.5172,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "11": {
+       "HOTA": 0.5232,
+       "DetA": 0.5805,
+       "AssA": 0.484,
+       "IDF1": 0.6026,
+       "cambios_id_por_jugador": 11.3793,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      }
+     }
+    },
+    "mele_s4602": {
+     "rank1": 0.559,
+     "v3": {
+      "HOTA": 0.4358,
+      "DetA": 0.5291,
+      "AssA": 0.3678,
+      "IDF1": 0.4912,
+      "cambios_id_por_jugador": 24.6786,
+      "cruces": [
+       11,
+       17,
+       39
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4376,
+       "DetA": 0.5221,
+       "AssA": 0.3753,
+       "IDF1": 0.5011,
+       "cambios_id_por_jugador": 24.6429,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "1": {
+       "HOTA": 0.4373,
+       "DetA": 0.5247,
+       "AssA": 0.3731,
+       "IDF1": 0.5011,
+       "cambios_id_por_jugador": 24.6429,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "2": {
+       "HOTA": 0.4376,
+       "DetA": 0.5221,
+       "AssA": 0.3753,
+       "IDF1": 0.5011,
+       "cambios_id_por_jugador": 24.6429,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "3": {
+       "HOTA": 0.4373,
+       "DetA": 0.5247,
+       "AssA": 0.3731,
+       "IDF1": 0.5011,
+       "cambios_id_por_jugador": 24.6429,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "4": {
+       "HOTA": 0.4392,
+       "DetA": 0.5327,
+       "AssA": 0.3716,
+       "IDF1": 0.4924,
+       "cambios_id_por_jugador": 24.9643,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "5": {
+       "HOTA": 0.4352,
+       "DetA": 0.5258,
+       "AssA": 0.3691,
+       "IDF1": 0.4966,
+       "cambios_id_por_jugador": 24.75,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "6": {
+       "HOTA": 0.4356,
+       "DetA": 0.5303,
+       "AssA": 0.3666,
+       "IDF1": 0.4912,
+       "cambios_id_por_jugador": 24.7143,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "7": {
+       "HOTA": 0.4352,
+       "DetA": 0.525,
+       "AssA": 0.3696,
+       "IDF1": 0.4939,
+       "cambios_id_por_jugador": 24.6786,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "8": {
+       "HOTA": 0.4131,
+       "DetA": 0.5368,
+       "AssA": 0.3276,
+       "IDF1": 0.4422,
+       "cambios_id_por_jugador": 25.8571,
+       "cruces": [
+        6,
+        17,
+        39
+       ]
+      },
+      "9": {
+       "HOTA": 0.4308,
+       "DetA": 0.5335,
+       "AssA": 0.3572,
+       "IDF1": 0.4795,
+       "cambios_id_por_jugador": 25.1786,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "10": {
+       "HOTA": 0.438,
+       "DetA": 0.5335,
+       "AssA": 0.3689,
+       "IDF1": 0.4753,
+       "cambios_id_por_jugador": 25.0357,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "11": {
+       "HOTA": 0.4363,
+       "DetA": 0.5313,
+       "AssA": 0.3675,
+       "IDF1": 0.4885,
+       "cambios_id_por_jugador": 24.8571,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      }
+     }
+    },
+    "mele_s4602_B": {
+     "rank1": 0.491,
+     "v3": {
+      "HOTA": 0.4559,
+      "DetA": 0.4534,
+      "AssA": 0.4704,
+      "IDF1": 0.5136,
+      "cambios_id_por_jugador": 20.5,
+      "cruces": [
+       3,
+       5,
+       33
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4563,
+       "DetA": 0.4517,
+       "AssA": 0.4729,
+       "IDF1": 0.5195,
+       "cambios_id_por_jugador": 20.5714,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "1": {
+       "HOTA": 0.4557,
+       "DetA": 0.4524,
+       "AssA": 0.471,
+       "IDF1": 0.5172,
+       "cambios_id_por_jugador": 20.5714,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "2": {
+       "HOTA": 0.4553,
+       "DetA": 0.4525,
+       "AssA": 0.4702,
+       "IDF1": 0.5188,
+       "cambios_id_por_jugador": 20.5,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "3": {
+       "HOTA": 0.4551,
+       "DetA": 0.4529,
+       "AssA": 0.4694,
+       "IDF1": 0.517,
+       "cambios_id_por_jugador": 20.5,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "4": {
+       "HOTA": 0.4412,
+       "DetA": 0.4581,
+       "AssA": 0.4378,
+       "IDF1": 0.4974,
+       "cambios_id_por_jugador": 21.1071,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "5": {
+       "HOTA": 0.4562,
+       "DetA": 0.4555,
+       "AssA": 0.469,
+       "IDF1": 0.5242,
+       "cambios_id_por_jugador": 20.8571,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "6": {
+       "HOTA": 0.4567,
+       "DetA": 0.4524,
+       "AssA": 0.4728,
+       "IDF1": 0.5172,
+       "cambios_id_por_jugador": 20.5714,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "7": {
+       "HOTA": 0.456,
+       "DetA": 0.4522,
+       "AssA": 0.4718,
+       "IDF1": 0.519,
+       "cambios_id_por_jugador": 20.5714,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "8": {
+       "HOTA": 0.4139,
+       "DetA": 0.4594,
+       "AssA": 0.387,
+       "IDF1": 0.4376,
+       "cambios_id_por_jugador": 21.7857,
+       "cruces": [
+        2,
+        5,
+        33
+       ]
+      },
+      "9": {
+       "HOTA": 0.4306,
+       "DetA": 0.4577,
+       "AssA": 0.4181,
+       "IDF1": 0.4696,
+       "cambios_id_por_jugador": 21.3929,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "10": {
+       "HOTA": 0.442,
+       "DetA": 0.4589,
+       "AssA": 0.439,
+       "IDF1": 0.4808,
+       "cambios_id_por_jugador": 21.0357,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "11": {
+       "HOTA": 0.4445,
+       "DetA": 0.4577,
+       "AssA": 0.444,
+       "IDF1": 0.5018,
+       "cambios_id_por_jugador": 20.7857,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603": {
+     "rank1": 0.718,
+     "v3": {
+      "HOTA": 0.5536,
+      "DetA": 0.552,
+      "AssA": 0.5658,
+      "IDF1": 0.6152,
+      "cambios_id_por_jugador": 10.2,
+      "cruces": [
+       8,
+       8,
+       34
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5557,
+       "DetA": 0.55,
+       "AssA": 0.5715,
+       "IDF1": 0.6217,
+       "cambios_id_por_jugador": 10.1667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "1": {
+       "HOTA": 0.5557,
+       "DetA": 0.55,
+       "AssA": 0.5715,
+       "IDF1": 0.6217,
+       "cambios_id_por_jugador": 10.1667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "2": {
+       "HOTA": 0.5555,
+       "DetA": 0.5501,
+       "AssA": 0.571,
+       "IDF1": 0.6212,
+       "cambios_id_por_jugador": 10.2,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "3": {
+       "HOTA": 0.5555,
+       "DetA": 0.5501,
+       "AssA": 0.571,
+       "IDF1": 0.6212,
+       "cambios_id_por_jugador": 10.2,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "4": {
+       "HOTA": 0.5443,
+       "DetA": 0.5519,
+       "AssA": 0.5484,
+       "IDF1": 0.6049,
+       "cambios_id_por_jugador": 10.4667,
+       "cruces": [
+        7,
+        8,
+        34
+       ]
+      },
+      "5": {
+       "HOTA": 0.5479,
+       "DetA": 0.5481,
+       "AssA": 0.5587,
+       "IDF1": 0.6133,
+       "cambios_id_por_jugador": 10.3667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "6": {
+       "HOTA": 0.5551,
+       "DetA": 0.552,
+       "AssA": 0.5688,
+       "IDF1": 0.6197,
+       "cambios_id_por_jugador": 10.2,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "7": {
+       "HOTA": 0.5558,
+       "DetA": 0.55,
+       "AssA": 0.5716,
+       "IDF1": 0.6212,
+       "cambios_id_por_jugador": 10.2,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "8": {
+       "HOTA": 0.5239,
+       "DetA": 0.5579,
+       "AssA": 0.5033,
+       "IDF1": 0.5627,
+       "cambios_id_por_jugador": 10.9667,
+       "cruces": [
+        7,
+        8,
+        34
+       ]
+      },
+      "9": {
+       "HOTA": 0.5422,
+       "DetA": 0.5538,
+       "AssA": 0.5425,
+       "IDF1": 0.5997,
+       "cambios_id_por_jugador": 10.5667,
+       "cruces": [
+        7,
+        8,
+        34
+       ]
+      },
+      "10": {
+       "HOTA": 0.5442,
+       "DetA": 0.554,
+       "AssA": 0.5462,
+       "IDF1": 0.5997,
+       "cambios_id_por_jugador": 10.5,
+       "cruces": [
+        7,
+        8,
+        34
+       ]
+      },
+      "11": {
+       "HOTA": 0.5521,
+       "DetA": 0.5519,
+       "AssA": 0.5633,
+       "IDF1": 0.6141,
+       "cambios_id_por_jugador": 10.3,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603_B": {
+     "rank1": 0.709,
+     "v3": {
+      "HOTA": 0.5452,
+      "DetA": 0.5387,
+      "AssA": 0.58,
+      "IDF1": 0.5793,
+      "cambios_id_por_jugador": 15.5357,
+      "cruces": [
+       2,
+       10,
+       35
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5445,
+       "DetA": 0.5376,
+       "AssA": 0.5797,
+       "IDF1": 0.588,
+       "cambios_id_por_jugador": 15.5714,
+       "cruces": [
+        2,
+        10,
+        35
+       ]
+      },
+      "1": {
+       "HOTA": 0.5445,
+       "DetA": 0.5376,
+       "AssA": 0.5797,
+       "IDF1": 0.588,
+       "cambios_id_por_jugador": 15.5714,
+       "cruces": [
+        2,
+        10,
+        35
+       ]
+      },
+      "2": {
+       "HOTA": 0.5431,
+       "DetA": 0.5373,
+       "AssA": 0.577,
+       "IDF1": 0.5817,
+       "cambios_id_por_jugador": 15.5357,
+       "cruces": [
+        2,
+        10,
+        35
+       ]
+      },
+      "3": {
+       "HOTA": 0.5431,
+       "DetA": 0.5373,
+       "AssA": 0.577,
+       "IDF1": 0.5817,
+       "cambios_id_por_jugador": 15.5357,
+       "cruces": [
+        2,
+        10,
+        35
+       ]
+      },
+      "4": {
+       "HOTA": 0.5476,
+       "DetA": 0.5401,
+       "AssA": 0.5839,
+       "IDF1": 0.5894,
+       "cambios_id_por_jugador": 16.0,
+       "cruces": [
+        3,
+        10,
+        35
+       ]
+      },
+      "5": {
+       "HOTA": 0.5453,
+       "DetA": 0.5375,
+       "AssA": 0.5815,
+       "IDF1": 0.5875,
+       "cambios_id_por_jugador": 15.75,
+       "cruces": [
+        3,
+        10,
+        35
+       ]
+      },
+      "6": {
+       "HOTA": 0.5443,
+       "DetA": 0.5388,
+       "AssA": 0.5783,
+       "IDF1": 0.5794,
+       "cambios_id_por_jugador": 15.5357,
+       "cruces": [
+        2,
+        10,
+        35
+       ]
+      },
+      "7": {
+       "HOTA": 0.5431,
+       "DetA": 0.5379,
+       "AssA": 0.5764,
+       "IDF1": 0.5812,
+       "cambios_id_por_jugador": 15.5357,
+       "cruces": [
+        2,
+        10,
+        35
+       ]
+      },
+      "8": {
+       "HOTA": 0.5351,
+       "DetA": 0.5434,
+       "AssA": 0.5575,
+       "IDF1": 0.5471,
+       "cambios_id_por_jugador": 17.0,
+       "cruces": [
+        2,
+        10,
+        35
+       ]
+      },
+      "9": {
+       "HOTA": 0.5472,
+       "DetA": 0.5401,
+       "AssA": 0.583,
+       "IDF1": 0.5936,
+       "cambios_id_por_jugador": 16.25,
+       "cruces": [
+        3,
+        10,
+        35
+       ]
+      },
+      "10": {
+       "HOTA": 0.5434,
+       "DetA": 0.5433,
+       "AssA": 0.5726,
+       "IDF1": 0.5694,
+       "cambios_id_por_jugador": 16.0,
+       "cruces": [
+        2,
+        10,
+        35
+       ]
+      },
+      "11": {
+       "HOTA": 0.5476,
+       "DetA": 0.5366,
+       "AssA": 0.5868,
+       "IDF1": 0.5934,
+       "cambios_id_por_jugador": 15.6429,
+       "cruces": [
+        3,
+        10,
+        35
+       ]
+      }
+     }
+    }
+   },
+   "elegir": {
+    "rank1": 0.666,
+    "v3": {
+     "HOTA": 0.492,
+     "AssA": 0.4514,
+     "IDF1": 0.5854,
+     "cruces": 0.716
+    },
+    "grupos": {
+     "HOTA": 0.4928,
+     "AssA": 0.453,
+     "IDF1": 0.5899,
+     "cruces": 0.716
+    }
+   },
+   "comprobar": {
+    "rank1": 0.619,
+    "v3": {
+     "HOTA": 0.4976,
+     "AssA": 0.496,
+     "IDF1": 0.5498,
+     "cruces": 0.6
+    },
+    "grupos": {
+     "HOTA": 0.4975,
+     "AssA": 0.4973,
+     "IDF1": 0.5538,
+     "cruces": 0.6
+    }
+   }
+  },
+  "0.5": {
+   "union": {
+    "w_app": 6.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.5
+   },
+   "clips": {
+    "partido_s4600": {
+     "rank1": 0.589,
+     "v3": {
+      "HOTA": 0.4861,
+      "DetA": 0.5565,
+      "AssA": 0.4378,
+      "IDF1": 0.558,
+      "cambios_id_por_jugador": 7.5667,
+      "cruces": [
+       23,
+       32,
+       65
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4894,
+       "DetA": 0.5578,
+       "AssA": 0.4426,
+       "IDF1": 0.5663,
+       "cambios_id_por_jugador": 7.6,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "1": {
+       "HOTA": 0.4894,
+       "DetA": 0.5578,
+       "AssA": 0.4426,
+       "IDF1": 0.5663,
+       "cambios_id_por_jugador": 7.6,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "2": {
+       "HOTA": 0.4849,
+       "DetA": 0.5565,
+       "AssA": 0.4356,
+       "IDF1": 0.558,
+       "cambios_id_por_jugador": 7.5667,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "3": {
+       "HOTA": 0.4849,
+       "DetA": 0.5565,
+       "AssA": 0.4356,
+       "IDF1": 0.558,
+       "cambios_id_por_jugador": 7.5667,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "4": {
+       "HOTA": 0.5084,
+       "DetA": 0.558,
+       "AssA": 0.4759,
+       "IDF1": 0.586,
+       "cambios_id_por_jugador": 8.4333,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "5": {
+       "HOTA": 0.5014,
+       "DetA": 0.5571,
+       "AssA": 0.4642,
+       "IDF1": 0.5893,
+       "cambios_id_por_jugador": 7.8333,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "6": {
+       "HOTA": 0.4861,
+       "DetA": 0.5565,
+       "AssA": 0.4378,
+       "IDF1": 0.558,
+       "cambios_id_por_jugador": 7.5667,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "7": {
+       "HOTA": 0.4902,
+       "DetA": 0.5579,
+       "AssA": 0.4439,
+       "IDF1": 0.5663,
+       "cambios_id_por_jugador": 7.6,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "8": {
+       "HOTA": 0.4783,
+       "DetA": 0.5616,
+       "AssA": 0.4213,
+       "IDF1": 0.534,
+       "cambios_id_por_jugador": 9.9667,
+       "cruces": [
+        19,
+        32,
+        65
+       ]
+      },
+      "9": {
+       "HOTA": 0.5191,
+       "DetA": 0.5588,
+       "AssA": 0.4942,
+       "IDF1": 0.6113,
+       "cambios_id_por_jugador": 8.8667,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "10": {
+       "HOTA": 0.4933,
+       "DetA": 0.5604,
+       "AssA": 0.4479,
+       "IDF1": 0.5549,
+       "cambios_id_por_jugador": 8.4667,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "11": {
+       "HOTA": 0.5032,
+       "DetA": 0.5596,
+       "AssA": 0.4654,
+       "IDF1": 0.5831,
+       "cambios_id_por_jugador": 7.9667,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      }
+     }
+    },
+    "partido_s4600_B": {
+     "rank1": 0.692,
+     "v3": {
+      "HOTA": 0.4754,
+      "DetA": 0.5149,
+      "AssA": 0.4449,
+      "IDF1": 0.5882,
+      "cambios_id_por_jugador": 4.7667,
+      "cruces": [
+       15,
+       21,
+       60
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4726,
+       "DetA": 0.5176,
+       "AssA": 0.4375,
+       "IDF1": 0.5831,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "1": {
+       "HOTA": 0.4723,
+       "DetA": 0.5175,
+       "AssA": 0.4372,
+       "IDF1": 0.5831,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "2": {
+       "HOTA": 0.4754,
+       "DetA": 0.5149,
+       "AssA": 0.4449,
+       "IDF1": 0.5902,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "3": {
+       "HOTA": 0.4752,
+       "DetA": 0.5148,
+       "AssA": 0.4446,
+       "IDF1": 0.5902,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "4": {
+       "HOTA": 0.4965,
+       "DetA": 0.5235,
+       "AssA": 0.4766,
+       "IDF1": 0.6177,
+       "cambios_id_por_jugador": 5.4333,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "5": {
+       "HOTA": 0.4907,
+       "DetA": 0.522,
+       "AssA": 0.4671,
+       "IDF1": 0.6157,
+       "cambios_id_por_jugador": 4.8333,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "6": {
+       "HOTA": 0.4769,
+       "DetA": 0.5154,
+       "AssA": 0.4472,
+       "IDF1": 0.5888,
+       "cambios_id_por_jugador": 4.7667,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "7": {
+       "HOTA": 0.4755,
+       "DetA": 0.5149,
+       "AssA": 0.445,
+       "IDF1": 0.5899,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "8": {
+       "HOTA": 0.4666,
+       "DetA": 0.5254,
+       "AssA": 0.4198,
+       "IDF1": 0.551,
+       "cambios_id_por_jugador": 6.8,
+       "cruces": [
+        10,
+        21,
+        60
+       ]
+      },
+      "9": {
+       "HOTA": 0.4948,
+       "DetA": 0.5235,
+       "AssA": 0.4734,
+       "IDF1": 0.6116,
+       "cambios_id_por_jugador": 5.8333,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "10": {
+       "HOTA": 0.4887,
+       "DetA": 0.5236,
+       "AssA": 0.4622,
+       "IDF1": 0.5982,
+       "cambios_id_por_jugador": 5.5333,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "11": {
+       "HOTA": 0.4959,
+       "DetA": 0.5237,
+       "AssA": 0.4752,
+       "IDF1": 0.6124,
+       "cambios_id_por_jugador": 5.0667,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      }
+     }
+    },
+    "rucks_s4601": {
+     "rank1": 0.64,
+     "v3": {
+      "HOTA": 0.4528,
+      "DetA": 0.5236,
+      "AssA": 0.3931,
+      "IDF1": 0.553,
+      "cambios_id_por_jugador": 8.4483,
+      "cruces": [
+       22,
+       33,
+       67
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4454,
+       "DetA": 0.5265,
+       "AssA": 0.3784,
+       "IDF1": 0.5311,
+       "cambios_id_por_jugador": 8.5862,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "1": {
+       "HOTA": 0.4446,
+       "DetA": 0.5265,
+       "AssA": 0.3769,
+       "IDF1": 0.5311,
+       "cambios_id_por_jugador": 8.5862,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "2": {
+       "HOTA": 0.4511,
+       "DetA": 0.5235,
+       "AssA": 0.3902,
+       "IDF1": 0.5542,
+       "cambios_id_por_jugador": 8.4483,
+       "cruces": [
+        22,
+        33,
+        67
+       ]
+      },
+      "3": {
+       "HOTA": 0.4511,
+       "DetA": 0.5235,
+       "AssA": 0.3902,
+       "IDF1": 0.5542,
+       "cambios_id_por_jugador": 8.4483,
+       "cruces": [
+        22,
+        33,
+        67
+       ]
+      },
+      "4": {
+       "HOTA": 0.4791,
+       "DetA": 0.5264,
+       "AssA": 0.4377,
+       "IDF1": 0.563,
+       "cambios_id_por_jugador": 10.5172,
+       "cruces": [
+        20,
+        33,
+        67
+       ]
+      },
+      "5": {
+       "HOTA": 0.4754,
+       "DetA": 0.5245,
+       "AssA": 0.4322,
+       "IDF1": 0.584,
+       "cambios_id_por_jugador": 8.8966,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "6": {
+       "HOTA": 0.4527,
+       "DetA": 0.5272,
+       "AssA": 0.3904,
+       "IDF1": 0.5425,
+       "cambios_id_por_jugador": 8.5172,
+       "cruces": [
+        22,
+        33,
+        67
+       ]
+      },
+      "7": {
+       "HOTA": 0.4456,
+       "DetA": 0.5262,
+       "AssA": 0.3789,
+       "IDF1": 0.5349,
+       "cambios_id_por_jugador": 8.5172,
+       "cruces": [
+        22,
+        33,
+        67
+       ]
+      },
+      "8": {
+       "HOTA": 0.3832,
+       "DetA": 0.5362,
+       "AssA": 0.2766,
+       "IDF1": 0.413,
+       "cambios_id_por_jugador": 13.4828,
+       "cruces": [
+        10,
+        33,
+        67
+       ]
+      },
+      "9": {
+       "HOTA": 0.4746,
+       "DetA": 0.527,
+       "AssA": 0.4294,
+       "IDF1": 0.5613,
+       "cambios_id_por_jugador": 11.1034,
+       "cruces": [
+        22,
+        33,
+        67
+       ]
+      },
+      "10": {
+       "HOTA": 0.4427,
+       "DetA": 0.5324,
+       "AssA": 0.3703,
+       "IDF1": 0.4973,
+       "cambios_id_por_jugador": 10.8621,
+       "cruces": [
+        20,
+        33,
+        67
+       ]
+      },
+      "11": {
+       "HOTA": 0.4774,
+       "DetA": 0.5269,
+       "AssA": 0.4341,
+       "IDF1": 0.5583,
+       "cambios_id_por_jugador": 9.4138,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      }
+     }
+    },
+    "rucks_s4601_B": {
+     "rank1": 0.632,
+     "v3": {
+      "HOTA": 0.5227,
+      "DetA": 0.5856,
+      "AssA": 0.4791,
+      "IDF1": 0.6028,
+      "cambios_id_por_jugador": 11.0345,
+      "cruces": [
+       9,
+       16,
+       41
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5216,
+       "DetA": 0.5861,
+       "AssA": 0.4767,
+       "IDF1": 0.6009,
+       "cambios_id_por_jugador": 11.0,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "1": {
+       "HOTA": 0.523,
+       "DetA": 0.5862,
+       "AssA": 0.4793,
+       "IDF1": 0.6023,
+       "cambios_id_por_jugador": 11.0345,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "2": {
+       "HOTA": 0.5216,
+       "DetA": 0.5861,
+       "AssA": 0.4767,
+       "IDF1": 0.6009,
+       "cambios_id_por_jugador": 11.0,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "3": {
+       "HOTA": 0.5216,
+       "DetA": 0.5861,
+       "AssA": 0.4767,
+       "IDF1": 0.6009,
+       "cambios_id_por_jugador": 11.0,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "4": {
+       "HOTA": 0.5486,
+       "DetA": 0.583,
+       "AssA": 0.5278,
+       "IDF1": 0.6577,
+       "cambios_id_por_jugador": 12.5172,
+       "cruces": [
+        11,
+        16,
+        41
+       ]
+      },
+      "5": {
+       "HOTA": 0.5491,
+       "DetA": 0.5821,
+       "AssA": 0.5292,
+       "IDF1": 0.6647,
+       "cambios_id_por_jugador": 11.6897,
+       "cruces": [
+        11,
+        16,
+        41
+       ]
+      },
+      "6": {
+       "HOTA": 0.5236,
+       "DetA": 0.5856,
+       "AssA": 0.4807,
+       "IDF1": 0.6028,
+       "cambios_id_por_jugador": 11.0345,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "7": {
+       "HOTA": 0.5218,
+       "DetA": 0.5861,
+       "AssA": 0.4771,
+       "IDF1": 0.6017,
+       "cambios_id_por_jugador": 11.0,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "8": {
+       "HOTA": 0.5215,
+       "DetA": 0.5894,
+       "AssA": 0.4743,
+       "IDF1": 0.5861,
+       "cambios_id_por_jugador": 14.2414,
+       "cruces": [
+        6,
+        16,
+        41
+       ]
+      },
+      "9": {
+       "HOTA": 0.5549,
+       "DetA": 0.5838,
+       "AssA": 0.5389,
+       "IDF1": 0.6655,
+       "cambios_id_por_jugador": 12.8276,
+       "cruces": [
+        11,
+        16,
+        41
+       ]
+      },
+      "10": {
+       "HOTA": 0.5357,
+       "DetA": 0.5894,
+       "AssA": 0.4996,
+       "IDF1": 0.6176,
+       "cambios_id_por_jugador": 12.6207,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "11": {
+       "HOTA": 0.5464,
+       "DetA": 0.5834,
+       "AssA": 0.5235,
+       "IDF1": 0.655,
+       "cambios_id_por_jugador": 11.8276,
+       "cruces": [
+        10,
+        16,
+        41
+       ]
+      }
+     }
+    },
+    "mele_s4602": {
+     "rank1": 0.621,
+     "v3": {
+      "HOTA": 0.4395,
+      "DetA": 0.5287,
+      "AssA": 0.3736,
+      "IDF1": 0.5074,
+      "cambios_id_por_jugador": 21.9286,
+      "cruces": [
+       11,
+       17,
+       39
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4427,
+       "DetA": 0.5272,
+       "AssA": 0.3799,
+       "IDF1": 0.5178,
+       "cambios_id_por_jugador": 21.8929,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "1": {
+       "HOTA": 0.4427,
+       "DetA": 0.5272,
+       "AssA": 0.3799,
+       "IDF1": 0.5178,
+       "cambios_id_por_jugador": 21.8929,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "2": {
+       "HOTA": 0.4427,
+       "DetA": 0.5272,
+       "AssA": 0.3799,
+       "IDF1": 0.5178,
+       "cambios_id_por_jugador": 21.8929,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "3": {
+       "HOTA": 0.4427,
+       "DetA": 0.5272,
+       "AssA": 0.3799,
+       "IDF1": 0.5178,
+       "cambios_id_por_jugador": 21.8929,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "4": {
+       "HOTA": 0.4641,
+       "DetA": 0.527,
+       "AssA": 0.418,
+       "IDF1": 0.5393,
+       "cambios_id_por_jugador": 22.4643,
+       "cruces": [
+        13,
+        17,
+        39
+       ]
+      },
+      "5": {
+       "HOTA": 0.4494,
+       "DetA": 0.5256,
+       "AssA": 0.3924,
+       "IDF1": 0.5289,
+       "cambios_id_por_jugador": 22.0357,
+       "cruces": [
+        14,
+        17,
+        39
+       ]
+      },
+      "6": {
+       "HOTA": 0.443,
+       "DetA": 0.5282,
+       "AssA": 0.3797,
+       "IDF1": 0.5186,
+       "cambios_id_por_jugador": 21.9286,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "7": {
+       "HOTA": 0.4432,
+       "DetA": 0.5277,
+       "AssA": 0.3803,
+       "IDF1": 0.5196,
+       "cambios_id_por_jugador": 21.8929,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "8": {
+       "HOTA": 0.4529,
+       "DetA": 0.5311,
+       "AssA": 0.3959,
+       "IDF1": 0.5138,
+       "cambios_id_por_jugador": 23.5357,
+       "cruces": [
+        8,
+        17,
+        39
+       ]
+      },
+      "9": {
+       "HOTA": 0.4733,
+       "DetA": 0.5264,
+       "AssA": 0.4354,
+       "IDF1": 0.5519,
+       "cambios_id_por_jugador": 22.8929,
+       "cruces": [
+        14,
+        17,
+        39
+       ]
+      },
+      "10": {
+       "HOTA": 0.4502,
+       "DetA": 0.5281,
+       "AssA": 0.3928,
+       "IDF1": 0.5119,
+       "cambios_id_por_jugador": 22.6071,
+       "cruces": [
+        10,
+        17,
+        39
+       ]
+      },
+      "11": {
+       "HOTA": 0.4473,
+       "DetA": 0.5277,
+       "AssA": 0.3873,
+       "IDF1": 0.5246,
+       "cambios_id_por_jugador": 22.0,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      }
+     }
+    },
+    "mele_s4602_B": {
+     "rank1": 0.642,
+     "v3": {
+      "HOTA": 0.4335,
+      "DetA": 0.4466,
+      "AssA": 0.4318,
+      "IDF1": 0.486,
+      "cambios_id_por_jugador": 18.25,
+      "cruces": [
+       3,
+       5,
+       33
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4387,
+       "DetA": 0.4478,
+       "AssA": 0.4405,
+       "IDF1": 0.4987,
+       "cambios_id_por_jugador": 18.2857,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "1": {
+       "HOTA": 0.4376,
+       "DetA": 0.4457,
+       "AssA": 0.4405,
+       "IDF1": 0.4971,
+       "cambios_id_por_jugador": 18.3214,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "2": {
+       "HOTA": 0.4333,
+       "DetA": 0.4463,
+       "AssA": 0.4317,
+       "IDF1": 0.4881,
+       "cambios_id_por_jugador": 18.25,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "3": {
+       "HOTA": 0.4335,
+       "DetA": 0.4443,
+       "AssA": 0.4339,
+       "IDF1": 0.4885,
+       "cambios_id_por_jugador": 18.25,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "4": {
+       "HOTA": 0.4433,
+       "DetA": 0.4503,
+       "AssA": 0.4474,
+       "IDF1": 0.5067,
+       "cambios_id_por_jugador": 19.0357,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "5": {
+       "HOTA": 0.4427,
+       "DetA": 0.4483,
+       "AssA": 0.4479,
+       "IDF1": 0.5098,
+       "cambios_id_por_jugador": 18.6071,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "6": {
+       "HOTA": 0.4335,
+       "DetA": 0.4466,
+       "AssA": 0.4318,
+       "IDF1": 0.486,
+       "cambios_id_por_jugador": 18.25,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "7": {
+       "HOTA": 0.4341,
+       "DetA": 0.446,
+       "AssA": 0.4335,
+       "IDF1": 0.4911,
+       "cambios_id_por_jugador": 18.25,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "8": {
+       "HOTA": 0.4269,
+       "DetA": 0.4542,
+       "AssA": 0.4129,
+       "IDF1": 0.4714,
+       "cambios_id_por_jugador": 20.3571,
+       "cruces": [
+        2,
+        5,
+        33
+       ]
+      },
+      "9": {
+       "HOTA": 0.4433,
+       "DetA": 0.4514,
+       "AssA": 0.4462,
+       "IDF1": 0.5066,
+       "cambios_id_por_jugador": 19.1429,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "10": {
+       "HOTA": 0.4408,
+       "DetA": 0.4513,
+       "AssA": 0.4415,
+       "IDF1": 0.5007,
+       "cambios_id_por_jugador": 19.1786,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "11": {
+       "HOTA": 0.4429,
+       "DetA": 0.4504,
+       "AssA": 0.4464,
+       "IDF1": 0.5019,
+       "cambios_id_por_jugador": 18.6786,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603": {
+     "rank1": 0.621,
+     "v3": {
+      "HOTA": 0.5396,
+      "DetA": 0.5514,
+      "AssA": 0.5389,
+      "IDF1": 0.6017,
+      "cambios_id_por_jugador": 8.8,
+      "cruces": [
+       8,
+       8,
+       34
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5392,
+       "DetA": 0.549,
+       "AssA": 0.5393,
+       "IDF1": 0.6077,
+       "cambios_id_por_jugador": 8.8667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "1": {
+       "HOTA": 0.5461,
+       "DetA": 0.5498,
+       "AssA": 0.5523,
+       "IDF1": 0.6161,
+       "cambios_id_por_jugador": 8.8667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "2": {
+       "HOTA": 0.5334,
+       "DetA": 0.5511,
+       "AssA": 0.5261,
+       "IDF1": 0.6029,
+       "cambios_id_por_jugador": 8.8,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "3": {
+       "HOTA": 0.5397,
+       "DetA": 0.5515,
+       "AssA": 0.5383,
+       "IDF1": 0.6117,
+       "cambios_id_por_jugador": 8.8,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "4": {
+       "HOTA": 0.5533,
+       "DetA": 0.5498,
+       "AssA": 0.5663,
+       "IDF1": 0.6196,
+       "cambios_id_por_jugador": 9.4333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "5": {
+       "HOTA": 0.5526,
+       "DetA": 0.5478,
+       "AssA": 0.5667,
+       "IDF1": 0.6286,
+       "cambios_id_por_jugador": 9.1667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "6": {
+       "HOTA": 0.5498,
+       "DetA": 0.5508,
+       "AssA": 0.5587,
+       "IDF1": 0.6145,
+       "cambios_id_por_jugador": 8.8333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "7": {
+       "HOTA": 0.5497,
+       "DetA": 0.5499,
+       "AssA": 0.5593,
+       "IDF1": 0.6193,
+       "cambios_id_por_jugador": 8.8333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "8": {
+       "HOTA": 0.5317,
+       "DetA": 0.5531,
+       "AssA": 0.5219,
+       "IDF1": 0.5796,
+       "cambios_id_por_jugador": 10.3667,
+       "cruces": [
+        7,
+        8,
+        34
+       ]
+      },
+      "9": {
+       "HOTA": 0.551,
+       "DetA": 0.5525,
+       "AssA": 0.5591,
+       "IDF1": 0.6229,
+       "cambios_id_por_jugador": 9.6333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "10": {
+       "HOTA": 0.5341,
+       "DetA": 0.5518,
+       "AssA": 0.527,
+       "IDF1": 0.5814,
+       "cambios_id_por_jugador": 9.6,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "11": {
+       "HOTA": 0.5527,
+       "DetA": 0.5502,
+       "AssA": 0.5647,
+       "IDF1": 0.6298,
+       "cambios_id_por_jugador": 9.3,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603_B": {
+     "rank1": 0.643,
+     "v3": {
+      "HOTA": 0.5443,
+      "DetA": 0.5473,
+      "AssA": 0.5694,
+      "IDF1": 0.5866,
+      "cambios_id_por_jugador": 15.1071,
+      "cruces": [
+       5,
+       10,
+       35
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5439,
+       "DetA": 0.5497,
+       "AssA": 0.5664,
+       "IDF1": 0.5846,
+       "cambios_id_por_jugador": 15.1071,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "1": {
+       "HOTA": 0.5437,
+       "DetA": 0.5477,
+       "AssA": 0.5677,
+       "IDF1": 0.5806,
+       "cambios_id_por_jugador": 15.1071,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "2": {
+       "HOTA": 0.5429,
+       "DetA": 0.5491,
+       "AssA": 0.5651,
+       "IDF1": 0.5788,
+       "cambios_id_por_jugador": 15.1071,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "3": {
+       "HOTA": 0.5428,
+       "DetA": 0.549,
+       "AssA": 0.5651,
+       "IDF1": 0.5788,
+       "cambios_id_por_jugador": 15.1071,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "4": {
+       "HOTA": 0.5577,
+       "DetA": 0.5472,
+       "AssA": 0.5949,
+       "IDF1": 0.6135,
+       "cambios_id_por_jugador": 16.4643,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "5": {
+       "HOTA": 0.5583,
+       "DetA": 0.5466,
+       "AssA": 0.5973,
+       "IDF1": 0.615,
+       "cambios_id_por_jugador": 15.4643,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "6": {
+       "HOTA": 0.5443,
+       "DetA": 0.5473,
+       "AssA": 0.5694,
+       "IDF1": 0.5866,
+       "cambios_id_por_jugador": 15.1071,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "7": {
+       "HOTA": 0.5432,
+       "DetA": 0.5485,
+       "AssA": 0.5662,
+       "IDF1": 0.5833,
+       "cambios_id_por_jugador": 15.1071,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "8": {
+       "HOTA": 0.544,
+       "DetA": 0.5515,
+       "AssA": 0.566,
+       "IDF1": 0.575,
+       "cambios_id_por_jugador": 17.5357,
+       "cruces": [
+        1,
+        10,
+        35
+       ]
+      },
+      "9": {
+       "HOTA": 0.5535,
+       "DetA": 0.5468,
+       "AssA": 0.5877,
+       "IDF1": 0.6038,
+       "cambios_id_por_jugador": 16.75,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "10": {
+       "HOTA": 0.5471,
+       "DetA": 0.5495,
+       "AssA": 0.5731,
+       "IDF1": 0.5805,
+       "cambios_id_por_jugador": 16.5714,
+       "cruces": [
+        4,
+        10,
+        35
+       ]
+      },
+      "11": {
+       "HOTA": 0.552,
+       "DetA": 0.5467,
+       "AssA": 0.5846,
+       "IDF1": 0.6059,
+       "cambios_id_por_jugador": 15.6429,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      }
+     }
+    }
+   },
+   "elegir": {
+    "rank1": 0.638,
+    "v3": {
+     "HOTA": 0.4842,
+     "AssA": 0.4387,
+     "IDF1": 0.5755,
+     "cruces": 0.676
+    },
+    "grupos": {
+     "HOTA": 0.5109,
+     "AssA": 0.484,
+     "IDF1": 0.6124,
+     "cruces": 0.725
+    }
+   },
+   "comprobar": {
+    "rank1": 0.632,
+    "v3": {
+     "HOTA": 0.4892,
+     "AssA": 0.4784,
+     "IDF1": 0.5454,
+     "cruces": 0.675
+    },
+    "grupos": {
+     "HOTA": 0.5053,
+     "AssA": 0.5071,
+     "IDF1": 0.5713,
+     "cruces": 0.75
+    }
+   }
+  },
+  "0.4": {
+   "union": {
+    "w_app": 6.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.5
+   },
+   "clips": {
+    "partido_s4600": {
+     "rank1": 0.758,
+     "v3": {
+      "HOTA": 0.4866,
+      "DetA": 0.5566,
+      "AssA": 0.4384,
+      "IDF1": 0.558,
+      "cambios_id_por_jugador": 7.6333,
+      "cruces": [
+       23,
+       32,
+       65
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4899,
+       "DetA": 0.5579,
+       "AssA": 0.4432,
+       "IDF1": 0.5663,
+       "cambios_id_por_jugador": 7.6667,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "1": {
+       "HOTA": 0.4898,
+       "DetA": 0.5579,
+       "AssA": 0.4432,
+       "IDF1": 0.5663,
+       "cambios_id_por_jugador": 7.6667,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "2": {
+       "HOTA": 0.4854,
+       "DetA": 0.5566,
+       "AssA": 0.4363,
+       "IDF1": 0.558,
+       "cambios_id_por_jugador": 7.6333,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "3": {
+       "HOTA": 0.4853,
+       "DetA": 0.5566,
+       "AssA": 0.4363,
+       "IDF1": 0.558,
+       "cambios_id_por_jugador": 7.6333,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "4": {
+       "HOTA": 0.5069,
+       "DetA": 0.5577,
+       "AssA": 0.4733,
+       "IDF1": 0.5882,
+       "cambios_id_por_jugador": 8.3,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "5": {
+       "HOTA": 0.4994,
+       "DetA": 0.5574,
+       "AssA": 0.4603,
+       "IDF1": 0.5948,
+       "cambios_id_por_jugador": 7.9,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "6": {
+       "HOTA": 0.4866,
+       "DetA": 0.5566,
+       "AssA": 0.4384,
+       "IDF1": 0.558,
+       "cambios_id_por_jugador": 7.6333,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "7": {
+       "HOTA": 0.4906,
+       "DetA": 0.558,
+       "AssA": 0.4446,
+       "IDF1": 0.5663,
+       "cambios_id_por_jugador": 7.6667,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "8": {
+       "HOTA": 0.5066,
+       "DetA": 0.5619,
+       "AssA": 0.4695,
+       "IDF1": 0.5849,
+       "cambios_id_por_jugador": 9.4,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "9": {
+       "HOTA": 0.5227,
+       "DetA": 0.5579,
+       "AssA": 0.5014,
+       "IDF1": 0.6192,
+       "cambios_id_por_jugador": 8.5667,
+       "cruces": [
+        26,
+        32,
+        65
+       ]
+      },
+      "10": {
+       "HOTA": 0.4929,
+       "DetA": 0.5601,
+       "AssA": 0.4472,
+       "IDF1": 0.5561,
+       "cambios_id_por_jugador": 8.3667,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "11": {
+       "HOTA": 0.5042,
+       "DetA": 0.5601,
+       "AssA": 0.4667,
+       "IDF1": 0.5842,
+       "cambios_id_por_jugador": 7.9333,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      }
+     }
+    },
+    "partido_s4600_B": {
+     "rank1": 0.824,
+     "v3": {
+      "HOTA": 0.4754,
+      "DetA": 0.5149,
+      "AssA": 0.4449,
+      "IDF1": 0.5882,
+      "cambios_id_por_jugador": 4.7667,
+      "cruces": [
+       15,
+       21,
+       60
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4726,
+       "DetA": 0.5176,
+       "AssA": 0.4375,
+       "IDF1": 0.5831,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "1": {
+       "HOTA": 0.4738,
+       "DetA": 0.5193,
+       "AssA": 0.4384,
+       "IDF1": 0.5831,
+       "cambios_id_por_jugador": 4.7,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "2": {
+       "HOTA": 0.4754,
+       "DetA": 0.5149,
+       "AssA": 0.4449,
+       "IDF1": 0.5902,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "3": {
+       "HOTA": 0.4752,
+       "DetA": 0.5148,
+       "AssA": 0.4446,
+       "IDF1": 0.5902,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "4": {
+       "HOTA": 0.5025,
+       "DetA": 0.5237,
+       "AssA": 0.4876,
+       "IDF1": 0.6294,
+       "cambios_id_por_jugador": 5.2667,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "5": {
+       "HOTA": 0.4907,
+       "DetA": 0.522,
+       "AssA": 0.4671,
+       "IDF1": 0.6157,
+       "cambios_id_por_jugador": 4.8333,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "6": {
+       "HOTA": 0.4769,
+       "DetA": 0.5154,
+       "AssA": 0.4472,
+       "IDF1": 0.5888,
+       "cambios_id_por_jugador": 4.7667,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "7": {
+       "HOTA": 0.4755,
+       "DetA": 0.5149,
+       "AssA": 0.445,
+       "IDF1": 0.5899,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "8": {
+       "HOTA": 0.4765,
+       "DetA": 0.5253,
+       "AssA": 0.4377,
+       "IDF1": 0.5716,
+       "cambios_id_por_jugador": 6.5667,
+       "cruces": [
+        12,
+        21,
+        60
+       ]
+      },
+      "9": {
+       "HOTA": 0.5031,
+       "DetA": 0.5235,
+       "AssA": 0.4889,
+       "IDF1": 0.6277,
+       "cambios_id_por_jugador": 5.4667,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "10": {
+       "HOTA": 0.4909,
+       "DetA": 0.5233,
+       "AssA": 0.4663,
+       "IDF1": 0.6033,
+       "cambios_id_por_jugador": 5.4,
+       "cruces": [
+        15,
+        21,
+        60
+       ]
+      },
+      "11": {
+       "HOTA": 0.4953,
+       "DetA": 0.5241,
+       "AssA": 0.4739,
+       "IDF1": 0.613,
+       "cambios_id_por_jugador": 4.9333,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      }
+     }
+    },
+    "rucks_s4601": {
+     "rank1": 0.779,
+     "v3": {
+      "HOTA": 0.4396,
+      "DetA": 0.5298,
+      "AssA": 0.3666,
+      "IDF1": 0.5218,
+      "cambios_id_por_jugador": 8.1379,
+      "cruces": [
+       21,
+       33,
+       67
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4411,
+       "DetA": 0.5305,
+       "AssA": 0.3686,
+       "IDF1": 0.5285,
+       "cambios_id_por_jugador": 8.2069,
+       "cruces": [
+        23,
+        33,
+        67
+       ]
+      },
+      "1": {
+       "HOTA": 0.4402,
+       "DetA": 0.5305,
+       "AssA": 0.3671,
+       "IDF1": 0.5285,
+       "cambios_id_por_jugador": 8.2069,
+       "cruces": [
+        23,
+        33,
+        67
+       ]
+      },
+      "2": {
+       "HOTA": 0.4402,
+       "DetA": 0.5299,
+       "AssA": 0.3675,
+       "IDF1": 0.5283,
+       "cambios_id_por_jugador": 8.1379,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "3": {
+       "HOTA": 0.4393,
+       "DetA": 0.5299,
+       "AssA": 0.3661,
+       "IDF1": 0.5283,
+       "cambios_id_por_jugador": 8.1379,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "4": {
+       "HOTA": 0.4685,
+       "DetA": 0.5339,
+       "AssA": 0.4128,
+       "IDF1": 0.5394,
+       "cambios_id_por_jugador": 9.6897,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "5": {
+       "HOTA": 0.4714,
+       "DetA": 0.5293,
+       "AssA": 0.4213,
+       "IDF1": 0.5701,
+       "cambios_id_por_jugador": 8.6897,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "6": {
+       "HOTA": 0.4396,
+       "DetA": 0.5298,
+       "AssA": 0.3666,
+       "IDF1": 0.5218,
+       "cambios_id_por_jugador": 8.1379,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "7": {
+       "HOTA": 0.4401,
+       "DetA": 0.5299,
+       "AssA": 0.3674,
+       "IDF1": 0.5283,
+       "cambios_id_por_jugador": 8.1379,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "8": {
+       "HOTA": 0.4292,
+       "DetA": 0.5372,
+       "AssA": 0.3459,
+       "IDF1": 0.4812,
+       "cambios_id_por_jugador": 12.1034,
+       "cruces": [
+        18,
+        33,
+        67
+       ]
+      },
+      "9": {
+       "HOTA": 0.4916,
+       "DetA": 0.5339,
+       "AssA": 0.4541,
+       "IDF1": 0.5821,
+       "cambios_id_por_jugador": 10.2414,
+       "cruces": [
+        23,
+        33,
+        67
+       ]
+      },
+      "10": {
+       "HOTA": 0.4465,
+       "DetA": 0.5339,
+       "AssA": 0.3755,
+       "IDF1": 0.5041,
+       "cambios_id_por_jugador": 9.8276,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "11": {
+       "HOTA": 0.4599,
+       "DetA": 0.534,
+       "AssA": 0.3977,
+       "IDF1": 0.5333,
+       "cambios_id_por_jugador": 8.7241,
+       "cruces": [
+        23,
+        33,
+        67
+       ]
+      }
+     }
+    },
+    "rucks_s4601_B": {
+     "rank1": 0.78,
+     "v3": {
+      "HOTA": 0.5229,
+      "DetA": 0.5866,
+      "AssA": 0.4787,
+      "IDF1": 0.6027,
+      "cambios_id_por_jugador": 10.7241,
+      "cruces": [
+       9,
+       16,
+       41
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5227,
+       "DetA": 0.5871,
+       "AssA": 0.4779,
+       "IDF1": 0.6017,
+       "cambios_id_por_jugador": 10.6897,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "1": {
+       "HOTA": 0.5241,
+       "DetA": 0.5871,
+       "AssA": 0.4805,
+       "IDF1": 0.6039,
+       "cambios_id_por_jugador": 10.7241,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "2": {
+       "HOTA": 0.5219,
+       "DetA": 0.5871,
+       "AssA": 0.4765,
+       "IDF1": 0.6016,
+       "cambios_id_por_jugador": 10.6897,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "3": {
+       "HOTA": 0.5219,
+       "DetA": 0.5871,
+       "AssA": 0.4765,
+       "IDF1": 0.6016,
+       "cambios_id_por_jugador": 10.6897,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "4": {
+       "HOTA": 0.5482,
+       "DetA": 0.5834,
+       "AssA": 0.5265,
+       "IDF1": 0.6515,
+       "cambios_id_por_jugador": 12.0,
+       "cruces": [
+        11,
+        16,
+        41
+       ]
+      },
+      "5": {
+       "HOTA": 0.55,
+       "DetA": 0.5806,
+       "AssA": 0.5323,
+       "IDF1": 0.6657,
+       "cambios_id_por_jugador": 11.5172,
+       "cruces": [
+        11,
+        16,
+        41
+       ]
+      },
+      "6": {
+       "HOTA": 0.5238,
+       "DetA": 0.5866,
+       "AssA": 0.4803,
+       "IDF1": 0.6027,
+       "cambios_id_por_jugador": 10.7241,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "7": {
+       "HOTA": 0.5219,
+       "DetA": 0.587,
+       "AssA": 0.4765,
+       "IDF1": 0.6008,
+       "cambios_id_por_jugador": 10.6897,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "8": {
+       "HOTA": 0.5334,
+       "DetA": 0.5882,
+       "AssA": 0.4962,
+       "IDF1": 0.6144,
+       "cambios_id_por_jugador": 13.2414,
+       "cruces": [
+        7,
+        16,
+        41
+       ]
+      },
+      "9": {
+       "HOTA": 0.5603,
+       "DetA": 0.5823,
+       "AssA": 0.5501,
+       "IDF1": 0.6726,
+       "cambios_id_por_jugador": 12.3103,
+       "cruces": [
+        13,
+        16,
+        41
+       ]
+      },
+      "10": {
+       "HOTA": 0.5416,
+       "DetA": 0.5862,
+       "AssA": 0.5126,
+       "IDF1": 0.6361,
+       "cambios_id_por_jugador": 11.9655,
+       "cruces": [
+        10,
+        16,
+        41
+       ]
+      },
+      "11": {
+       "HOTA": 0.5402,
+       "DetA": 0.5848,
+       "AssA": 0.5112,
+       "IDF1": 0.6357,
+       "cambios_id_por_jugador": 11.3448,
+       "cruces": [
+        10,
+        16,
+        41
+       ]
+      }
+     }
+    },
+    "mele_s4602": {
+     "rank1": 0.784,
+     "v3": {
+      "HOTA": 0.4377,
+      "DetA": 0.5279,
+      "AssA": 0.3709,
+      "IDF1": 0.5081,
+      "cambios_id_por_jugador": 21.8571,
+      "cruces": [
+       11,
+       17,
+       39
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4381,
+       "DetA": 0.5283,
+       "AssA": 0.3713,
+       "IDF1": 0.5117,
+       "cambios_id_por_jugador": 21.8214,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "1": {
+       "HOTA": 0.4389,
+       "DetA": 0.5269,
+       "AssA": 0.3733,
+       "IDF1": 0.5141,
+       "cambios_id_por_jugador": 21.8214,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "2": {
+       "HOTA": 0.4381,
+       "DetA": 0.5283,
+       "AssA": 0.3713,
+       "IDF1": 0.5117,
+       "cambios_id_por_jugador": 21.8214,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "3": {
+       "HOTA": 0.4389,
+       "DetA": 0.5269,
+       "AssA": 0.3733,
+       "IDF1": 0.5141,
+       "cambios_id_por_jugador": 21.8214,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "4": {
+       "HOTA": 0.4609,
+       "DetA": 0.5259,
+       "AssA": 0.4128,
+       "IDF1": 0.5314,
+       "cambios_id_por_jugador": 22.2857,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "5": {
+       "HOTA": 0.451,
+       "DetA": 0.5259,
+       "AssA": 0.395,
+       "IDF1": 0.523,
+       "cambios_id_por_jugador": 22.0,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "6": {
+       "HOTA": 0.4391,
+       "DetA": 0.5287,
+       "AssA": 0.3724,
+       "IDF1": 0.5135,
+       "cambios_id_por_jugador": 21.8214,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "7": {
+       "HOTA": 0.4385,
+       "DetA": 0.5288,
+       "AssA": 0.3715,
+       "IDF1": 0.51,
+       "cambios_id_por_jugador": 21.8214,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "8": {
+       "HOTA": 0.4524,
+       "DetA": 0.5283,
+       "AssA": 0.3966,
+       "IDF1": 0.5205,
+       "cambios_id_por_jugador": 23.3214,
+       "cruces": [
+        8,
+        17,
+        39
+       ]
+      },
+      "9": {
+       "HOTA": 0.4763,
+       "DetA": 0.5252,
+       "AssA": 0.4409,
+       "IDF1": 0.5599,
+       "cambios_id_por_jugador": 22.5714,
+       "cruces": [
+        13,
+        17,
+        39
+       ]
+      },
+      "10": {
+       "HOTA": 0.4567,
+       "DetA": 0.5258,
+       "AssA": 0.4059,
+       "IDF1": 0.524,
+       "cambios_id_por_jugador": 22.2857,
+       "cruces": [
+        10,
+        17,
+        39
+       ]
+      },
+      "11": {
+       "HOTA": 0.4395,
+       "DetA": 0.5285,
+       "AssA": 0.3733,
+       "IDF1": 0.5135,
+       "cambios_id_por_jugador": 21.8214,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      }
+     }
+    },
+    "mele_s4602_B": {
+     "rank1": 0.797,
+     "v3": {
+      "HOTA": 0.4363,
+      "DetA": 0.4486,
+      "AssA": 0.4354,
+      "IDF1": 0.4826,
+      "cambios_id_por_jugador": 18.5,
+      "cruces": [
+       3,
+       5,
+       33
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4395,
+       "DetA": 0.4484,
+       "AssA": 0.4415,
+       "IDF1": 0.4935,
+       "cambios_id_por_jugador": 18.5714,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "1": {
+       "HOTA": 0.4402,
+       "DetA": 0.4484,
+       "AssA": 0.4427,
+       "IDF1": 0.4946,
+       "cambios_id_por_jugador": 18.5714,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "2": {
+       "HOTA": 0.4344,
+       "DetA": 0.4488,
+       "AssA": 0.4314,
+       "IDF1": 0.4826,
+       "cambios_id_por_jugador": 18.5,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "3": {
+       "HOTA": 0.435,
+       "DetA": 0.4488,
+       "AssA": 0.4325,
+       "IDF1": 0.4837,
+       "cambios_id_por_jugador": 18.5,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "4": {
+       "HOTA": 0.4448,
+       "DetA": 0.4509,
+       "AssA": 0.4499,
+       "IDF1": 0.4957,
+       "cambios_id_por_jugador": 19.25,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "5": {
+       "HOTA": 0.4436,
+       "DetA": 0.45,
+       "AssA": 0.4484,
+       "IDF1": 0.4986,
+       "cambios_id_por_jugador": 18.9286,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "6": {
+       "HOTA": 0.4365,
+       "DetA": 0.4486,
+       "AssA": 0.4357,
+       "IDF1": 0.4821,
+       "cambios_id_por_jugador": 18.5357,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "7": {
+       "HOTA": 0.437,
+       "DetA": 0.4481,
+       "AssA": 0.437,
+       "IDF1": 0.4898,
+       "cambios_id_por_jugador": 18.5357,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "8": {
+       "HOTA": 0.446,
+       "DetA": 0.4561,
+       "AssA": 0.4476,
+       "IDF1": 0.4943,
+       "cambios_id_por_jugador": 19.9643,
+       "cruces": [
+        2,
+        5,
+        33
+       ]
+      },
+      "9": {
+       "HOTA": 0.4452,
+       "DetA": 0.4534,
+       "AssA": 0.4483,
+       "IDF1": 0.5026,
+       "cambios_id_por_jugador": 19.4286,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "10": {
+       "HOTA": 0.4439,
+       "DetA": 0.4528,
+       "AssA": 0.4463,
+       "IDF1": 0.4933,
+       "cambios_id_por_jugador": 19.2857,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "11": {
+       "HOTA": 0.4452,
+       "DetA": 0.4505,
+       "AssA": 0.4511,
+       "IDF1": 0.4964,
+       "cambios_id_por_jugador": 18.8929,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603": {
+     "rank1": 0.772,
+     "v3": {
+      "HOTA": 0.5363,
+      "DetA": 0.5467,
+      "AssA": 0.5372,
+      "IDF1": 0.5898,
+      "cambios_id_por_jugador": 8.8,
+      "cruces": [
+       8,
+       8,
+       34
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.537,
+       "DetA": 0.544,
+       "AssA": 0.5406,
+       "IDF1": 0.592,
+       "cambios_id_por_jugador": 8.7667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "1": {
+       "HOTA": 0.535,
+       "DetA": 0.5442,
+       "AssA": 0.5363,
+       "IDF1": 0.5949,
+       "cambios_id_por_jugador": 8.7333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "2": {
+       "HOTA": 0.537,
+       "DetA": 0.5426,
+       "AssA": 0.5421,
+       "IDF1": 0.5931,
+       "cambios_id_por_jugador": 8.8,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "3": {
+       "HOTA": 0.5354,
+       "DetA": 0.5425,
+       "AssA": 0.5388,
+       "IDF1": 0.5931,
+       "cambios_id_por_jugador": 8.8,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "4": {
+       "HOTA": 0.5515,
+       "DetA": 0.5457,
+       "AssA": 0.5672,
+       "IDF1": 0.6138,
+       "cambios_id_por_jugador": 9.4333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "5": {
+       "HOTA": 0.5518,
+       "DetA": 0.5423,
+       "AssA": 0.5709,
+       "IDF1": 0.623,
+       "cambios_id_por_jugador": 9.0667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "6": {
+       "HOTA": 0.5397,
+       "DetA": 0.5469,
+       "AssA": 0.5431,
+       "IDF1": 0.5915,
+       "cambios_id_por_jugador": 8.7667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "7": {
+       "HOTA": 0.5373,
+       "DetA": 0.5444,
+       "AssA": 0.5409,
+       "IDF1": 0.5949,
+       "cambios_id_por_jugador": 8.7667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "8": {
+       "HOTA": 0.536,
+       "DetA": 0.5478,
+       "AssA": 0.5345,
+       "IDF1": 0.585,
+       "cambios_id_por_jugador": 9.9667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "9": {
+       "HOTA": 0.5541,
+       "DetA": 0.5473,
+       "AssA": 0.5705,
+       "IDF1": 0.6262,
+       "cambios_id_por_jugador": 9.5333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "10": {
+       "HOTA": 0.5405,
+       "DetA": 0.5466,
+       "AssA": 0.5444,
+       "IDF1": 0.5924,
+       "cambios_id_por_jugador": 9.4333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "11": {
+       "HOTA": 0.5503,
+       "DetA": 0.5472,
+       "AssA": 0.5631,
+       "IDF1": 0.6164,
+       "cambios_id_por_jugador": 9.2,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603_B": {
+     "rank1": 0.79,
+     "v3": {
+      "HOTA": 0.5441,
+      "DetA": 0.5479,
+      "AssA": 0.5683,
+      "IDF1": 0.5892,
+      "cambios_id_por_jugador": 15.0357,
+      "cruces": [
+       5,
+       10,
+       35
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5435,
+       "DetA": 0.5469,
+       "AssA": 0.5679,
+       "IDF1": 0.5829,
+       "cambios_id_por_jugador": 15.0714,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "1": {
+       "HOTA": 0.5435,
+       "DetA": 0.5469,
+       "AssA": 0.5679,
+       "IDF1": 0.5829,
+       "cambios_id_por_jugador": 15.0714,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "2": {
+       "HOTA": 0.5427,
+       "DetA": 0.5496,
+       "AssA": 0.5642,
+       "IDF1": 0.5805,
+       "cambios_id_por_jugador": 15.0357,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "3": {
+       "HOTA": 0.5426,
+       "DetA": 0.5495,
+       "AssA": 0.5643,
+       "IDF1": 0.5805,
+       "cambios_id_por_jugador": 15.0357,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "4": {
+       "HOTA": 0.5562,
+       "DetA": 0.5488,
+       "AssA": 0.5908,
+       "IDF1": 0.6069,
+       "cambios_id_por_jugador": 16.0714,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "5": {
+       "HOTA": 0.5566,
+       "DetA": 0.5435,
+       "AssA": 0.5968,
+       "IDF1": 0.6112,
+       "cambios_id_por_jugador": 15.4286,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "6": {
+       "HOTA": 0.5441,
+       "DetA": 0.5481,
+       "AssA": 0.5683,
+       "IDF1": 0.5892,
+       "cambios_id_por_jugador": 15.0714,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "7": {
+       "HOTA": 0.5429,
+       "DetA": 0.549,
+       "AssA": 0.5653,
+       "IDF1": 0.5851,
+       "cambios_id_por_jugador": 15.0357,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "8": {
+       "HOTA": 0.5473,
+       "DetA": 0.5512,
+       "AssA": 0.5722,
+       "IDF1": 0.5882,
+       "cambios_id_por_jugador": 17.25,
+       "cruces": [
+        2,
+        10,
+        35
+       ]
+      },
+      "9": {
+       "HOTA": 0.5646,
+       "DetA": 0.5463,
+       "AssA": 0.6094,
+       "IDF1": 0.633,
+       "cambios_id_por_jugador": 16.4286,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "10": {
+       "HOTA": 0.5488,
+       "DetA": 0.5492,
+       "AssA": 0.5762,
+       "IDF1": 0.5892,
+       "cambios_id_por_jugador": 16.3214,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "11": {
+       "HOTA": 0.5529,
+       "DetA": 0.5474,
+       "AssA": 0.5857,
+       "IDF1": 0.6094,
+       "cambios_id_por_jugador": 15.4643,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      }
+     }
+    }
+   },
+   "elegir": {
+    "rank1": 0.785,
+    "v3": {
+     "HOTA": 0.4811,
+     "AssA": 0.4322,
+     "IDF1": 0.5677,
+     "cruces": 0.667
+    },
+    "grupos": {
+     "HOTA": 0.5194,
+     "AssA": 0.4986,
+     "IDF1": 0.6254,
+     "cruces": 0.765
+    }
+   },
+   "comprobar": {
+    "rank1": 0.786,
+    "v3": {
+     "HOTA": 0.4886,
+     "AssA": 0.478,
+     "IDF1": 0.5424,
+     "cruces": 0.675
+    },
+    "grupos": {
+     "HOTA": 0.5101,
+     "AssA": 0.5173,
+     "IDF1": 0.5804,
+     "cruces": 0.725
+    }
+   }
+  },
+  "0.35": {
+   "union": {
+    "w_app": 6.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.5
+   },
+   "clips": {
+    "partido_s4600": {
+     "rank1": 0.839,
+     "v3": {
+      "HOTA": 0.49,
+      "DetA": 0.5544,
+      "AssA": 0.4458,
+      "IDF1": 0.5709,
+      "cambios_id_por_jugador": 7.6,
+      "cruces": [
+       23,
+       32,
+       65
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4923,
+       "DetA": 0.5553,
+       "AssA": 0.4494,
+       "IDF1": 0.5769,
+       "cambios_id_por_jugador": 7.6333,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "1": {
+       "HOTA": 0.4923,
+       "DetA": 0.5553,
+       "AssA": 0.4493,
+       "IDF1": 0.5769,
+       "cambios_id_por_jugador": 7.6333,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "2": {
+       "HOTA": 0.4889,
+       "DetA": 0.5548,
+       "AssA": 0.4437,
+       "IDF1": 0.5709,
+       "cambios_id_por_jugador": 7.6,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "3": {
+       "HOTA": 0.4888,
+       "DetA": 0.5548,
+       "AssA": 0.4435,
+       "IDF1": 0.5709,
+       "cambios_id_por_jugador": 7.6,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "4": {
+       "HOTA": 0.5096,
+       "DetA": 0.5551,
+       "AssA": 0.4802,
+       "IDF1": 0.598,
+       "cambios_id_por_jugador": 8.2,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "5": {
+       "HOTA": 0.494,
+       "DetA": 0.556,
+       "AssA": 0.4517,
+       "IDF1": 0.5807,
+       "cambios_id_por_jugador": 7.7333,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "6": {
+       "HOTA": 0.4899,
+       "DetA": 0.5544,
+       "AssA": 0.4457,
+       "IDF1": 0.5709,
+       "cambios_id_por_jugador": 7.6,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "7": {
+       "HOTA": 0.4891,
+       "DetA": 0.5553,
+       "AssA": 0.4437,
+       "IDF1": 0.5709,
+       "cambios_id_por_jugador": 7.6,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "8": {
+       "HOTA": 0.5147,
+       "DetA": 0.5607,
+       "AssA": 0.4855,
+       "IDF1": 0.5904,
+       "cambios_id_por_jugador": 9.1667,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "9": {
+       "HOTA": 0.5236,
+       "DetA": 0.5497,
+       "AssA": 0.5109,
+       "IDF1": 0.6229,
+       "cambios_id_por_jugador": 8.4667,
+       "cruces": [
+        27,
+        32,
+        65
+       ]
+      },
+      "10": {
+       "HOTA": 0.4992,
+       "DetA": 0.557,
+       "AssA": 0.4604,
+       "IDF1": 0.5794,
+       "cambios_id_por_jugador": 8.2,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "11": {
+       "HOTA": 0.5055,
+       "DetA": 0.557,
+       "AssA": 0.4714,
+       "IDF1": 0.595,
+       "cambios_id_por_jugador": 7.9,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      }
+     }
+    },
+    "partido_s4600_B": {
+     "rank1": 0.884,
+     "v3": {
+      "HOTA": 0.4807,
+      "DetA": 0.5175,
+      "AssA": 0.4523,
+      "IDF1": 0.597,
+      "cambios_id_por_jugador": 4.7667,
+      "cruces": [
+       17,
+       21,
+       60
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4836,
+       "DetA": 0.5214,
+       "AssA": 0.4543,
+       "IDF1": 0.5993,
+       "cambios_id_por_jugador": 4.7,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "1": {
+       "HOTA": 0.4836,
+       "DetA": 0.5214,
+       "AssA": 0.4543,
+       "IDF1": 0.5993,
+       "cambios_id_por_jugador": 4.7,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "2": {
+       "HOTA": 0.4804,
+       "DetA": 0.5172,
+       "AssA": 0.452,
+       "IDF1": 0.599,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        17,
+        21,
+        60
+       ]
+      },
+      "3": {
+       "HOTA": 0.4806,
+       "DetA": 0.5175,
+       "AssA": 0.452,
+       "IDF1": 0.599,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        17,
+        21,
+        60
+       ]
+      },
+      "4": {
+       "HOTA": 0.5109,
+       "DetA": 0.5241,
+       "AssA": 0.5032,
+       "IDF1": 0.648,
+       "cambios_id_por_jugador": 5.1333,
+       "cruces": [
+        19,
+        21,
+        60
+       ]
+      },
+      "5": {
+       "HOTA": 0.4997,
+       "DetA": 0.5242,
+       "AssA": 0.4817,
+       "IDF1": 0.6319,
+       "cambios_id_por_jugador": 4.8333,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "6": {
+       "HOTA": 0.4822,
+       "DetA": 0.5181,
+       "AssA": 0.4545,
+       "IDF1": 0.5976,
+       "cambios_id_por_jugador": 4.7667,
+       "cruces": [
+        17,
+        21,
+        60
+       ]
+      },
+      "7": {
+       "HOTA": 0.4872,
+       "DetA": 0.519,
+       "AssA": 0.463,
+       "IDF1": 0.6066,
+       "cambios_id_por_jugador": 4.7,
+       "cruces": [
+        17,
+        21,
+        60
+       ]
+      },
+      "8": {
+       "HOTA": 0.4826,
+       "DetA": 0.5247,
+       "AssA": 0.4495,
+       "IDF1": 0.5805,
+       "cambios_id_por_jugador": 6.3667,
+       "cruces": [
+        12,
+        21,
+        60
+       ]
+      },
+      "9": {
+       "HOTA": 0.5086,
+       "DetA": 0.5245,
+       "AssA": 0.4983,
+       "IDF1": 0.6439,
+       "cambios_id_por_jugador": 5.3667,
+       "cruces": [
+        17,
+        21,
+        60
+       ]
+      },
+      "10": {
+       "HOTA": 0.495,
+       "DetA": 0.5235,
+       "AssA": 0.4737,
+       "IDF1": 0.6117,
+       "cambios_id_por_jugador": 5.2333,
+       "cruces": [
+        16,
+        21,
+        60
+       ]
+      },
+      "11": {
+       "HOTA": 0.5044,
+       "DetA": 0.5246,
+       "AssA": 0.4904,
+       "IDF1": 0.6312,
+       "cambios_id_por_jugador": 4.8667,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      }
+     }
+    },
+    "rucks_s4601": {
+     "rank1": 0.843,
+     "v3": {
+      "HOTA": 0.4391,
+      "DetA": 0.53,
+      "AssA": 0.3656,
+      "IDF1": 0.5221,
+      "cambios_id_por_jugador": 8.0,
+      "cruces": [
+       21,
+       33,
+       67
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.445,
+       "DetA": 0.5306,
+       "AssA": 0.3749,
+       "IDF1": 0.5376,
+       "cambios_id_por_jugador": 8.069,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "1": {
+       "HOTA": 0.445,
+       "DetA": 0.5306,
+       "AssA": 0.3749,
+       "IDF1": 0.5376,
+       "cambios_id_por_jugador": 8.069,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "2": {
+       "HOTA": 0.4404,
+       "DetA": 0.5301,
+       "AssA": 0.3677,
+       "IDF1": 0.5286,
+       "cambios_id_por_jugador": 8.0,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "3": {
+       "HOTA": 0.4395,
+       "DetA": 0.5301,
+       "AssA": 0.3662,
+       "IDF1": 0.5286,
+       "cambios_id_por_jugador": 8.0,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "4": {
+       "HOTA": 0.4982,
+       "DetA": 0.5331,
+       "AssA": 0.4667,
+       "IDF1": 0.5906,
+       "cambios_id_por_jugador": 9.3793,
+       "cruces": [
+        23,
+        33,
+        67
+       ]
+      },
+      "5": {
+       "HOTA": 0.4697,
+       "DetA": 0.5294,
+       "AssA": 0.4182,
+       "IDF1": 0.5699,
+       "cambios_id_por_jugador": 8.4828,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "6": {
+       "HOTA": 0.4399,
+       "DetA": 0.5308,
+       "AssA": 0.3664,
+       "IDF1": 0.5221,
+       "cambios_id_por_jugador": 7.9655,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "7": {
+       "HOTA": 0.4404,
+       "DetA": 0.5301,
+       "AssA": 0.3677,
+       "IDF1": 0.5286,
+       "cambios_id_por_jugador": 8.0,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "8": {
+       "HOTA": 0.4441,
+       "DetA": 0.5367,
+       "AssA": 0.3701,
+       "IDF1": 0.5079,
+       "cambios_id_por_jugador": 11.4138,
+       "cruces": [
+        19,
+        33,
+        67
+       ]
+      },
+      "9": {
+       "HOTA": 0.5054,
+       "DetA": 0.5336,
+       "AssA": 0.4799,
+       "IDF1": 0.6072,
+       "cambios_id_por_jugador": 9.8621,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "10": {
+       "HOTA": 0.4506,
+       "DetA": 0.5335,
+       "AssA": 0.3826,
+       "IDF1": 0.512,
+       "cambios_id_por_jugador": 9.4483,
+       "cruces": [
+        20,
+        33,
+        67
+       ]
+      },
+      "11": {
+       "HOTA": 0.4621,
+       "DetA": 0.5337,
+       "AssA": 0.4017,
+       "IDF1": 0.5364,
+       "cambios_id_por_jugador": 8.6207,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      }
+     }
+    },
+    "rucks_s4601_B": {
+     "rank1": 0.855,
+     "v3": {
+      "HOTA": 0.5229,
+      "DetA": 0.5866,
+      "AssA": 0.4787,
+      "IDF1": 0.6026,
+      "cambios_id_por_jugador": 10.7241,
+      "cruces": [
+       9,
+       16,
+       41
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5227,
+       "DetA": 0.5872,
+       "AssA": 0.4779,
+       "IDF1": 0.6016,
+       "cambios_id_por_jugador": 10.6897,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "1": {
+       "HOTA": 0.5241,
+       "DetA": 0.5871,
+       "AssA": 0.4805,
+       "IDF1": 0.6038,
+       "cambios_id_por_jugador": 10.7241,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "2": {
+       "HOTA": 0.5219,
+       "DetA": 0.5872,
+       "AssA": 0.4765,
+       "IDF1": 0.6015,
+       "cambios_id_por_jugador": 10.6897,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "3": {
+       "HOTA": 0.5219,
+       "DetA": 0.5872,
+       "AssA": 0.4765,
+       "IDF1": 0.6015,
+       "cambios_id_por_jugador": 10.6897,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "4": {
+       "HOTA": 0.5523,
+       "DetA": 0.5825,
+       "AssA": 0.5349,
+       "IDF1": 0.6612,
+       "cambios_id_por_jugador": 11.8966,
+       "cruces": [
+        12,
+        16,
+        41
+       ]
+      },
+      "5": {
+       "HOTA": 0.5477,
+       "DetA": 0.5805,
+       "AssA": 0.528,
+       "IDF1": 0.666,
+       "cambios_id_por_jugador": 11.4138,
+       "cruces": [
+        11,
+        16,
+        41
+       ]
+      },
+      "6": {
+       "HOTA": 0.5238,
+       "DetA": 0.5866,
+       "AssA": 0.4803,
+       "IDF1": 0.6026,
+       "cambios_id_por_jugador": 10.7241,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "7": {
+       "HOTA": 0.5219,
+       "DetA": 0.5871,
+       "AssA": 0.4765,
+       "IDF1": 0.6007,
+       "cambios_id_por_jugador": 10.6897,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "8": {
+       "HOTA": 0.5423,
+       "DetA": 0.5877,
+       "AssA": 0.513,
+       "IDF1": 0.6289,
+       "cambios_id_por_jugador": 12.8621,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "9": {
+       "HOTA": 0.5608,
+       "DetA": 0.5824,
+       "AssA": 0.5511,
+       "IDF1": 0.675,
+       "cambios_id_por_jugador": 12.2759,
+       "cruces": [
+        13,
+        16,
+        41
+       ]
+      },
+      "10": {
+       "HOTA": 0.5419,
+       "DetA": 0.5859,
+       "AssA": 0.5134,
+       "IDF1": 0.6375,
+       "cambios_id_por_jugador": 11.7931,
+       "cruces": [
+        10,
+        16,
+        41
+       ]
+      },
+      "11": {
+       "HOTA": 0.5448,
+       "DetA": 0.5815,
+       "AssA": 0.5221,
+       "IDF1": 0.6513,
+       "cambios_id_por_jugador": 11.3793,
+       "cruces": [
+        10,
+        16,
+        41
+       ]
+      }
+     }
+    },
+    "mele_s4602": {
+     "rank1": 0.876,
+     "v3": {
+      "HOTA": 0.4365,
+      "DetA": 0.5282,
+      "AssA": 0.3696,
+      "IDF1": 0.4972,
+      "cambios_id_por_jugador": 22.7857,
+      "cruces": [
+       11,
+       17,
+       39
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4349,
+       "DetA": 0.5287,
+       "AssA": 0.3664,
+       "IDF1": 0.4889,
+       "cambios_id_por_jugador": 22.75,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "1": {
+       "HOTA": 0.4376,
+       "DetA": 0.528,
+       "AssA": 0.3715,
+       "IDF1": 0.5022,
+       "cambios_id_por_jugador": 22.75,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "2": {
+       "HOTA": 0.4349,
+       "DetA": 0.5287,
+       "AssA": 0.3664,
+       "IDF1": 0.4889,
+       "cambios_id_por_jugador": 22.75,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "3": {
+       "HOTA": 0.4376,
+       "DetA": 0.528,
+       "AssA": 0.3715,
+       "IDF1": 0.5022,
+       "cambios_id_por_jugador": 22.75,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "4": {
+       "HOTA": 0.4587,
+       "DetA": 0.5254,
+       "AssA": 0.4104,
+       "IDF1": 0.5213,
+       "cambios_id_por_jugador": 23.25,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "5": {
+       "HOTA": 0.453,
+       "DetA": 0.5241,
+       "AssA": 0.4008,
+       "IDF1": 0.5227,
+       "cambios_id_por_jugador": 22.9643,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "6": {
+       "HOTA": 0.4376,
+       "DetA": 0.528,
+       "AssA": 0.3714,
+       "IDF1": 0.5,
+       "cambios_id_por_jugador": 22.75,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "7": {
+       "HOTA": 0.4385,
+       "DetA": 0.5273,
+       "AssA": 0.3734,
+       "IDF1": 0.5022,
+       "cambios_id_por_jugador": 22.75,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "8": {
+       "HOTA": 0.4587,
+       "DetA": 0.5295,
+       "AssA": 0.408,
+       "IDF1": 0.5208,
+       "cambios_id_por_jugador": 24.1429,
+       "cruces": [
+        10,
+        17,
+        39
+       ]
+      },
+      "9": {
+       "HOTA": 0.4715,
+       "DetA": 0.5241,
+       "AssA": 0.4341,
+       "IDF1": 0.5459,
+       "cambios_id_por_jugador": 23.2857,
+       "cruces": [
+        14,
+        17,
+        39
+       ]
+      },
+      "10": {
+       "HOTA": 0.4467,
+       "DetA": 0.5261,
+       "AssA": 0.389,
+       "IDF1": 0.5044,
+       "cambios_id_por_jugador": 23.0,
+       "cruces": [
+        10,
+        17,
+        39
+       ]
+      },
+      "11": {
+       "HOTA": 0.441,
+       "DetA": 0.527,
+       "AssA": 0.3778,
+       "IDF1": 0.5093,
+       "cambios_id_por_jugador": 22.7857,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      }
+     }
+    },
+    "mele_s4602_B": {
+     "rank1": 0.867,
+     "v3": {
+      "HOTA": 0.436,
+      "DetA": 0.4461,
+      "AssA": 0.4369,
+      "IDF1": 0.4881,
+      "cambios_id_por_jugador": 18.5357,
+      "cruces": [
+       3,
+       5,
+       33
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4394,
+       "DetA": 0.446,
+       "AssA": 0.4435,
+       "IDF1": 0.4997,
+       "cambios_id_por_jugador": 18.6429,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "1": {
+       "HOTA": 0.4397,
+       "DetA": 0.4461,
+       "AssA": 0.4439,
+       "IDF1": 0.497,
+       "cambios_id_por_jugador": 18.6429,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "2": {
+       "HOTA": 0.4341,
+       "DetA": 0.4465,
+       "AssA": 0.4327,
+       "IDF1": 0.4876,
+       "cambios_id_por_jugador": 18.5357,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "3": {
+       "HOTA": 0.4346,
+       "DetA": 0.4467,
+       "AssA": 0.4333,
+       "IDF1": 0.4858,
+       "cambios_id_por_jugador": 18.5357,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "4": {
+       "HOTA": 0.4462,
+       "DetA": 0.4479,
+       "AssA": 0.4553,
+       "IDF1": 0.5061,
+       "cambios_id_por_jugador": 19.1429,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "5": {
+       "HOTA": 0.4455,
+       "DetA": 0.4466,
+       "AssA": 0.4551,
+       "IDF1": 0.5083,
+       "cambios_id_por_jugador": 18.9643,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "6": {
+       "HOTA": 0.4409,
+       "DetA": 0.446,
+       "AssA": 0.4465,
+       "IDF1": 0.4965,
+       "cambios_id_por_jugador": 18.6071,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "7": {
+       "HOTA": 0.4414,
+       "DetA": 0.4459,
+       "AssA": 0.4475,
+       "IDF1": 0.5023,
+       "cambios_id_por_jugador": 18.6071,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "8": {
+       "HOTA": 0.4479,
+       "DetA": 0.4532,
+       "AssA": 0.4537,
+       "IDF1": 0.502,
+       "cambios_id_por_jugador": 19.75,
+       "cruces": [
+        2,
+        5,
+        33
+       ]
+      },
+      "9": {
+       "HOTA": 0.4458,
+       "DetA": 0.4513,
+       "AssA": 0.4511,
+       "IDF1": 0.5039,
+       "cambios_id_por_jugador": 19.4286,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "10": {
+       "HOTA": 0.4443,
+       "DetA": 0.4492,
+       "AssA": 0.4502,
+       "IDF1": 0.5024,
+       "cambios_id_por_jugador": 19.25,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "11": {
+       "HOTA": 0.4455,
+       "DetA": 0.4483,
+       "AssA": 0.4535,
+       "IDF1": 0.5059,
+       "cambios_id_por_jugador": 18.9286,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603": {
+     "rank1": 0.845,
+     "v3": {
+      "HOTA": 0.5375,
+      "DetA": 0.5514,
+      "AssA": 0.5351,
+      "IDF1": 0.585,
+      "cambios_id_por_jugador": 8.6,
+      "cruces": [
+       8,
+       8,
+       34
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5375,
+       "DetA": 0.5468,
+       "AssA": 0.5389,
+       "IDF1": 0.5882,
+       "cambios_id_por_jugador": 8.5667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "1": {
+       "HOTA": 0.5358,
+       "DetA": 0.5487,
+       "AssA": 0.5335,
+       "IDF1": 0.5848,
+       "cambios_id_por_jugador": 8.5667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "2": {
+       "HOTA": 0.5375,
+       "DetA": 0.5467,
+       "AssA": 0.5388,
+       "IDF1": 0.5894,
+       "cambios_id_por_jugador": 8.6,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "3": {
+       "HOTA": 0.5357,
+       "DetA": 0.5486,
+       "AssA": 0.5333,
+       "IDF1": 0.5859,
+       "cambios_id_por_jugador": 8.6,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "4": {
+       "HOTA": 0.5536,
+       "DetA": 0.5512,
+       "AssA": 0.5656,
+       "IDF1": 0.6057,
+       "cambios_id_por_jugador": 9.1667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "5": {
+       "HOTA": 0.5524,
+       "DetA": 0.5501,
+       "AssA": 0.5638,
+       "IDF1": 0.6112,
+       "cambios_id_por_jugador": 8.8,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "6": {
+       "HOTA": 0.5406,
+       "DetA": 0.5504,
+       "AssA": 0.5414,
+       "IDF1": 0.5892,
+       "cambios_id_por_jugador": 8.5667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "7": {
+       "HOTA": 0.5376,
+       "DetA": 0.5496,
+       "AssA": 0.5363,
+       "IDF1": 0.5872,
+       "cambios_id_por_jugador": 8.5333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "8": {
+       "HOTA": 0.5483,
+       "DetA": 0.551,
+       "AssA": 0.5556,
+       "IDF1": 0.5976,
+       "cambios_id_por_jugador": 9.4333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "9": {
+       "HOTA": 0.5546,
+       "DetA": 0.5512,
+       "AssA": 0.5675,
+       "IDF1": 0.6107,
+       "cambios_id_por_jugador": 9.2333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "10": {
+       "HOTA": 0.5512,
+       "DetA": 0.5513,
+       "AssA": 0.561,
+       "IDF1": 0.6022,
+       "cambios_id_por_jugador": 9.2,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "11": {
+       "HOTA": 0.5526,
+       "DetA": 0.5512,
+       "AssA": 0.5635,
+       "IDF1": 0.6072,
+       "cambios_id_por_jugador": 8.9333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603_B": {
+     "rank1": 0.893,
+     "v3": {
+      "HOTA": 0.5535,
+      "DetA": 0.543,
+      "AssA": 0.5918,
+      "IDF1": 0.611,
+      "cambios_id_por_jugador": 14.6071,
+      "cruces": [
+       5,
+       10,
+       35
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5524,
+       "DetA": 0.544,
+       "AssA": 0.5888,
+       "IDF1": 0.6039,
+       "cambios_id_por_jugador": 14.6429,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "1": {
+       "HOTA": 0.5524,
+       "DetA": 0.544,
+       "AssA": 0.5888,
+       "IDF1": 0.6039,
+       "cambios_id_por_jugador": 14.6429,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "2": {
+       "HOTA": 0.5523,
+       "DetA": 0.5446,
+       "AssA": 0.5879,
+       "IDF1": 0.5984,
+       "cambios_id_por_jugador": 14.6071,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "3": {
+       "HOTA": 0.5523,
+       "DetA": 0.5446,
+       "AssA": 0.5879,
+       "IDF1": 0.5984,
+       "cambios_id_por_jugador": 14.6071,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "4": {
+       "HOTA": 0.5674,
+       "DetA": 0.5449,
+       "AssA": 0.6175,
+       "IDF1": 0.6263,
+       "cambios_id_por_jugador": 15.5,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "5": {
+       "HOTA": 0.5661,
+       "DetA": 0.5442,
+       "AssA": 0.6156,
+       "IDF1": 0.6216,
+       "cambios_id_por_jugador": 14.9643,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "6": {
+       "HOTA": 0.5535,
+       "DetA": 0.543,
+       "AssA": 0.5919,
+       "IDF1": 0.611,
+       "cambios_id_por_jugador": 14.6429,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "7": {
+       "HOTA": 0.5524,
+       "DetA": 0.544,
+       "AssA": 0.5888,
+       "IDF1": 0.6039,
+       "cambios_id_por_jugador": 14.6429,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "8": {
+       "HOTA": 0.5582,
+       "DetA": 0.5457,
+       "AssA": 0.5988,
+       "IDF1": 0.6094,
+       "cambios_id_por_jugador": 16.7143,
+       "cruces": [
+        4,
+        10,
+        35
+       ]
+      },
+      "9": {
+       "HOTA": 0.5755,
+       "DetA": 0.5417,
+       "AssA": 0.6364,
+       "IDF1": 0.6498,
+       "cambios_id_por_jugador": 15.8214,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "10": {
+       "HOTA": 0.5595,
+       "DetA": 0.5459,
+       "AssA": 0.601,
+       "IDF1": 0.6089,
+       "cambios_id_por_jugador": 15.6786,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "11": {
+       "HOTA": 0.5619,
+       "DetA": 0.5433,
+       "AssA": 0.608,
+       "IDF1": 0.6217,
+       "cambios_id_por_jugador": 14.9643,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      }
+     }
+    }
+   },
+   "elegir": {
+    "rank1": 0.855,
+    "v3": {
+     "HOTA": 0.4832,
+     "AssA": 0.4356,
+     "IDF1": 0.5732,
+     "cruces": 0.686
+    },
+    "grupos": {
+     "HOTA": 0.5246,
+     "AssA": 0.5101,
+     "IDF1": 0.6372,
+     "cruces": 0.794
+    }
+   },
+   "comprobar": {
+    "rank1": 0.87,
+    "v3": {
+     "HOTA": 0.4909,
+     "AssA": 0.4834,
+     "IDF1": 0.5453,
+     "cruces": 0.675
+    },
+    "grupos": {
+     "HOTA": 0.5119,
+     "AssA": 0.5223,
+     "IDF1": 0.5776,
+     "cruces": 0.75
+    }
+   }
+  },
+  "0.3": {
+   "union": {
+    "w_app": 6.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.5
+   },
+   "clips": {
+    "partido_s4600": {
+     "rank1": 0.924,
+     "v3": {
+      "HOTA": 0.49,
+      "DetA": 0.5545,
+      "AssA": 0.4459,
+      "IDF1": 0.571,
+      "cambios_id_por_jugador": 7.5333,
+      "cruces": [
+       23,
+       32,
+       65
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4924,
+       "DetA": 0.5554,
+       "AssA": 0.4494,
+       "IDF1": 0.577,
+       "cambios_id_por_jugador": 7.5667,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "1": {
+       "HOTA": 0.4924,
+       "DetA": 0.5554,
+       "AssA": 0.4494,
+       "IDF1": 0.577,
+       "cambios_id_por_jugador": 7.5667,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "2": {
+       "HOTA": 0.489,
+       "DetA": 0.5549,
+       "AssA": 0.4437,
+       "IDF1": 0.571,
+       "cambios_id_por_jugador": 7.5333,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "3": {
+       "HOTA": 0.4889,
+       "DetA": 0.5549,
+       "AssA": 0.4436,
+       "IDF1": 0.571,
+       "cambios_id_por_jugador": 7.5333,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "4": {
+       "HOTA": 0.5105,
+       "DetA": 0.5554,
+       "AssA": 0.4815,
+       "IDF1": 0.5994,
+       "cambios_id_por_jugador": 8.1,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "5": {
+       "HOTA": 0.494,
+       "DetA": 0.5561,
+       "AssA": 0.4517,
+       "IDF1": 0.5808,
+       "cambios_id_por_jugador": 7.6667,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "6": {
+       "HOTA": 0.49,
+       "DetA": 0.5545,
+       "AssA": 0.4458,
+       "IDF1": 0.571,
+       "cambios_id_por_jugador": 7.5333,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "7": {
+       "HOTA": 0.4892,
+       "DetA": 0.5554,
+       "AssA": 0.4437,
+       "IDF1": 0.571,
+       "cambios_id_por_jugador": 7.5333,
+       "cruces": [
+        23,
+        32,
+        65
+       ]
+      },
+      "8": {
+       "HOTA": 0.5203,
+       "DetA": 0.5587,
+       "AssA": 0.4968,
+       "IDF1": 0.6027,
+       "cambios_id_por_jugador": 8.8333,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "9": {
+       "HOTA": 0.5177,
+       "DetA": 0.5499,
+       "AssA": 0.4995,
+       "IDF1": 0.6169,
+       "cambios_id_por_jugador": 8.2333,
+       "cruces": [
+        26,
+        32,
+        65
+       ]
+      },
+      "10": {
+       "HOTA": 0.4959,
+       "DetA": 0.5572,
+       "AssA": 0.4542,
+       "IDF1": 0.5702,
+       "cambios_id_por_jugador": 8.0,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "11": {
+       "HOTA": 0.5006,
+       "DetA": 0.5571,
+       "AssA": 0.4625,
+       "IDF1": 0.5838,
+       "cambios_id_por_jugador": 7.8,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      }
+     }
+    },
+    "partido_s4600_B": {
+     "rank1": 0.935,
+     "v3": {
+      "HOTA": 0.4913,
+      "DetA": 0.5209,
+      "AssA": 0.4688,
+      "IDF1": 0.6083,
+      "cambios_id_por_jugador": 4.5667,
+      "cruces": [
+       17,
+       21,
+       60
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4923,
+       "DetA": 0.5232,
+       "AssA": 0.4687,
+       "IDF1": 0.6106,
+       "cambios_id_por_jugador": 4.5,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "1": {
+       "HOTA": 0.4923,
+       "DetA": 0.5232,
+       "AssA": 0.4686,
+       "IDF1": 0.6106,
+       "cambios_id_por_jugador": 4.5,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "2": {
+       "HOTA": 0.495,
+       "DetA": 0.5205,
+       "AssA": 0.476,
+       "IDF1": 0.6176,
+       "cambios_id_por_jugador": 4.5,
+       "cruces": [
+        17,
+        21,
+        60
+       ]
+      },
+      "3": {
+       "HOTA": 0.4949,
+       "DetA": 0.5205,
+       "AssA": 0.4759,
+       "IDF1": 0.6176,
+       "cambios_id_por_jugador": 4.5,
+       "cruces": [
+        17,
+        21,
+        60
+       ]
+      },
+      "4": {
+       "HOTA": 0.5178,
+       "DetA": 0.5243,
+       "AssA": 0.5163,
+       "IDF1": 0.6591,
+       "cambios_id_por_jugador": 4.8667,
+       "cruces": [
+        19,
+        21,
+        60
+       ]
+      },
+      "5": {
+       "HOTA": 0.5171,
+       "DetA": 0.5243,
+       "AssA": 0.5149,
+       "IDF1": 0.6639,
+       "cambios_id_por_jugador": 4.7333,
+       "cruces": [
+        19,
+        21,
+        60
+       ]
+      },
+      "6": {
+       "HOTA": 0.494,
+       "DetA": 0.5236,
+       "AssA": 0.4716,
+       "IDF1": 0.6097,
+       "cambios_id_por_jugador": 4.5333,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "7": {
+       "HOTA": 0.4927,
+       "DetA": 0.5236,
+       "AssA": 0.469,
+       "IDF1": 0.6103,
+       "cambios_id_por_jugador": 4.5,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "8": {
+       "HOTA": 0.4887,
+       "DetA": 0.5246,
+       "AssA": 0.4609,
+       "IDF1": 0.5881,
+       "cambios_id_por_jugador": 5.7667,
+       "cruces": [
+        12,
+        21,
+        60
+       ]
+      },
+      "9": {
+       "HOTA": 0.5193,
+       "DetA": 0.524,
+       "AssA": 0.5196,
+       "IDF1": 0.6617,
+       "cambios_id_por_jugador": 5.1,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      },
+      "10": {
+       "HOTA": 0.5046,
+       "DetA": 0.5239,
+       "AssA": 0.4913,
+       "IDF1": 0.6256,
+       "cambios_id_por_jugador": 4.9667,
+       "cruces": [
+        17,
+        21,
+        60
+       ]
+      },
+      "11": {
+       "HOTA": 0.5101,
+       "DetA": 0.5248,
+       "AssA": 0.5009,
+       "IDF1": 0.6399,
+       "cambios_id_por_jugador": 4.6333,
+       "cruces": [
+        18,
+        21,
+        60
+       ]
+      }
+     }
+    },
+    "rucks_s4601": {
+     "rank1": 0.91,
+     "v3": {
+      "HOTA": 0.4379,
+      "DetA": 0.5311,
+      "AssA": 0.3631,
+      "IDF1": 0.5201,
+      "cambios_id_por_jugador": 8.0,
+      "cruces": [
+       21,
+       33,
+       67
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4437,
+       "DetA": 0.5325,
+       "AssA": 0.3716,
+       "IDF1": 0.536,
+       "cambios_id_por_jugador": 8.1034,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "1": {
+       "HOTA": 0.4437,
+       "DetA": 0.5325,
+       "AssA": 0.3716,
+       "IDF1": 0.536,
+       "cambios_id_por_jugador": 8.1034,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "2": {
+       "HOTA": 0.4392,
+       "DetA": 0.5312,
+       "AssA": 0.3652,
+       "IDF1": 0.5266,
+       "cambios_id_por_jugador": 8.0,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "3": {
+       "HOTA": 0.4384,
+       "DetA": 0.5312,
+       "AssA": 0.3637,
+       "IDF1": 0.5266,
+       "cambios_id_por_jugador": 8.0,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "4": {
+       "HOTA": 0.4897,
+       "DetA": 0.5351,
+       "AssA": 0.4494,
+       "IDF1": 0.5712,
+       "cambios_id_por_jugador": 9.2759,
+       "cruces": [
+        22,
+        33,
+        67
+       ]
+      },
+      "5": {
+       "HOTA": 0.4711,
+       "DetA": 0.5308,
+       "AssA": 0.4196,
+       "IDF1": 0.5687,
+       "cambios_id_por_jugador": 8.5172,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "6": {
+       "HOTA": 0.4394,
+       "DetA": 0.5319,
+       "AssA": 0.3649,
+       "IDF1": 0.5201,
+       "cambios_id_por_jugador": 7.9655,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "7": {
+       "HOTA": 0.4379,
+       "DetA": 0.5311,
+       "AssA": 0.363,
+       "IDF1": 0.5201,
+       "cambios_id_por_jugador": 8.0,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "8": {
+       "HOTA": 0.4625,
+       "DetA": 0.5365,
+       "AssA": 0.4011,
+       "IDF1": 0.5383,
+       "cambios_id_por_jugador": 10.7241,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "9": {
+       "HOTA": 0.5029,
+       "DetA": 0.5355,
+       "AssA": 0.4735,
+       "IDF1": 0.5984,
+       "cambios_id_por_jugador": 9.5172,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "10": {
+       "HOTA": 0.4611,
+       "DetA": 0.5363,
+       "AssA": 0.3983,
+       "IDF1": 0.5216,
+       "cambios_id_por_jugador": 9.0345,
+       "cruces": [
+        23,
+        33,
+        67
+       ]
+      },
+      "11": {
+       "HOTA": 0.4609,
+       "DetA": 0.5345,
+       "AssA": 0.3991,
+       "IDF1": 0.5352,
+       "cambios_id_por_jugador": 8.5172,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      }
+     }
+    },
+    "rucks_s4601_B": {
+     "rank1": 0.925,
+     "v3": {
+      "HOTA": 0.5365,
+      "DetA": 0.5839,
+      "AssA": 0.5047,
+      "IDF1": 0.629,
+      "cambios_id_por_jugador": 10.2414,
+      "cruces": [
+       9,
+       16,
+       41
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5391,
+       "DetA": 0.5838,
+       "AssA": 0.5097,
+       "IDF1": 0.6329,
+       "cambios_id_por_jugador": 10.3103,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "1": {
+       "HOTA": 0.538,
+       "DetA": 0.5839,
+       "AssA": 0.5076,
+       "IDF1": 0.6308,
+       "cambios_id_por_jugador": 10.3103,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "2": {
+       "HOTA": 0.536,
+       "DetA": 0.584,
+       "AssA": 0.5038,
+       "IDF1": 0.629,
+       "cambios_id_por_jugador": 10.2414,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "3": {
+       "HOTA": 0.536,
+       "DetA": 0.584,
+       "AssA": 0.5038,
+       "IDF1": 0.629,
+       "cambios_id_por_jugador": 10.2414,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "4": {
+       "HOTA": 0.561,
+       "DetA": 0.5842,
+       "AssA": 0.5497,
+       "IDF1": 0.6737,
+       "cambios_id_por_jugador": 11.3103,
+       "cruces": [
+        11,
+        16,
+        41
+       ]
+      },
+      "5": {
+       "HOTA": 0.5545,
+       "DetA": 0.5808,
+       "AssA": 0.5404,
+       "IDF1": 0.6707,
+       "cambios_id_por_jugador": 10.7931,
+       "cruces": [
+        11,
+        16,
+        41
+       ]
+      },
+      "6": {
+       "HOTA": 0.5373,
+       "DetA": 0.5839,
+       "AssA": 0.5063,
+       "IDF1": 0.629,
+       "cambios_id_por_jugador": 10.2414,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "7": {
+       "HOTA": 0.536,
+       "DetA": 0.584,
+       "AssA": 0.5038,
+       "IDF1": 0.629,
+       "cambios_id_por_jugador": 10.2414,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "8": {
+       "HOTA": 0.5508,
+       "DetA": 0.5887,
+       "AssA": 0.5271,
+       "IDF1": 0.6457,
+       "cambios_id_por_jugador": 12.1724,
+       "cruces": [
+        9,
+        16,
+        41
+       ]
+      },
+      "9": {
+       "HOTA": 0.5632,
+       "DetA": 0.585,
+       "AssA": 0.5529,
+       "IDF1": 0.6771,
+       "cambios_id_por_jugador": 11.6552,
+       "cruces": [
+        12,
+        16,
+        41
+       ]
+      },
+      "10": {
+       "HOTA": 0.5472,
+       "DetA": 0.5862,
+       "AssA": 0.5227,
+       "IDF1": 0.6411,
+       "cambios_id_por_jugador": 11.0,
+       "cruces": [
+        10,
+        16,
+        41
+       ]
+      },
+      "11": {
+       "HOTA": 0.546,
+       "DetA": 0.5842,
+       "AssA": 0.5221,
+       "IDF1": 0.6407,
+       "cambios_id_por_jugador": 10.6207,
+       "cruces": [
+        10,
+        16,
+        41
+       ]
+      }
+     }
+    },
+    "mele_s4602": {
+     "rank1": 0.94,
+     "v3": {
+      "HOTA": 0.4443,
+      "DetA": 0.5283,
+      "AssA": 0.3819,
+      "IDF1": 0.5157,
+      "cambios_id_por_jugador": 21.8571,
+      "cruces": [
+       11,
+       17,
+       39
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4462,
+       "DetA": 0.523,
+       "AssA": 0.3884,
+       "IDF1": 0.5223,
+       "cambios_id_por_jugador": 21.8571,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "1": {
+       "HOTA": 0.4462,
+       "DetA": 0.523,
+       "AssA": 0.3884,
+       "IDF1": 0.5223,
+       "cambios_id_por_jugador": 21.8571,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "2": {
+       "HOTA": 0.4446,
+       "DetA": 0.5248,
+       "AssA": 0.3844,
+       "IDF1": 0.5172,
+       "cambios_id_por_jugador": 21.8214,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "3": {
+       "HOTA": 0.4446,
+       "DetA": 0.5248,
+       "AssA": 0.3844,
+       "IDF1": 0.5172,
+       "cambios_id_por_jugador": 21.8214,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "4": {
+       "HOTA": 0.4629,
+       "DetA": 0.5235,
+       "AssA": 0.4179,
+       "IDF1": 0.5421,
+       "cambios_id_por_jugador": 22.1786,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "5": {
+       "HOTA": 0.4609,
+       "DetA": 0.5228,
+       "AssA": 0.4145,
+       "IDF1": 0.5419,
+       "cambios_id_por_jugador": 22.1071,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "6": {
+       "HOTA": 0.4454,
+       "DetA": 0.5277,
+       "AssA": 0.384,
+       "IDF1": 0.5189,
+       "cambios_id_por_jugador": 21.8571,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "7": {
+       "HOTA": 0.4447,
+       "DetA": 0.5267,
+       "AssA": 0.3833,
+       "IDF1": 0.5164,
+       "cambios_id_por_jugador": 21.8571,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "8": {
+       "HOTA": 0.4624,
+       "DetA": 0.5295,
+       "AssA": 0.4133,
+       "IDF1": 0.5286,
+       "cambios_id_por_jugador": 22.8571,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "9": {
+       "HOTA": 0.4732,
+       "DetA": 0.5237,
+       "AssA": 0.4368,
+       "IDF1": 0.5553,
+       "cambios_id_por_jugador": 22.3214,
+       "cruces": [
+        13,
+        17,
+        39
+       ]
+      },
+      "10": {
+       "HOTA": 0.4474,
+       "DetA": 0.5283,
+       "AssA": 0.3876,
+       "IDF1": 0.5157,
+       "cambios_id_por_jugador": 21.9286,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "11": {
+       "HOTA": 0.4487,
+       "DetA": 0.5283,
+       "AssA": 0.3893,
+       "IDF1": 0.5228,
+       "cambios_id_por_jugador": 21.8571,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      }
+     }
+    },
+    "mele_s4602_B": {
+     "rank1": 0.926,
+     "v3": {
+      "HOTA": 0.426,
+      "DetA": 0.45,
+      "AssA": 0.4147,
+      "IDF1": 0.4701,
+      "cambios_id_por_jugador": 19.0714,
+      "cruces": [
+       3,
+       5,
+       33
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4293,
+       "DetA": 0.4499,
+       "AssA": 0.4208,
+       "IDF1": 0.4843,
+       "cambios_id_por_jugador": 19.1429,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "1": {
+       "HOTA": 0.4292,
+       "DetA": 0.4488,
+       "AssA": 0.4217,
+       "IDF1": 0.4809,
+       "cambios_id_por_jugador": 19.1429,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "2": {
+       "HOTA": 0.4241,
+       "DetA": 0.4503,
+       "AssA": 0.4107,
+       "IDF1": 0.4733,
+       "cambios_id_por_jugador": 19.0714,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "3": {
+       "HOTA": 0.424,
+       "DetA": 0.4492,
+       "AssA": 0.4116,
+       "IDF1": 0.47,
+       "cambios_id_por_jugador": 19.0714,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "4": {
+       "HOTA": 0.4462,
+       "DetA": 0.4516,
+       "AssA": 0.4519,
+       "IDF1": 0.509,
+       "cambios_id_por_jugador": 19.75,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "5": {
+       "HOTA": 0.444,
+       "DetA": 0.4516,
+       "AssA": 0.4477,
+       "IDF1": 0.5148,
+       "cambios_id_por_jugador": 19.6786,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "6": {
+       "HOTA": 0.4311,
+       "DetA": 0.4499,
+       "AssA": 0.4243,
+       "IDF1": 0.479,
+       "cambios_id_por_jugador": 19.1429,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "7": {
+       "HOTA": 0.4308,
+       "DetA": 0.4492,
+       "AssA": 0.4245,
+       "IDF1": 0.4837,
+       "cambios_id_por_jugador": 19.1071,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "8": {
+       "HOTA": 0.4458,
+       "DetA": 0.4551,
+       "AssA": 0.4483,
+       "IDF1": 0.4981,
+       "cambios_id_por_jugador": 20.2143,
+       "cruces": [
+        2,
+        5,
+        33
+       ]
+      },
+      "9": {
+       "HOTA": 0.446,
+       "DetA": 0.4517,
+       "AssA": 0.4515,
+       "IDF1": 0.5086,
+       "cambios_id_por_jugador": 19.9643,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "10": {
+       "HOTA": 0.4379,
+       "DetA": 0.4533,
+       "AssA": 0.4344,
+       "IDF1": 0.4884,
+       "cambios_id_por_jugador": 19.7857,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "11": {
+       "HOTA": 0.4417,
+       "DetA": 0.4531,
+       "AssA": 0.4417,
+       "IDF1": 0.4965,
+       "cambios_id_por_jugador": 19.5714,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603": {
+     "rank1": 0.934,
+     "v3": {
+      "HOTA": 0.5452,
+      "DetA": 0.55,
+      "AssA": 0.5507,
+      "IDF1": 0.5997,
+      "cambios_id_por_jugador": 8.5,
+      "cruces": [
+       8,
+       8,
+       34
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5448,
+       "DetA": 0.5472,
+       "AssA": 0.5521,
+       "IDF1": 0.6048,
+       "cambios_id_por_jugador": 8.4667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "1": {
+       "HOTA": 0.544,
+       "DetA": 0.5469,
+       "AssA": 0.5505,
+       "IDF1": 0.6063,
+       "cambios_id_por_jugador": 8.4667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "2": {
+       "HOTA": 0.5447,
+       "DetA": 0.5471,
+       "AssA": 0.5519,
+       "IDF1": 0.6059,
+       "cambios_id_por_jugador": 8.5,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "3": {
+       "HOTA": 0.5439,
+       "DetA": 0.5468,
+       "AssA": 0.5504,
+       "IDF1": 0.6075,
+       "cambios_id_por_jugador": 8.5,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "4": {
+       "HOTA": 0.5578,
+       "DetA": 0.5498,
+       "AssA": 0.5752,
+       "IDF1": 0.6188,
+       "cambios_id_por_jugador": 9.0,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "5": {
+       "HOTA": 0.5574,
+       "DetA": 0.5479,
+       "AssA": 0.5758,
+       "IDF1": 0.6291,
+       "cambios_id_por_jugador": 8.6667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "6": {
+       "HOTA": 0.548,
+       "DetA": 0.549,
+       "AssA": 0.5567,
+       "IDF1": 0.6043,
+       "cambios_id_por_jugador": 8.4667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "7": {
+       "HOTA": 0.5459,
+       "DetA": 0.5476,
+       "AssA": 0.5539,
+       "IDF1": 0.6089,
+       "cambios_id_por_jugador": 8.4333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "8": {
+       "HOTA": 0.5552,
+       "DetA": 0.5503,
+       "AssA": 0.5697,
+       "IDF1": 0.6167,
+       "cambios_id_por_jugador": 9.3667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "9": {
+       "HOTA": 0.5589,
+       "DetA": 0.55,
+       "AssA": 0.5772,
+       "IDF1": 0.6227,
+       "cambios_id_por_jugador": 9.1667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "10": {
+       "HOTA": 0.5572,
+       "DetA": 0.55,
+       "AssA": 0.5739,
+       "IDF1": 0.6183,
+       "cambios_id_por_jugador": 9.0333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "11": {
+       "HOTA": 0.5595,
+       "DetA": 0.5499,
+       "AssA": 0.5784,
+       "IDF1": 0.6221,
+       "cambios_id_por_jugador": 8.7333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603_B": {
+     "rank1": 0.951,
+     "v3": {
+      "HOTA": 0.5529,
+      "DetA": 0.5425,
+      "AssA": 0.5913,
+      "IDF1": 0.6082,
+      "cambios_id_por_jugador": 14.5357,
+      "cruces": [
+       5,
+       10,
+       35
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5577,
+       "DetA": 0.5438,
+       "AssA": 0.5994,
+       "IDF1": 0.6166,
+       "cambios_id_por_jugador": 14.6071,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "1": {
+       "HOTA": 0.5577,
+       "DetA": 0.5438,
+       "AssA": 0.5994,
+       "IDF1": 0.6166,
+       "cambios_id_por_jugador": 14.6071,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "2": {
+       "HOTA": 0.5527,
+       "DetA": 0.5448,
+       "AssA": 0.5887,
+       "IDF1": 0.5996,
+       "cambios_id_por_jugador": 14.5357,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "3": {
+       "HOTA": 0.5527,
+       "DetA": 0.5448,
+       "AssA": 0.5887,
+       "IDF1": 0.5996,
+       "cambios_id_por_jugador": 14.5357,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "4": {
+       "HOTA": 0.5667,
+       "DetA": 0.5446,
+       "AssA": 0.6164,
+       "IDF1": 0.6243,
+       "cambios_id_por_jugador": 15.3571,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "5": {
+       "HOTA": 0.5656,
+       "DetA": 0.5447,
+       "AssA": 0.6142,
+       "IDF1": 0.6151,
+       "cambios_id_por_jugador": 14.8571,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "6": {
+       "HOTA": 0.5525,
+       "DetA": 0.5431,
+       "AssA": 0.5899,
+       "IDF1": 0.6084,
+       "cambios_id_por_jugador": 14.5714,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "7": {
+       "HOTA": 0.5523,
+       "DetA": 0.5444,
+       "AssA": 0.5882,
+       "IDF1": 0.6022,
+       "cambios_id_por_jugador": 14.5714,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "8": {
+       "HOTA": 0.56,
+       "DetA": 0.5475,
+       "AssA": 0.6007,
+       "IDF1": 0.6126,
+       "cambios_id_por_jugador": 16.5,
+       "cruces": [
+        4,
+        10,
+        35
+       ]
+      },
+      "9": {
+       "HOTA": 0.5767,
+       "DetA": 0.5424,
+       "AssA": 0.6381,
+       "IDF1": 0.6499,
+       "cambios_id_por_jugador": 15.8214,
+       "cruces": [
+        6,
+        10,
+        35
+       ]
+      },
+      "10": {
+       "HOTA": 0.5622,
+       "DetA": 0.5461,
+       "AssA": 0.606,
+       "IDF1": 0.6141,
+       "cambios_id_por_jugador": 15.5,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "11": {
+       "HOTA": 0.5589,
+       "DetA": 0.5438,
+       "AssA": 0.6015,
+       "IDF1": 0.6187,
+       "cambios_id_por_jugador": 14.8571,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      }
+     }
+    }
+   },
+   "elegir": {
+    "rank1": 0.923,
+    "v3": {
+     "HOTA": 0.4889,
+     "AssA": 0.4456,
+     "IDF1": 0.5821,
+     "cruces": 0.686
+    },
+    "grupos": {
+     "HOTA": 0.5258,
+     "AssA": 0.5114,
+     "IDF1": 0.6385,
+     "cruces": 0.784
+    }
+   },
+   "comprobar": {
+    "rank1": 0.938,
+    "v3": {
+     "HOTA": 0.4921,
+     "AssA": 0.4847,
+     "IDF1": 0.5484,
+     "cruces": 0.675
+    },
+    "grupos": {
+     "HOTA": 0.5137,
+     "AssA": 0.5259,
+     "IDF1": 0.5841,
+     "cruces": 0.75
+    }
+   }
+  },
+  "0.2": {
+   "union": {
+    "w_app": 6.0,
+    "w_pos": 0.0,
+    "w_orig": 0.5,
+    "beta": 1.5
+   },
+   "clips": {
+    "partido_s4600": {
+     "rank1": 0.998,
+     "v3": {
+      "HOTA": 0.5021,
+      "DetA": 0.5556,
+      "AssA": 0.466,
+      "IDF1": 0.5889,
+      "cambios_id_por_jugador": 7.4667,
+      "cruces": [
+       24,
+       32,
+       65
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5052,
+       "DetA": 0.5567,
+       "AssA": 0.4708,
+       "IDF1": 0.5988,
+       "cambios_id_por_jugador": 7.5333,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "1": {
+       "HOTA": 0.5052,
+       "DetA": 0.5567,
+       "AssA": 0.4707,
+       "IDF1": 0.5988,
+       "cambios_id_por_jugador": 7.5333,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "2": {
+       "HOTA": 0.5011,
+       "DetA": 0.5559,
+       "AssA": 0.4639,
+       "IDF1": 0.5889,
+       "cambios_id_por_jugador": 7.4667,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "3": {
+       "HOTA": 0.5011,
+       "DetA": 0.5559,
+       "AssA": 0.4638,
+       "IDF1": 0.5889,
+       "cambios_id_por_jugador": 7.4667,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "4": {
+       "HOTA": 0.5255,
+       "DetA": 0.5567,
+       "AssA": 0.5075,
+       "IDF1": 0.6241,
+       "cambios_id_por_jugador": 7.9667,
+       "cruces": [
+        26,
+        32,
+        65
+       ]
+      },
+      "5": {
+       "HOTA": 0.511,
+       "DetA": 0.5576,
+       "AssA": 0.4803,
+       "IDF1": 0.6045,
+       "cambios_id_por_jugador": 7.6667,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "6": {
+       "HOTA": 0.5035,
+       "DetA": 0.5556,
+       "AssA": 0.4685,
+       "IDF1": 0.5885,
+       "cambios_id_por_jugador": 7.5,
+       "cruces": [
+        24,
+        32,
+        65
+       ]
+      },
+      "7": {
+       "HOTA": 0.5076,
+       "DetA": 0.5567,
+       "AssA": 0.475,
+       "IDF1": 0.5957,
+       "cambios_id_por_jugador": 7.5333,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "8": {
+       "HOTA": 0.5354,
+       "DetA": 0.5536,
+       "AssA": 0.5296,
+       "IDF1": 0.637,
+       "cambios_id_por_jugador": 8.4333,
+       "cruces": [
+        28,
+        32,
+        65
+       ]
+      },
+      "9": {
+       "HOTA": 0.5299,
+       "DetA": 0.5506,
+       "AssA": 0.5216,
+       "IDF1": 0.6352,
+       "cambios_id_por_jugador": 8.1333,
+       "cruces": [
+        27,
+        32,
+        65
+       ]
+      },
+      "10": {
+       "HOTA": 0.5091,
+       "DetA": 0.5596,
+       "AssA": 0.4754,
+       "IDF1": 0.5883,
+       "cambios_id_por_jugador": 7.8333,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      },
+      "11": {
+       "HOTA": 0.5119,
+       "DetA": 0.5588,
+       "AssA": 0.4812,
+       "IDF1": 0.6029,
+       "cambios_id_por_jugador": 7.7,
+       "cruces": [
+        25,
+        32,
+        65
+       ]
+      }
+     }
+    },
+    "partido_s4600_B": {
+     "rank1": 1.0,
+     "v3": {
+      "HOTA": 0.5142,
+      "DetA": 0.5218,
+      "AssA": 0.5114,
+      "IDF1": 0.6465,
+      "cambios_id_por_jugador": 4.4333,
+      "cruces": [
+       19,
+       21,
+       60
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5155,
+       "DetA": 0.5246,
+       "AssA": 0.5111,
+       "IDF1": 0.6487,
+       "cambios_id_por_jugador": 4.3667,
+       "cruces": [
+        20,
+        21,
+        60
+       ]
+      },
+      "1": {
+       "HOTA": 0.5152,
+       "DetA": 0.524,
+       "AssA": 0.5112,
+       "IDF1": 0.6487,
+       "cambios_id_por_jugador": 4.3667,
+       "cruces": [
+        20,
+        21,
+        60
+       ]
+      },
+      "2": {
+       "HOTA": 0.518,
+       "DetA": 0.5218,
+       "AssA": 0.5187,
+       "IDF1": 0.6557,
+       "cambios_id_por_jugador": 4.3667,
+       "cruces": [
+        19,
+        21,
+        60
+       ]
+      },
+      "3": {
+       "HOTA": 0.5177,
+       "DetA": 0.5212,
+       "AssA": 0.5188,
+       "IDF1": 0.6557,
+       "cambios_id_por_jugador": 4.3667,
+       "cruces": [
+        19,
+        21,
+        60
+       ]
+      },
+      "4": {
+       "HOTA": 0.5314,
+       "DetA": 0.526,
+       "AssA": 0.5412,
+       "IDF1": 0.6789,
+       "cambios_id_por_jugador": 4.5667,
+       "cruces": [
+        19,
+        21,
+        60
+       ]
+      },
+      "5": {
+       "HOTA": 0.5339,
+       "DetA": 0.525,
+       "AssA": 0.5473,
+       "IDF1": 0.6888,
+       "cambios_id_por_jugador": 4.5333,
+       "cruces": [
+        20,
+        21,
+        60
+       ]
+      },
+      "6": {
+       "HOTA": 0.5169,
+       "DetA": 0.5246,
+       "AssA": 0.5139,
+       "IDF1": 0.6477,
+       "cambios_id_por_jugador": 4.4,
+       "cruces": [
+        20,
+        21,
+        60
+       ]
+      },
+      "7": {
+       "HOTA": 0.5156,
+       "DetA": 0.5246,
+       "AssA": 0.5113,
+       "IDF1": 0.6487,
+       "cambios_id_por_jugador": 4.3667,
+       "cruces": [
+        20,
+        21,
+        60
+       ]
+      },
+      "8": {
+       "HOTA": 0.5344,
+       "DetA": 0.5263,
+       "AssA": 0.547,
+       "IDF1": 0.6804,
+       "cambios_id_por_jugador": 4.8667,
+       "cruces": [
+        19,
+        21,
+        60
+       ]
+      },
+      "9": {
+       "HOTA": 0.5316,
+       "DetA": 0.526,
+       "AssA": 0.5417,
+       "IDF1": 0.6823,
+       "cambios_id_por_jugador": 4.7,
+       "cruces": [
+        19,
+        21,
+        60
+       ]
+      },
+      "10": {
+       "HOTA": 0.531,
+       "DetA": 0.5259,
+       "AssA": 0.5405,
+       "IDF1": 0.6767,
+       "cambios_id_por_jugador": 4.4667,
+       "cruces": [
+        20,
+        21,
+        60
+       ]
+      },
+      "11": {
+       "HOTA": 0.531,
+       "DetA": 0.5258,
+       "AssA": 0.5408,
+       "IDF1": 0.68,
+       "cambios_id_por_jugador": 4.5,
+       "cruces": [
+        20,
+        21,
+        60
+       ]
+      }
+     }
+    },
+    "rucks_s4601": {
+     "rank1": 0.997,
+     "v3": {
+      "HOTA": 0.4694,
+      "DetA": 0.5308,
+      "AssA": 0.4166,
+      "IDF1": 0.5765,
+      "cambios_id_por_jugador": 7.5517,
+      "cruces": [
+       21,
+       33,
+       67
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4731,
+       "DetA": 0.5309,
+       "AssA": 0.4231,
+       "IDF1": 0.581,
+       "cambios_id_por_jugador": 7.5862,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "1": {
+       "HOTA": 0.4731,
+       "DetA": 0.5309,
+       "AssA": 0.4231,
+       "IDF1": 0.581,
+       "cambios_id_por_jugador": 7.5862,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "2": {
+       "HOTA": 0.4695,
+       "DetA": 0.5308,
+       "AssA": 0.4168,
+       "IDF1": 0.5769,
+       "cambios_id_por_jugador": 7.5517,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "3": {
+       "HOTA": 0.4695,
+       "DetA": 0.5308,
+       "AssA": 0.4168,
+       "IDF1": 0.5769,
+       "cambios_id_por_jugador": 7.5517,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "4": {
+       "HOTA": 0.4938,
+       "DetA": 0.5368,
+       "AssA": 0.4556,
+       "IDF1": 0.5886,
+       "cambios_id_por_jugador": 8.1379,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "5": {
+       "HOTA": 0.4903,
+       "DetA": 0.5318,
+       "AssA": 0.4532,
+       "IDF1": 0.6022,
+       "cambios_id_por_jugador": 7.6552,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "6": {
+       "HOTA": 0.4811,
+       "DetA": 0.532,
+       "AssA": 0.4365,
+       "IDF1": 0.59,
+       "cambios_id_por_jugador": 7.5172,
+       "cruces": [
+        22,
+        33,
+        67
+       ]
+      },
+      "7": {
+       "HOTA": 0.473,
+       "DetA": 0.5319,
+       "AssA": 0.4221,
+       "IDF1": 0.5811,
+       "cambios_id_por_jugador": 7.5517,
+       "cruces": [
+        21,
+        33,
+        67
+       ]
+      },
+      "8": {
+       "HOTA": 0.495,
+       "DetA": 0.542,
+       "AssA": 0.4538,
+       "IDF1": 0.5842,
+       "cambios_id_por_jugador": 9.1379,
+       "cruces": [
+        24,
+        33,
+        67
+       ]
+      },
+      "9": {
+       "HOTA": 0.507,
+       "DetA": 0.5371,
+       "AssA": 0.4799,
+       "IDF1": 0.6077,
+       "cambios_id_por_jugador": 8.2759,
+       "cruces": [
+        25,
+        33,
+        67
+       ]
+      },
+      "10": {
+       "HOTA": 0.4868,
+       "DetA": 0.5373,
+       "AssA": 0.4426,
+       "IDF1": 0.5812,
+       "cambios_id_por_jugador": 8.1379,
+       "cruces": [
+        23,
+        33,
+        67
+       ]
+      },
+      "11": {
+       "HOTA": 0.4844,
+       "DetA": 0.5358,
+       "AssA": 0.4394,
+       "IDF1": 0.5851,
+       "cambios_id_por_jugador": 7.8276,
+       "cruces": [
+        23,
+        33,
+        67
+       ]
+      }
+     }
+    },
+    "rucks_s4601_B": {
+     "rank1": 0.996,
+     "v3": {
+      "HOTA": 0.5176,
+      "DetA": 0.5904,
+      "AssA": 0.4673,
+      "IDF1": 0.6066,
+      "cambios_id_por_jugador": 9.6552,
+      "cruces": [
+       8,
+       16,
+       41
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5186,
+       "DetA": 0.5899,
+       "AssA": 0.4694,
+       "IDF1": 0.6128,
+       "cambios_id_por_jugador": 9.6897,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "1": {
+       "HOTA": 0.5186,
+       "DetA": 0.5899,
+       "AssA": 0.4694,
+       "IDF1": 0.6128,
+       "cambios_id_por_jugador": 9.6897,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "2": {
+       "HOTA": 0.5173,
+       "DetA": 0.5901,
+       "AssA": 0.467,
+       "IDF1": 0.6066,
+       "cambios_id_por_jugador": 9.6552,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "3": {
+       "HOTA": 0.5167,
+       "DetA": 0.5899,
+       "AssA": 0.4662,
+       "IDF1": 0.6066,
+       "cambios_id_por_jugador": 9.6552,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "4": {
+       "HOTA": 0.5469,
+       "DetA": 0.5896,
+       "AssA": 0.5198,
+       "IDF1": 0.6482,
+       "cambios_id_por_jugador": 10.3103,
+       "cruces": [
+        12,
+        16,
+        41
+       ]
+      },
+      "5": {
+       "HOTA": 0.5352,
+       "DetA": 0.5895,
+       "AssA": 0.4986,
+       "IDF1": 0.6389,
+       "cambios_id_por_jugador": 10.1034,
+       "cruces": [
+        11,
+        16,
+        41
+       ]
+      },
+      "6": {
+       "HOTA": 0.525,
+       "DetA": 0.5904,
+       "AssA": 0.4801,
+       "IDF1": 0.6196,
+       "cambios_id_por_jugador": 9.7241,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "7": {
+       "HOTA": 0.52,
+       "DetA": 0.5903,
+       "AssA": 0.4716,
+       "IDF1": 0.6126,
+       "cambios_id_por_jugador": 9.6897,
+       "cruces": [
+        8,
+        16,
+        41
+       ]
+      },
+      "8": {
+       "HOTA": 0.5427,
+       "DetA": 0.5902,
+       "AssA": 0.5118,
+       "IDF1": 0.6346,
+       "cambios_id_por_jugador": 11.0345,
+       "cruces": [
+        11,
+        16,
+        41
+       ]
+      },
+      "9": {
+       "HOTA": 0.5475,
+       "DetA": 0.5905,
+       "AssA": 0.5201,
+       "IDF1": 0.6506,
+       "cambios_id_por_jugador": 10.5517,
+       "cruces": [
+        12,
+        16,
+        41
+       ]
+      },
+      "10": {
+       "HOTA": 0.5433,
+       "DetA": 0.5898,
+       "AssA": 0.5134,
+       "IDF1": 0.6359,
+       "cambios_id_por_jugador": 10.2759,
+       "cruces": [
+        12,
+        16,
+        41
+       ]
+      },
+      "11": {
+       "HOTA": 0.5334,
+       "DetA": 0.5905,
+       "AssA": 0.4949,
+       "IDF1": 0.6305,
+       "cambios_id_por_jugador": 9.9655,
+       "cruces": [
+        10,
+        16,
+        41
+       ]
+      }
+     }
+    },
+    "mele_s4602": {
+     "rank1": 0.995,
+     "v3": {
+      "HOTA": 0.455,
+      "DetA": 0.5252,
+      "AssA": 0.4016,
+      "IDF1": 0.5292,
+      "cambios_id_por_jugador": 23.2143,
+      "cruces": [
+       11,
+       17,
+       39
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4564,
+       "DetA": 0.5241,
+       "AssA": 0.4048,
+       "IDF1": 0.5396,
+       "cambios_id_por_jugador": 23.1786,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "1": {
+       "HOTA": 0.4564,
+       "DetA": 0.5241,
+       "AssA": 0.4048,
+       "IDF1": 0.5396,
+       "cambios_id_por_jugador": 23.1786,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "2": {
+       "HOTA": 0.4564,
+       "DetA": 0.5241,
+       "AssA": 0.4048,
+       "IDF1": 0.5396,
+       "cambios_id_por_jugador": 23.1786,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "3": {
+       "HOTA": 0.4564,
+       "DetA": 0.5241,
+       "AssA": 0.4048,
+       "IDF1": 0.5396,
+       "cambios_id_por_jugador": 23.1786,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "4": {
+       "HOTA": 0.4707,
+       "DetA": 0.5246,
+       "AssA": 0.4303,
+       "IDF1": 0.5542,
+       "cambios_id_por_jugador": 23.4286,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "5": {
+       "HOTA": 0.4693,
+       "DetA": 0.5239,
+       "AssA": 0.4282,
+       "IDF1": 0.5514,
+       "cambios_id_por_jugador": 23.3929,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "6": {
+       "HOTA": 0.4564,
+       "DetA": 0.5239,
+       "AssA": 0.4049,
+       "IDF1": 0.5377,
+       "cambios_id_por_jugador": 23.1786,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "7": {
+       "HOTA": 0.4564,
+       "DetA": 0.5241,
+       "AssA": 0.4048,
+       "IDF1": 0.5396,
+       "cambios_id_por_jugador": 23.1786,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "8": {
+       "HOTA": 0.4775,
+       "DetA": 0.5248,
+       "AssA": 0.443,
+       "IDF1": 0.5474,
+       "cambios_id_por_jugador": 23.8571,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "9": {
+       "HOTA": 0.4799,
+       "DetA": 0.5239,
+       "AssA": 0.4482,
+       "IDF1": 0.5624,
+       "cambios_id_por_jugador": 23.6786,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      },
+      "10": {
+       "HOTA": 0.4611,
+       "DetA": 0.5242,
+       "AssA": 0.4134,
+       "IDF1": 0.5329,
+       "cambios_id_por_jugador": 23.3214,
+       "cruces": [
+        11,
+        17,
+        39
+       ]
+      },
+      "11": {
+       "HOTA": 0.4572,
+       "DetA": 0.5241,
+       "AssA": 0.4063,
+       "IDF1": 0.5353,
+       "cambios_id_por_jugador": 23.25,
+       "cruces": [
+        12,
+        17,
+        39
+       ]
+      }
+     }
+    },
+    "mele_s4602_B": {
+     "rank1": 0.995,
+     "v3": {
+      "HOTA": 0.4359,
+      "DetA": 0.4524,
+      "AssA": 0.4327,
+      "IDF1": 0.4897,
+      "cambios_id_por_jugador": 18.4286,
+      "cruces": [
+       4,
+       5,
+       33
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.4523,
+       "DetA": 0.4512,
+       "AssA": 0.4657,
+       "IDF1": 0.5246,
+       "cambios_id_por_jugador": 18.5714,
+       "cruces": [
+        4,
+        5,
+        33
+       ]
+      },
+      "1": {
+       "HOTA": 0.4564,
+       "DetA": 0.45,
+       "AssA": 0.475,
+       "IDF1": 0.5262,
+       "cambios_id_por_jugador": 18.5714,
+       "cruces": [
+        4,
+        5,
+        33
+       ]
+      },
+      "2": {
+       "HOTA": 0.4363,
+       "DetA": 0.4515,
+       "AssA": 0.4346,
+       "IDF1": 0.4995,
+       "cambios_id_por_jugador": 18.4286,
+       "cruces": [
+        4,
+        5,
+        33
+       ]
+      },
+      "3": {
+       "HOTA": 0.4364,
+       "DetA": 0.4504,
+       "AssA": 0.4358,
+       "IDF1": 0.5013,
+       "cambios_id_por_jugador": 18.4286,
+       "cruces": [
+        4,
+        5,
+        33
+       ]
+      },
+      "4": {
+       "HOTA": 0.4599,
+       "DetA": 0.449,
+       "AssA": 0.4831,
+       "IDF1": 0.5334,
+       "cambios_id_por_jugador": 18.9286,
+       "cruces": [
+        4,
+        5,
+        33
+       ]
+      },
+      "5": {
+       "HOTA": 0.4615,
+       "DetA": 0.4506,
+       "AssA": 0.485,
+       "IDF1": 0.545,
+       "cambios_id_por_jugador": 18.8214,
+       "cruces": [
+        4,
+        5,
+        33
+       ]
+      },
+      "6": {
+       "HOTA": 0.4492,
+       "DetA": 0.4497,
+       "AssA": 0.4611,
+       "IDF1": 0.5062,
+       "cambios_id_por_jugador": 18.4643,
+       "cruces": [
+        4,
+        5,
+        33
+       ]
+      },
+      "7": {
+       "HOTA": 0.4507,
+       "DetA": 0.4499,
+       "AssA": 0.4639,
+       "IDF1": 0.5188,
+       "cambios_id_por_jugador": 18.4643,
+       "cruces": [
+        4,
+        5,
+        33
+       ]
+      },
+      "8": {
+       "HOTA": 0.4606,
+       "DetA": 0.4541,
+       "AssA": 0.4796,
+       "IDF1": 0.5235,
+       "cambios_id_por_jugador": 19.3214,
+       "cruces": [
+        3,
+        5,
+        33
+       ]
+      },
+      "9": {
+       "HOTA": 0.4614,
+       "DetA": 0.4502,
+       "AssA": 0.4853,
+       "IDF1": 0.5441,
+       "cambios_id_por_jugador": 18.9643,
+       "cruces": [
+        4,
+        5,
+        33
+       ]
+      },
+      "10": {
+       "HOTA": 0.457,
+       "DetA": 0.4522,
+       "AssA": 0.4739,
+       "IDF1": 0.5176,
+       "cambios_id_por_jugador": 18.8571,
+       "cruces": [
+        4,
+        5,
+        33
+       ]
+      },
+      "11": {
+       "HOTA": 0.4608,
+       "DetA": 0.4492,
+       "AssA": 0.4846,
+       "IDF1": 0.5443,
+       "cambios_id_por_jugador": 18.8929,
+       "cruces": [
+        4,
+        5,
+        33
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603": {
+     "rank1": 1.0,
+     "v3": {
+      "HOTA": 0.5494,
+      "DetA": 0.5449,
+      "AssA": 0.5644,
+      "IDF1": 0.6161,
+      "cambios_id_por_jugador": 8.8333,
+      "cruces": [
+       8,
+       8,
+       34
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5527,
+       "DetA": 0.544,
+       "AssA": 0.5707,
+       "IDF1": 0.6242,
+       "cambios_id_por_jugador": 8.7667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "1": {
+       "HOTA": 0.5522,
+       "DetA": 0.5436,
+       "AssA": 0.5701,
+       "IDF1": 0.6242,
+       "cambios_id_por_jugador": 8.7667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "2": {
+       "HOTA": 0.551,
+       "DetA": 0.5436,
+       "AssA": 0.5681,
+       "IDF1": 0.6232,
+       "cambios_id_por_jugador": 8.8,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "3": {
+       "HOTA": 0.5514,
+       "DetA": 0.5411,
+       "AssA": 0.571,
+       "IDF1": 0.6243,
+       "cambios_id_por_jugador": 8.8,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "4": {
+       "HOTA": 0.5682,
+       "DetA": 0.5456,
+       "AssA": 0.6006,
+       "IDF1": 0.6418,
+       "cambios_id_por_jugador": 8.9667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "5": {
+       "HOTA": 0.5649,
+       "DetA": 0.5443,
+       "AssA": 0.595,
+       "IDF1": 0.6415,
+       "cambios_id_por_jugador": 8.8667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "6": {
+       "HOTA": 0.5555,
+       "DetA": 0.5453,
+       "AssA": 0.5756,
+       "IDF1": 0.6258,
+       "cambios_id_por_jugador": 8.7667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "7": {
+       "HOTA": 0.5511,
+       "DetA": 0.5439,
+       "AssA": 0.5679,
+       "IDF1": 0.6227,
+       "cambios_id_por_jugador": 8.7667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "8": {
+       "HOTA": 0.5655,
+       "DetA": 0.5476,
+       "AssA": 0.593,
+       "IDF1": 0.636,
+       "cambios_id_por_jugador": 9.6667,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "9": {
+       "HOTA": 0.5689,
+       "DetA": 0.5489,
+       "AssA": 0.598,
+       "IDF1": 0.6548,
+       "cambios_id_por_jugador": 9.3333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "10": {
+       "HOTA": 0.5676,
+       "DetA": 0.5444,
+       "AssA": 0.601,
+       "IDF1": 0.6446,
+       "cambios_id_por_jugador": 9.0333,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      },
+      "11": {
+       "HOTA": 0.5683,
+       "DetA": 0.5451,
+       "AssA": 0.6013,
+       "IDF1": 0.648,
+       "cambios_id_por_jugador": 8.9,
+       "cruces": [
+        8,
+        8,
+        34
+       ]
+      }
+     }
+    },
+    "touche_maul_s4603_B": {
+     "rank1": 1.0,
+     "v3": {
+      "HOTA": 0.5558,
+      "DetA": 0.5361,
+      "AssA": 0.6024,
+      "IDF1": 0.6144,
+      "cambios_id_por_jugador": 13.9286,
+      "cruces": [
+       5,
+       10,
+       35
+      ]
+     },
+     "grupos": {
+      "0": {
+       "HOTA": 0.5609,
+       "DetA": 0.5327,
+       "AssA": 0.6158,
+       "IDF1": 0.6266,
+       "cambios_id_por_jugador": 13.9643,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "1": {
+       "HOTA": 0.5609,
+       "DetA": 0.5327,
+       "AssA": 0.6158,
+       "IDF1": 0.6266,
+       "cambios_id_por_jugador": 13.9643,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "2": {
+       "HOTA": 0.5545,
+       "DetA": 0.5328,
+       "AssA": 0.6031,
+       "IDF1": 0.6098,
+       "cambios_id_por_jugador": 13.9286,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "3": {
+       "HOTA": 0.5545,
+       "DetA": 0.5328,
+       "AssA": 0.6031,
+       "IDF1": 0.6098,
+       "cambios_id_por_jugador": 13.9286,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "4": {
+       "HOTA": 0.5716,
+       "DetA": 0.5394,
+       "AssA": 0.6305,
+       "IDF1": 0.6412,
+       "cambios_id_por_jugador": 14.5714,
+       "cruces": [
+        4,
+        10,
+        35
+       ]
+      },
+      "5": {
+       "HOTA": 0.5638,
+       "DetA": 0.5337,
+       "AssA": 0.6205,
+       "IDF1": 0.6269,
+       "cambios_id_por_jugador": 14.3214,
+       "cruces": [
+        4,
+        10,
+        35
+       ]
+      },
+      "6": {
+       "HOTA": 0.5561,
+       "DetA": 0.5361,
+       "AssA": 0.6032,
+       "IDF1": 0.6144,
+       "cambios_id_por_jugador": 14.0,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "7": {
+       "HOTA": 0.5545,
+       "DetA": 0.5328,
+       "AssA": 0.6031,
+       "IDF1": 0.6098,
+       "cambios_id_por_jugador": 13.9286,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "8": {
+       "HOTA": 0.5739,
+       "DetA": 0.5368,
+       "AssA": 0.6377,
+       "IDF1": 0.6497,
+       "cambios_id_por_jugador": 15.3571,
+       "cruces": [
+        4,
+        10,
+        35
+       ]
+      },
+      "9": {
+       "HOTA": 0.5775,
+       "DetA": 0.5329,
+       "AssA": 0.6489,
+       "IDF1": 0.6574,
+       "cambios_id_por_jugador": 14.8571,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      },
+      "10": {
+       "HOTA": 0.5646,
+       "DetA": 0.5409,
+       "AssA": 0.6152,
+       "IDF1": 0.6213,
+       "cambios_id_por_jugador": 14.5714,
+       "cruces": [
+        4,
+        10,
+        35
+       ]
+      },
+      "11": {
+       "HOTA": 0.5621,
+       "DetA": 0.5365,
+       "AssA": 0.6145,
+       "IDF1": 0.6237,
+       "cambios_id_por_jugador": 14.2143,
+       "cruces": [
+        5,
+        10,
+        35
+       ]
+      }
+     }
+    }
+   },
+   "elegir": {
+    "rank1": 0.998,
+    "v3": {
+     "HOTA": 0.5008,
+     "AssA": 0.4653,
+     "IDF1": 0.6046,
+     "cruces": 0.706
+    },
+    "grupos": {
+     "HOTA": 0.529,
+     "AssA": 0.5158,
+     "IDF1": 0.6439,
+     "cruces": 0.814
+    }
+   },
+   "comprobar": {
+    "rank1": 0.998,
+    "v3": {
+     "HOTA": 0.499,
+     "AssA": 0.5003,
+     "IDF1": 0.5623,
+     "cruces": 0.7
+    },
+    "grupos": {
+     "HOTA": 0.5219,
+     "AssA": 0.5451,
+     "IDF1": 0.6047,
+     "cruces": 0.725
+    }
+   }
+  }
+ }
+}
