@@ -1,0 +1,241 @@
+"""Exporta las pistas de Hospitalet (tanda 8, `scripts/gpu/hosp_track.py`) a CVAT for video 1.1, para revisarlas a
+mano en CVAT.
+
+    python -m tracking_lab.hosp_cvat --pistas outputs/tanda8/pistas --out outputs/hospitalet_cvat \
+        --equipos naranja,negro [--paso 3] [--videos "1era parte" VID20261114174306]
+
+Un zip por vídeo (`<vídeo>.zip` con `annotations.xml`), para crear una tarea por vídeo y subirlo con «Upload
+annotations → CVAT 1.1». Mismo esquema que Gòtics: `player` (atributos `team` y `number`) y `referee`, más un atributo
+`fiabilidad` (alta/media/baja) para revisar primero lo dudoso. `etiquetas_cvat.json` lleva las etiquetas para pegarlas
+en el editor «Raw» al crear la tarea.
+
+- **Números de frame absolutos** (como en la exportación de Gòtics con `step=10`): el frame k del vídeo es el k-ésimo
+  frame decodificado, sin los paquetes que la lista de edición descarta (lo mismo que cuenta CVAT). Con `--paso N`
+  solo salen frames múltiplos de N, para una tarea con `frame step` N.
+- **Fotogramas clave adaptativos**: Douglas-Peucker sobre las cuatro coordenadas, de modo que la interpolación lineal
+  de CVAT entre claves se aparte como mucho `--tolerancia` px de la caja del tracker.
+- Los huecos de una pista de más de `--hueco` frames se cierran con una caja `outside` (CVAT no interpola por encima).
+- Árbitro: la misma regla que el conjunto del alumno (T5 lo ve como árbitro el 60 % de las veces, con ≥ 2 votos).
+- Dorsal: el número solo se escribe si el lector lo da con seguridad y de forma consistente en la pista; si no, vacío.
+- El tramo reservado para el examen final no tiene cajas (la pasada no lo decodificó): se comprueba igualmente.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import zipfile
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+import numpy as np
+
+# Tramo reservado (17:45:00–17:47:30), en segundos de cada vídeo: el mismo que en `scripts/gpu/hosp_pasada.py`.
+EXCLUIR = {"1era parte": [(919.5, 1070.5)], "VID20261114174306": [(113.5, 264.5)]}
+
+
+def keyframes(B, tol):
+    """Índices de las filas de `B` (T, 4) que hacen falta como clave para que la interpolación lineal entre claves se
+    aparte como mucho `tol` px de cada caja. `B` son frames seguidos (los huecos ya rellenos)."""
+    T = len(B)
+    if T <= 2:
+        return list(range(T))
+    keep = {0, T - 1}
+    pila = [(0, T - 1)]
+    while pila:
+        i, j = pila.pop()
+        if j - i < 2:
+            continue
+        t = (np.arange(i + 1, j) - i) / (j - i)
+        interp = B[i] + t[:, None] * (B[j] - B[i])
+        err = np.abs(B[i + 1:j] - interp).max(1)
+        m = int(err.argmax())
+        if err[m] > tol:
+            k = i + 1 + m
+            keep.add(k)
+            pila += [(i, k), (k, j)]
+    return sorted(keep)
+
+
+def dorsal_pista(D, min_lect=3, frac=0.7, pl=0.9, conf=0.9, h_min=100):
+    """{pista: número} con las lecturas seguras (legible, confianza y altura de caja) y una mayoría clara."""
+    if not len(D):
+        return {}
+    ok = (D[:, 3] >= pl) & (D[:, 4] >= conf) & (D[:, 5] >= h_min)
+    out = {}
+    for g in np.unique(D[ok, 0]).astype(int):
+        v = D[ok & (D[:, 0] == g), 2].astype(int)
+        c = np.bincount(v)
+        if len(v) >= min_lect and c.max() >= frac * len(v):
+            out[g] = int(c.argmax())
+    return out
+
+
+def fiabilidad(nf, conf_med, decidido, frac_relleno):
+    """alta: ≥ 3 s, confianza mediana del maestro ≥ 0,5, equipo (o árbitro) decidido y pocos huecos;
+    media: ≥ 1 s y decidido; baja: el resto."""
+    if nf >= 90 and conf_med >= 0.5 and decidido and frac_relleno <= 0.1:
+        return "alta"
+    if nf >= 30 and decidido:
+        return "media"
+    return "baja"
+
+
+def pistas_cvat(z, paso=1, hueco=5, tol=3.0, min_frames=15, equipos=("equipo_0", "equipo_1"), excluir=(), t=None):
+    """Lista de pistas CVAT: dict(label, attrs, boxes=[(frame, outside, keyframe, x1, y1, x2, y2)]). `t`: segundos de
+    cada frame (índice de la pasada), para comprobar que nada cae en `excluir`."""
+    C = z["cajas"].astype(np.float64)
+    nf, eq, t5 = z["pista_n_frames"], z["pista_equipo"], z["pista_t5"]
+    tot = t5.sum(1)
+    arb = (tot >= 2) & (t5[:, 1] >= 0.6 * np.maximum(tot, 1e-9))
+    num = dorsal_pista(z["pista_dorsal"])
+    out = []
+    for g in np.argsort(-nf):
+        if nf[g] < min_frames:
+            break
+        R = C[C[:, 1] == g]
+        R = R[np.argsort(R[:, 0])]
+        f = R[:, 0].astype(int)
+        # fiabilidad con la pista entera (no depende de `paso`)
+        conf_med = float(np.nanmedian(R[:, 6])) if np.isfinite(R[:, 6]).any() else 0.0
+        dif = np.diff(f)
+        frac_relleno = float(dif[dif <= hueco].sum() - (dif <= hueco).sum()) / max(len(f), 1)
+        decidido = bool(arb[g] or eq[g] >= 0)
+        attrs = {"fiabilidad": fiabilidad(int(nf[g]), conf_med, decidido, frac_relleno)}
+        if paso > 1:
+            R, f = R[f % paso == 0], f[f % paso == 0]
+            if len(f) < 2:
+                continue
+        for a, b in excluir:
+            assert not ((t[f] >= a) & (t[f] <= b)).any(), f"pista {g} en el tramo reservado"
+        # tramos de frames seguidos (huecos ≤ `hueco` se rellenan interpolando, como hará CVAT)
+        corte = np.flatnonzero(np.diff(f) > hueco * max(paso, 1)) + 1
+        boxes = []
+        for s in np.split(np.arange(len(f)), corte):
+            fs = f[s]
+            todos = np.arange(fs[0], fs[-1] + 1, paso)
+            B = np.stack([np.interp(todos, fs, R[s, 2 + k]) for k in range(4)], 1)
+            for k in keyframes(B, tol):
+                boxes.append((int(todos[k]), 0, 1, *B[k]))
+            boxes.append((int(todos[-1] + paso), 1, 1, *B[-1]))       # sale: hasta la siguiente aparición
+        if arb[g]:
+            label = "referee"
+        else:
+            label = "player"
+            attrs["team"] = equipos[eq[g]] if eq[g] >= 0 else "?"
+            attrs["number"] = str(num[g]) if g in num else ""
+        out.append({"label": label, "attrs": attrs, "boxes": boxes, "pista": int(g)})
+    return out
+
+
+def etiquetas(equipos):
+    fia = {"name": "fiabilidad", "mutable": False, "input_type": "select", "default_value": "baja",
+           "values": ["alta", "media", "baja"]}
+    return [{"name": "player", "attributes": [
+                {"name": "team", "mutable": False, "input_type": "select", "default_value": "?",
+                 "values": [*equipos, "?"]},
+                {"name": "number", "mutable": False, "input_type": "text", "default_value": "", "values": [""]},
+                fia]},
+            {"name": "referee", "attributes": [fia]}]
+
+
+def xml_cvat(tracks, n_frames, ancho, alto, paso, labels, nombre):
+    L = ['<?xml version="1.0" encoding="utf-8"?>', "<annotations>", "  <version>1.1</version>", "  <meta>",
+         "    <task>", f"      <name>{escape(nombre)}</name>", f"      <size>{(n_frames - 1) // paso + 1}</size>",
+         "      <mode>interpolation</mode>", "      <overlap>0</overlap>", "      <start_frame>0</start_frame>",
+         f"      <stop_frame>{(n_frames - 1) // paso * paso}</stop_frame>",
+         f"      <frame_filter>{f'step={paso}' if paso > 1 else ''}</frame_filter>", "      <labels>"]
+    for lab in labels:
+        L += ["        <label>", f"          <name>{lab['name']}</name>", "          <attributes>"]
+        for a in lab["attributes"]:
+            L += ["            <attribute>", f"              <name>{a['name']}</name>",
+                  f"              <mutable>{a['mutable']}</mutable>",
+                  f"              <input_type>{a['input_type']}</input_type>",
+                  f"              <default_value>{escape(a['default_value'])}</default_value>",
+                  f"              <values>{escape(chr(10).join(a['values']))}</values>", "            </attribute>"]
+        L += ["          </attributes>", "        </label>"]
+    L += ["      </labels>", "      <original_size>", f"        <width>{ancho}</width>",
+          f"        <height>{alto}</height>", "      </original_size>", "    </task>", "  </meta>"]
+    ultimo = (n_frames - 1) // paso * paso
+    for i, t in enumerate(tracks):
+        L.append(f'  <track id="{i}" label="{t["label"]}" source="auto">')
+        at = "".join(f'\n      <attribute name="{k}">{escape(v)}</attribute>' for k, v in t["attrs"].items())
+        for fr, outside, key, x1, y1, x2, y2 in t["boxes"]:
+            if fr > ultimo:
+                continue
+            x1, x2 = np.clip([x1, x2], 0, ancho)
+            y1, y2 = np.clip([y1, y2], 0, alto)
+            L.append(f'    <box frame="{fr}" keyframe="{key}" outside="{outside}" occluded="0" xtl="{x1:.2f}" '
+                     f'ytl="{y1:.2f}" xbr="{x2:.2f}" ybr="{y2:.2f}" z_order="0">{at}\n    </box>')
+        L.append("  </track>")
+    L.append("</annotations>")
+    return "\n".join(L) + "\n"
+
+
+def tamano(stem, sondeo):
+    """(ancho, alto, frames) tal como se ven (con la rotación de los Nothing aplicada, como en la pasada)."""
+    for x in sondeo:
+        if Path(x["clave"]).stem == stem:
+            w, h = x["ancho"], x["alto"]
+            if x.get("rotacion") in (90, -90, 270) and h > w:
+                w, h = h, w
+            return w, h, int(x["frames"])
+    raise KeyError(stem)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pistas", required=True, help="carpeta con <vídeo>.npz de hosp_track")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--sondeo", default="outputs/videos_privados/hospitalet_sondeo.json")
+    ap.add_argument("--videos", nargs="*", help="solo estos (stem); por defecto todos")
+    ap.add_argument("--equipos", default="naranja,negro", help="nombres de los dos equipos")
+    ap.add_argument("--colores", default="", help="colores_equipos.json (BGR medio del torso por vídeo y equipo): el "
+                    "equipo más rojo que azul se llama como el primero de --equipos; sin él, 0 → primero")
+    ap.add_argument("--paso", type=int, default=1)
+    ap.add_argument("--hueco", type=int, default=5)
+    ap.add_argument("--tolerancia", type=float, default=3.0)
+    ap.add_argument("--min-frames", type=int, default=15)
+    a = ap.parse_args()
+    equipos = tuple(a.equipos.split(","))
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    sondeo = json.loads(Path(a.sondeo).read_text())
+    labels = etiquetas(equipos)
+    (out / "etiquetas_cvat.json").write_text(json.dumps(labels, ensure_ascii=False, indent=2))
+    resumen = {}
+    for p in sorted(Path(a.pistas).glob("*.npz")):
+        stem = p.stem
+        if a.videos and stem not in a.videos:
+            continue
+        z = np.load(p)
+        base = stem.removeprefix("muestra_")
+        try:
+            w, h, _ = tamano(base, sondeo)
+        except KeyError:
+            print(f"{stem}: no está en el sondeo, salto")
+            continue
+        ix = np.load(Path(a.pistas).parent / "indices" / p.name)
+        t = (ix["pts"] - ix["pts"][0]) * float(ix["tb"])
+        n = len(t)
+        nombres = equipos
+        if a.colores:
+            c = json.loads(Path(a.colores).read_text())[stem]       # el 0/1 del tracker cambia de un vídeo a otro
+            rojo = [c[k][0][2] - c[k][0][0] if c[k][0] else -1e9 for k in ("0", "1")]
+            nombres = equipos if rojo[0] >= rojo[1] else equipos[::-1]
+        tr = pistas_cvat(z, a.paso, a.hueco, a.tolerancia, a.min_frames, nombres, EXCLUIR.get(base, ()), t)
+        xml = xml_cvat(tr, n, w, h, a.paso, labels, stem)
+        with zipfile.ZipFile(out / f"{stem}.zip", "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("annotations.xml", xml)
+        nb = sum(len(t["boxes"]) for t in tr)
+        cajas = int(sum(z["pista_n_frames"][t["pista"]] for t in tr))
+        fia = {k: sum(t["attrs"]["fiabilidad"] == k for t in tr) for k in ("alta", "media", "baja")}
+        resumen[stem] = {"pistas": len(tr), "arbitro": sum(t["label"] == "referee" for t in tr),
+                         "con_dorsal": sum(bool(t["attrs"].get("number")) for t in tr), "fiabilidad": fia,
+                         "cajas_tracker": cajas, "cajas_xml": nb}
+        print(f"{stem}: {len(tr)} pistas {fia}, {nb} cajas en el XML para {cajas} del tracker "
+              f"({nb / max(cajas, 1):.1%})", flush=True)
+    (out / "resumen.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()
