@@ -115,6 +115,21 @@ responder en español.
     cada modelo una vez y preprocesar en paralelo.
   - Un script en marcha no se edita, pero un módulo de Python sí se puede resubir con `vast.py subir` entre pasos:
     cada paso lo carga de nuevo.
+- Séptima tanda (2026-12-09, RTX 4090 en un centro de datos del Reino Unido, 0,594 $/h, 80 vCPU, `run_tanda7.sh` +
+  T5): detectores entrenados con el GT de un partido y medidos en el otro (`docs/detectores_reales.md`). **1,70 $**.
+  - Gana la receta 1 (RF-DETR-M afinado con la simulación, tanda 4): media de HOTA@0,5 0,513 frente a 0,470 de COCO.
+    Las recetas 1, 2 y 5 empatan dentro del ruido (±0,01 en la media de dos clips; el tracker amplifica perturbaciones
+    mínimas de las cajas: medido con `tanda7_ruido.py`). Afinar solo con un partido real no generaliza al otro.
+  - Un RF-DETR de dos clases da a veces la misma caja una vez por clase: `eval_detectores.dedup_clases` (IoU > 0,9).
+    Desde un punto de partida de una clase sale además una clase 2 espuria.
+  - `subir_trozos` manda también los archivos pequeños como `.c000`: renombrarlos al recomponer. Instalar `.[eval]`
+    (trackeval) en la GPU. La detección de la banda no encuentra el campo en Gòtics: se mide sin banda.
+  - Hospitalet a 30 fps: A (HEVC) 29 fps decodificando con OpenCV; **PyAV con hilos decodifica 3,4× más rápido**.
+  - **Los MOV del iPhone (y los cortes con `-c copy`) tienen paquetes que la lista de edición descarta**
+    (`packet.is_discard`, tiempos negativos): no salen como frames. Contarlos corre toda la numeración respecto a la
+    de CVAT. El índice de frames de `hosp_pasada.py` los quita y comprueba el primer frame decodificado.
+  - `r2_a_gpu.py` pasa objetos de R2 a la GPU sin guardarlos aquí: ~40 MB/s con dos procesos a la vez (la API de R2 no
+    acepta `Range`: una conexión por objeto).
 - **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
   fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en
   `outputs/videos_privados/intervalos_danados.json` (se calculan con los paquetes de `ffprobe` que caen en bloques a

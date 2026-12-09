@@ -130,6 +130,16 @@ No se mide (ha visto los dos partidos). Se entrenó aparte en la misma máquina 
 clase y no distingue al árbitro. Es un modelo con todo el GT real + simulación + árbitro. En la tanda 8 servirá
 para la clase árbitro y para contrastar las etiquetas del maestro.
 
+- Conjunto: 5.424 imágenes de entrenamiento (prueba1 ×4, Gòtics ×6, 3.600 renders), 129.964 cajas, 4.801 de árbitro.
+  Validación: los `valid/` reales (96 imágenes, el último 20 % de cada clip).
+- 10 épocas en 40 min (3–4 min por época); mejor mAP EMA 0,616 en la época 5.
+- Mejor F1 en esa validación: 0,88 con umbral 0,40 (el de COCO, 0,80 con 0,25). No es una medida: esa validación
+  es de los mismos partidos con los que entrenó; solo sirve para alinear sus confianzas.
+- Pesos en R2 `rucklab2/tanda7/t7_T5.pth`.
+
 ## Coste
 
-Lo completa la sección siguiente, al destruir la máquina.
+- RTX 4090 en un centro de datos del Reino Unido, 0,594 $/h, 80 vCPU.
+- Crédito 5,958 → 4,256 $: **1,70 $** con T5 incluido (tope 2 $).
+- La misma máquina sigue para la tanda 8 (Hospitalet): ya tiene el entorno y los vídeos. Su gasto se cuenta desde
+  4,256 $.
