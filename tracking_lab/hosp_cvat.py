@@ -71,6 +71,26 @@ def cerca_camara(z, aspecto=0.7, h_min=150):
     return out
 
 
+def equipo_por_color(col, nf, equipos, min_recortes=3, min_frames=30, margen_claro=20.0):
+    """{pista: (nombre, margen)} por el color de la camiseta: mediana de R − B de los recortes de torso de la pista
+    (`color_pistas.json`) frente a un umbral de Otsu entre las pistas del vídeo. El más rojo es `equipos[0]`. Solo
+    pistas con `min_recortes` y `min_frames`; `margen` es la distancia al umbral (cerca de 0, dudoso)."""
+    d = {int(g): x for g, x in col.items() if x[1] >= min_recortes and nf[int(g)] >= min_frames}
+    if len(d) < 4:
+        return {}
+    g = np.array(list(d))
+    v = np.array([d[k][0] for k in g])
+    best, th = 0.0, None
+    for t in np.unique(v)[:-1]:
+        a, b = v[v <= t], v[v > t]
+        w = len(a) * len(b) * (a.mean() - b.mean()) ** 2
+        if w > best:
+            best, th = w, t
+    if th is None:
+        return {}
+    return {int(k): (equipos[0] if x > th else equipos[1], float(x - th)) for k, x in zip(g, v)}
+
+
 def dorsal_pista(D, min_lect=3, frac=0.7, pl=0.9, conf=0.9, h_min=100):
     """{pista: número} con las lecturas seguras (legible, confianza y altura de caja) y una mayoría clara."""
     if not len(D):
@@ -96,7 +116,10 @@ def fiabilidad(nf, conf_med, decidido, frac_relleno):
 
 
 def pistas_cvat(z, paso=1, hueco=5, tol=3.0, min_frames=15, equipos=("equipo_0", "equipo_1"), excluir=(), t=None,
-                dorsales=None):
+                dorsales=None, color=None, margen_claro=20.0):
+    """`equipos`: nombre de los equipos 0 y 1 del tracker en este vídeo. `color`: {pista: (nombre, margen)} de
+    `equipo_por_color`; si contradice al tracker, el equipo queda «?» y la pista baja a fiabilidad baja; si el tracker
+    no decidió y el color es claro (|margen| ≥ `margen_claro`), se usa el color."""
     """Lista de pistas CVAT: dict(label, attrs, boxes=[(frame, outside, keyframe, x1, y1, x2, y2)]). `t`: segundos de
     cada frame (índice de la pasada), para comprobar que nada cae en `excluir`."""
     C = z["cajas"].astype(np.float64)
@@ -140,7 +163,15 @@ def pistas_cvat(z, paso=1, hueco=5, tol=3.0, min_frames=15, equipos=("equipo_0",
             label = "referee"
         else:
             label = "player"
-            attrs["team"] = equipos[eq[g]] if eq[g] >= 0 else "?"
+            team = equipos[eq[g]] if eq[g] >= 0 else "?"
+            c = (color or {}).get(int(g))
+            if c is not None:
+                if team != "?" and c[0] != team:
+                    team = "?"
+                    attrs["fiabilidad"] = "baja"
+                elif team == "?" and abs(c[1]) >= margen_claro:
+                    team = c[0]
+            attrs["team"] = team
             attrs["number"] = str(num[g]) if g in num else ""
         out.append({"label": label, "attrs": attrs, "boxes": boxes, "pista": int(g)})
     return out
@@ -214,6 +245,8 @@ def main():
     ap.add_argument("--hueco", type=int, default=5)
     ap.add_argument("--tolerancia", type=float, default=3.0)
     ap.add_argument("--min-frames", type=int, default=15)
+    ap.add_argument("--color-pistas", default="", help="color_pistas.json (R − B por pista, de los torsos): pone «?» "
+                    "donde contradice al tracker")
     ap.add_argument("--dorsales", default="", help="carpeta con <vídeo>.npy de hosp_dorsal_releer (si no, las "
                     "lecturas del lector de la tanda 8)")
     a = ap.parse_args()
@@ -246,7 +279,11 @@ def main():
         dor = None
         if a.dorsales and (Path(a.dorsales) / f"{stem}.npy").exists():
             dor = np.load(Path(a.dorsales) / f"{stem}.npy")
-        tr = pistas_cvat(z, a.paso, a.hueco, a.tolerancia, a.min_frames, nombres, EXCLUIR.get(base, ()), t, dor)
+        color = None
+        if a.color_pistas:
+            cp = json.loads(Path(a.color_pistas).read_text()).get(stem, {})
+            color = equipo_por_color(cp, z["pista_n_frames"], equipos)
+        tr = pistas_cvat(z, a.paso, a.hueco, a.tolerancia, a.min_frames, nombres, EXCLUIR.get(base, ()), t, dor, color)
         xml = xml_cvat(tr, n, w, h, a.paso, labels, stem)
         with zipfile.ZipFile(out / f"{stem}.zip", "w", zipfile.ZIP_DEFLATED) as zf:
             zf.writestr("annotations.xml", xml)
