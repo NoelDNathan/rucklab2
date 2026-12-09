@@ -40,7 +40,7 @@ def iou(a, b):
     x2 = np.minimum(a[:, None, 2], b[None, :, 2])
     y2 = np.minimum(a[:, None, 3], b[None, :, 3])
     inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
-    ar = lambda c: (c[:, 2] - c[:, 0]) * (c[:, 3] - c[:, 1])   # noqa: E731
+    ar = lambda c: (c[:, 2] - c[:, 0]) * (c[:, 3] - c[:, 1])
     return inter / (ar(a)[:, None] + ar(b)[None] - inter + 1e-9)
 
 
@@ -51,7 +51,8 @@ def etiquetas(t8, stem, plan, a):
     nf, eq, t5 = z["pista_n_frames"], z["pista_equipo"], z["pista_t5"]
     tot = t5.sum(1)
     arb = (tot >= 2) & (t5[:, 1] >= 0.6 * np.maximum(tot, 1e-9))
-    pos = (nf >= a.min_frames) & ((eq >= 0) | arb)
+    from tracking_lab.hosp_cvat import cerca_camara
+    pos = (nf >= a.min_frames) & ((eq >= 0) | arb) & ~cerca_camara(z)   # espectadores pegados a la cámara: dudas
     cat = np.where(arb, 2, 1)
     # frames elegidos: múltiplos de `paso` dentro de los trozos que pasó la tanda 8
     trozos = [t for t in plan if t["stem"] == stem]
@@ -84,7 +85,7 @@ def etiquetas(t8, stem, plan, a):
         det = q["det"]
         if "danados" in q.files:             # frames con artefactos de un paquete dañado: fuera
             malos.update(int(k) for k in q["danados"])
-        malos.update(set(range(t["f0"], t["f1"])) - set(int(k) for k in q["idx"]))   # no decodificados
+        malos.update(set(range(t["f0"], t["f1"])) - {int(k) for k in q["idx"]})   # no decodificados
         for s in range(-(-t["f0"] // a.paso) * a.paso, t["f1"], a.paso):
             d = det[(det[:, 0] == s) & (det[:, 5] >= a.conf_tapar), 1:5].astype(np.float64)
             p = np.array([x[:4] for x in P[s]]).reshape(-1, 4)
@@ -217,7 +218,7 @@ def main():
     partes = {"train": ([], []), "valid": ([], [])}
     for stem, res in sorted(por.items()):
         res.sort()
-        corte = int(round(len(res) * (1 - a.frac_val)))
+        corte = round(len(res) * (1 - a.frac_val))
         for i, (_k, fn, w, h, cajas, _nd) in enumerate(res):
             parte = "train" if i < corte else "valid"
             ims, anns = partes[parte]

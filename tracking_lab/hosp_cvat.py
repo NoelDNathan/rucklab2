@@ -56,6 +56,21 @@ def keyframes(B, tol):
     return sorted(keep)
 
 
+def cerca_camara(z, aspecto=0.7, h_min=150):
+    """Pistas de gente pegada a la cámara (espectadores y personal que pasan delante: cabezas y torsos cortados): caja
+    mediana más ancha que `aspecto` × alto y de más de `h_min` px. Un jugador de pie da 0,3–0,4; revisado a ojo en
+    las fotos de la tanda 8 (12 de 12 eran espectadores; los tres jugadores cercanos quedan fuera)."""
+    C = z["cajas"]
+    g = C[:, 1].astype(int)
+    w, h = C[:, 4] - C[:, 2], C[:, 5] - C[:, 3]
+    ng = len(z["pista_n_frames"])
+    out = np.zeros(ng, bool)
+    for t in np.unique(g):
+        m = g == t
+        out[t] = np.median(w[m] / np.maximum(h[m], 1)) > aspecto and np.median(h[m]) > h_min
+    return out
+
+
 def dorsal_pista(D, min_lect=3, frac=0.7, pl=0.9, conf=0.9, h_min=100):
     """{pista: número} con las lecturas seguras (legible, confianza y altura de caja) y una mayoría clara."""
     if not len(D):
@@ -88,10 +103,13 @@ def pistas_cvat(z, paso=1, hueco=5, tol=3.0, min_frames=15, equipos=("equipo_0",
     tot = t5.sum(1)
     arb = (tot >= 2) & (t5[:, 1] >= 0.6 * np.maximum(tot, 1e-9))
     num = dorsal_pista(z["pista_dorsal"])
+    fuera = cerca_camara(z)
     out = []
     for g in np.argsort(-nf):
         if nf[g] < min_frames:
             break
+        if fuera[g]:
+            continue
         R = C[C[:, 1] == g]
         R = R[np.argsort(R[:, 0])]
         f = R[:, 0].astype(int)
