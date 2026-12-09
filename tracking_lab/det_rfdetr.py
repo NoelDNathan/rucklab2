@@ -37,6 +37,27 @@ def detect(frames, size="medium", resolution=960, threshold=0.1, weights=None):
     return np.array(rows, np.float64)
 
 
+def detect_lote(frames, size="medium", resolution=960, threshold=0.1, weights=None, lote=8, model=None):
+    """Como `detect`, por lotes (en la GPU) y para pesos afinados con varias clases: todas son personas (jugador,
+    árbitro) y la clase predicha queda en la columna 7 (0 jugador, 1 árbitro; con los de COCO, 0)."""
+    import rfdetr
+    if model is None:
+        cls = {"small": rfdetr.RFDETRSmall, "medium": rfdetr.RFDETRMedium, "base": rfdetr.RFDETRBase}[size]
+        model = cls(resolution=resolution, **({"pretrain_weights": weights} if weights else {}))
+    rows, t0 = [], time.time()
+    for i in range(0, len(frames), lote):
+        imgs = [cv2.imread(str(p))[:, :, ::-1].copy() for p in frames[i:i + lote]]
+        preds = model.predict(imgs, threshold=threshold)
+        preds = preds if isinstance(preds, list) else [preds]
+        for j, pred in enumerate(preds):
+            for b, s, c in zip(pred.xyxy, pred.confidence, pred.class_id):
+                if weights or int(c) == PERSON:
+                    rows.append([i + j, *b, s, -1, int(c) if weights else 0, 0])
+        if (i // lote) % 50 == 0:
+            print(f"{i}/{len(frames)} {time.time() - t0:.0f} s", flush=True)
+    return np.array(rows, np.float64).reshape(-1, 9)
+
+
 def tiles(width, height, nx=2, ny=2, overlap=0.2):
     """Recortes solapados (x0, y0, x1, y1) que cubren la imagen."""
     tw, th = int(width / (nx - (nx - 1) * overlap)), int(height / (ny - (ny - 1) * overlap))

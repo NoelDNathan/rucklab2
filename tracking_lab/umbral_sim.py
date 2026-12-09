@@ -24,7 +24,7 @@ def curva(model, person, V, imgs, gt):
     S, TP, n_gt = [], [], 0
     for im in imgs:
         p = model.predict(cv2.imread(str(V / im["file_name"]))[:, :, ::-1].copy(), threshold=0.05)
-        k = p.class_id == person
+        k = p.class_id == person if person is not None else np.ones(len(p.class_id), bool)
         B, s = p.xyxy[k], p.confidence[k]
         G = np.array(gt.get(im["id"], []), float).reshape(-1, 4)
         n_gt += len(G)
@@ -59,6 +59,8 @@ def main():
     ap.add_argument("--paso", type=int, default=8)
     ap.add_argument("--size", default="medium")
     ap.add_argument("--resolucion", type=int, default=960)
+    ap.add_argument("--multiclase", action="store_true",
+                    help="pesos afinados con varias clases (jugador, árbitro): todas cuentan como persona")
     a = ap.parse_args()
     import rfdetr
     cls = {"small": rfdetr.RFDETRSmall, "medium": rfdetr.RFDETRMedium, "base": rfdetr.RFDETRBase}[a.size]
@@ -70,7 +72,7 @@ def main():
         gt.setdefault(an["image_id"], []).append([x, y, x + w, y + h])
     imgs = co["images"][::a.paso]
     res = {"imagenes": len(imgs)}
-    for name, w, person in (("veo", a.pesos, 0), ("coco", None, 1)):     # el afinado predice class_id 0
+    for name, w, person in (("veo", a.pesos, None if a.multiclase else 0), ("coco", None, 1)):  # afinado: class_id 0
         rows = curva(cls(resolution=a.resolucion, **({"pretrain_weights": w} if w else {})), person, V, imgs, gt)
         best = max(rows, key=lambda r: r[3])
         print(name, "mejor F1 (umbral, P, R, F1)", best, flush=True)
