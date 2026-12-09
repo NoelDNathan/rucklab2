@@ -221,6 +221,27 @@ def xml_cvat(tracks, n_frames, ancho, alto, paso, labels, nombre):
     return "\n".join(L) + "\n"
 
 
+def a_sin_rotar(tracks, rot, w, h):
+    """Pasa las cajas (vistas con la rotación aplicada, `w`×`h`) al frame tal como está guardado, para un CVAT que no
+    aplique el metadato de rotación. La pasada giró con OpenCV: 90 → ROTATE_90_COUNTERCLOCKWISE, 270/−90 →
+    ROTATE_90_CLOCKWISE. Devuelve (ancho, alto) del frame guardado."""
+    rot = rot % 360
+    if rot == 0:
+        return w, h
+    for t in tracks:
+        nb = []
+        for fr, o, k, x1, y1, x2, y2 in t["boxes"]:
+            if rot == 90:                          # guardado (x, y) → visto (y, W − x), W = ancho guardado = h
+                b = (h - y2, x1, h - y1, x2)
+            elif rot == 270:                       # guardado (x, y) → visto (H − y, x), H = alto guardado = w
+                b = (y1, w - x2, y2, w - x1)
+            else:                                  # 180
+                b = (w - x2, h - y2, w - x1, h - y1)
+            nb.append((fr, o, k, *b))
+        t["boxes"] = nb
+    return (h, w) if rot in (90, 270) else (w, h)
+
+
 def tamano(stem, sondeo):
     """(ancho, alto, frames) tal como se ven (con la rotación de los Nothing aplicada, como en la pasada)."""
     for x in sondeo:
@@ -247,6 +268,8 @@ def main():
     ap.add_argument("--min-frames", type=int, default=15)
     ap.add_argument("--color-pistas", default="", help="color_pistas.json (R − B por pista, de los torsos): pone «?» "
                     "donde contradice al tracker")
+    ap.add_argument("--sin-rotar", action="store_true", help="cajas en el frame guardado (para un CVAT que no gire "
+                    "los vídeos del Nothing según su metadato de rotación)")
     ap.add_argument("--dorsales", default="", help="carpeta con <vídeo>.npy de hosp_dorsal_releer (si no, las "
                     "lecturas del lector de la tanda 8)")
     a = ap.parse_args()
@@ -284,6 +307,8 @@ def main():
             cp = json.loads(Path(a.color_pistas).read_text()).get(stem, {})
             color = equipo_por_color(cp, z["pista_n_frames"], equipos)
         tr = pistas_cvat(z, a.paso, a.hueco, a.tolerancia, a.min_frames, nombres, EXCLUIR.get(base, ()), t, dor, color)
+        if a.sin_rotar:
+            w, h = a_sin_rotar(tr, int(ix["rot"]), w, h)
         xml = xml_cvat(tr, n, w, h, a.paso, labels, stem)
         with zipfile.ZipFile(out / f"{stem}.zip", "w", zipfile.ZIP_DEFLATED) as zf:
             zf.writestr("annotations.xml", xml)
