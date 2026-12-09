@@ -127,6 +127,7 @@ class Modelos:
 
         from tracking_lab.dorsal import DorsalNet
         from tracking_lab.reid_rucklab import RucklabReID
+        self.dev = a.device
         self.maestro = rfdetr.RFDETRMedium(resolution=960, pretrain_weights=a.maestro)
         self.t5 = rfdetr.RFDETRMedium(resolution=960, pretrain_weights=a.t5) if a.t5 else None
         self.reid = RucklabReID(a.reid, device=a.device)
@@ -143,7 +144,16 @@ class Modelos:
         return align_scores(raw, *self.al)
 
     def detectar(self, model, imgs, thr):
-        preds = model.predict([im[:, :, ::-1].copy() for im in imgs], threshold=thr)
+        # El preproceso va en la GPU: un tensor BCHW en [0, 1] (RGB) ya en el dispositivo. RF-DETR lo redimensiona allí
+        # igual que una imagen (sin antialias) y no guarda una copia de cada imagen en el resultado. Medido en la GPU:
+        # mismas cajas y confianzas que con imágenes numpy y el doble de rápido. Dividir por un tensor (no por el entero
+        # 255): CUDA multiplica por el inverso, que redondea distinto en 1 ULP, y eso ya mueve confianzas hasta 0,03.
+        import torch
+        if not hasattr(self, "_255"):
+            self._255 = torch.tensor(255.0, device=self.dev)
+        x = torch.from_numpy(np.stack(imgs)).to(self.dev, non_blocking=True)
+        x = x.permute(0, 3, 1, 2)[:, [2, 1, 0]].float().div_(self._255)
+        preds = model.predict(x, threshold=thr, include_source_image=False)
         return preds if isinstance(preds, list) else [preds]
 
 
@@ -165,57 +175,75 @@ def procesar(tz, M, a, out):
     idx, ts, Hs, dets, raws, embs, hists, regs, t5s, dors = [], [], [], [], [], [], [], [], [], []
     tar_buf = io.BytesIO()
     tar = tarfile.open(fileobj=tar_buf, mode="w")
+    from concurrent.futures import ThreadPoolExecutor
+
+    def f_cmc(im0, im1):
+        if im0 is None:        # primer frame del trozo
+            return np.eye(3)
+        return cmc_step(cv2.cvtColor(im0, cv2.COLOR_BGR2GRAY), cv2.cvtColor(im1, cv2.COLOR_BGR2GRAY))
+
+    def f_rasgos(img, boxes):
+        X = crops_img(img, boxes)
+        return hist_embed(X).astype(np.float16), region_features_img(img, boxes).astype(np.float16), M.reid.prep(X)
+
+    # La CMC, los colores y el preproceso del re-ID van en hilos (OpenCV suelta el GIL) mientras la GPU detecta.
+    pool = ThreadPoolExecutor(a.hilos)
     prev, fin, n_rows, t0 = None, False, 0, time.time()
+    TM = {k: 0.0 for k in ("espera", "maestro", "t5", "alinear", "dorsal", "hilos", "reid")}
+    reloj = time.perf_counter
     while not fin:
         lote = []
+        c = reloj()
         while len(lote) < LOTE:
             it = q.get()
             if it is None:
                 fin = True
                 break
             lote.append(it)
+        TM["espera"] += reloj() - c
         if not lote:
             break
         imgs = [im for _, _, im in lote]
+        fc = [pool.submit(f_cmc, i0, i1) for i0, i1 in zip([prev] + imgs[:-1], imgs)]
+        prev = imgs[-1]
+        c = reloj()
         preds = M.detectar(M.maestro, imgs, 0.1)
+        TM["maestro"] += reloj() - c
+        c = reloj()
         t5p = {}
         sel = [j for j, (k, _, _) in enumerate(lote) if k % a.cada == 0]
         if M.t5 is not None and sel:
             for j, p in zip(sel, M.detectar(M.t5, [imgs[j] for j in sel], 0.2)):
                 t5p[j] = p
-        Xb = []
+        TM["t5"] += reloj() - c
+        c = reloj()
+        als = []
         for j, (k, t, img) in enumerate(lote):
-            g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-            Hs.append(np.eye(3) if prev is None else cmc_step(prev, g))
-            prev = g
             idx.append(k)
             ts.append(t)
             p = preds[j]
             raw = np.array([[k, *b, s, -1, 0, 0] for b, s in zip(p.xyxy, p.confidence)], np.float64).reshape(-1, 9)
             al = M.alinear(raw)
             keep = al[:, 5] >= MIN_AL
-            raw, al = raw[keep], al[keep]
-            if len(al):
-                X = crops_img(img, al[:, 1:5])
-                Xb.append(X)
-                hists.append(hist_embed(X).astype(np.float16))
-                regs.append(region_features_img(img, al[:, 1:5]).astype(np.float16))
-                dets.append(al.astype(np.float32))
-                raws.append(raw[:, 5].astype(np.float32))
+            als.append((raw[keep], al[keep]))
+        fr = [pool.submit(f_rasgos, img, al[:, 1:5]) if len(al) else None for (_, _, img), (_, al) in zip(lote, als)]
+        TM["alinear"] += reloj() - c
+        c = reloj()
+        for j, ((k, t, img), (raw, al)) in enumerate(zip(lote, als)):
             if j in t5p:
                 p5 = t5p[j]
-                for b, s, c in zip(p5.xyxy, p5.confidence, p5.class_id):
-                    t5s.append([k, *b, s, int(c)])
+                for b, s, cl in zip(p5.xyxy, p5.confidence, p5.class_id):
+                    t5s.append([k, *b, s, int(cl)])
             if M.dorsal is not None and k % a.cada == 0 and len(al):
                 h = al[:, 4] - al[:, 2]
                 gr = np.flatnonzero((al[:, 5] >= 0.4) & (h >= a.dorsal_min_h))
                 if len(gr):
-                    T = np.stack([torso_crop(img, al[r, 1:5], size=DS) for r in gr])
-                    P = M.dorsal.predict(T)
+                    TC = np.stack([torso_crop(img, al[r, 1:5], size=DS) for r in gr])
+                    P = M.dorsal.predict(TC)
                     for r, pp in zip(gr, P):
                         dors.append([n_rows + r, *pp, h[r]])
                     if k % 15 == 0:
-                        for r, tc in zip(gr, T):
+                        for r, tc in zip(gr, TC):
                             if h[r] >= a.guardar_min_h:
                                 data = jpeg(tc, 92)
                                 ti = tarfile.TarInfo(f"{nombre}/{k:06d}_{n_rows + r}.jpg")
@@ -224,8 +252,25 @@ def procesar(tz, M, a, out):
             if k % 300 == 150:      # no en el primer frame del trozo (el tracker aún no da cajas)
                 (out / "fotos" / f"{tz['stem']}_{k:06d}.jpg").write_bytes(jpeg(img, 92))
             n_rows += len(al)
-        if Xb:
-            embs.append(M.reid.embed(np.concatenate(Xb), bs=256).astype(np.float16))
+        TM["dorsal"] += reloj() - c
+        c = reloj()
+        Hs.extend(f.result() for f in fc)
+        Pb = []
+        for (raw, al), f in zip(als, fr):
+            if f is None:
+                continue
+            hh, rr, pp = f.result()
+            hists.append(hh)
+            regs.append(rr)
+            Pb.append(pp)
+            dets.append(al.astype(np.float32))
+            raws.append(raw[:, 5].astype(np.float32))
+        TM["hilos"] += reloj() - c
+        c = reloj()
+        if Pb:
+            embs.append(M.reid.embed_prep(np.concatenate(Pb), bs=256).astype(np.float16))
+        TM["reid"] += reloj() - c
+    pool.shutdown()
     th.join()
     tar.close()
     if not idx:
@@ -237,7 +282,7 @@ def procesar(tz, M, a, out):
                hist=np.concatenate(hists) if hists else np.zeros((0, 512), np.float16),
                reg=np.concatenate(regs) if regs else np.zeros((0, 6), np.float16),
                t5=np.array(t5s, np.float32).reshape(-1, 7), dor=np.array(dors, np.float32).reshape(-1, 5),
-               meta=json.dumps({**tz, "s": time.time() - t0}))
+               meta=json.dumps({**tz, "s": time.time() - t0, "tiempos": TM}))
     if len(res["emb"]) != len(det):
         raise RuntimeError(f"{nombre}: {len(res['emb'])} embeddings para {len(det)} cajas")
     tmp = out / "trozos" / f".{nombre}.npz"
@@ -245,13 +290,15 @@ def procesar(tz, M, a, out):
         np.savez(fh, **res)
     (out / "torsos" / f"{nombre}.tar").write_bytes(tar_buf.getvalue())
     os.replace(tmp, out / "trozos" / f"{nombre}.npz")
-    return len(idx), len(det), time.time() - t0
+    return len(idx), len(det), time.time() - t0, TM
 
 
 def trabajador(wid, cola, a, out, hechos):
     os.environ.setdefault("OMP_NUM_THREADS", "4")
+    import cv2
     import torch
     torch.set_num_threads(4)
+    cv2.setNumThreads(a.hilos_cv)      # por defecto OpenCV usa todos los núcleos en cada proceso: se pisan
     M = Modelos(a)
     while True:
         try:
@@ -259,11 +306,11 @@ def trabajador(wid, cola, a, out, hechos):
         except queue.Empty:
             return
         try:
-            n, nd, s = procesar(tz, M, a, out)
-            hechos.put((wid, tz["stem"], tz["f0"], n, nd, s, None))
+            n, nd, s, T = procesar(tz, M, a, out)
+            hechos.put((wid, tz["stem"], tz["f0"], n, nd, s, T, None))
         except Exception as e:      # un trozo malo no para a los demás; se apunta y se sigue
             import traceback
-            hechos.put((wid, tz["stem"], tz["f0"], 0, 0, 0, traceback.format_exc()))
+            hechos.put((wid, tz["stem"], tz["f0"], 0, 0, 0, {}, traceback.format_exc()))
             print(f"[{wid}] FALLO {tz['stem']} {tz['f0']}: {e}", flush=True)
 
 
@@ -283,6 +330,8 @@ def main():
     ap.add_argument("--dorsal-min-h", type=float, default=90)
     ap.add_argument("--guardar-min-h", type=float, default=110)
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--hilos-cv", type=int, default=2, help="hilos de OpenCV por proceso")
+    ap.add_argument("--hilos", type=int, default=6, help="hilos por proceso para CMC, colores y preproceso del re-ID")
     ap.add_argument("--max-trozos", type=int, default=0, help="solo los primeros N (prueba de velocidad)")
     a = ap.parse_args()
     out = Path(a.out)
@@ -308,7 +357,7 @@ def main():
     for k in range(len(pend)):
         while True:
             try:
-                wid, stem, f0, n, nd, s, err = hechos.get(timeout=60)
+                wid, stem, f0, n, nd, s, T, err = hechos.get(timeout=60)
                 break
             except queue.Empty:
                 if not any(p.is_alive() for p in ps):
@@ -321,6 +370,8 @@ def main():
         el = time.time() - t0
         print(f"{k + 1}/{len(pend)} [{wid}] {stem} {f0}: {n} frames, {nd} cajas, {n / max(s, 1e-9):.1f} fps/proc; "
               f"total {nf / el:.1f} fps, faltan ~{(total - nf) / max(nf / el, 1e-9) / 60:.0f} min", flush=True)
+        if T:
+            print("   ms/frame: " + ", ".join(f"{k} {1000 * v / max(n, 1):.1f}" for k, v in T.items()), flush=True)
     for p in ps:
         p.join()
     print(f"FIN pasada: {nf} frames en {(time.time() - t0) / 60:.1f} min, {fallos} trozos con fallo", flush=True)

@@ -41,13 +41,30 @@ class RucklabReID:
         self.model.load_state_dict(fixed)
         self.model.eval().to(device)
 
-    def embed(self, X, bs=64):
-        """X: recortes BGR. Mismo preproceso que en el entrenamiento (112×224, RGB, normalización ImageNet)."""
+    @staticmethod
+    def prep(X):
+        """Recortes BGR → (N, 224, 112, 3) uint8 RGB al tamaño del entrenamiento. Va aparte para hacerlo en otro hilo
+        mientras la GPU trabaja; la normalización se hace en el dispositivo (sube 4 veces menos datos)."""
+        if not len(X):
+            return np.zeros((0, 224, 112, 3), np.uint8)
+        return np.stack([cv2.resize(x[:, :, ::-1], (112, 224), interpolation=cv2.INTER_LINEAR) for x in X])
+
+    def embed_prep(self, b, bs=64):
+        """Embeddings de recortes preparados con `prep`. Normaliza como en el entrenamiento ((x / 255 − media) / desv.,
+        en float32; dividir por tensores para que la GPU redondee igual que numpy)."""
         torch = self.torch
+        if not hasattr(self, "_norm"):
+            self._norm = tuple(torch.tensor(v, device=self.device).view(1, -1, 1, 1) for v in (MEAN, STD)) + (
+                torch.tensor(255.0, device=self.device),)
+        mu, sd, k255 = self._norm
         out = []
         with torch.no_grad():
-            for i in range(0, len(X), bs):
-                b = np.stack([(cv2.resize(x[:, :, ::-1], (112, 224), interpolation=cv2.INTER_LINEAR)
-                               .astype(np.float32) / 255 - MEAN) / STD for x in X[i:i + bs]])
-                out.append(self.model(torch.from_numpy(b.transpose(0, 3, 1, 2)).to(self.device)).cpu().numpy())
-        return np.concatenate(out).astype(np.float32)
+            for i in range(0, len(b), bs):
+                x = torch.from_numpy(b[i:i + bs]).to(self.device).permute(0, 3, 1, 2).float()
+                x = (x / k255 - mu) / sd
+                out.append(self.model(x.contiguous()).cpu().numpy())
+        return np.concatenate(out).astype(np.float32) if out else np.zeros((0, 256), np.float32)
+
+    def embed(self, X, bs=64):
+        """X: recortes BGR."""
+        return self.embed_prep(self.prep(X), bs)
