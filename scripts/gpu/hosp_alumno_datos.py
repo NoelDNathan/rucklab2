@@ -95,27 +95,56 @@ def etiquetas(t8, stem, plan, a):
             if s not in malos}
 
 
+def decodificar_seguro(c, vs, errores):
+    """Frames de `vs` saltando los paquetes dañados (bloques del archivo a cero); los frames con artefactos ya están
+    fuera de las etiquetas (`danados` de la pasada). Cuenta los paquetes saltados en `errores`."""
+    import av
+    for pk in c.demux(vs):
+        try:
+            frames = pk.decode()
+        except (av.error.FFmpegError, ValueError):     # ValueError: «cannot decode unknown codec» en un paquete roto
+            errores.append(pk.pts)
+            continue
+        yield from frames
+
+
 def un_trozo(args):
     """Decodifica el núcleo de un trozo (seek, como la pasada) y escribe las imágenes elegidas."""
-    import av
     import cv2
-
-    from tracking_lab.coco_real import tapar
     tz, lab, pts, out, margen, calidad = args
     rot = {90: cv2.ROTATE_90_COUNTERCLOCKWISE, 270: cv2.ROTATE_90_CLOCKWISE, -90: cv2.ROTATE_90_CLOCKWISE,
            180: cv2.ROTATE_180}.get(tz["rot"])
     num = {int(p): k for k, p in enumerate(pts[tz["f0"]:tz["f1"]], tz["f0"])}
-    res = []
+    res, errores = [], []
+    try:
+        _decodificar_trozo(tz, lab, pts, out, margen, calidad, rot, num, res, errores)
+    except Exception as e:                  # noqa: BLE001  un trozo roto no tumba el conjunto: se queda lo que salió
+        print(f"AVISO {tz['stem']} {tz['f0']}: {type(e).__name__}: {e} ({len(res)} imágenes)", flush=True)
+    if len(res) < 0.9 * len(lab) or errores:
+        print(f"AVISO {tz['stem']} {tz['f0']}: {len(res)} de {len(lab)} imágenes, {len(errores)} paquetes saltados",
+              flush=True)
+    return tz["stem"], res
+
+
+def _decodificar_trozo(tz, lab, pts, out, margen, calidad, rot, num, res, errores):
+    import av
+    import cv2
+
+    from tracking_lab.coco_real import tapar
     with av.open(tz["video"]) as c:
         vs = c.streams.video[0]
         vs.thread_type = "AUTO"
+        vs.thread_count = 4         # por defecto, un hilo por núcleo: con muchos procesos se acaban los hilos (EAGAIN)
         c.seek(int(pts[tz["f0"]]), stream=vs, backward=True)
-        for fr in c.decode(vs):
+        for fr in decodificar_seguro(c, vs, errores):
             if fr.pts is None or fr.pts < pts[tz["f0"]]:
                 continue
             k = num.get(int(fr.pts))
             if k is not None and k in lab:
-                img = fr.to_ndarray(format="bgr24")
+                try:
+                    img = fr.to_ndarray(format="bgr24")
+                except av.error.FFmpegError:        # frame roto que el decodificador no pudo disimular
+                    continue
                 if rot is not None:
                     img = cv2.rotate(img, rot)
                 h, w = img.shape[:2]
@@ -138,7 +167,6 @@ def un_trozo(args):
                 res.append((k, fn, w, h, cajas, len(Dk)))
             if fr.pts >= pts[tz["f1"] - 1]:
                 break
-    return tz["stem"], res
 
 
 def main():
@@ -153,7 +181,7 @@ def main():
     ap.add_argument("--frac-val", type=float, default=0.2)
     ap.add_argument("--margen", type=float, nargs=4, default=[0.89, 0.9, 0.94, 1.09])
     ap.add_argument("--calidad", type=int, default=92)
-    ap.add_argument("--procesos", type=int, default=24)
+    ap.add_argument("--procesos", type=int, default=16)
     a = ap.parse_args()
     t0 = time.time()
     t8, out = Path(a.t8), Path(a.out)
@@ -210,6 +238,10 @@ def main():
     if not (out / "test").exists():
         (out / "test").symlink_to("valid")
     tmp.rmdir()
+    n_lab = sum(len(x[1]) for x in tareas)
+    n_img = stats["train"]["imagenes"] + stats["valid"]["imagenes"]
+    if n_img < 0.8 * n_lab:
+        raise RuntimeError(f"solo {n_img} imágenes de {n_lab} frames elegidos: revisar los AVISO")
     stats["parametros"] = vars(a)
     (out / "conjunto.json").write_text(json.dumps(stats, indent=1))
     print(json.dumps({k: stats[k] for k in ("train", "valid")}), f"en {(time.time() - t0) / 60:.1f} min", flush=True)

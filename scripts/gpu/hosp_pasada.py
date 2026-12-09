@@ -125,7 +125,10 @@ def decodificar(tz, pts, tb, q, danados=None):
                             fin = True
                             break
                         continue
-                    img = fr.to_ndarray(format="bgr24")
+                    try:
+                        img = fr.to_ndarray(format="bgr24")
+                    except av.error.FFmpegError:    # frame roto que el decodificador no pudo disimular
+                        continue
                     if rot is not None:
                         img = cv2.rotate(img, rot)
                     q.put((k, float((fr.pts - pts[0]) * tb), img))

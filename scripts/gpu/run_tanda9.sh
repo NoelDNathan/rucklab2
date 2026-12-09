@@ -26,18 +26,21 @@ mkdir -p $O/logs $O/evals $R $M
 paso() { echo "$(date +%T) $*" | tee -a $O/logs/progreso.txt; }
 falla() { echo "$(date +%T) FALLO $*" | tee -a $O/logs/fallos.txt $O/logs/progreso.txt; }
 
-paso "esperando a la tanda 8"
-while ! grep -q "tanda8 terminada" outputs/tanda8/logs/progreso.txt 2>/dev/null; do
-  grep -q FALLO outputs/tanda8/logs/progreso.txt 2>/dev/null && { falla "la tanda 8 falló: no sigo"; exit 1; }
-  sleep 30
-done
+# Con SIN_ESPERA=1 arranca ya (la tanda 8 terminó por otro camino, p. ej. la 8b).
+if [ -z "${SIN_ESPERA:-}" ]; then
+  paso "esperando a la tanda 8"
+  while ! grep -q "tanda8 terminada" outputs/tanda8/logs/progreso.txt 2>/dev/null; do
+    grep -q FALLO outputs/tanda8/logs/progreso.txt 2>/dev/null && { falla "la tanda 8 falló: no sigo"; exit 1; }
+    sleep 30
+  done
+fi
 date +%s > $O/t0
 nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader -l 10 > $O/logs/gpu_uso.csv &
 SMI=$!
 
 # 1) datos
 paso "datos del alumno"
-python scripts/gpu/hosp_alumno_datos.py --t8 outputs/tanda8 --out $O/datos/hosp --procesos $(( $(nproc) / 2 )) \
+python scripts/gpu/hosp_alumno_datos.py --t8 outputs/tanda8 --out $O/datos/hosp --procesos 16 \
   > $O/logs/datos.log 2>&1 || { falla datos; tail -20 $O/logs/datos.log; exit 1; }
 tail -1 $O/logs/datos.log | tee -a $O/logs/progreso.txt
 date +%s > $O/t_datos
