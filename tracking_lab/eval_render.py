@@ -37,7 +37,16 @@ def crops_for(frames_dir: Path, dets: np.ndarray):
         f = int(r[0])
         if f != cur:
             img, cur = cv2.imread(str(files[f])), f
-        x1, y1, x2, y2 = [int(round(v)) for v in r[1:5]]
+        out[n] = crops_img(img, r[None, 1:5])[0]
+    return out
+
+
+def crops_img(img, boxes):
+    """Recortes (H×W de `reid`) de las cajas (x1, y1, x2, y2) de una imagen BGR ya decodificada."""
+    from .reid import H, W
+    out = np.zeros((len(boxes), H, W, 3), np.uint8)
+    for n, b in enumerate(boxes):
+        x1, y1, x2, y2 = [int(round(v)) for v in b]
         c = img[max(y1, 0):max(y2, y1 + 2), max(x1, 0):max(x2, x1 + 2)]
         if c.size:
             out[n] = cv2.resize(c, (W, H), interpolation=cv2.INTER_AREA)

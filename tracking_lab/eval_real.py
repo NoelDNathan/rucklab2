@@ -208,18 +208,23 @@ def reid_quality(c, maj, reid_path, every=2):
 
 def image_cmc(files, step_cache=None):
     """Homografía imagen(f−1) → imagen(f) por flujo óptico del fondo (sin cajas)."""
-    from .calib_lineas import track_features
     Hs = [None]
     prev = cv2.cvtColor(cv2.imread(str(files[0])), cv2.COLOR_BGR2GRAY)
     for f in range(1, len(files)):
         g = cv2.cvtColor(cv2.imread(str(files[f])), cv2.COLOR_BGR2GRAY)
-        p0, p1 = track_features(prev, g)
-        H = None
-        if len(p0) >= 8:
-            H, _ = cv2.findHomography(p0, p1, cv2.RANSAC, 2.0)
-        Hs.append(H if H is not None else np.eye(3))
+        Hs.append(cmc_step(prev, g))
         prev = g
     return Hs
+
+
+def cmc_step(prev_gray, gray):
+    """Homografía del fondo entre dos frames en gris (identidad si no hay bastantes puntos)."""
+    from .calib_lineas import track_features
+    p0, p1 = track_features(prev_gray, gray)
+    H = None
+    if len(p0) >= 8:
+        H, _ = cv2.findHomography(p0, p1, cv2.RANSAC, 2.0)
+    return H if H is not None else np.eye(3)
 
 
 def run_bytetrack(c, dets, Hs, E=None, **kw):

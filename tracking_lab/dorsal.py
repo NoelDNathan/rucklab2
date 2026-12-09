@@ -110,19 +110,27 @@ class DorsalNet:
     def _to_t(self, X):
         return self.torch.from_numpy(np.ascontiguousarray(X[..., ::-1])).permute(0, 3, 1, 2).float() / 255.0
 
+    def to(self, device):
+        """Pasa la red a `device` (p. ej. "cuda"); `predict` lleva allí los recortes."""
+        self.backbone.to(device)
+        self.heads.to(device)
+        self.dev = device
+        return self
+
     def predict(self, X, bs=128):
         """Devuelve (número, confianza_legible, confianza_número) por recorte."""
         torch = self.torch
+        dev = getattr(self, "dev", "cpu")
         self.backbone.eval()
         out = []
         with torch.no_grad():
             for s in range(0, len(X), bs):
-                o = self.forward(self._to_t(X[s:s + bs]))
+                o = self.forward(self._to_t(X[s:s + bs]).to(dev))
                 pl = torch.softmax(o["leg"], 1)[:, 1]
                 pd, pu = torch.softmax(o["dec"], 1), torch.softmax(o["uni"], 1)
                 d, u = pd.argmax(1), pu.argmax(1)
                 conf = pd.max(1).values * pu.max(1).values
-                out.append(np.stack([(d * 10 + u).numpy(), pl.numpy(), conf.numpy()], 1))
+                out.append(np.stack([(d * 10 + u).cpu().numpy(), pl.cpu().numpy(), conf.cpu().numpy()], 1))
         return np.concatenate(out) if out else np.zeros((0, 3))
 
     def save(self, path):

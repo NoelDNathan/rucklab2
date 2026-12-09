@@ -36,24 +36,29 @@ def region_features(frames_dir: Path, dets: np.ndarray, regions=REGIONS):
     for n, d in enumerate(dets):
         by_f.setdefault(int(d[0]), []).append(n)
     for k, idxs in by_f.items():
-        img = cv2.imread(str(files[k]))
-        lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
-        hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-        H, W = img.shape[:2]
-        for n in idxs:
-            x1, y1, x2, y2 = dets[n, 1:5]
-            h, w = y2 - y1, x2 - x1
-            xa, xb = int(max(x1 + 0.28 * w, 0)), int(min(x2 - 0.28 * w, W))
-            for r, (a, b) in enumerate(regions.values()):
-                ya, yb = int(max(y1 + a * h, 0)), int(min(y1 + b * h, H))
-                if yb <= ya or xb <= xa:
-                    continue
-                c_lab = lab[ya:yb, xa:xb].reshape(-1, 3).astype(np.float32)
-                c_hsv = hsv[ya:yb, xa:xb].reshape(-1, 3)
-                grass = (c_hsv[:, 0] > 30) & (c_hsv[:, 0] < 90) & (c_hsv[:, 1] > 60)
-                if (~grass).sum() < 3:
-                    continue
-                feats[n, 3 * r:3 * r + 3] = np.median(c_lab[~grass], axis=0)
+        feats[idxs] = region_features_img(cv2.imread(str(files[k])), dets[idxs, 1:5], regions)
+    return feats
+
+
+def region_features_img(img, boxes, regions=REGIONS):
+    """`region_features` de las cajas (x1, y1, x2, y2) de una imagen BGR ya decodificada. Convierte de color solo
+    las zonas que usa (el resultado es el mismo que convirtiendo la imagen entera)."""
+    feats = np.full((len(boxes), 3 * len(regions)), np.nan, np.float32)
+    H, W = img.shape[:2]
+    for n, (x1, y1, x2, y2) in enumerate(boxes):
+        h, w = y2 - y1, x2 - x1
+        xa, xb = int(max(x1 + 0.28 * w, 0)), int(min(x2 - 0.28 * w, W))
+        for r, (a, b) in enumerate(regions.values()):
+            ya, yb = int(max(y1 + a * h, 0)), int(min(y1 + b * h, H))
+            if yb <= ya or xb <= xa:
+                continue
+            c = img[ya:yb, xa:xb]
+            c_lab = cv2.cvtColor(c, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
+            c_hsv = cv2.cvtColor(c, cv2.COLOR_BGR2HSV).reshape(-1, 3)
+            grass = (c_hsv[:, 0] > 30) & (c_hsv[:, 0] < 90) & (c_hsv[:, 1] > 60)
+            if (~grass).sum() < 3:
+                continue
+            feats[n, 3 * r:3 * r + 3] = np.median(c_lab[~grass], axis=0)
     return feats
 
 
