@@ -78,16 +78,21 @@ def etiquetas(t8, stem, plan, a):
                 w = (s - ft[j - 1]) / (ft[j] - ft[j - 1])
                 P[s].append([*((1 - w) * bt[j - 1] + w * bt[j]), cat[t]])
     # detecciones del maestro que no son ningún positivo (frames del núcleo de cada trozo: sin repetir el solape)
+    malos = set()
     for t in trozos:
         q = np.load(Path(t8) / "pasada" / "trozos" / f"{stem}__{t['f0']:06d}.npz")
         det = q["det"]
+        if "danados" in q.files:             # frames con artefactos de un paquete dañado: fuera
+            malos.update(int(k) for k in q["danados"])
+        malos.update(set(range(t["f0"], t["f1"])) - set(int(k) for k in q["idx"]))   # no decodificados
         for s in range(-(-t["f0"] // a.paso) * a.paso, t["f1"], a.paso):
             d = det[(det[:, 0] == s) & (det[:, 5] >= a.conf_tapar), 1:5].astype(np.float64)
             p = np.array([x[:4] for x in P[s]]).reshape(-1, 4)
             if len(d) and len(p):
                 d = d[iou(d, p).max(1) < 0.5]
             D[s].extend(d)
-    return {s: (np.array(P[s], np.float64).reshape(-1, 5), np.array(D[s], np.float64).reshape(-1, 4)) for s in S}
+    return {s: (np.array(P[s], np.float64).reshape(-1, 5), np.array(D[s], np.float64).reshape(-1, 4)) for s in S
+            if s not in malos}
 
 
 def un_trozo(args):

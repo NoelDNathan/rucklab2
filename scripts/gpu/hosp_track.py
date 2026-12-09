@@ -36,17 +36,22 @@ def un_trozo(path):
     t0 = time.time()
     z = np.load(path)
     meta = json.loads(str(z["meta"]))
-    idx = z["idx"]
-    loc = {int(k): i for i, k in enumerate(idx)}
+    # Frame local = distancia al primer frame del trozo: si faltan frames (un paquete dañado que no se pudo
+    # decodificar), quedan vacíos y el tracker no ve un salto de varios segundos como si fuera un frame.
+    idx_dec = z["idx"].astype(np.int64)
+    idx = np.arange(idx_dec[0], idx_dec[-1] + 1)
     d = z["det"].astype(np.float64)
-    d[:, 0] = [loc[int(f)] for f in d[:, 0]]
+    d[:, 0] -= idx[0]
     E = z["emb"].astype(np.float32)
     reg = z["reg"].astype(np.float32)
     d[:, 6], info = fit_assign(d, reg)
     Ec = E - E.mean(0)
     Ec /= np.linalg.norm(Ec, axis=1, keepdims=True) + 1e-9
     thr, _ = eer_threshold(*self_pairs(d, Ec))
-    Hs = [None] + [h.astype(np.float64) for h in z["H"][1:]]
+    Hs = [np.eye(3) for _ in idx]
+    for k, h in zip(idx_dec - idx[0], z["H"]):
+        Hs[k] = h.astype(np.float64)
+    Hs[0] = None
     c30 = {"T": len(idx), "fps": 30, "frames": None}
     o = best_pipeline_v3(c30, d, Ec, z["hist"].astype(np.float32), thr, Hs)
     # cada caja de salida → su fila de detección (el tracker devuelve la caja detectada)

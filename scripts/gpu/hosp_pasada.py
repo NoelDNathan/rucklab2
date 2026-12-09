@@ -86,33 +86,60 @@ def plan(videos, out, trozo, solape):
     return trozos
 
 
-def decodificar(tz, pts, tb, q):
-    """Frames [f0, f1x) del trozo, girados, con su número global y su tiempo."""
+def decodificar(tz, pts, tb, q, danados=None):
+    """Frames [f0, f1x) del trozo, girados, con su número global y su tiempo.
+
+    Un paquete de vídeo dañado (p. ej. un bloque del archivo a cero) no corta el trozo: se salta y se sigue. Los frames
+    desde ese paquete hasta el siguiente fotograma clave salen con artefactos (el decodificador los disimula): se apuntan
+    en `danados` (números de frame) para no usarlos como etiquetas."""
     import av
     import cv2
     rot = {90: cv2.ROTATE_90_COUNTERCLOCKWISE, 270: cv2.ROTATE_90_CLOCKWISE, -90: cv2.ROTATE_90_CLOCKWISE,
            180: cv2.ROTATE_180}.get(tz["rot"])
     num = {int(p): k for k, p in enumerate(pts[tz["f0"]:tz["f1x"]], tz["f0"])}
+    roto = None             # pts del último paquete dañado mientras no llega un fotograma clave
+    malos: list = []        # intervalos de pts [desde, hasta) con artefactos
     try:
         with av.open(tz["video"]) as c:
             vs = c.streams.video[0]
             vs.thread_type = "AUTO"
             c.seek(int(pts[tz["f0"]]), stream=vs, backward=True)
-            for fr in c.decode(vs):
-                if fr.pts is None or fr.pts < pts[tz["f0"]]:
+            fin = False
+            for pk in c.demux(vs):
+                if pk.is_keyframe and roto is not None:
+                    malos[-1][1] = int(pk.pts)
+                    roto = None
+                try:
+                    frames = pk.decode()
+                except av.error.FFmpegError:        # InvalidDataError y parecidos
+                    if pk.pts is not None and roto is None:
+                        roto = int(pk.pts)
+                        malos.append([roto, None])
                     continue
-                k = num.get(int(fr.pts))
-                if k is None:
-                    if fr.pts >= pts[tz["f1x"] - 1]:
+                for fr in frames:
+                    if fr.pts is None or fr.pts < pts[tz["f0"]]:
+                        continue
+                    k = num.get(int(fr.pts))
+                    if k is None:
+                        if fr.pts >= pts[tz["f1x"] - 1]:
+                            fin = True
+                            break
+                        continue
+                    img = fr.to_ndarray(format="bgr24")
+                    if rot is not None:
+                        img = cv2.rotate(img, rot)
+                    q.put((k, float((fr.pts - pts[0]) * tb), img))
+                    if k >= tz["f1x"] - 1:
+                        fin = True
                         break
-                    continue
-                img = fr.to_ndarray(format="bgr24")
-                if rot is not None:
-                    img = cv2.rotate(img, rot)
-                q.put((k, float((fr.pts - pts[0]) * tb), img))
-                if k >= tz["f1x"] - 1:
+                if fin:
                     break
     finally:
+        if danados is not None and malos:
+            paso = int(np.median(np.diff(pts[tz["f0"]:tz["f1x"]]))) if tz["f1x"] - tz["f0"] > 1 else 1
+            for lo, hi in malos:            # 3 frames antes: los B-frames que lo usaban de referencia
+                hi = int(pts[tz["f1x"] - 1]) + 1 if hi is None else hi
+                danados.extend(k for p, k in num.items() if lo - 3 * paso <= p < hi)
         q.put(None)
 
 
@@ -169,7 +196,8 @@ def procesar(tz, M, a, out):
 
     ix = np.load(out / "indices" / f"{tz['stem']}.npz")
     q: queue.Queue = queue.Queue(maxsize=3 * LOTE)
-    th = threading.Thread(target=decodificar, args=(tz, ix["pts"], float(ix["tb"]), q), daemon=True)
+    danados: list = []
+    th = threading.Thread(target=decodificar, args=(tz, ix["pts"], float(ix["tb"]), q, danados), daemon=True)
     th.start()
     nombre = f"{tz['stem']}__{tz['f0']:06d}"
     idx, ts, Hs, dets, raws, embs, hists, regs, t5s, dors = [], [], [], [], [], [], [], [], [], []
@@ -282,7 +310,8 @@ def procesar(tz, M, a, out):
                hist=np.concatenate(hists) if hists else np.zeros((0, 512), np.float16),
                reg=np.concatenate(regs) if regs else np.zeros((0, 6), np.float16),
                t5=np.array(t5s, np.float32).reshape(-1, 7), dor=np.array(dors, np.float32).reshape(-1, 5),
-               meta=json.dumps({**tz, "s": time.time() - t0, "tiempos": TM}))
+               danados=np.array(sorted(set(danados)), np.int32),
+               meta=json.dumps({**tz, "s": time.time() - t0, "tiempos": TM, "n_danados": len(set(danados))}))
     if len(res["emb"]) != len(det):
         raise RuntimeError(f"{nombre}: {len(res['emb'])} embeddings para {len(det)} cajas")
     tmp = out / "trozos" / f".{nombre}.npz"
