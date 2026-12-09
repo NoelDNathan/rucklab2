@@ -151,3 +151,43 @@ siendo la receta 1. El conjunto del alumno se puede regenerar con
 
 Tandas 7–9 en la misma máquina (RTX 4090, centro de datos del Reino Unido, 0,594 $/h), tope total 5 $:
 crédito 5,958 → 1,833, **4,13 $**. Instancia destruida.
+
+## 8. Prueba de dos cámaras (`tracking_lab/hosp_dos_camaras.py`, CPU)
+
+Objetivo: emparejar las pistas de A (en alto) y B (a ras de campo, en la banda opuesta) para pasar dorsales de B a A.
+Tramo: 1.ª parte, `VID20261114173521` (184 s; A 341–525 s), fuera del margen del examen. Un frame de cada 3 (10 fps).
+
+1. **Semilla a mano** en un instante (A 420 s ↔ B 78,9 s): el árbitro, el jugador que salta a por el balón, la línea
+   blanca transversal (las dos rectas como restricción) y, con eso fijo, búsqueda de la 4.ª pareja. Las tres mejores
+   hipótesis coinciden en 12 parejas de jugadores (homografía del suelo A→B).
+2. **Movimiento de cada cámara** (ORB sobre el fondo + RANSAC): 2 fallos en 1.840 frames de A, ninguno en B. B gira
+   mucho siguiendo el juego (~600 px/s).
+3. **Seguimiento**: H(t+1) = M_B · H(t) · M_A⁻¹ y emparejamiento húngaro de los pies.
+
+Comprobación sin GT: emparejar **sin mirar el equipo** y medir cuántas parejas coinciden en equipo (al azar ≈ 0,5; con
+errores de equipo de ~8 %, el máximo real ronda 0,9–0,95).
+
+| tramo de B | parejas por instante (mediana) | acuerdo de equipo |
+|---|---|---|
+| 40–80 s (semilla en 78,9 s) | 8–13 de ~13 personas en B | 0,83–0,97 |
+| resto | 0–10 | 0,49–0,81 |
+| total | 5 | 0,74 |
+
+- **Con una semilla, la correspondencia aguanta unos 40 s hacia atrás, pero apenas unos segundos hacia delante**
+  (de 80 a 90 s ya baja a 0,67); después deriva (se acumulan los errores del movimiento) y empareja a gente
+  equivocada.
+- Lo que falló:
+  - Reajustar la homografía entera con los pies emparejados la estropea: B está a ras de suelo y, al fondo, 1 px de
+    altura ≈ 2 m de profundidad; el ajuste queda mal condicionado. Ahora solo se corrige un desplazamiento mediano en la
+    imagen de B.
+  - Relocalizar buscando la corrección que más parejas da: más parejas, pero acuerdo de equipo 0,6 (al azar). Sin un
+    ancla fija, los jugadores solos no bastan.
+  - Un coste anisótropo en la imagen de B (poca tolerancia vertical): igual.
+- El 21–30 % de las cajas no tiene equipo de pista: se usa el de la caja o «?» como comodín.
+- Las pistas de B son impuras (la B54 lleva a tres personas en 40 s; la lectura «#1» es de la primera): el número hay
+  que pasarlo **por instante**, no por pista entera. La comprobación por dorsales casi no tiene datos (B: 274 lecturas
+  limpias en todo el clip; 1 instante con número en las dos cámaras).
+
+**Para que funcione** hace falta un ancla que no derive: calibrar cada cámara con el campo (líneas, palos; en B solo se
+ven las transversales casi verticales y los palos) o semillas cada ~30 s. Potencial: B tiene número en el 25 % del
+tiempo de jugador de este clip, frente al 13 % de A.

@@ -162,6 +162,11 @@ responder en español.
   - **Lecturas de dorsal contaminadas**: el recorte del torso de quien está tapado lee la espalda del vecino. Usar solo
     lecturas limpias (la caja comparte ≤ 20 % de su área) antes de cortar o unir por dorsal (`hosp_dorsal_unir.py`).
   - Bajar un tar de la GPU antes de que se cierre da un sha distinto: esperar a que el proceso que lo escribe termine.
+  - **Dos cámaras (`hosp_dos_camaras.py`)**: una homografía del suelo A→B sembrada a mano y propagada con el movimiento
+    de cada cámara aguanta como mucho ~40 s (acuerdo de equipo 0,83–0,97); luego deriva. No reajustar H con los pies (B a ras
+    de suelo: al fondo 1 px ≈ 2 m) ni relocalizar solo con jugadores (acuerdo 0,6 = azar). Hace falta calibrar cada
+    cámara con el campo. Validar sin GT emparejando sin equipo y midiendo el acuerdo de equipo.
+  - `r2.py` espera 60 s ante un 429 de la API de Cloudflare (subir muchos archivos seguidos lo dispara).
 - **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
   fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en
   `outputs/videos_privados/intervalos_danados.json` (se calculan con los paquetes de `ffprobe` que caen en bloques a

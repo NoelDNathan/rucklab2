@@ -33,10 +33,11 @@ def _curl(args, data_file=None, out_file=None, intentos=5):
     if out_file:
         cmd += ["-o", str(out_file)]
     for k in range(intentos):
-        r = subprocess.run(cmd, capture_output=True)
+        r = subprocess.run(cmd, capture_output=True, check=False)
         if r.returncode == 0:
             return r.stdout
-        time.sleep(2 ** k)
+        # 429 (límite de peticiones de la API de Cloudflare): esperar de verdad, no 1–16 s
+        time.sleep(60 * (k + 1) if b"429" in r.stderr or b'"code":971' in r.stdout else 2 ** k)
     raise RuntimeError(f"curl falló: {r.stderr.decode()[:300]} {r.stdout[:300]!r}")
 
 
