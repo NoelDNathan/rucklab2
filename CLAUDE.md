@@ -166,6 +166,9 @@ responder en español.
     de cada cámara aguanta como mucho ~40 s (acuerdo de equipo 0,83–0,97); luego deriva. No reajustar H con los pies (B a ras
     de suelo: al fondo 1 px ≈ 2 m) ni relocalizar solo con jugadores (acuerdo 0,6 = azar). Hace falta calibrar cada
     cámara con el campo. Validar sin GT emparejando sin equipo y midiendo el acuerdo de equipo.
+    Segundo intento (reajuste global, fotogramas clave, solo puntos del suelo, anclas por dorsal): 0,74–0,76, lejos
+    de 0,9. El césped seco de A no da puntos de suelo, y solo 2 jugadores tienen número en las dos cámaras. Techo con
+    calibración perfecta: ~11 pistas de A con número nuevo en 3 min (medido donde funciona: 1 en 40 s). Poco premio.
   - `r2.py` espera 60 s ante un 429 de la API de Cloudflare (subir muchos archivos seguidos lo dispara).
 - **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
   fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en

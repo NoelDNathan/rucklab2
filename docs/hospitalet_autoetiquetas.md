@@ -191,3 +191,28 @@ errores de equipo de ~8 %, el máximo real ronda 0,9–0,95).
 **Para que funcione** hace falta un ancla que no derive: calibrar cada cámara con el campo (líneas, palos; en B solo se
 ven las transversales casi verticales y los palos) o semillas cada ~30 s. Potencial: B tiene número en el 25 % del
 tiempo de jugador de este clip, frente al 13 % de A.
+
+### 8.1 Segundo intento: que aguante los 184 s, y cuánto daría
+
+Criterio fijado antes de probar: acuerdo de equipo ≥ 0,9 en todo el tramo. **No se alcanza**:
+
+| intento | acuerdo de equipo |
+|---|---|
+| semilla + movimiento entre frames (arriba) | 0,74 |
+| registro contra fotogramas clave (SIFT, sin acumular deriva) | igual |
+| reajuste global de H con las parejas de todo el tramo llevadas al instante de la semilla (Cauchy, 6 vueltas) | 0,76 (40–80 s: 0,88–0,97; 150–180 s: 0–0,46) |
+| movimiento medido solo con puntos del suelo (exacto aunque la cámara se desplace) | 0,74: en A solo se registró 1 clave de 365 (césped seco sin textura útil); en B, 106 |
+| anclas por dorsal (mismo número y equipo en las dos cámaras) | solo 2 jugadores (#7 y #12 naranja) en 184 s: no bastan |
+
+- Visto en la imagen: en los tramos malos los pies de A proyectados caen fuera del encuadre de B. B gira ~90° (de la
+  grada a la zona de marca) y hace mucho zoom (los palos, a ~60 m, ocupan ~400 px: ~4×); si además quien graba se
+  mueve por la banda, el movimiento medido con el fondo (árboles, edificios) no vale para el suelo.
+- **Ganancia medida** en la ventana donde la calibración sí vale (40–80 s): 9 parejas de pistas A↔B (≥ 1 s, mayoría en
+  las dos), **1 pista de A recibe número de B** (#12 naranja), 0 uniones, 0 conflictos.
+- **Techo con una calibración perfecta** en los 184 s: B tiene número en 11 de sus 183 pistas (17 % del tiempo de
+  pista) y A en 12 de 196 (12 %). Números solo vistos en B: 2, 10, 14 y 15. Como mucho ~11 pistas de A ganarían
+  número en 3 min, y casi no hay conflictos que corregir (las dos cámaras casi nunca leen al mismo jugador). En los
+  ~31 min de solape serían como mucho del orden de 100 pistas, y solo si la calibración aguantase todo el tiempo.
+- Lo que queda: calibrar cada cámara contra el modelo del campo (líneas + palos, posición de B libre). En este campo
+  las líneas apenas se ven sobre el césped seco: mucho trabajo y sin garantía. No se ha gastado GPU en extraer los
+  31 min.
