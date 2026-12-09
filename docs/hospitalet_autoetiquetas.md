@@ -60,14 +60,53 @@ El lector de la tanda 8 (entrenado con renders) no servía en real: daba «13» 
 - Releídos los 149.627 recortes (`hosp_dorsal_releer.py`, 2,4 min en CPU). Número por pista solo con ≥ 3 lecturas
   seguras y ≥ 70 % de acuerdo: **456 pistas con dorsal**, repartidos del 1 al 19.
 
+### 3.1 Cortar y unir pistas por dorsal (`tracking_lab/hosp_dorsal_unir.py`, CPU)
+
+Un mismo dorsal en varias pistas del mismo equipo es la misma persona (cada equipo lleva números distintos). Pasos:
+
+1. **Solo lecturas limpias**: la caja no comparte más del 20 % de su área con otra. Los conflictos (dos números en una
+   pista, o dos pistas a la vez con el mismo número) eran casi todos **contaminación del recorte**: el torso de quien
+   está detrás o delante deja ver la espalda del vecino. Con lecturas limpias, los conflictos de la 1.ª parte pasan de
+   31 a 8.
+2. **Cortar** una pista con dos números en el frame de más solape con otra caja entre la última lectura de uno y la
+   primera del otro (recursivo; cada lado con ≥ 3 lecturas y ≥ 80 % de pureza).
+3. **Recortar solapes**: dos trozos del mismo (equipo, número) que coinciden más de 15 frames, si solo uno tiene
+   lecturas dentro del solape, el otro pierde ese tramo (y lo que sigue pasa a ser otra pista).
+4. **Unir** por (equipo, número), de más a menos apoyo; si siguen chocando en el tiempo, pierden el número.
+
+| | antes | después |
+|---|---|---|
+| pistas con número | 370 | 109 |
+| jugadores con número (vídeo × equipo × número) | 126 | 109 |
+| conflictos | 52 | 0 |
+
+32 cortes, 23 recortes de solape, 25 conflictos quitados y 244 trozos unidos en 45 identidades. En la cámara A, la
+1.ª parte queda con 21 identidades con número (naranja 1–13, 15, 18; negro 6: equipación oscura, se lee mal). Tiempo de
+jugador con número: 13–16 % en A.
+
+Revisión a ojo de las uniones: ~7 % de los trozos unidos muestran otro número. El parecido de los embeddings no sirve
+para filtrarlas (AUC 0,67 entre trozos unidos y trozos de números distintos).
+
 ## 4. Equipos
 
 El equipo del tracker sale de agrupar colores por trozo. Contraste independiente: mediana de R − B de los torsos de cada
 pista con un umbral de Otsu por vídeo. **Coinciden en el 92 % de las pistas** (3.347 de 3.630).
 
 En 16 discrepancias revisadas a ojo: unas veces acierta el color, otras el tracker; varias pistas mezclan a dos
-jugadores (cambio de identidad del tracker) y aparece un **tercer equipo verde y blanco** (< 1 % de los recortes; quizá
-suplentes o gente de otro partido). En el CVAT, donde discrepan, `team = ?` y fiabilidad baja.
+jugadores (cambio de identidad del tracker) y aparece un «tercer equipo verde y blanco» (< 1 % de los recortes), que
+resultó ser **el árbitro** (§4.1). En el CVAT, donde discrepan, `team = ?` y fiabilidad baja.
+
+### 4.1 Árbitro (`tracking_lab/hosp_arbitro.py`)
+
+El árbitro de Hospitalet viste camiseta de aros verdes y blancos, de un verde apagado (H 46–62, S 35–55 en HSV de
+OpenCV): con S ≥ 25 y V ≥ 70 se separa bien de naranja y negro. Medido en el centro de los recortes de torso y en todas
+las cajas de las fotos (cada 300 frames).
+
+- T5 (voto del detector de dos clases) cubre al árbitro en el 13–16 % de los frames; T5 o verde, en el 19 %. En las
+  fotos aparece en el 23–38 %: sus pistas son impuras (se mezcla con jugadores en los contactos).
+- Añadir pistas solo por el verde: ~50 % falsas (protectores de los postes, jugadores, un espectador). No se usa.
+- Regla final: árbitro = T5 (≥ 2 votos, ≥ 60 % árbitro) **menos** las pistas sin verde (≥ 2 muestras y verde < 2 %),
+  que pasan a jugador con `team = ?` y fiabilidad baja: 126 pistas de árbitro en el CVAT v2.
 
 ## 5. Exportación a CVAT for video 1.1
 
@@ -87,11 +126,28 @@ frames). Un zip por vídeo con `annotations.xml`; en R2 `rucklab2/tanda9_cpu/` (
 - Para revisar: empezar por fiabilidad baja y `team = ?`; las pistas se cortan en los contactos (una persona = varias
   pistas), así que unir identidades es parte de la revisión.
 
+**v2** (`outputs/hospitalet_cvat/v2` y `v2_sin_rotar`): pistas cortadas y unidas por dorsal (§3.1, `pista_numero`) y
+árbitro con la regla del verde (§4.1, `--verde-pistas`). 7.244 pistas (4.147 alta, 1.111 media, 1.986 baja), 126 de
+árbitro, 109 con dorsal; 1,85 millones de claves para 4,28 millones de cajas.
+
 ## 6. Alumno S1 (medido en prueba1 y Gòtics)
 
-Pendiente: se entrena en la GPU (maestro + Hospitalet + 2.000 renders, 8 épocas) y se mide con la regla de la tanda 7
-frente a la receta 1.
+S1 = RF-DETR-M desde la receta 1, afinado con el maestro en Hospitalet + 2.000 renders (8 épocas). Medido con la regla
+de la tanda 7 (media de HOTA@0,5 de los dos clips; empate si < 0,01):
+
+| clip | receta 1: HOTA@0,5 / IDF1 | S1: HOTA@0,5 / IDF1 |
+|---|---|---|
+| Gòtics | 0,442 / 0,430 | 0,378 / 0,374 |
+| prueba1 | 0,583 / 0,616 | 0,533 / 0,532 |
+| media | **0,513 / 0,523** (5,1 cambios de id) | 0,456 / 0,453 (7,2 cambios de id) |
+
+**El alumno pierde por 0,06**: aprender de las etiquetas del maestro en otro partido empeora al detector en los
+partidos que se miden. El modelo final F (lo mismo + el GT de prueba1 y Gòtics) solo se entrenaba si S1 ganaba: no se
+entrenó. Los espectadores junto a la cámara son el 0,34 % de las cajas y no explican una caída así. El maestro sigue
+siendo la receta 1. El conjunto del alumno se puede regenerar con
+`hosp_alumno_datos.py`; resultados en R2 `rucklab2/tanda9/`.
 
 ## 7. Coste
 
-Tandas 7–9 en la misma máquina, tope total 5 $. Hasta las 13:42: 3,38 $ (crédito 5,958 → 2,580).
+Tandas 7–9 en la misma máquina (RTX 4090, centro de datos del Reino Unido, 0,594 $/h), tope total 5 $:
+crédito 5,958 → 1,833, **4,13 $**. Instancia destruida.

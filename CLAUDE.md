@@ -154,8 +154,14 @@ responder en español.
     (`hosp_cvat.cerca_camara`: caja mediana ancho/alto > 0,7 y alto > 150 px) y el árbitro casi nunca como árbitro.
   - Dorsales con subagentes: hojas de 30 recortes, 5 hojas por subagente (Opus), «null» si hay duda; 16 % legibles.
     Afinar el lector con eso: precisión@0,9 0,54 → 0,71. El lector entrenado solo con renders se inventa «13».
-  - Equipo del tracker frente a color de camiseta (R − B de los torsos, Otsu por vídeo): 92 % de acuerdo. Hay un
-    tercer equipo verdiblanco poco frecuente: el «dos equipos» no siempre vale.
+  - Equipo del tracker frente a color de camiseta (R − B de los torsos, Otsu por vídeo): 92 % de acuerdo. El «tercer
+    equipo verdiblanco» era **el árbitro** (aros verdes y blancos apagados: H 46–62, S 35–55; umbral S ≥ 25, V ≥ 70).
+    Árbitro = T5 menos pistas sin verde (`hosp_arbitro.py`); añadir pistas solo por el verde da ~50 % de falsos.
+  - **Resultado de la tanda 9: el alumno S1 pierde** (media HOTA@0,5 0,456 frente a 0,513 de la receta 1; IDF1 0,453
+    frente a 0,523): afinar con autoetiquetas de otro partido empeora. F no se entrenó. Tandas 7–9: **4,13 $** de 5 $.
+  - **Lecturas de dorsal contaminadas**: el recorte del torso de quien está tapado lee la espalda del vecino. Usar solo
+    lecturas limpias (la caja comparte ≤ 20 % de su área) antes de cortar o unir por dorsal (`hosp_dorsal_unir.py`).
+  - Bajar un tar de la GPU antes de que se cierre da un sha distinto: esperar a que el proceso que lo escribe termine.
 - **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
   fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en
   `outputs/videos_privados/intervalos_danados.json` (se calculan con los paquetes de `ffprobe` que caen en bloques a
