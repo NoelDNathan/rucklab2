@@ -54,7 +54,8 @@ def embeber(m, X, cache):
         if len(E) == len(X):
             return E
     t = time.time()
-    E = embebedor(m)(X)
+    f = embebedor(m)        # por lotes: `RucklabReID.embed` prepara todo de golpe (68 k recortes ≈ 20 GB en float)
+    E = np.concatenate([f(X[i:i + 2048]) for i in range(0, len(X), 2048)])
     cache.parent.mkdir(parents=True, exist_ok=True)
     np.save(cache, E)
     print(f"  {cache.name}: {len(X)} recortes en {time.time() - t:.0f} s", flush=True)
