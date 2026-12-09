@@ -111,16 +111,24 @@ def por_video(res, pasada):
             x = padre[x]
         return x
 
+    # Frames que da cada trozo: el tracker de un trozo empieza en frío (el primer frame sin cajas, los siguientes con
+    # menos), así que el corte entre dos trozos encadenados va a mitad del solape: el anterior, con las pistas ya
+    # maduras, da también la primera mitad del solape.
+    ini = {r["meta"]["f0"]: r["meta"]["f0"] for r in res}
+    fin = {r["meta"]["f0"]: r["meta"]["f1x"] for r in res}
     for a, b in zip(res, res[1:]):
         if b["meta"]["f0"] != a["meta"]["f1"]:
             continue                      # hueco (tramo excluido): no se encadena
+        corte = a["meta"]["f1"] + (a["meta"]["f1x"] - a["meta"]["f1"]) // 2
+        fin[a["meta"]["f0"]] = ini[b["meta"]["f0"]] = corte
         for ta, tb in encadenar(a, b):
             padre[raiz((b["meta"]["f0"], tb))] = raiz((a["meta"]["f0"], ta))
     gid: dict = {}
     cajas = []
     z_cache = {}
     for r in res:
-        f0, f1 = r["meta"]["f0"], r["meta"]["f1"]
+        f0 = r["meta"]["f0"]
+        c0, c1 = ini[f0], fin[f0]
         nombre = r["nombre"]
         # equipo: ¿los grupos 0/1 de este trozo van al revés que los de la referencia?
         c = r["cen"]
@@ -131,7 +139,7 @@ def por_video(res, pasada):
         if swap:
             eq = np.where(eq >= 0, 1 - eq, eq)
         fg = r["idx"][r["o"][:, 0].astype(int)]
-        core = (fg >= f0) & (fg < f1)
+        core = (fg >= c0) & (fg < c1)
         for i in np.flatnonzero(core):
             t = (f0, int(r["o"][i, 1]))
             g = gid.setdefault(raiz(t), len(gid))
