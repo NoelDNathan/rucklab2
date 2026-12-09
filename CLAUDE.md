@@ -127,9 +127,22 @@ responder en español.
   propios, CVAT, datasets): no tocarlo.
 - `outputs/` no está en git y la sesión es efímera: **subir a R2 todo lo que cueste generar** (GPU, horas).
 - Vídeo real etiquetado bien: `cvat/prueba1-80s/` (30 s, 10 fps, 1280×720, 31 ids, `gt_final_mot.zip`).
-  El otro vídeo que tiene el usuario no está bien etiquetado.
-- **Regla del usuario: los datos reales etiquetados son solo para medir.** Nada de entrenar ni ajustar
-  parámetros o umbrales mirando ese GT (sobreajuste). Lo que se ajuste, con la simulación o sin etiquetas.
+- **Gòtics** (`cvat/gotics/`): vídeo original `part1.MOV/1parte.MOV` y exportación CVAT for video 1.1 con imágenes
+  (`Sin confirmar 332784.crdownload`, es un zip completo): 1920×1080, un frame de cada 10 (0–1790), 128 pistas.
+  Bien hasta el frame ~1200; el final son interpolaciones sin revisar. El usuario partió de cajas de un detector,
+  pero la mayoría las hizo a mano. Equipo y dorsal casi vacíos.
+- **Hospitalet** (`fuentes/propios/hospitalet/`, 14-11-2026, sin etiquetas, `sha256.txt` comprobado): **dos cámaras
+  en bandas opuestas**. A = iPhone 13, en alto tras una barandilla (`1era parte.MOV` 17:29:40–18:19:11,
+  `2da parte A.MOV`); B = Nothing, a ras de campo, dorsales legibles (17 clips `VID…` con huecos en la 1.ª parte,
+  ~31 min a la vez que A; `2nda Parte B.mp4`, cuya hora no cuadra con A: sincronizar por audio). Todo está bajo
+  `camB/` (el usuario quizá mueva los de A a `camA/`). Sondeo en `outputs/videos_privados/hospitalet_sondeo.json`.
+  - **Tramo reservado para el examen final (no entra nunca en ningún entrenamiento ni autoetiqueta):** 17:46:00–17:46:30
+    por reloj = A `1era parte.MOV` 980–1010 s, B `VID20261114174306.mp4` 173,8–203,8 s (afinar con la sincronía de
+    audio). Margen excluido: 17:45:00–17:47:30 en las dos cámaras. Lo etiquetará el usuario desde cero al final.
+- **Regla del usuario: nunca entrenar ni ajustar con el partido con el que se mide** (sobreajuste). Se puede entrenar
+  con el GT de un partido y medir en otro (prueba1 ↔ Gòtics). El modelo final, entrenado con todo, no se mide: solo
+  sirve para sacar etiquetas de Hospitalet. Lo que se ajuste, con el partido de entrenamiento, la simulación o sin
+  etiquetas.
 
 ## Realismo v2 (personas): decisiones
 - `--personas mpfb` en `render_seq`, `batch` y `dorsal_dataset` (por defecto siguen los maniquíes).
