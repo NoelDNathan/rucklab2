@@ -65,13 +65,32 @@ def alinear(raw, umbral):
     return align_scores(raw[:, :9], ref_raw, ref_fin, t_new, t_ref)
 
 
+def dedup_clases(d, iou=0.9):
+    """Un detector de varias clases (jugador, árbitro) da a veces la misma caja una vez por clase (en RF-DETR, la
+    misma consulta con dos clases). Al juntarlas como «persona» quedan duplicados que rompen la asociación: entre
+    cajas casi idénticas de clases distintas se queda la de más confianza. Con una sola clase no cambia nada."""
+    keep = np.ones(len(d), bool)
+    if len(d) < 2 or len(np.unique(d[:, 7])) < 2:
+        return keep
+    for f in np.unique(d[:, 0]):
+        r = np.nonzero(d[:, 0] == f)[0]
+        if len(r) < 2:
+            continue
+        r = r[np.argsort(-d[r, 5], kind="stable")]
+        M = iou_matrix(d[r, 1:5], d[r, 1:5])
+        for a in range(len(r)):
+            if keep[r[a]]:
+                b = np.nonzero((M[a, a + 1:] > iou) & (d[r[a + 1:], 7] != d[r[a], 7]))[0] + a + 1
+                keep[r[b]] = False
+    return keep
+
+
 def preparar(src, d, lines, start, cache):
     from .eval_real_reidtrack import eer_threshold, self_pairs
     from .eval_render import crops_for
     from .reid import hist_embed
     from .team_classifier import fit_assign, region_features
     d = filtro_banda(d, lines, start)
-    d[:, 6], _ = fit_assign(d, region_features(src / "frames30", d))
     X = crops_for(src / "frames30", d)
     if cache and Path(cache).exists() and len(np.load(cache)) == len(d):
         E = np.load(cache)
@@ -80,6 +99,9 @@ def preparar(src, d, lines, start, cache):
         E = RucklabReID(REID, device=os.environ.get("RUCKSIM_TORCH_DEVICE", "cpu")).embed(X)
         if cache:
             np.save(cache, E)
+    k = dedup_clases(d)                     # la caché sigue alineada con todas las cajas filtradas
+    d, X, E = d[k], X[k], E[k]
+    d[:, 6], _ = fit_assign(d, region_features(src / "frames30", d))
     Ec = E - E.mean(0)
     Ec /= np.linalg.norm(Ec, axis=1, keepdims=True) + 1e-9
     thr, _ = eer_threshold(*self_pairs(d, Ec))

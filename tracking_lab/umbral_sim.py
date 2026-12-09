@@ -24,7 +24,12 @@ def curva(model, person, V, imgs, gt):
     S, TP, n_gt = [], [], 0
     for im in imgs:
         p = model.predict(cv2.imread(str(V / im["file_name"]))[:, :, ::-1].copy(), threshold=0.05)
-        k = p.class_id == person if person is not None else np.ones(len(p.class_id), bool)
+        if person is not None:
+            k = p.class_id == person
+        else:                                       # varias clases como «persona»: sin la misma caja por clase
+            from .eval_detectores import dedup_clases
+            k = dedup_clases(np.c_[np.zeros(len(p.xyxy)), p.xyxy, p.confidence, -np.ones(len(p.xyxy)),
+                                   p.class_id, np.zeros(len(p.xyxy))])
         B, s = p.xyxy[k], p.confidence[k]
         G = np.array(gt.get(im["id"], []), float).reshape(-1, 4)
         n_gt += len(G)
