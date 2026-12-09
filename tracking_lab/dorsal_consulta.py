@@ -106,8 +106,8 @@ def hojas(t8, n_hojas=40, por_hoja=30, por_pista=3, frac_azar=0.25, seed=0):
     return out
 
 
-PROMPT = """Eres un anotador cuidadoso. Cada imagen es una hoja con recortes del torso de jugadores de rugby (vídeo
-nocturno con focos), cada uno con un número rojo arriba a la izquierda (el índice de la celda, NO es un dorsal).
+PROMPT = """Eres un anotador cuidadoso. Cada imagen es una hoja con recortes del torso de jugadores de rugby (vídeo de
+un partido, de día o de noche con focos), cada uno con un número rojo arriba a la izquierda (el índice de la celda, NO es un dorsal).
 Para cada celda, di el número de la camiseta (dorsal) del jugador principal (el centrado) si se lee CLARAMENTE
 (cifras completas, sin adivinar); si no se ve, está tapado, borroso o cortado, o hay dudas, pon null. Los dorsales de
 rugby van del 1 al 23. No uses el número rojo del índice.

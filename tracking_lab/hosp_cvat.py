@@ -95,14 +95,15 @@ def fiabilidad(nf, conf_med, decidido, frac_relleno):
     return "baja"
 
 
-def pistas_cvat(z, paso=1, hueco=5, tol=3.0, min_frames=15, equipos=("equipo_0", "equipo_1"), excluir=(), t=None):
+def pistas_cvat(z, paso=1, hueco=5, tol=3.0, min_frames=15, equipos=("equipo_0", "equipo_1"), excluir=(), t=None,
+                dorsales=None):
     """Lista de pistas CVAT: dict(label, attrs, boxes=[(frame, outside, keyframe, x1, y1, x2, y2)]). `t`: segundos de
     cada frame (índice de la pasada), para comprobar que nada cae en `excluir`."""
     C = z["cajas"].astype(np.float64)
     nf, eq, t5 = z["pista_n_frames"], z["pista_equipo"], z["pista_t5"]
     tot = t5.sum(1)
     arb = (tot >= 2) & (t5[:, 1] >= 0.6 * np.maximum(tot, 1e-9))
-    num = dorsal_pista(z["pista_dorsal"])
+    num = dorsal_pista(z["pista_dorsal"] if dorsales is None else dorsales)
     fuera = cerca_camara(z)
     out = []
     for g in np.argsort(-nf):
@@ -213,6 +214,8 @@ def main():
     ap.add_argument("--hueco", type=int, default=5)
     ap.add_argument("--tolerancia", type=float, default=3.0)
     ap.add_argument("--min-frames", type=int, default=15)
+    ap.add_argument("--dorsales", default="", help="carpeta con <vídeo>.npy de hosp_dorsal_releer (si no, las "
+                    "lecturas del lector de la tanda 8)")
     a = ap.parse_args()
     equipos = tuple(a.equipos.split(","))
     out = Path(a.out)
@@ -240,7 +243,10 @@ def main():
             c = json.loads(Path(a.colores).read_text())[stem]       # el 0/1 del tracker cambia de un vídeo a otro
             rojo = [c[k][0][2] - c[k][0][0] if c[k][0] else -1e9 for k in ("0", "1")]
             nombres = equipos if rojo[0] >= rojo[1] else equipos[::-1]
-        tr = pistas_cvat(z, a.paso, a.hueco, a.tolerancia, a.min_frames, nombres, EXCLUIR.get(base, ()), t)
+        dor = None
+        if a.dorsales and (Path(a.dorsales) / f"{stem}.npy").exists():
+            dor = np.load(Path(a.dorsales) / f"{stem}.npy")
+        tr = pistas_cvat(z, a.paso, a.hueco, a.tolerancia, a.min_frames, nombres, EXCLUIR.get(base, ()), t, dor)
         xml = xml_cvat(tr, n, w, h, a.paso, labels, stem)
         with zipfile.ZipFile(out / f"{stem}.zip", "w", zipfile.ZIP_DEFLATED) as zf:
             zf.writestr("annotations.xml", xml)
