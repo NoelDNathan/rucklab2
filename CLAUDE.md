@@ -147,6 +147,15 @@ responder en español.
   - **No encadenar scripts por PID ni buscando «FALLO» en un log**: la 8b, que esperaba al PID de la 9, arrancó con la
     8 aún en marcha. Un único script por tanda, o lanzar a mano.
   - Poner el vigía con margen al crear (4 h se quedaron cortas: 0,86 h de reserva en un momento).
+  - Resumen y cifras en `docs/hospitalet_autoetiquetas.md`. Exportación a CVAT for video 1.1: `tracking_lab/hosp_cvat.py`
+    (frames absolutos; `--sin-rotar` si CVAT no gira los `VID…` del Nothing). Resultados de CPU en R2
+    `rucklab2/tanda9_cpu/`.
+  - **Mirar imágenes del conjunto antes de entrenar**: salieron espectadores pegados a la cámara como jugadores
+    (`hosp_cvat.cerca_camara`: caja mediana ancho/alto > 0,7 y alto > 150 px) y el árbitro casi nunca como árbitro.
+  - Dorsales con subagentes: hojas de 30 recortes, 5 hojas por subagente (Opus), «null» si hay duda; 16 % legibles.
+    Afinar el lector con eso: precisión@0,9 0,54 → 0,71. El lector entrenado solo con renders se inventa «13».
+  - Equipo del tracker frente a color de camiseta (R − B de los torsos, Otsu por vídeo): 92 % de acuerdo. Hay un
+    tercer equipo verdiblanco poco frecuente: el «dos equipos» no siempre vale.
 - **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
   fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en
   `outputs/videos_privados/intervalos_danados.json` (se calculan con los paquetes de `ffprobe` que caen en bloques a
