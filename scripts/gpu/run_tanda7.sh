@@ -41,7 +41,7 @@ command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh > $O
 [ -d .venv ] || uv venv --python 3.13 .venv > $O/logs/venv.log 2>&1
 # shellcheck disable=SC1091
 source .venv/bin/activate
-uv pip install -e . "rfdetr[train,loggers]==1.13.0" > $O/logs/pip.log 2>&1
+uv pip install -e ".[eval]" "rfdetr[train,loggers]==1.13.0" > $O/logs/pip.log 2>&1
 python -c "import torch, rfdetr; print('torch', torch.__version__, 'CUDA', torch.cuda.is_available())" > $O/logs/entorno.txt 2>&1
 cat $O/logs/entorno.txt
 date +%s > $O/t_setup
@@ -49,6 +49,8 @@ date +%s > $O/t_setup
 # 2) datos: esperar las piezas, recomponer, comprobar SHA-256 y descomprimir
 paso esperando datos
 while [ ! -f $E/listo ]; do sleep 10; done
+# subir_trozos manda también los archivos pequeños como pieza .c000
+[ -f $E/tanda7_sha256.txt.c000 ] && mv $E/tanda7_sha256.txt.c000 $E/tanda7_sha256.txt
 for p in $(awk '{print $2}' $E/tanda7_sha256.txt); do
   cat $E/$p.c* > $E/$p && rm -f $E/$p.c*
 done
