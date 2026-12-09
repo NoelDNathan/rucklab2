@@ -116,17 +116,29 @@ def fiabilidad(nf, conf_med, decidido, frac_relleno):
 
 
 def pistas_cvat(z, paso=1, hueco=5, tol=3.0, min_frames=15, equipos=("equipo_0", "equipo_1"), excluir=(), t=None,
-                dorsales=None, color=None, margen_claro=20.0):
-    """`equipos`: nombre de los equipos 0 y 1 del tracker en este vídeo. `color`: {pista: (nombre, margen)} de
-    `equipo_por_color`; si contradice al tracker, el equipo queda «?» y la pista baja a fiabilidad baja; si el tracker
-    no decidió y el color es claro (|margen| ≥ `margen_claro`), se usa el color."""
+                dorsales=None, color=None, margen_claro=20.0, verde=None):
     """Lista de pistas CVAT: dict(label, attrs, boxes=[(frame, outside, keyframe, x1, y1, x2, y2)]). `t`: segundos de
-    cada frame (índice de la pasada), para comprobar que nada cae en `excluir`."""
+    cada frame (índice de la pasada), para comprobar que nada cae en `excluir`.
+
+    `equipos`: nombre de los equipos 0 y 1 del tracker en este vídeo. `color`: {pista: (nombre, margen)} de
+    `equipo_por_color`; si contradice al tracker, el equipo queda «?» y la pista baja a fiabilidad baja; si el tracker
+    no decidió y el color es claro (|margen| ≥ `margen_claro`), se usa el color. `verde`: {pista: (verde mediano, n)}
+    de `hosp_arbitro` (el árbitro de Hospitalet viste verde y blanco): una pista que T5 llama árbitro sin nada de verde
+    (≥ 2 muestras, < 0,02) no lo es (en Hospitalet, gente con peto amarillo en la banda o pistas mezcladas): queda como
+    jugador con equipo «?» y fiabilidad baja."""
     C = z["cajas"].astype(np.float64)
     nf, eq, t5 = z["pista_n_frames"], z["pista_equipo"], z["pista_t5"]
     tot = t5.sum(1)
     arb = (tot >= 2) & (t5[:, 1] >= 0.6 * np.maximum(tot, 1e-9))
+    no_verde = set()
+    for g in np.flatnonzero(arb) if verde is not None else ():
+        v = verde.get(int(g))
+        if v is not None and v[1] >= 2 and v[0] < 0.02:
+            arb[g] = False
+            no_verde.add(int(g))
     num = dorsal_pista(z["pista_dorsal"] if dorsales is None else dorsales)
+    if "pista_numero" in z:         # pistas de hosp_dorsal_unir: número ya decidido (sin conflictos)
+        num = {k: int(x) for k, x in enumerate(z["pista_numero"]) if x >= 0}
     fuera = cerca_camara(z)
     out = []
     for g in np.argsort(-nf):
@@ -171,6 +183,9 @@ def pistas_cvat(z, paso=1, hueco=5, tol=3.0, min_frames=15, equipos=("equipo_0",
                     attrs["fiabilidad"] = "baja"
                 elif team == "?" and abs(c[1]) >= margen_claro:
                     team = c[0]
+            if int(g) in no_verde:
+                team = "?"
+                attrs["fiabilidad"] = "baja"
             attrs["team"] = team
             attrs["number"] = str(num[g]) if g in num else ""
         out.append({"label": label, "attrs": attrs, "boxes": boxes, "pista": int(g)})
@@ -272,7 +287,10 @@ def main():
                     "los vídeos del Nothing según su metadato de rotación)")
     ap.add_argument("--dorsales", default="", help="carpeta con <vídeo>.npy de hosp_dorsal_releer (si no, las "
                     "lecturas del lector de la tanda 8)")
+    ap.add_argument("--verde-pistas", default="", help="verde_pistas.json de hosp_arbitro: quita el árbitro a las "
+                    "pistas sin nada del verde de su camiseta")
     a = ap.parse_args()
+    verdes = json.loads(Path(a.verde_pistas).read_text()) if a.verde_pistas else {}
     equipos = tuple(a.equipos.split(","))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -306,7 +324,9 @@ def main():
         if a.color_pistas:
             cp = json.loads(Path(a.color_pistas).read_text()).get(stem, {})
             color = equipo_por_color(cp, z["pista_n_frames"], equipos)
-        tr = pistas_cvat(z, a.paso, a.hueco, a.tolerancia, a.min_frames, nombres, EXCLUIR.get(base, ()), t, dor, color)
+        verde = {int(k): tuple(x) for k, x in verdes[stem].items()} if stem in verdes else None
+        tr = pistas_cvat(z, a.paso, a.hueco, a.tolerancia, a.min_frames, nombres, EXCLUIR.get(base, ()), t, dor, color,
+                         verde=verde)
         if a.sin_rotar:
             w, h = a_sin_rotar(tr, int(ix["rot"]), w, h)
         xml = xml_cvat(tr, n, w, h, a.paso, labels, stem)
