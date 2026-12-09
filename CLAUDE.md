@@ -130,6 +130,23 @@ responder en español.
     de CVAT. El índice de frames de `hosp_pasada.py` los quita y comprueba el primer frame decodificado.
   - `r2_a_gpu.py` pasa objetos de R2 a la GPU sin guardarlos aquí: ~40 MB/s con dos procesos a la vez (la API de R2 no
     acepta `Range`: una conexión por objeto).
+- Octava y novena tanda (2026-12-09, la misma 4090, `run_tanda8.sh`, `run_tanda8b.sh`, `run_tanda9.sh`): autoetiquetas
+  de Hospitalet con el maestro (`hosp_pasada.py`, `hosp_track.py`) y alumno (`hosp_alumno_datos.py`).
+  - **Varios vídeos largos de Hospitalet tienen bloques de 4 KB a cero** (`1era parte.MOV` y otros dos; lista en
+    `outputs/hosp_ceros.json` en la GPU). Un paquete roto lanza `InvalidDataError`, `ValueError("cannot decode unknown
+    codec")` o `BlockingIOError` en `to_ndarray`, y mataba el hilo que decodificaba (trozos truncados). Ahora:
+    demultiplexar, `pk.decode()` paquete a paquete saltando el que falla, y apuntar los frames dañados (`danados`)
+    para que no entren en ninguna etiqueta.
+  - **PyAV abre un hilo por núcleo por proceso**: 40 procesos × 80 hilos agotan los recursos (`EAGAIN`), y un
+    `except` que salta paquetes lo convierte en pérdida silenciosa (139 imágenes de 7.000). Fijar `thread_count`,
+    contar lo que se salta y parar si sale mucho menos de lo previsto.
+  - Preproceso de RF-DETR en la GPU: tensor BCHW `.div_(torch.tensor(255.0))` y `predict(…, include_source_image=
+    False)`, idéntico y 2× más rápido. Dividir por el entero 255 (CUDA multiplica por el inverso) mueve confianzas
+    hasta 0,03. Con hilos para CMC, histogramas y recortes del re-ID: 8 fps por proceso, 40 fps con 5 procesos.
+  - El tracker por trozos necesita la numeración real de frames: si se salta un hueco, junta frames lejanos.
+  - **No encadenar scripts por PID ni buscando «FALLO» en un log**: la 8b, que esperaba al PID de la 9, arrancó con la
+    8 aún en marcha. Un único script por tanda, o lanzar a mano.
+  - Poner el vigía con margen al crear (4 h se quedaron cortas: 0,86 h de reserva en un momento).
 - **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
   fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en
   `outputs/videos_privados/intervalos_danados.json` (se calculan con los paquetes de `ffprobe` que caen en bloques a
