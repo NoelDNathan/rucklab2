@@ -44,13 +44,17 @@ LOTE = 16
 def indice(path):
     """pts de todos los frames en orden de presentación, base de tiempos y rotación."""
     import av
+    # Los paquetes que la lista de edición del MOV descarta (p. ej. tiempos negativos) no salen como frames: contarlos
+    # correría la numeración respecto a la de CVAT (que cuenta frames decodificados).
     with av.open(str(path)) as c:
         vs = c.streams.video[0]
         tb = float(vs.time_base)
-        pts = np.array(sorted(p.pts for p in c.demux(vs) if p.pts is not None), np.int64)
+        pts = np.array(sorted(p.pts for p in c.demux(vs) if p.pts is not None and not p.is_discard), np.int64)
     with av.open(str(path)) as c:
-        rot = next(iter(c.decode(c.streams.video[0]))).rotation
-    return pts, tb, int(rot or 0)
+        f0 = next(iter(c.decode(c.streams.video[0])))
+    if f0.pts != pts[0]:
+        raise RuntimeError(f"{path}: el primer frame decodificado (pts {f0.pts}) no es el primer paquete ({pts[0]})")
+    return pts, tb, int(f0.rotation or 0)
 
 
 def plan(videos, out, trozo, solape):
