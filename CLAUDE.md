@@ -131,6 +131,11 @@ responder en español.
   (`Sin confirmar 332784.crdownload`, es un zip completo): 1920×1080, un frame de cada 10 (0–1790), 128 pistas.
   Bien hasta el frame ~1200; el final son interpolaciones sin revisar. El usuario partió de cajas de un detector,
   pero la mayoría las hizo a mano. Equipo y dorsal casi vacíos.
+  - **El frame 0 de CVAT es el 2700 del vídeo** (90,1 s; encontrado buscando fotogramas clave). `prep_gotics.py` deja
+    el GT (claves ≤ 1190 para medir, todas para entrenar; las interpoladas son zonas que no puntúan) en
+    `outputs/real/gotics/` y los frames a 30 fps en `outputs/real/gotics-corte/frames30/`.
+  - El MOV tiene 1004 bloques de 4 KB a cero (5 tramos entre 1,83 y 2,58 GB), fuera del tramo etiquetado: evitarlos
+    para autoetiquetar. ffmpeg con `select` decodifica todo el archivo (8 min).
 - **Hospitalet** (`fuentes/propios/hospitalet/`, 14-11-2026, sin etiquetas, `sha256.txt` comprobado): **dos cámaras
   en bandas opuestas**. A = iPhone 13, en alto tras una barandilla (`1era parte.MOV` 17:29:40–18:19:11,
   `2da parte A.MOV`); B = Nothing, a ras de campo, dorsales legibles (17 clips `VID…` con huecos en la 1.ª parte,
@@ -138,7 +143,14 @@ responder en español.
   `camB/` (el usuario quizá mueva los de A a `camA/`). Sondeo en `outputs/videos_privados/hospitalet_sondeo.json`.
   - **Tramo reservado para el examen final (no entra nunca en ningún entrenamiento ni autoetiqueta):** 17:46:00–17:46:30
     por reloj = A `1era parte.MOV` 980–1010 s, B `VID20261114174306.mp4` 173,8–203,8 s (afinar con la sincronía de
-    audio). Margen excluido: 17:45:00–17:47:30 en las dos cámaras. Lo etiquetará el usuario desde cero al final.
+    audio: B 173,98–203,98 s). Margen excluido: 17:45:00–17:47:30 en las dos cámaras. Lo etiquetará el usuario desde
+    cero al final.
+  - **Sincronía por audio** (`tracking_lab/sincro_audio.py`, resultado en `outputs/videos_privados/hospitalet/
+    sincro.json`): envolvente 1–6 kHz, correlación con solape completo y GCC-PHAT; t_A = t_B + desfase por clip
+    (p. ej. `VID…174306` 806,018 s). El reloj de los Nothing va truncado al segundo (±1 s): no fiarse de él. Los
+    iPhone tienen paquetes AAC rotos: extraer el audio con `aresample=async=1:first_pts=0` o se desplaza ~16 s.
+    `VID…175613` no da un pico fiable. **En la 2.ª parte no hay solape entre cámaras** (A graba el principio y B
+    el final): ahí solo hay una cámara a la vez.
 - **Regla del usuario: nunca entrenar ni ajustar con el partido con el que se mide** (sobreajuste). Se puede entrenar
   con el GT de un partido y medir en otro (prueba1 ↔ Gòtics). El modelo final, entrenado con todo, no se mide: solo
   sirve para sacar etiquetas de Hospitalet. Lo que se ajuste, con el partido de entrenamiento, la simulación o sin
