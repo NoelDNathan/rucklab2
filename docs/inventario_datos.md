@@ -71,6 +71,26 @@ Al acabar cada turno de Claude en la nube, `.claude/settings.json` lanza `script
 - **Dónde funciona:** solo en la sesión en la nube (`CLAUDE_CODE_REMOTE=true`), que es donde el proxy pone el token
   de Cloudflare. En el PC no hace nada.
 
+## Coste de R2 (medido el 2026-12-10)
+
+- **Bucket:** `rucklab` entero, 62,7 GB en 1.052 objetos. De eso, `rucklab2/` son 40,0 GB y lo de antes 22,7 GB
+  (`fuentes/` 17,5 GB).
+- **Precio:** clase estándar, 0,015 $/GB-mes, con 10 GB gratis. Unos **0,80 $/mes**; `rucklab2/` pesa 0,60 de ellos.
+  La página de precios anuncia 0,0185 $/GB-mes, que para las cuentas existentes empieza el 15-03-2027: entonces
+  ~0,98 $/mes.
+- **Operaciones:** salen gratis.
+  - Cada pasada del hook hace 1 listado, 1 lectura y 2 escrituras por archivo.
+  - El tramo gratis es de 1 millón de escrituras y 10 millones de lecturas al mes.
+  - La salida de datos (bajar) es gratis.
+- **Crecimiento:** los resultados de CPU de las últimas semanas son ~2,5 GB. A ese ritmo, cada mes la factura sube
+  unos céntimos (+0,03–0,12 $/mes).
+- **Qué no se acumula:** reescribir un archivo usa la misma clave, y los trozos sobrantes se borran (gratis). Una
+  pasada de más de 3 GB no se sube y deja aviso.
+- **Qué sí se acumula:** lo que se borra en el disco sigue en R2 (es la copia), y cada `lote_*.tar` lleva fecha.
+- **Guardar sale más barato que regenerar:** la tanda 4 cuesta 0,20 $/mes en R2 y 2,77 $ de GPU volver a hacerla.
+  - Infrequent Access (0,01 $/GB-mes) ahorraría ~0,2 $/mes.
+  - A cambio pierde el tramo gratis, cobra 0,01 $/GB al bajar y cobra un mínimo de 30 días: no compensa.
+
 ## Regla
 
 La copia automática no sustituye a ordenar: al terminar un bloque de trabajo de CPU de más de ~30 min, apuntar aquí

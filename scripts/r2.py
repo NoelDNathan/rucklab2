@@ -97,7 +97,10 @@ def subir(rutas, prefijo, base=None, tmp="/tmp/r2_partes"):
         key = f"{prefijo}/{rel}"
         size = p.stat().st_size
         prev = indice.get(rel)
-        if prev and prev["tamano"] == size and all(k in existentes for k in prev["objetos"]):
+        h = sha256(p)
+        # igual por contenido, no por tamaño: un .npy reescrito con la misma forma ocupa lo mismo
+        if prev and prev["tamano"] == size and prev.get("sha256") == h \
+                and all(k in existentes for k in prev["objetos"]):
             hecho += size
             continue
         objetos = []
@@ -109,7 +112,8 @@ def subir(rutas, prefijo, base=None, tmp="/tmp/r2_partes"):
             with open(p, "rb") as f:
                 for n in range((size + PARTE - 1) // PARTE):
                     k = f"{key}.part{n:03d}"
-                    if existentes.get(k) == min(PARTE, size - n * PARTE):     # parte ya subida (reanudar)
+                    # reanudar solo si el archivo nunca se llegó a subir entero (si no, la parte es de la versión vieja)
+                    if prev is None and existentes.get(k) == min(PARTE, size - n * PARTE):
                         f.seek(PARTE, 1)
                     else:
                         tp = Path(tmp) / "parte"
@@ -117,7 +121,10 @@ def subir(rutas, prefijo, base=None, tmp="/tmp/r2_partes"):
                         _curl(["-X", "PUT", _url(k)], data_file=tp)
                     objetos.append(k)
                     print(f"  {k}", flush=True)
-        indice[rel] = {"tamano": size, "sha256": sha256(p), "objetos": objetos}
+        for k in (prev or {}).get("objetos", []):   # trozos sobrantes de la versión anterior (borrar es gratis)
+            if k not in objetos and k in existentes:
+                _curl(["-X", "DELETE", _url(k)])
+        indice[rel] = {"tamano": size, "sha256": h, "objetos": objetos}
         hecho += size
         v = hecho / max(time.time() - t0, 1) / 1e6
         print(f"{hecho / 1e9:6.2f}/{total / 1e9:.2f} GB  {v:5.1f} MB/s  {rel}", flush=True)
