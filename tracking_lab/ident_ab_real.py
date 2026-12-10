@@ -204,8 +204,12 @@ def main():
     modelo = ip.ModeloLectura().ajustar([b])
     cfg["evidencia"], _ = ip.ajustar_evidencia([b], modelo, cfg, [ip.preparar(b, cfg)])
     del b
+    class _Lector(pickle.Unpickler):      # el pkl se guardó con identidad_prob como __main__
+        def find_class(self, mod, nombre):
+            return getattr(ip, nombre) if mod == "__main__" else super().find_class(mod, nombre)
+
     with open(a.cal, "rb") as f:
-        _G.update(cfg=cfg, modelo=modelo, cal=pickle.load(f))
+        _G.update(cfg=cfg, modelo=modelo, cal=_Lector(f).load())
     ent = f"{ip.ENTRENO[0]}_{ip.ENTRENO[1]}"
     tareas = [(str(sd), cam) for sd in sorted(ip.LARGOS.glob("partido_s*")) for cam in "AB"
               if (sd / f"ident_{cam}.npz").exists() and f"{sd.name}_{cam}" != ent]
