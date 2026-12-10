@@ -224,8 +224,43 @@ def unir(C, D, ok, excl, solape=15):
     return aceptadas, conflictos, uniones
 
 
-def procesar(z, D, color, solape=15, max_solape=0.2):
+def equipo_por_color(C, color, n_min=3):
+    """Rellena el equipo de las cajas sin equipo (−1) con el de su pista según el color del torso (R − B medio de la
+    pista, `color_pistas.json`). Umbral por vídeo: punto medio entre el R − B medio de las pistas de cada equipo
+    (equipo de cajas). Devuelve (C nuevo, cajas rellenadas)."""
+    C = C.copy()
+    g = C[:, 1].astype(int)
+    o = np.argsort(g, kind="stable")
+    cortes = np.searchsorted(g[o], np.arange(g.max() + 2))
+    rb: dict = {0: [], 1: []}
+    for pid, (c, n) in color.items():
+        k = int(pid)
+        if k > g.max():
+            continue
+        e = equipo_cajas(C[o[cortes[k]:cortes[k + 1]], 7])
+        if e in rb and n >= n_min:
+            rb[e].append(c)
+    if not rb[0] or not rb[1]:
+        return C, 0
+    m0, m1 = np.median(rb[0]), np.median(rb[1])
+    thr, alto = (m0 + m1) / 2, int(m1 > m0)
+    total = 0
+    for pid, (c, n) in color.items():
+        k = int(pid)
+        if n < n_min or k > g.max():
+            continue
+        filas = o[cortes[k]:cortes[k + 1]]
+        vacias = filas[C[filas, 7] < 0]
+        C[vacias, 7] = alto if c > thr else 1 - alto
+        total += len(vacias)
+    return C, total
+
+
+def procesar(z, D, color, solape=15, max_solape=0.2, eq_color=False):
     C = z["cajas"].astype(np.float64).copy()
+    rellenas = 0
+    if eq_color:
+        C, rellenas = equipo_por_color(C, color)
     D = D.astype(np.float64).copy()
     g_orig = C[:, 1].astype(int)
     nf0, t5_0, emb0 = z["pista_n_frames"], z["pista_t5"], z["pista_emb"].astype(np.float32)
@@ -313,7 +348,7 @@ def procesar(z, D, color, solape=15, max_solape=0.2):
            "pista_origen": np.array(json.dumps([sorted(x) for x in orig_n]))}
     info = {"cortes": cortes, "recortes": recortes, "conflictos": conflictos, "uniones": uniones,
             "emb_trozo": emb0[np.maximum(origen, 0)], "aceptadas": aceptadas, "origen": origen,
-            "lecturas_validas": int(ok.sum()), "lecturas_seguras": int(seguras(D).sum())}
+            "lecturas_validas": int(ok.sum()), "lecturas_seguras": int(seguras(D).sum()), "cajas_con_equipo_color": rellenas}
     return out, col_n, info
 
 
@@ -355,7 +390,8 @@ def medidas(z, D):
     con_num = sum(nf[k] for k in num if pos[k])
     return {"pistas": int(pos.sum()), "pistas_con_numero": len(num), "mezclas": mezcla, "conflictos": int(conflictos),
             "jugadores_con_numero": len(grupos), "pistas_por_numero": round(len(num) / max(len(grupos), 1), 2),
-            "tiempo_jugador_con_numero": round(float(con_num / max(tiempo, 1)), 3)}
+            "tiempo_jugador_con_numero": round(float(con_num / max(tiempo, 1)), 3),
+            "frames_jugador": int(tiempo), "frames_jugador_con_numero": int(con_num)}
 
 
 def main():
@@ -369,6 +405,8 @@ def main():
     ap.add_argument("--videos", nargs="*")
     ap.add_argument("--pl", type=float, default=0.9, help="p_legible mínima de una lectura segura")
     ap.add_argument("--conf", type=float, default=0.9, help="confianza mínima de una lectura segura")
+    ap.add_argument("--equipo-color", action="store_true",
+                    help="cajas sin equipo: el de su pista según el color del torso (equipo_por_color)")
     a = ap.parse_args()
     UMBRAL.update(pl=a.pl, conf=a.conf)
     out = Path(a.out)
@@ -382,7 +420,7 @@ def main():
         z = np.load(p)
         D = np.load(Path(a.dorsales) / f"{v}.npy")
         antes = medidas(z, D)
-        nz, col, info = procesar(z, D, colores.get(v, {}), a.solape, a.max_solape_caja)
+        nz, col, info = procesar(z, D, colores.get(v, {}), a.solape, a.max_solape_caja, a.equipo_color)
         np.savez_compressed(out / f"{v}.npz", **nz)
         col_out[v] = col
         despues = medidas(nz, nz["pista_dorsal"])
@@ -396,7 +434,8 @@ def main():
         no = [float(E[ks[i]] @ E[ks[j]]) for i in range(len(ks)) for j in range(i + 1, len(ks))
               if acc[ks[i]][0] == acc[ks[j]][0] and acc[ks[i]][1] != acc[ks[j]][1] and org[ks[i]] != org[ks[j]]]
         res[v] = {"antes": antes, "despues": despues, "lecturas_seguras": info["lecturas_seguras"],
-                  "lecturas_validas": info["lecturas_validas"], "cortes": len(info["cortes"]),
+                  "lecturas_validas": info["lecturas_validas"],
+                  "cajas_con_equipo_color": info["cajas_con_equipo_color"], "cortes": len(info["cortes"]),
                   "recortes": len(info["recortes"]), "conflictos_quitados": len(info["conflictos"]),
                   "grupos_unidos": len(info["uniones"]), "trozos_unidos": int(sum(len(x[2]) for x in info["uniones"])),
                   "parecido_auc": auc(si, no)}

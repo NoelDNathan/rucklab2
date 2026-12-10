@@ -531,3 +531,44 @@ Antes de construir el filtro de Kalman de B (3.2), conviene medir en el laborato
 correspondencia realista**. Para eso, emparejar tramos de A y B por la posición en el campo, con errores de
 calibración de 0,5 a 4 m, y por el equipo, con probabilidades (técnica 18) frente a un emparejamiento duro. La curva
 «premio frente a error en metros» dice qué precisión tiene que alcanzar la calibración de B.
+
+### Hospitalet: lecturas del dorsal por número y equipo, y equipo por color de pista (real, sin GT, 2026-12-10)
+
+**Qué hay** (lecturas de Qwen3-VL seguras, ≥ 0,98, y limpias, caja sin solape; `outputs/tanda8/dorsal_vlm`): 11.974
+lecturas en ~6.800 frames. El dorsal se mira en ~2 frames por segundo (1 de cada ~15). A 1.ª parte: 5.653 lecturas en
+2.939 de 5.340 frames mirados; A 2.ª: 2.552 en 1.503; B 1.ª: 2.395 en 1.502; B 2.ª: 1.374 en 858. Por equipo: naranja
+6.939, rayas oscuras 2.335 y 2.700 (23 %) en cajas sin equipo. Naranja: 1–15 con 150–680 lecturas cada uno; rayas
+oscuras: sobre todo 19, 18, 16, 25, 22, 11, 7 y 1.
+
+**Revisión a ojo** (`tracking_lab/hosp_hojas_revision.py`, 30 recortes por caso repartidos entre pistas, hojas en
+`outputs/ident/revision_dorsales/`):
+
+| caso | recortes con el número leído | otros |
+|---|---|---|
+| rayas oscuras 19 | 30/30 | — |
+| rayas oscuras 18 | 29/30 | 1 tapado, no se ve |
+| rayas oscuras 16 | 27/30 | un «10», un espectador con capucha, 1 borroso |
+| rayas oscuras 11 | 28/30 | 2 son naranjas: el **equipo** de la caja está mal, no la lectura |
+| naranja 11 | 30/30 | — |
+| sin equipo 13 | 30/30, todos naranjas | — |
+| sin equipo 14 | 30/30 (29 naranjas, 1 rayas oscuras) | — |
+
+- **Las lecturas seguras son fiables (~97 % en estos casos dudosos).** Los números raros del equipo de rayas oscuras
+  (16, 18, 19, 22, 25) son jugadores de verdad: ese equipo lleva otra numeración. Hay un 11 en cada equipo.
+- Los errores que quedan son más de **equipo** que de número, y las cajas sin equipo son casi todas naranjas.
+
+**Equipo por el color de la pista** (`hosp_dorsal_unir --equipo-color`, `equipo_por_color`): las cajas sin equipo
+toman el de su pista según el R − B medio de su torso (umbral por vídeo entre las medianas de los dos equipos).
+Se rellenan 492.486 cajas en A y 302.858 en B. Comparación con la misma ejecución sin la opción
+(`outputs/tanda8/unidas_vlm_ref` frente a `unidas_vlm_eq`):
+
+| cámara | horas de jugador con número | % del tiempo | jugadores con número | trozos unidos | pistas mezcladas |
+|---|---|---|---|---|---|
+| A sin / con | 4,46 → **4,72** (+6 %) | 20,9 % → 21,0 % | 61 → 63 | 386 → 406 | 43 → 47 |
+| B sin / con | 1,67 → **1,76** (+5 %) | 15,3 % → 15,0 % | 133 → 136 | 128 → 146 | 18 → 23 |
+
+- Ganancia pequeña: +5–6 % de horas con número. El porcentaje no sube porque también entran en la cuenta las pistas
+  que antes no tenían equipo. Las lecturas sin equipo de caja estaban casi siempre en pistas que ya tenían equipo (la
+  regla del 70 % ignora las cajas sin equipo), así que el 23 % no era evidencia perdida.
+- Sin GT no se puede saber si las uniones nuevas son buenas (las mezclas suben un poco). Se queda como opción, no por
+  defecto, hasta medir con el tramo de examen.
