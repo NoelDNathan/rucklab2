@@ -190,6 +190,9 @@ responder en español.
 - **Copia automática:** un hook `Stop` (`.claude/settings.json` → `scripts/r2_sync_hook.sh` → `scripts/r2_sync.py`)
   sube al acabar cada turno lo nuevo de `outputs/` a `rucklab2/sync/<carpeta>/`.
   - No sube vídeos, fotogramas, audio, `vast/`, `assets/` ni renders de prueba.
+  - **Más de 0,1 GB por pasada espera revisión** (lo pidió el usuario): el hook para el turno con «Copia en R2: …
+    esperan tu revisión». Ejecutar `r2_sync.py --revisar`, mirar qué es cada cosa (¿viene de un tar de R2? ¿hace falta
+    guardarlo?) y decidir: `--aprobar [RUTA…]` o `--marcar RUTA…`. Decir al usuario qué se subió y cuánto ocupa.
   - Manifiesto en `outputs/.r2_sync.json` y registro en `outputs/.r2_sync.log`.
   - Tras extraer a mano un tar bajado de R2: `r2_sync.py --marcar RUTA` (`r2.py bajar` ya lo marca).
   - Qué hay en cada sitio: `docs/inventario_datos.md`.

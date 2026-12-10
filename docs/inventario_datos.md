@@ -61,11 +61,17 @@ Al acabar cada turno de Claude en la nube, `.claude/settings.json` lanza `script
   - vídeos y audio, fotogramas (`frames*`), renders de prueba (`prueba_*`, `render/`, `realismo/`);
   - `vast/`, `assets/`, `referencias/`, `r2/`;
   - temporales y PID.
-- **Límites:** más de 300 archivos nuevos van juntos en un `lote_<fecha>.tar`. Como mucho 3 GB por pasada.
+- **Más de 0,1 GB en una pasada no se sube solo.** Queda en `outputs/.r2_sync_pendiente.json`, y al acabar el turno
+  el hook lo para para que Claude lo revise antes de subir.
+  - `--revisar` enseña cada archivo con su tamaño y dice si ya está en R2: copia exacta por SHA-256 en los
+    `INDICE.json` de todo el bucket, mismo nombre y tamaño, o carpeta con el mismo nombre (lo extraído de un tar).
+  - Luego Claude decide: `--aprobar` sube lo revisado (las copias exactas solo se marcan), o `--marcar RUTA…`.
+  - Lo que cambie entre la revisión y la aprobación no sube: vuelve a esperar revisión.
+- **Lotes:** más de 300 archivos nuevos en una carpeta van juntos en un `lote_<fecha>.tar`.
 - **Manifiesto:** `outputs/.r2_sync.json` (tamaño y fecha de cada archivo ya subido o conocido). Al crearlo se marcó
   todo lo que había el 2026-12-10, que ya estaba en R2 o se regenera.
-- **Registro y avisos:** el registro va en `outputs/.r2_sync.log`. Los avisos (fallos, poco disco) se escriben en
-  `outputs/.r2_sync_aviso` y salen como mensaje en el turno siguiente.
+- **Registro y avisos:** el registro va en `outputs/.r2_sync.log`. Los avisos (fallos al subir, sin sitio para
+  empaquetar) se escriben en `outputs/.r2_sync_aviso` y salen como mensaje en el turno siguiente.
 - **Lo bajado de R2:** `r2.py bajar` lo marca como conocido. Si se extrae a mano un tar bajado, marcarlo con
   `python scripts/r2_sync.py --marcar RUTA`; si no, se vuelve a subir. `--simular` muestra qué subiría.
 - **Dónde funciona:** solo en la sesión en la nube (`CLAUDE_CODE_REMOTE=true`), que es donde el proxy pone el token
@@ -84,8 +90,8 @@ Al acabar cada turno de Claude en la nube, `.claude/settings.json` lanza `script
   - La salida de datos (bajar) es gratis.
 - **Crecimiento:** los resultados de CPU de las últimas semanas son ~2,5 GB. A ese ritmo, cada mes la factura sube
   unos céntimos (+0,03–0,12 $/mes).
-- **Qué no se acumula:** reescribir un archivo usa la misma clave, y los trozos sobrantes se borran (gratis). Una
-  pasada de más de 3 GB no se sube y deja aviso.
+- **Qué no se acumula:** reescribir un archivo usa la misma clave, y los trozos sobrantes se borran (gratis). Lo que
+  pasa de 0,1 GB lo revisa Claude antes de subir, para no duplicar lo que ya está en R2.
 - **Qué sí se acumula:** lo que se borra en el disco sigue en R2 (es la copia), y cada `lote_*.tar` lleva fecha.
 - **Guardar sale más barato que regenerar:** la tanda 4 cuesta 0,20 $/mes en R2 y 2,77 $ de GPU volver a hacerla.
   - Infrequent Access (0,01 $/GB-mes) ahorraría ~0,2 $/mes.
