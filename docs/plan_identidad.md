@@ -63,9 +63,17 @@ hace zoom y camina; después, el tramo de 184 s de Hospitalet.
 - **IMKF, permutaciones con Fourier y filtros con etiquetas (GLMB):** están pensados para seguir posiciones en tiempo
   real. Nosotros ya tenemos las posiciones y trabajamos en diferido; la matriz de creencias con suavizado es su
   equivalente práctico. Fourier solo se usaría si la versión simple se queda corta en montones grandes.
-- **SportsSUSHI, Self-MVA y CrossMOT:** hay que entrenarlos con muchos datos etiquetados de varias vistas. Se podría con
-  la simulación, pero cuesta mucho para lo que prometen aquí. De SportsSUSHI se toma la idea de usar **la posición en el
-  campo** en los montones, cuando A esté calibrada.
+- **SportsSUSHI** (una sola cámara): red de grafos que une tramos con apariencia, dorsal, equipo y **posición en el
+  campo**. Se entrena con partidos etiquetados (identidades y posiciones en metros). Con la simulación se podría, pero
+  necesita posiciones fiables en el campo y en Hospitalet aún no hay ninguna cámara calibrada con el campo. Se toma la
+  idea: la posición en el campo entra como una prueba más de la fase 1 cuando A esté calibrada (técnicas 13–14).
+- **Self-MVA** (varias cámaras, autosupervisado, sin etiquetas): aprende a emparejar personas entre vistas por
+  apariencia y coherencia geométrica. Con 15 camisetas iguales por equipo, la apariencia no separa a los compañeros
+  (justo nuestro fallo), y solo hay ~31 min con las dos cámaras a la vez. Solo si el oráculo A↔B lo justifica, y
+  entonces compite con las técnicas 13–18.
+- **CrossMOT** (varias cámaras, supervisado): detector y embeddings dentro de cada vista y entre vistas, entrenados con
+  vídeo etiquetado de tres cámaras (DIVOTrack). Habría que generar ese conjunto con la simulación de dos cámaras y
+  cambiar el detector y el re-ID que ya funcionan por una red nueva entera. Mismo filtro del oráculo.
 
 ## Bancos de prueba
 
