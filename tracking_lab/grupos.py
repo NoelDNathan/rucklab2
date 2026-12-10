@@ -380,7 +380,8 @@ def fases(n):
 
 
 def resumen(q):
-    return {k: round(float(q[k]), 4) for k in ("HOTA", "DetA", "AssA", "IDF1", "cambios_id_por_jugador")}
+    return {k: round(float(q[k]), 4) for k in ("HOTA_050_075", "HOTA@0.5", "HOTA@0.75", "HOTA", "DetA", "AssA", "IDF1",
+                                                "cambios_id_por_jugador")}
 
 
 GRUPO_DEF = dict(modo="pies", k_y=0.4, k_x=0.3, min_tam=4, min_dur_s=1.0)

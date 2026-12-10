@@ -1,0 +1,232 @@
+# Identidad probabilística: resultados (plan `docs/plan_identidad.md`, 2026-12-10)
+
+Objetivo: más identidad correcta (equipo + dorsal) en Hospitalet, para sacar mejores etiquetas. Todo lo que se ajusta
+sale del partido de entrenamiento del laboratorio, de los clips ELEGIR del render o de datos sin etiquetas. prueba1 y
+Gòtics solo se miden, una vez por variante elegida.
+
+## Fase 0. Bancos
+
+### Laboratorio: 3 partidos de 10 min con pruebas simuladas (`tracking_lab/ident_lab.py`)
+
+- `partido_s7100/7101/7102`: 18.000 frames a 30 fps, 1280×720; 15 + 15 jugadores (dorsales 1–15), árbitro y dos
+  jueces de línea. Cámara A como la de Hospitalet (4–8 m de alto, 3–10 m detrás de la banda) y B en la banda opuesta
+  (1,8–2,5 m). Solo cajas (`rucksim.boxsim`), sin render.
+- **Ruido de detección ajustado a la receta 1** (RF-DETR afinado de la tanda 4 sobre los 8 clips de render;
+  `ident_lab ruido`, `outputs/ident/ruido_receta1.json`). Se añadió a `DetectorNoise` el parámetro `pile_extra`: cajas
+  sobrantes en los montones (medio cuerpo o unión de dos), persistentes, con un generador aparte. Con el ruido por
+  defecto y con `YOLO11M_1080`, la salida no cambia. Pérdida del ajuste 0,068 (0,068 con otra semilla).
+
+  | | recall | precisión | IoU | sobrantes en montones / frame |
+  |---|---|---|---|---|
+  | receta 1 (render) | 0,74 | 0,86 | 0,82 | 1,01 |
+  | laboratorio | 0,68 | 0,88 | 0,80 | 1,06 |
+
+- **Pruebas simuladas** (`outputs/ident/pistas.json`):
+  - **re-ID:** prototipo por jugador + ruido lento (AR(1), τ = 3 s) + ruido blanco, σ = 2,0, k_id = 0,4.
+    - Primer intento: solo σ, con τ = 4 s. El acierto a la salida se quedaba en ~0,70 para cualquier σ: el ruido
+      lento hace de firma a corto plazo.
+    - Por eso se calibraron σ, τ y k_id juntos contra dos objetivos: acierto a la salida de los grupos (0,68, `clean`
+      en el render) y AUC entre compañeros a ≥ 30 s (0,57–0,60, `clean` en Hospitalet). Con τ corto, los dos se
+      mueven a la vez.
+    - Resultado: **0,678 y 0,585**.
+  - **Dorsal:** legible si el dueño se ve de espaldas, visible ≥ 60 % y caja ≥ 100 px. El lector se confunde como el
+    de Hospitalet, y cuando las cajas se solapan lee al vecino.
+    - Medido: precisión con confianza ≥ 0,9 de 0,66–0,68.
+    - De esas lecturas, solo el 57–60 % es del dueño de la caja.
+  - **Color de equipo:** 0,90 de acierto (objetivo 0,92).
+- **Tramos** (`ident_lab tramos`, `outputs/ident/tramos_largos.json`): pistas de v3 cortadas al entrar y salir de los
+  grupos (`grupos.eventos`, configuración elegida en la simulación).
+
+  | banco | HOTA v3 | IDF1 v3 | cambios de id / jugador | tramos | acierto a la salida |
+  |---|---|---|---|---|---|
+  | s7100 A | 0,163 | 0,116 | 273 | 3.385 | 0,68 |
+  | s7101 A | 0,165 | 0,128 | 270 | 3.732 | 0,71 |
+  | s7102 A | 0,163 | 0,115 | 230 | 3.277 | 0,66 |
+  | s7100 B | 0,134 | 0,102 | 310 | 4.025 | 0,71 |
+  | s7101 B | 0,120 | 0,090 | 374 | 4.035 | 0,67 |
+  | s7102 B | 0,128 | 0,092 | 352 | 3.437 | 0,58 |
+
+  En 10 minutos, v3 cambia el id de cada jugador más de 200 veces. El HOTA bajo viene de ahí, no de las cajas (DetA
+  ~0,59).
+
+### Render: los 8 clips de la tanda 4
+
+Se usan la receta 1, `clean`, v3 y el lector `dorsal_veo2`. El color sale del k-means del clasificador de equipo.
+Se ajusta en ELEGIR y se mide en COMPROBAR.
+
+## Fase 1. Capa de identidad probabilística (`tracking_lab/identidad_prob.py`)
+
+### Qué hace
+
+- **Unidad:** el tramo, es decir, una pista de v3 cortada al entrar y al salir de los grupos.
+- **Estado:** una distribución sobre 48 etiquetas:
+  - equipo 0 o 1 × dorsal 1–23;
+  - árbitro (incluye a los jueces de línea);
+  - «otra persona» (cajas sobrantes, duplicados).
+- **Pruebas por tramo:**
+  - **Dorsal:** cada lectura cuenta con η(confianza, solape) = P(la lectura es el número del dueño de la caja),
+    aprendida en el partido de entrenamiento. Con confianza ≥ 0,95, η vale 0,78 sin solape y 0,41 con un solape
+    ≥ 50 %. Por debajo de 0,7, η es casi el azar (1/23).
+  - **Color:** la suma de logits de equipo y de árbitro, con un tope de `n_col` cajas efectivas.
+- **Enlaces blandos:** son los candidatos de `grupos.candidatos` más las reapariciones. El coste es el de
+  `unir_grupos`. Con exp(−C/τ), más «nuevo» y «fin» a precio β, se forma una matriz doblemente estocástica
+  (Sinkhorn en log, por componente conexa).
+- **Inferencia** (escalera):
+  1. hacia delante;
+  2. mensaje hacia atrás (suavizado);
+  3. exclusividad de campo medio, Π(1 − q_j(k)), amortiguada;
+  4. plantilla re-estimada (EM).
+
+  Los mensajes se calculan por niveles del grafo de tramos con matrices dispersas: 0,4 s por pasada en 10 min de
+  partido, frente a 19 s con bucles, con el mismo resultado (diferencias de 1e-15).
+- **Calibración:** regresión isotónica de la confianza frente al acierto, ajustada en el partido de entrenamiento.
+- **Ids para IDF1/HOTA:** un tramo con nombre y confianza calibrada ≥ umbral comparte id con los demás tramos de ese
+  nombre. El resto sigue las cadenas de enlaces seguros (p > 0,5).
+
+### Ajuste (solo partido de entrenamiento s7100 A, `outputs/ident/fase1/ajuste.json`)
+
+- τ = 0,5 y β = 2,5, por log-verosimilitud del antecesor verdadero (NLL 1,018).
+  - La primera rejilla acababa en β = 2 (en el borde); se amplió.
+- λ (peso de las lecturas) = 1, `n_col` = 10, exclusividad = 1, por cobertura con precisión ≥ 0,95.
+  - Con λ = 0,25 sale más «nombre correcto» (0,375 frente a 0,352), pero la cobertura cae a 0,017.
+- Peso de la distancia en el campo para los oráculos 22: 1,0 con la posición exacta y 0,03 con los pies. Con los pies,
+  la verosimilitud de los enlaces es peor que sin posición (1,10 frente a 1,04).
+- **Umbral para dar nombre:** 0, es decir, se nombra siempre. Con la confianza calibrada, en el partido de
+  entrenamiento el IDF1 baja a medida que sube el umbral: 0,360 con 0; 0,263 con 0,5; 0,119 sin nombres (igual que v3).
+- **MAP entero (técnica 7), descartado.** En el partido de entrenamiento pierde frente a la etiqueta más probable en
+  todas las variantes:
+  - plantilla: nombre correcto 0,338 frente a 0,360; IDF1 0,351 frente a 0,385;
+  - prefiere dejar tramos como «otra» antes que violar la exclusividad;
+  - además, HiGHS no terminaba en los bancos de prueba, pese al límite de 120 s.
+- **Ids para IDF1/HOTA (corregido tras el primer render):** el tramo sin nombre conserva su pista de v3 en vez de
+  seguir las cadenas de enlaces (que troceaban más que v3: IDF1 0,519 frente a 0,550 en el render). Con umbral 1,01
+  la salida es exactamente v3.
+
+### Ajuste en el render (ELEGIR) y lo que se aprendió
+
+- τ y β otra vez por la verosimilitud de los enlaces en ELEGIR; λ, `n_col` y un tope nuevo de lecturas por tramo
+  (`n_dor`) por la log-verosimilitud de la etiqueta verdadera de los tramos de jugador; el umbral para nombrar, por el
+  IDF1 medio de ELEGIR.
+- **Los errores del lector están correlacionados dentro del tramo.** En el render, el 69–80 % de los pares de lecturas
+  erróneas de un mismo tramo dan el mismo número equivocado (en el laboratorio, que las simula independientes, el
+  24,5 %). Sumar las lecturas como independientes da confianzas desorbitadas al número equivocado.
+- **El color del render separa mal:** P(equipo 1) va de 0,04 a 0,76 entre los cuantiles 5 y 95 de cualquier caja, y
+  el error también se repite dentro del tramo. El 18–28 % de los tramos de jugador quedan con P(equipo verdadero)
+  < 0,01, y por eso la NLL de las etiquetas se queda en ~5–7 haga lo que haga el ajuste.
+- Lo elegido: `n_col` 1, λ 0,25, `n_dor` 10 (NLL 5,04 frente a 7,1 con la configuración del laboratorio).
+- **La calibración de ELEGIR no se transfiere a COMPROBAR** (ECE 0,12–0,40 según la configuración): la evidencia por
+  tramo está mal modelada. Es justo lo que tiene que resolver la fase 2 (evidencia de dorsal y color por tramo, con
+  la incertidumbre calibrada).
+
+### Métricas
+
+Desde el 2026-12-10, la métrica principal de tracking es el **HOTA medio de α 0,50–0,75** (`HOTA_050_075`), siempre
+con HOTA@0,5, HOTA@0,75, IDF1 y cambios de id por jugador. Las de identidad:
+- **nombre correcto:** fracción del tiempo de jugador con equipo y dorsal bien puestos;
+- **precisión de nombres:** aciertos entre lo nombrado;
+- **cobertura al 95 %:** fracción del tiempo que se puede nombrar con precisión ≥ 0,95;
+- **ECE:** error de calibración de la confianza; el criterio es < 0,05.
+
+Gráficos en `docs/identidad/` (los mismos en `outputs/ident/fase1/graficos/`), hechos con `tracking_lab/graficos.py`.
+En las barras de tracking se dibuja la diferencia con v3; la franja gris es el ruido del tracker (±0,01, tanda 7).
+
+| | identidad | tracking | curva por α |
+|---|---|---|---|
+| laboratorio | ![](identidad/fase1_lab_identidad.png) | ![](identidad/fase1_lab_tracking.png) | ![](identidad/fase1_lab_curva.png) |
+| render | ![](identidad/fase1_render_identidad.png) | ![](identidad/fase1_render_tracking.png) | ![](identidad/fase1_render_curva.png) |
+| real | — | ![](identidad/fase1_real_tracking.png) | ![](identidad/fase1_real_curva_prueba1.png) ![](identidad/fase1_real_curva_gotics.png) |
+
+Evolución del ajuste en el render: ![](identidad/fase1_render_evolucion.png)
+
+### Resultados en el laboratorio (5 bancos de prueba de 10 min; `outputs/ident/fase1/lab_resumen.json`)
+
+Lector simulado con errores independientes (la versión de la fase 0).
+
+| método | nombre correcto | precisión | cobertura 95 % | ECE | HOTA 0,50–0,75 | HOTA@0,5 | HOTA@0,75 | IDF1 | cambios/jug. |
+|---|---|---|---|---|---|---|---|---|---|
+| v3 | 0,061 | 0,748 | 0,009 | — | 0,162 | 0,174 | 0,128 | 0,105 | 307 |
+| v3 + grupos | 0,047 | 0,723 | 0,010 | — | 0,165 | 0,177 | 0,130 | 0,109 | 306 |
+| reglas (dorsal) | 0,104 | 0,726 | 0,003 | — | 0,193 | 0,208 | 0,152 | 0,154 | 310 |
+| reglas (Hospitalet) | 0,086 | 0,741 | 0,009 | — | 0,179 | 0,193 | 0,142 | 0,133 | 307 |
+| capa: hacia delante | 0,302 | 0,377 | 0,008 | 0,044 | 0,308 | 0,334 | 0,239 | 0,372 | 266 |
+| capa: + suavizado | 0,308 | 0,381 | 0,025 | 0,036 | 0,319 | 0,345 | 0,248 | 0,387 | 247 |
+| capa: + exclusividad | 0,322 | 0,418 | 0,015 | 0,041 | 0,311 | 0,336 | 0,241 | 0,362 | 294 |
+| capa: + plantilla | **0,321** | 0,416 | 0,014 | **0,039** | **0,310** | 0,335 | 0,241 | 0,362 | 294 |
+| oráculo: dorsal perfecto | 0,401 | 0,559 | 0,004 | 0,040 | 0,364 | 0,394 | 0,281 | 0,457 | 267 |
+| oráculo: enlaces perfectos | 0,401 | 0,517 | 0,005 | 0,055 | 0,370 | 0,400 | 0,285 | 0,449 | 292 |
+| oráculo: dorsal + enlaces | 0,451 | 0,643 | 0,000 | 0,038 | 0,405 | 0,439 | 0,311 | 0,506 | 276 |
+| oráculo: posición exacta (22) | 0,331 | 0,430 | 0,025 | 0,042 | 0,320 | 0,346 | 0,248 | 0,374 | 293 |
+| oráculo: posición por los pies (22) | 0,325 | 0,420 | 0,017 | 0,041 | 0,313 | 0,338 | 0,243 | 0,366 | 294 |
+| oráculo: dos cámaras A↔B (3.0) | 0,449 | 0,575 | 0,007 | 0,032 | 0,396 | 0,429 | 0,305 | 0,501 | 289 |
+
+- **La capa pasa el criterio en el laboratorio:** triplica el nombre correcto de las reglas (0,321 frente a 0,104),
+  con ECE 0,039 (< 0,05), y la métrica principal sube de 0,162 a 0,310.
+- La cobertura al 95 % es casi nula en todos (≤ 0,025): ningún método llega a nombrar con esa precisión.
+- **Filtro 22 (fase 3a), no pasa:** la posición por los pies da +0,4 puntos de nombre correcto y +0,004 de IDF1
+  (hacía falta +3 puntos o +0,02). Ni la posición exacta llega (+1,0 puntos, +0,012).
+- **Filtro 3.0 (fase 3b), pasa en el laboratorio:** +12,8 puntos de nombre correcto y +0,139 de IDF1. Pero en el
+  render no (siguiente apartado).
+
+### Resultados en el render (COMPROBAR, media de 4 clips; `outputs/ident/fase1/render_resumen.json`)
+
+| método | nombre correcto | precisión | cobertura 95 % | ECE | HOTA 0,50–0,75 | HOTA@0,5 | HOTA@0,75 | IDF1 | cambios/jug. |
+|---|---|---|---|---|---|---|---|---|---|
+| v3 | 0,148 | 0,602 | 0,111 | — | 0,521 | 0,564 | 0,455 | 0,550 | 17,7 |
+| v3 + grupos | 0,151 | 0,605 | 0,109 | — | 0,520 | 0,564 | 0,454 | 0,557 | 17,7 |
+| reglas (dorsal) | 0,148 | 0,602 | 0,111 | — | 0,521 | 0,564 | 0,454 | 0,550 | 17,7 |
+| capa: hacia delante | 0,144 | 0,416 | 0,120 | 0,285 | 0,515 | 0,557 | 0,452 | 0,547 | 17,7 |
+| capa: + plantilla | 0,106 | 0,626 | 0,093 | 0,399 | **0,525** | 0,568 | 0,459 | 0,556 | 17,7 |
+| oráculo: dorsal perfecto | 0,269 | 0,838 | 0,237 | 0,130 | 0,519 | 0,561 | 0,454 | 0,546 | 17,9 |
+| oráculo: enlaces perfectos | 0,118 | 0,547 | 0,101 | 0,333 | 0,527 | 0,571 | 0,459 | 0,563 | 17,7 |
+| oráculo: dorsal + enlaces | 0,309 | 0,859 | 0,251 | 0,122 | 0,529 | 0,574 | 0,461 | 0,566 | 17,9 |
+| oráculo: dos cámaras | 0,188 | 0,432 | 0,019 | 0,470 | 0,514 | 0,554 | 0,453 | 0,536 | 18,1 |
+
+- En tracking, todo cabe en el ruido (±0,01): la capa con plantilla da +0,004 en la métrica principal.
+- En identidad, **la capa no supera a las reglas en el render** (nombre correcto 0,106 frente a 0,148) y su
+  confianza no está calibrada (ECE 0,40).
+- El oráculo de dorsal perfecto casi duplica el nombre correcto (0,269): **el lector es la palanca** en el render. Los
+  enlaces perfectos apenas suman (0,118).
+- El oráculo de dos cámaras sube el nombre correcto (0,188) pero hunde la precisión (0,432) y la calibración (ECE
+  0,47): las lecturas de la otra cámara se suman como independientes y arrastran sus errores repetidos.
+
+### Medida única en real (prueba1 y Gòtics; `outputs/ident/fase1/real.json`)
+
+Modelos del render (ELEGIR), sin ajustar nada en real; sin dorsal (esos vídeos no lo tienen).
+
+| clip | método | HOTA 0,50–0,75 | HOTA@0,5 | HOTA@0,75 | IDF1 | cambios/jug. |
+|---|---|---|---|---|---|---|
+| prueba1 | v3 | 0,528 | 0,583 | 0,444 | 0,616 | 7,6 |
+| prueba1 | v3 + grupos | 0,533 | 0,590 | 0,447 | 0,632 | 7,8 |
+| prueba1 | capa | 0,528 | 0,583 | 0,444 | 0,616 | 7,6 |
+| Gòtics | v3 | 0,407 | 0,443 | 0,351 | 0,429 | 2,7 |
+| Gòtics | v3 + grupos | 0,401 | 0,434 | 0,347 | 0,419 | 2,7 |
+| Gòtics | capa | 0,407 | 0,443 | 0,351 | 0,429 | 2,7 |
+
+- **La capa da exactamente v3**: sin dorsal, los 23 números de cada equipo empatan y la etiqueta más probable de
+  cada tramo es «otra persona» o árbitro; ningún tramo recibe nombre de jugador y todos conservan su pista de v3.
+  Pasa el criterio (no baja más de 0,01), pero no aporta nada. (El contador `con_nombre` de `real.json`, 0,94–0,99,
+  contaba también esas etiquetas; corregido para contar solo nombres de jugador.)
+- La media de v3 (0,513 de HOTA@0,5; 0,523 de IDF1) reproduce la receta 1 de la tanda 7.
+
+## Fase 2, prueba 0: ¿la cabeza y la talla separan a los compañeros? (`tracking_lab/cabeza_talla.py`)
+
+Datos: 1.601 recortes de 23 jugadores de Hospitalet, identificados por dorsal. La medida es el AUC entre pares de
+compañeros (mismo jugador frente a otro del mismo equipo).
+
+| descriptor | AUC |
+|---|---|
+| `clean` (cuerpo entero) | **0,572** (A 0,601; B 0,580) |
+| cabeza: HSV de pelo, piel y casco | 0,516 |
+| piernas (medias, botas) | 0,506 |
+| talla relativa | 0,513 |
+| todo junto (validado por jugadores) | 0,560 (`clean` en los mismos pares: 0,573) |
+| DINOv2 de la cabeza, sin afinar | 0,522 (A 0,555; B 0,499) |
+| DINOv2 del cuerpo, sin afinar | 0,540 (A 0,559; B 0,540) |
+| CLIP de la cabeza, sin afinar | 0,524 (A 0,546; B 0,531) |
+| CLIP del cuerpo, sin afinar | 0,530 (A 0,544; B 0,540) |
+
+- La cabeza mide 20 px de mediana en A y 25 px en B; es ≥ 15 px en el 83 % / 92 % de los recortes.
+- A la vista las cabezas sí se distinguen (gorros, rapados, color de pelo), pero la luz cambia mucho entre vídeos y
+  ningún descriptor lo aprovecha.
+- **Conclusión:** la información está en los píxeles, pero ni nuestros modelos ni los genéricos la aprovechan sin
+  afinar. La técnica 32 (cabeza y talla) no se sigue por ahora.

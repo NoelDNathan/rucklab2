@@ -276,9 +276,10 @@ def track_quality(c, out):
     for p in range(M.shape[1]):
         s = M[M[:, p] >= 0, p]
         ch += int((s[1:] != s[:-1]).sum())
-    return {"HOTA": float(m["HOTA"]), "AssA": float(m["AssA"]), "DetA": float(m["DetA"]),
+    return {"HOTA_050_075": m["HOTA_050_075"], "HOTA@0.5": m["HOTA@0.5"], "HOTA@0.75": m["HOTA@0.75"],
+            "HOTA": float(m["HOTA"]), "AssA": float(m["AssA"]), "DetA": float(m["DetA"]),
             "IDF1": float(m["IDF1"]), "ids_por_jugador": m["n_tr_ids"] / max(1, m["n_gt_ids"]),
-            "cambios_id_por_jugador": ch / max(1, int(c["present"].any(0).sum()))}
+            "cambios_id_por_jugador": ch / max(1, int(c["present"].any(0).sum())), "HOTA_alfa": m["HOTA_alfa"]}
 
 
 def evaluate(c, det_name, dets, reid_path):

@@ -40,6 +40,19 @@ def _patch_numpy_aliases():
             setattr(np, name, typ)
 
 
+ALFAS = np.round(np.arange(0.05, 0.99, 0.05), 2)       # umbrales de IoU del HOTA de TrackEval (19)
+BANDA = (0.50, 0.75)                                  # métrica principal del proyecto (decisión 2026-12-10)
+
+
+def hota_banda(h_alfa):
+    """Resumen de la curva de HOTA por umbral α: la métrica principal (media de α 0,50…0,75) más @0,5 y @0,75.
+    Por debajo de 0,5 no mide la caja; por encima de ~0,75 premia dibujar como el anotador (prueba1)."""
+    h = np.asarray(h_alfa, float)
+    k = (ALFAS >= BANDA[0] - 1e-9) & (ALFAS <= BANDA[1] + 1e-9)
+    return {"HOTA_050_075": float(h[k].mean()), "HOTA@0.5": float(h[np.isclose(ALFAS, 0.5)][0]),
+            "HOTA@0.75": float(h[np.isclose(ALFAS, 0.75)][0])}
+
+
 def trackeval_metrics(gt_boxes, present, tracks, T):
     _patch_numpy_aliases()
     import trackeval  # noqa: F401
@@ -59,6 +72,8 @@ def trackeval_metrics(gt_boxes, present, tracks, T):
     res["HOTA"] = float(np.mean(h["HOTA"]))
     res["DetA"] = float(np.mean(h["DetA"]))
     res["AssA"] = float(np.mean(h["AssA"]))
+    res["HOTA_alfa"] = [float(x) for x in h["HOTA"]]
+    res.update(hota_banda(h["HOTA"]))
     c = CLEAR().eval_sequence(data)
     for k in ("MOTA", "IDSW", "Frag", "MT", "ML", "CLR_FP", "CLR_FN"):
         res[k] = float(c[k])

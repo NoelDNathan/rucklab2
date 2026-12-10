@@ -79,13 +79,12 @@ def medidas(c, o, paso, ignorar):
     from .eval_real import track_quality
     from .eval_real30 import to10
     from .grupos import resumen
-    from .hota_por_iou import hota_curves
     o10 = to10(o, paso)
     o10 = o10[o10[:, 0] < c["T"]]
     o10 = quitar_ignoradas(o10, c, ignorar)
-    r = resumen(track_quality(c, o10))
-    h = hota_curves(c, o10)
-    r["HOTA@0.5"] = round(float(h["HOTA"][9]), 4)
+    q = track_quality(c, o10)
+    r = resumen(q)              # HOTA_050_075 (principal), HOTA@0.5, HOTA@0.75, IDF1, cambios… (y HOTA de referencia)
+    r["HOTA_alfa"] = [round(x, 4) for x in q["HOTA_alfa"]]
     return r
 
 

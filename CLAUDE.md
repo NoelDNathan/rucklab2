@@ -4,6 +4,19 @@ Proyecto: análisis de partidos de rugby (detector + tracking que no pierda juga
 sintética en Blender. Resultados y estado en `docs/informe_2.md`. El usuario escribe en español:
 responder en español.
 
+## Métricas e informes (decisión del usuario, 2026-12-10)
+- **Métrica principal: HOTA medio de α 0,50–0,75** (`HOTA_050_075`: media de los 6 umbrales 0,50, 0,55, …, 0,75 de la
+  curva por IoU; `eval.metrics.hota_banda`, ya en `trackeval_metrics`, `eval_real.track_quality`, `grupos.resumen`,
+  `eval_reid_dorsal.medidas` e `identidad_prob`). Vale para prueba1, Gòtics, los bancos de simulación y el tramo examen
+  de Hospitalet. Motivo: HOTA@0,5 no mira la calidad de la caja, y por encima de ~0,75 el GT de prueba1 (un tercio
+  copiado del detector de COCO) premia al detector que «dibuja como el anotador».
+- Darla **siempre junto a HOTA@0,5, HOTA@0,75, IDF1 y cambios de id por jugador**. El HOTA estándar (0,05–0,95), solo
+  como referencia. Fijar la métrica antes de comparar; nunca cambiarla según quién gane.
+- **Gráficos en cada informe** (`tracking_lab/graficos.py`): curva de HOTA por α con la banda marcada, barras de
+  métodos (bases en gris, capa en azul, oráculos en naranja; v3 y reglas siempre visibles) con las métricas de
+  tracking y las de identidad (nombre correcto, precisión de nombres, cobertura al 95 %, ECE), y evolución entre
+  versiones. Mandarlos como imagen en el chat, guardarlos en `outputs/` y, si pesan poco, en `docs/` junto al documento.
+
 ## GPU alquilada (vast.ai): decisiones tomadas
 
 ### Conexión (la sesión en la nube solo sale por HTTPS 443: nada de SSH)
