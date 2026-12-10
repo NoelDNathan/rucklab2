@@ -212,11 +212,17 @@ def lectores(medidas: dict, bancos: dict, titulo: str, out: Path):
     un panel por métrica; DorsalNet en gris, el modelo de visión y lenguaje en azul; AP con su intervalo al 90 %."""
     plt = _plt()
     filas = [b for b in bancos if any(k.startswith(b + "/") for k in medidas)]
-    fig, axs = plt.subplots(len(filas), len(MET_LECTOR), figsize=(3.1 * len(MET_LECTOR), 0.34 * 8 * len(filas) + 1.2),
-                            squeeze=False)
-    for i, b in enumerate(filas):
+
+    def lectores_de(b):
         ls = [k.split("/", 1)[1] for k in medidas if k.startswith(b + "/")]
-        ls = [x for x in LECTORES if x in ls] + sorted(x for x in ls if x not in LECTORES)
+        return [x for x in LECTORES if x in ls] + sorted(x for x in ls if x not in LECTORES)
+
+    nl = [len(lectores_de(b)) for b in filas]
+    fig, axs = plt.subplots(len(filas), len(MET_LECTOR), figsize=(3.1 * len(MET_LECTOR), 0.36 * sum(nl) + 1.0 * len(filas)
+                                                                    + 0.9),
+                            squeeze=False, gridspec_kw={"height_ratios": nl})
+    for i, b in enumerate(filas):
+        ls = lectores_de(b)
         y = np.arange(len(ls))[::-1]
         col = [AZUL if x.startswith("vlm") else GRIS for x in ls]
         for j, k in enumerate(MET_LECTOR):
@@ -234,13 +240,17 @@ def lectores(medidas: dict, bancos: dict, titulo: str, out: Path):
                 if np.isfinite(vv):
                     ax.text(pp + 0.02, yy, f"{vv:.2f}", va="center", fontsize=7, color=TINTA)
             ax.set_xlim(0, 1.15)
+            ax.set_ylim(-0.6, len(ls) - 0.4)
             ax.set_yticks(y)
             ax.set_yticklabels([LECTORES.get(x, x) for x in ls] if j == 0 else [], fontsize=8)
             ax.grid(axis="x", color="#e6e6e6", lw=0.6)
             ax.set_axisbelow(True)
             if i == 0:
                 ax.set_title(MET_LECTOR[k], fontsize=8.5, color=TINTA, loc="left")
-        axs[i, 0].set_ylabel(bancos[b], fontsize=9, color=TINTA)
+        # nombre del banco encima de su fila, desde el borde izquierdo de la figura
+        axs[i, 0].annotate(bancos[b], xy=(0.005, 1), xycoords=("figure fraction", "axes fraction"),
+                           xytext=(0, 32 if i == 0 else 6), textcoords="offset points", ha="left", va="bottom",
+                           fontsize=9.5, fontweight="bold", color=TINTA)
     from matplotlib.patches import Patch
     fig.legend(handles=[Patch(color=GRIS, label="DorsalNet (nuestro lector)"),
                         Patch(color=AZUL, label="modelo de visión y lenguaje, sin entrenar")],
