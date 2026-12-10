@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import pickle
+import zlib
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -72,7 +73,95 @@ def preparar_otra(sd: Path, cam_otra: str, c):
     du = z["dueno"]
     p = pies(cam, d[:, 0].astype(int), d[:, 1:5])
     eq = np.where(du >= 0, c["team_gt"][np.maximum(du, 0)], -1)
-    return {"d": d, "dorsal": dor, "dueno": du, "pos": p, "eq": eq}
+    # tramo (pista partida del tracker) de cada detección de la otra cámara, −1 si no está en ninguno
+    with open(sd / f"tramos_{cam_otra}.pkl", "rb") as f:
+        tr = pickle.load(f)
+    fd = ip.fila_det(z["o"], d)
+    tramo = np.full(len(d), -1)
+    for k, t in enumerate(tr):
+        j = fd[t["filas"]]
+        tramo[j[j >= 0]] = k
+    return {"d": d, "dorsal": dor, "dueno": du, "pos": p, "eq": eq, "tramo": tramo}
+
+
+def pos_otra(b, otra, sigma, rng):
+    """Pies de la otra cámara con el error de calibración σ."""
+    T = b["c"]["T"]
+    off, lin = error_calibracion(T, sigma, rng)
+    f2 = otra["d"][:, 0].astype(int)
+    pos2 = otra["pos"].copy()
+    ok2 = np.isfinite(pos2).all(1)
+    cen = np.zeros((T, 2))
+    for fr in np.unique(f2[ok2]):
+        cen[fr] = np.median(pos2[ok2 & (f2 == fr)], 0)
+    rel = (pos2 - cen[f2]) / 30.0
+    return pos2 + off[f2] + np.einsum("nij,nj->ni", lin[f2], np.nan_to_num(rel))
+
+
+def filas_tramo(b, otra, sigma, rng, sep_m=3.0, peso_junto=0.1, margen=2.0, min_sep_frames=30, puerta=None):
+    """Voto por tramo: cada pista (tramo) de la otra cámara del mismo equipo suma un voto por cada frame en que está a
+    menos de `puerta` m; los frames en que el jugador tiene un compañero a menos de `sep_m` m (en esta cámara) pesan
+    `peso_junto`. Gana la de más votos si supera a la segunda `margen` veces y tiene ≥ `min_sep_frames` frames
+    separados; pasan las lecturas de esa pista en el tiempo del tramo. {tramo: índices}."""
+    T = b["c"]["T"]
+    pos2 = pos_otra(b, otra, sigma, rng)
+    f2 = otra["d"][:, 0].astype(int)
+    lee = otra["dorsal"][:, 0] >= 0
+    tr2 = otra["tramo"]
+    orden = np.argsort(f2, kind="stable")
+    cortes = np.searchsorted(f2[orden], np.arange(T + 1))
+    o = b["o"]
+    fa = o[:, 0].astype(int)
+    if "pos_o" not in b:
+        b["pos_o"] = pies(b["camara"], fa, o[:, 2:6])
+    posa = b["pos_o"]
+    jug = b["jug"]
+    eqa = np.where(jug >= 0, b["c"]["team_gt"][np.maximum(jug, 0)], -1)
+    oa = np.argsort(fa, kind="stable")
+    ca = np.searchsorted(fa[oa], np.arange(T + 1))
+    jt = ip.jug_tramo(b)
+    puerta = puerta if puerta is not None else 2.5 * np.hypot(sigma, S0)
+    # lecturas de la otra cámara por tramo de la otra cámara
+    por_tr2: dict = {}
+    for j in np.flatnonzero(lee & (tr2 >= 0)):
+        por_tr2.setdefault(int(tr2[j]), []).append(j)
+    por_tr2 = {k: np.array(v) for k, v in por_tr2.items()}
+    res = {}
+    for i, t in enumerate(b["tr"]):
+        if jt[i] < 0:
+            continue
+        e = b["c"]["team_gt"][jt[i]]
+        votos: dict = {}
+        sep_n: dict = {}
+        for r in t["filas"]:
+            fr, pa = fa[r], posa[r]
+            if not np.isfinite(pa).all():
+                continue
+            aa = oa[ca[fr]:ca[fr + 1]]
+            aa = aa[(aa != r) & (eqa[aa] == e) & np.isfinite(posa[aa]).all(1)]
+            solo = not len(aa) or np.hypot(*(posa[aa] - pa).T).min() >= sep_m
+            cand = orden[cortes[fr]:cortes[fr + 1]]
+            cand = cand[(otra["eq"][cand] == e) & (tr2[cand] >= 0) & np.isfinite(pos2[cand]).all(1)]
+            if not len(cand):
+                continue
+            dd = np.hypot(*(pos2[cand] - pa).T)
+            for j in cand[dd < puerta]:
+                k = int(tr2[j])
+                votos[k] = votos.get(k, 0.0) + (1.0 if solo else peso_junto)
+                sep_n[k] = sep_n.get(k, 0) + int(solo)
+        if not votos:
+            continue
+        orden_v = sorted(votos, key=votos.get, reverse=True)
+        g = orden_v[0]
+        seg = votos[orden_v[1]] if len(orden_v) > 1 else 0.0
+        if votos[g] < margen * seg or sep_n[g] < min_sep_frames or g not in por_tr2:
+            continue
+        js = por_tr2[g]
+        f0, f1 = fa[t["filas"]].min(), fa[t["filas"]].max()
+        js = js[(f2[js] >= f0) & (f2[js] <= f1)]
+        if len(js):
+            res[i] = js
+    return res
 
 
 def filas_real(b, otra, sigma, modo, rng, puerta=None, p_min=0.9):
@@ -181,13 +270,20 @@ def _banco(args):
 
     medir("suavizado", None)
     medir("oraculo", ip.tramos_otra_camara(b, {k: otra[k] for k in ("d", "dorsal", "dueno")}, ev))
-    for modo in ("duro", "prob"):
-        for sg in SIGMAS:
-            rng = np.random.default_rng(hash((sd.name, cam, sg)) % 2**32)
-            f = filas_real(b, otra, sg, modo, rng)
-            pz, n = pureza(b, otra, f)
-            medir(f"{modo}_s{sg}", evidencia_real(b, otra, ev, f),
-                  {"pureza_lecturas": round(pz, 4), "lecturas": n, "tramos_con_lectura": len(f)})
+    sem = lambda sg: np.random.default_rng(zlib.crc32(f"{sd.name}{cam}{sg}".encode()))   # noqa: E731
+    f = filas_real(b, otra, 1.0, "duro", sem(1.0))
+    pz, n = pureza(b, otra, f)
+    medir("duro_s1.0", evidencia_real(b, otra, ev, f), {"pureza_lecturas": round(pz, 4), "lecturas": n,
+                                                          "tramos_con_lectura": len(f)})
+    variantes = [(f"voto_s{sg}", sg, {}) for sg in SIGMAS if sg != 0.5]
+    variantes += [("voto_todos_s1.0", 1.0, {"peso_junto": 1.0}), ("voto_m1.5_s1.0", 1.0, {"margen": 1.5}),
+                  ("voto_m3_s1.0", 1.0, {"margen": 3.0}),
+                  ("voto_flojo_s1.0", 1.0, {"margen": 1.5, "min_sep_frames": 10})]
+    for nombre, sg, kw in variantes:
+        f = filas_tramo(b, otra, sg, sem(sg), **kw)
+        pz, n = pureza(b, otra, f)
+        medir(nombre, evidencia_real(b, otra, ev, f),
+              {"pureza_lecturas": round(pz, 4), "lecturas": n, "tramos_con_lectura": len(f)})
     return b["nombre"], res
 
 
@@ -218,13 +314,23 @@ def main():
         for nb, r in p.imap_unordered(_banco, tareas):
             res[nb] = r
             (out / "ab_real.json").write_text(json.dumps(dict(sorted(res.items())), indent=1))
+    (out / "ab_real_resumen.json").write_text(json.dumps(resumir(res), indent=1))
+
+
+def resumir(res):
+    K = ("nombre_correcto", "precision_nombres", "IDF1", "HOTA_050_075", "HOTA@0.5", "HOTA@0.75",
+         "cambios_id_por_jugador")
     med = {}
     for v in next(iter(res.values())):
-        med[v] = {k: round(float(np.mean([r[v][k] for r in res.values()])), 4)
-                  for k in res[next(iter(res))][v] if isinstance(res[next(iter(res))][v][k], (int, float))}
-    (out / "ab_real_resumen.json").write_text(json.dumps(med, indent=1))
-    for v, m in med.items():
-        print(v, json.dumps(m))
+        m = {k: round(float(np.mean([r[v]["argmax"][k] for r in res.values()])), 4) for k in K}
+        for k in ("pureza_lecturas", "lecturas", "tramos_con_lectura"):
+            if k in next(iter(res.values()))[v]:
+                m[k] = round(float(np.mean([r[v][k] for r in res.values()])), 3)
+        d = [r[v]["argmax"]["nombre_correcto"] - r["suavizado"]["argmax"]["nombre_correcto"] for r in res.values()]
+        m["delta_nombre_por_banco"] = [round(x, 3) for x in d]
+        med[v] = m
+        print(v, json.dumps(m), flush=True)
+    return med
 
 
 if __name__ == "__main__":
