@@ -572,3 +572,37 @@ Se rellenan 492.486 cajas en A y 302.858 en B. Comparación con la misma ejecuci
   regla del 70 % ignora las cajas sin equipo), así que el 23 % no era evidencia perdida.
 - Sin GT no se puede saber si las uniones nuevas son buenas (las mezclas suben un poco). Se queda como opción, no por
   defecto, hasta medir con el tramo de examen.
+
+### Dos cámaras con una correspondencia realista (`tracking_lab/ident_ab_real.py`, laboratorio, 2026-12-10)
+
+**Qué:** el filtro 3.0 sabía qué caja de la otra cámara era el mismo jugador. Aquí se empareja como en un partido
+real: pies de cada caja al suelo con la homografía de su cámara (con el error de las cajas en los montones), más un
+error de calibración de la otra cámara que cambia despacio (σ = 0–4 m), y el mismo equipo. Duro: la caja más cercana,
+recíproca y a menos de 2,5·√(σ² + 1) m; probabilístico (técnica 18): entra si P(misma persona) ≥ 0,9 frente a las
+demás del equipo y a «ninguna». Las lecturas emparejadas hacen un tramo más (`EvidenciaTramo.dorsal_tramo`), capa en
+modo suavizado. **Bancos:** los 5 de prueba (simulación, lector pegajoso); todo lo ajustado sale de s7100 A.
+
+| correspondencia | nombre correcto | Δ por banco | lecturas de la otra cámara que son del jugador |
+|---|---|---|---|
+| solo cámara A (suavizado) | 0,286 | — | — |
+| oráculo (B perfecto) | **0,400** | +0,052…+0,174 | 1,00 |
+| duro, σ 0 | 0,340 | +0,021…+0,101 | 0,58 |
+| duro, σ 1 m | **0,342** | +0,012…+0,104 | 0,57 |
+| duro, σ 2 m | 0,329 | +0,014…+0,097 | 0,53 |
+| duro, σ 4 m | 0,311 | −0,002…+0,065 | 0,46 |
+| probabilístico, σ 0 / 1 / 2 / 4 m | 0,331 / 0,334 / 0,319 / 0,297 | | 0,71 / 0,73 / 0,76 / 0,74 |
+
+(IDF1 y HOTA de esta tabla van sin el umbral de nombre, así que no se comparan con los de la tabla del filtro 3.0.
+Con la misma medida, HOTA_050_075 0,200 → 0,213 con duro σ 1 m y 0,240 con el oráculo.)
+
+![Premio de la segunda cámara según el error de calibración](identidad/fase3_ab_real_sigma.png)
+
+- **Con un emparejamiento realista queda la mitad del premio**: +0,054 de nombre correcto frente a +0,114 del
+  oráculo, y mejora en los 5 bancos hasta σ 2 m.
+- **Lo que limita no es la calibración, sino emparejar dentro de los montones.** Incluso con σ = 0, solo el 58 % de
+  las lecturas emparejadas son del jugador correcto: los pies proyectados de jugadores juntos caen a menos de 1 m. De
+  0 a 1 m de error casi no cambia nada, a 2 m baja poco y a 4 m se pierde la mayor parte.
+- El probabilístico es más puro (0,71–0,76) pero deja fuera muchas lecturas y gana menos.
+- **Qué cambia:** a la calibración de B le basta con ~1–2 m. Antes de pulirla más, el siguiente paso barato es
+  emparejar **por tramo y no por frame** (votar durante todo el tramo qué pista de B lo acompaña y usar solo
+  jugadores separados de los demás), que debería subir la pureza hacia el oráculo.
