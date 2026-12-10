@@ -1,0 +1,156 @@
+{
+ "detector": "D1 (receta 1, tanda 7)",
+ "clips": {
+  "prueba1": {
+   "clean": {
+    "salida": {
+     "aciertos": 26,
+     "casos": 48,
+     "acierto": 0.542,
+     "azar": 0.079
+    },
+    "v3": {
+     "HOTA": 0.4998,
+     "DetA": 0.6167,
+     "AssA": 0.409,
+     "IDF1": 0.6164,
+     "cambios_id_por_jugador": 7.5806,
+     "HOTA@0.5": 0.583
+    },
+    "grupos": {
+     "HOTA": 0.5056,
+     "DetA": 0.6155,
+     "AssA": 0.4192,
+     "IDF1": 0.6319,
+     "cambios_id_por_jugador": 7.8387,
+     "HOTA@0.5": 0.589
+    }
+   },
+   "dorsal_p1000": {
+    "salida": {
+     "aciertos": 21,
+     "casos": 50,
+     "acierto": 0.42,
+     "azar": 0.074
+    },
+    "v3": {
+     "HOTA": 0.4855,
+     "DetA": 0.6221,
+     "AssA": 0.3831,
+     "IDF1": 0.5873,
+     "cambios_id_por_jugador": 7.4839,
+     "HOTA@0.5": 0.567
+    },
+    "grupos": {
+     "HOTA": 0.4928,
+     "DetA": 0.6214,
+     "AssA": 0.395,
+     "IDF1": 0.6072,
+     "cambios_id_por_jugador": 7.6129,
+     "HOTA@0.5": 0.576
+    }
+   }
+  },
+  "gotics": {
+   "clean": {
+    "salida": {
+     "aciertos": 41,
+     "casos": 62,
+     "acierto": 0.661,
+     "azar": 0.069
+    },
+    "v3": {
+     "HOTA": 0.3925,
+     "DetA": 0.5382,
+     "AssA": 0.2962,
+     "IDF1": 0.4295,
+     "cambios_id_por_jugador": 2.6869,
+     "HOTA@0.5": 0.442
+    },
+    "grupos": {
+     "HOTA": 0.3854,
+     "DetA": 0.5352,
+     "AssA": 0.2877,
+     "IDF1": 0.4194,
+     "cambios_id_por_jugador": 2.697,
+     "HOTA@0.5": 0.434
+    }
+   },
+   "dorsal_p1000": {
+    "salida": {
+     "aciertos": 38,
+     "casos": 60,
+     "acierto": 0.633,
+     "azar": 0.07
+    },
+    "v3": {
+     "HOTA": 0.3874,
+     "DetA": 0.5356,
+     "AssA": 0.2896,
+     "IDF1": 0.4201,
+     "cambios_id_por_jugador": 2.8081,
+     "HOTA@0.5": 0.435
+    },
+    "grupos": {
+     "HOTA": 0.3727,
+     "DetA": 0.5337,
+     "AssA": 0.2697,
+     "IDF1": 0.3858,
+     "cambios_id_por_jugador": 2.8182,
+     "HOTA@0.5": 0.419
+    }
+   }
+  }
+ },
+ "config": {
+  "grupo": {
+   "modo": "imagen",
+   "min_tam": 3,
+   "min_dur_s": 1.5
+  },
+  "union": {
+   "w_app": 2.0,
+   "w_pos": 0.0,
+   "w_orig": 1.0,
+   "beta": 1.0
+  }
+ },
+ "media": {
+  "clean": {
+   "salida": 0.609,
+   "v3_HOTA@0.5": 0.5125,
+   "v3_HOTA": 0.4462,
+   "v3_IDF1": 0.523,
+   "v3_cambios_id_por_jugador": 5.1338,
+   "grupos_HOTA@0.5": 0.5115,
+   "grupos_HOTA": 0.4455,
+   "grupos_IDF1": 0.5256,
+   "grupos_cambios_id_por_jugador": 5.2679
+  },
+  "dorsal_p1000": {
+   "salida": 0.536,
+   "v3_HOTA@0.5": 0.501,
+   "v3_HOTA": 0.4365,
+   "v3_IDF1": 0.5037,
+   "v3_cambios_id_por_jugador": 5.146,
+   "grupos_HOTA@0.5": 0.4975,
+   "grupos_HOTA": 0.4327,
+   "grupos_IDF1": 0.4965,
+   "grupos_cambios_id_por_jugador": 5.2156
+  }
+ },
+ "sim_salida": {
+  "clean": {
+   "aciertos": 163,
+   "casos": 240,
+   "acierto": 0.679,
+   "azar": 0.149
+  },
+  "dorsal_p1000": {
+   "aciertos": 158,
+   "casos": 240,
+   "acierto": 0.658,
+   "azar": 0.149
+  }
+ }
+}

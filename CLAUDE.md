@@ -170,6 +170,12 @@ responder en español.
     de 0,9. El césped seco de A no da puntos de suelo, y solo 2 jugadores tienen número en las dos cámaras. Techo con
     calibración perfecta: ~11 pistas de A con número nuevo en 3 min (medido donde funciona: 1 en 40 s). Poco premio.
   - `r2.py` espera 60 s ante un 429 de la API de Cloudflare (subir muchos archivos seguidos lo dispara).
+  - **Re-ID afinado con identidades por dorsal de Hospitalet** (`hosp_reid_datos.py`, `train_reid_dorsal.py`,
+    `eval_reid_dorsal.py`): 1.601 recortes de 23 jugadores. **Empeora** frente a `clean`: acierto a la salida real
+    0,61 → 0,54, HOTA@0,5 0,513 → 0,501, IDF1 0,523 → 0,504 (sim 0,68 → 0,66). Faltan identidades, no recortes.
+    `eval_reid_dorsal real` con `clean` reproduce la tanda 7: banco para probar cualquier re-ID en prueba1 y Gòtics.
+    `RucklabReID.embed` prepara todo de golpe (68 k recortes = OOM): embeber por lotes. El contenedor se reinicia a
+    veces y mata los procesos: guardar resultados por partes y relanzar lo que falte.
 - **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
   fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en
   `outputs/videos_privados/intervalos_danados.json` (se calculan con los paquetes de `ffprobe` que caen en bloques a

@@ -216,3 +216,36 @@ Criterio fijado antes de probar: acuerdo de equipo ≥ 0,9 en todo el tramo. **N
 - Lo que queda: calibrar cada cámara contra el modelo del campo (líneas + palos, posición de B libre). En este campo
   las líneas apenas se ven sobre el césped seco: mucho trabajo y sin garantía. No se ha gastado GPU en extraer los
   31 min.
+
+## 9. Re-ID con identidades por dorsal (CPU, 2026-12-09/10)
+
+Idea: el re-ID de la tanda 6 falló por un atajo (positivos del mismo tramo = mismo fondo). Un mismo (equipo, número)
+es la misma persona en todo el partido, así que los dorsales dan positivos de otros minutos, cámaras y sitios, y
+negativos entre compañeros con la misma camiseta.
+
+1. **Conjunto** (`tracking_lab/hosp_reid_datos.py`): recortes de cuerpo entero de las pistas con número en las fotos
+   de la pasada (una cada 10 s) y en el tramo de dos cámaras (uno por segundo), sin el margen del examen. La hoja de
+   revisión mostró camisetas del otro equipo dentro de las identidades (pistas impuras): se exige que el equipo de la
+   caja coincida con el de la identidad, y ≥ 10 recortes. Quedan **1.601 recortes de 23 jugadores** (16 naranjas y
+   7 negros; 19 vistos en varios vídeos). R2 `rucklab2/reid_dorsal/`.
+2. **Entrenamiento** (`tracking_lab/train_reid_dorsal.py`): `clean` afinado (DINOv2-small, 6 bloques), SupCon +
+   triplete blando y los aumentos de la tanda 6; lotes de 16 identidades (primero compañeros del ancla) × 4 recortes de
+   vídeos e instantes distintos. En CPU ~2 s/paso; un reinicio del contenedor lo cortó en el paso 1.175 y se usó el
+   del paso 1.000 (sin elegir entre puntos de control).
+3. **Medida** (`tracking_lab/eval_reid_dorsal.py`, solo medir): el sistema de la tanda 7 con la receta 1 y solo el
+   re-ID cambiado (con `clean` reproduce exactamente la tabla de la tanda 7). Resultados en
+   `docs/tracking/real_reid_dorsal.json`.
+
+| | `clean` | dorsales (paso 1.000) |
+|---|---|---|
+| acierto a la salida de los grupos, simulación (240 casos) | **0,679** | 0,658 |
+| acierto a la salida, prueba1 + Gòtics con GT (110 casos) | **0,609** | 0,536 |
+| v3: HOTA@0,5 medio | **0,513** | 0,501 |
+| v3: IDF1 medio | **0,523** | 0,504 |
+| v3 + grupos: HOTA@0,5 / IDF1 medios | **0,512 / 0,526** | 0,498 / 0,497 |
+
+**Empeora en todo.** Por partido: prueba1 salida 0,54 → 0,42, IDF1 0,616 → 0,587; Gòtics salida 0,66 → 0,63, IDF1
+0,429 → 0,420. Lo más probable: 23 identidades, casi todas con la misma camiseta naranja y la misma luz, enseñan a
+distinguir a *estos* jugadores y el modelo pierde lo general de `clean`. Más recortes (GPU, un frame por segundo) no
+añaden identidades, que es lo que falta: no se ha gastado GPU. Con `clean`, el acierto a la salida en el vídeo real
+es 0,61 (0,54 en prueba1), peor que en la simulación (0,68).
