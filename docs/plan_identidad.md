@@ -28,24 +28,44 @@ Gòtics solo se miden.
 | 7 | **Etiqueta final:** la mejor asignación conjunta (optimización entera, CP-SAT o `milp`) frente a lo más probable de cada tramo | Programación entera | Etiquetas coherentes en todo el partido |
 | — | **Oráculos:** dorsal perfecto, salida de montón perfecta, correspondencia A↔B perfecta | — | Cuánto vale cada prueba antes de invertir |
 
-**Fase 2: dorsal por tramo.** Se prueba en recortes etiquetados de Hospitalet, apartados por pista, y en los renders.
+**Fase 2: dorsal y apariencia por tramo.** Se prueba en recortes etiquetados de Hospitalet, apartados por pista, y en
+los renders.
 
 | # | Técnica | De dónde viene |
 |---|---|---|
+| 32 | **Apariencia por partes:** cabeza (pelo, casco, piel) y piernas (vendas, cinta, medias, botas) recortadas con la pose, cada una con su probabilidad y agregada por tramo, frente a `clean` del cuerpo entero | Re-ID por partes (PCB, MGN) |
+| 33 | **Talla y complexión:** altura y anchura por tramo con su σ, como biometría blanda (en metros con la A de 3a; sin calibrar, relativa a los vecinos a la misma distancia) | Nuestro |
 | 8 | **Recorte de la espalda guiado por la pose** (hombros y caderas) frente al recorte fijo de hoy | Receta de SoccerNet 2024–25 |
 | 9 | **Filtro de legibilidad** antes de leer | Ídem |
 | 10 | **Lectores:** el nuestro afinado (base), **PARSeq**, **modelo de visión y lenguaje** (Qwen2.5-VL sin entrenar, ~0,3 $ de GPU) | SoccerNet 2024–25 |
 | 11 | **Agregación por tramo:** voto por mayoría (SoccerNet) frente a producto de probabilidades frente a lector con **incertidumbre de Dirichlet** | Lector con incertidumbre de 2025 |
 | 12 | **Modelo de contaminación:** probabilidad de leer al vecino según el solape | Nuestro (problema medido) |
 
-**Fase 3: dos cámaras** (solo si el oráculo A↔B da ≥ +0,03 de IDF1). Se ajusta en el laboratorio, con una B que gira,
-hace zoom y camina; después, el tramo de 184 s de Hospitalet.
+**Fase 3a: posición en el campo con la cámara A** (solo si el oráculo 22 lo justifica). Se ajusta en el laboratorio
+(barrido de altura de cámara 3–12 m) y en los 8 clips de render. En Hospitalet se valida sin GT; prueba1 y Gòtics solo
+se miden.
+
+| # | Técnica | De dónde viene | Qué aporta |
+|---|---|---|---|
+| 22 | **Oráculo de posición:** la fase 1 con la posición exacta, con la de los pies de la caja (sesgo real del render) y sin posición, a la altura de prueba1 (4,3 m) y a la de A | — | Cuánto vale antes de calibrar nada |
+| 13 | **A con modelo de trípode:** centro fijo; por frame, giro, inclinación, alabeo y zoom, registrados contra una **panorámica del fondo**; suavizado RTS | BroadTrack 2025 | Si A solo gira, el fondo (árboles, edificios) vale también para el suelo |
+| 23 | **Líneas acumuladas en la panorámica:** respuesta de «línea blanca» promediada en cientos de frames (los jugadores se mueven, las líneas no) | Nuestro | Hace visibles las líneas tenues del césped seco |
+| 14 | **Ajuste del modelo del campo** en la panorámica: líneas + **palos** (5,6 m entre postes, larguero a 3 m) + banderines; medidas libres si no se conocen | PnLCalib; `calib_real` | Calibración absoluta, en metros |
+| 24 | **Anclas a mano una vez por panorámica** (6–10 clics: bases de los palos, cruces de líneas) frente al ajuste automático | Nuestro | Plan B barato si 23 + 14 no bastan |
+| 25 | **Validación sin GT:** líneas apartadas del ajuste, **altura en metros de jugadores aislados y de pie** (mediana ~1,8 m y sin tendencia con la distancia) y velocidades < 10 m/s | Nuestro | Saber si la calibración está bien sin etiquetas |
+| 26 | **Punto de apoyo:** borde inferior de la caja frente a cabeza − altura esperada, tobillos de la pose y un regresor aprendido en la simulación (caja, vecinos, pose → punto del suelo y su σ) | Nuestro; `pitch_tracker` | Pies bien puestos en los montones |
+| 27 | **Posición del grupo** en los contactos: el centro del grupo con σ = su radio, en vez de un punto por jugador | Nuestro (`grupos.py`) | Evita los metros de error de las cajas cortadas |
+| 28 | **Covarianza propagada:** ruido del pie en píxeles por el jacobiano de la homografía + incertidumbre de la calibración + sesgo según contacto, frente a una σ fija | Filtro de Kalman | «Por esta zona, ±3 m» al fondo; ±0,3 m cerca |
+| 29 | **Prueba de consistencia (NEES):** ¿el 95 % de los errores reales cae dentro de la elipse del 95 %? Gaussiana frente a t de Student y mezcla con atípicos | Filtro de Kalman | Que la incertidumbre sea honesta (el ECE de las posiciones) |
+| 30 | **Posición como prueba de la fase 1:** en una reaparición, región alcanzable (≤ ~9,5 m/s + covarianzas) frente al modelo de huecos de hoy en la imagen | SportsSUSHI (idea) | Uniones a través de huecos y salidas de plano |
+| 31 | **Saltos imposibles:** una identidad que se mueve más de lo alcanzable se marca. Sirve para cortar tramos e **indica cambios de id en Hospitalet sin GT** | Nuestro | Una medida de errores donde no hay GT |
+
+**Fase 3b: dos cámaras** (solo si el oráculo A↔B da ≥ +0,03 de IDF1). Usa la A calibrada de 3a. Se ajusta en el
+laboratorio, con una B que gira, hace zoom y camina; después, el tramo de 184 s de Hospitalet.
 
 | # | Técnica | De dónde viene |
 |---|---|---|
 | — | **Base:** homografía libre encadenada (§8 de `hospitalet_autoetiquetas.md`) | Nuestro |
-| 13 | **A con modelo de trípode** + panorámica del fondo + suavizado de Kalman | BroadTrack 2025 |
-| 14 | **A con calibración absoluta por puntos y líneas** del modelo del campo en fotogramas clave | PnLCalib |
 | 15 | **B con filtro de Kalman extendido**: posición que cambia despacio, giro, zoom; medidas del fondo, el suelo y los palos | Modelo propio |
 | 16 | **Calibrar con las personas:** 17 puntos del cuerpo como patrón, emparejados dentro de la puerta del filtro | Takahashi 2018, CasCalib 2024 |
 | 17 | **Anclas a mano donde el filtro pierde precisión** frente a anclas cada X s fijos | Nuestro |
@@ -66,10 +86,11 @@ hace zoom y camina; después, el tramo de 184 s de Hospitalet.
 - **SportsSUSHI** (una sola cámara): red de grafos que une tramos con apariencia, dorsal, equipo y **posición en el
   campo**. Se entrena con partidos etiquetados (identidades y posiciones en metros). Con la simulación se podría, pero
   necesita posiciones fiables en el campo y en Hospitalet aún no hay ninguna cámara calibrada con el campo. Se toma la
-  idea: la posición en el campo entra como una prueba más de la fase 1 cuando A esté calibrada (técnicas 13–14).
+  idea: la posición en el campo entra como una prueba más de la fase 1 cuando A esté calibrada (fase 3a, técnica 30).
 - **Self-MVA** (varias cámaras, autosupervisado, sin etiquetas): aprende a emparejar personas entre vistas por
-  apariencia y coherencia geométrica. Con 15 camisetas iguales por equipo, la apariencia no separa a los compañeros
-  (justo nuestro fallo), y solo hay ~31 min con las dos cámaras a la vez. Solo si el oráculo A↔B lo justifica, y
+  apariencia y coherencia geométrica. Con 15 camisetas iguales por equipo, la apariencia del cuerpo entero apenas separa
+  a los compañeros (justo nuestro fallo; lo que sí los distingue, pelo, casco o talla, ocupa pocos píxeles: técnicas
+  32–33), y solo hay ~31 min con las dos cámaras a la vez. Solo si el oráculo A↔B lo justifica, y
   entonces compite con las técnicas 13–18.
 - **CrossMOT** (varias cámaras, supervisado): detector y embeddings dentro de cada vista y entre vistas, entrenados con
   vídeo etiquetado de tres cámaras (DIVOTrack). Habría que generar ese conjunto con la simulación de dos cámaras y
@@ -79,7 +100,7 @@ hace zoom y camina; después, el tramo de 184 s de Hospitalet.
 
 | banco | qué tiene | para qué |
 |---|---|---|
-| **Laboratorio** (`outputs/lab_v1/seqs`, 31 secuencias de 2 min) | Posiciones reales del simulador, detecciones con ruido, cámara exacta y 7 posiciones de la cámara B (entre ellas «opuesta, trípode», como el Nothing) | Identidad a largo plazo, dos cámaras, barridos rápidos (sin renderizar) |
+| **Laboratorio** (`outputs/lab_v1/seqs`, 31 secuencias de 2 min) | Posiciones reales del simulador, detecciones con ruido, cámara exacta, barrido de altura (3, 5, 8 y 12 m) y 7 posiciones de la cámara B (entre ellas «opuesta, trípode», como el Nothing) | Identidad a largo plazo, posición en el campo según la altura, dos cámaras, barridos rápidos (sin renderizar) |
 | **Partidos largos nuevos** (3 × 10 min, solo cajas, CPU) | Lo mismo, más largo | Lo que importa en un partido: identidad durante minutos |
 | **Render tanda 4** (8 clips de 20 s, A y B) | RF-DETR real, `clean`, lecturas de dorsal de `dorsal_veo2` | Comprobar con imágenes y detecciones reales |
 | **prueba1 y Gòtics** (con GT, sin dorsales legibles) | El sistema de la tanda 7 | Solo medir: que no empeore y que ayude con equipo y re-ID |
@@ -149,13 +170,21 @@ Como «verdad» valen las 195 lecturas revisadas y los tramos con ≥ 3 lecturas
 **Oráculos para saber cuánto vale cada prueba:**
 - dorsal perfecto donde es legible;
 - salida de grupos perfecta;
-- **correspondencia A↔B perfecta**: decide la fase 3.
+- **posición en el campo** exacta y realista (técnica 22): decide la fase 3a;
+- **correspondencia A↔B perfecta**: decide la fase 3b.
 
 **Criterio para pasar:** más identidad con nombre correcta que las reglas duras, ECE < 0,05 y, en prueba1 y Gòtics (solo
 color y re-ID), HOTA@0,5 e IDF1 sin bajar más de 0,01.
 
-## Fase 2. Dorsal por tramo con incertidumbre (CPU; GPU opcional, ~2 días)
+## Fase 2. Dorsal y apariencia por tramo con incertidumbre (CPU; GPU opcional, ~3 días)
 
+0. **¿Cuánto separan la cabeza y la talla a los compañeros?** (½ día, antes de construir nada). Con los 1.601 recortes
+   de 23 jugadores identificados por dorsal en Hospitalet:
+   - AUC entre compañeros del mismo equipo con `clean`, con descriptores de la cabeza (color de pelo, casco, piel), con
+     la talla relativa y con todo junto;
+   - qué fracción de cabezas mide ≥ 15 px (en A la caja mediana es de ~110 px: la cabeza, ~15 px; una venda, ~3 px).
+   - Esto separa dos explicaciones: que la información no esté en los píxeles o que nuestros modelos no la aprovechen.
+     Si la cabeza separa, se sigue con la técnica 32.
 1. **Recorte de la espalda guiado por la pose:** hombros y caderas con YOLO-pose, que ya usamos.
 2. **Clasificador de legibilidad,** entrenado con las 1.200 etiquetas de Hospitalet y con los renders.
 3. **Comparar lectores** en recortes de Hospitalet etiquetados y apartados por pista:
@@ -166,15 +195,43 @@ color y re-ID), HOTA@0,5 e IDF1 sin bajar más de 0,01.
 4. **Salida:** probabilidades sobre 0–99 más «ilegible», que entran directamente en la fase 1.
 5. **Contaminación:** probabilidad de que la lectura sea del vecino, según el solape y quién está delante.
 
-## Fase 3. Dos cámaras (CPU, ~4–5 días; solo si pasa el filtro de 3.0)
+## Fase 3a. Posición en el campo con la cámara A (CPU, ~5 días; solo si pasa el filtro 22)
+
+- **Filtro (técnica 22),** en el laboratorio (alturas 5, 8 y 12 m) y en los 8 clips de render. Se sigue si la posición
+  realista, a la altura de A, da ≥ +0,02 de IDF1, ≥ +3 puntos de tiempo con nombre correcto o −10 % de cambios de id.
+  - Lo que ya sabemos del barrido de altura del laboratorio (`outputs/lab_v1/informe.md`): el tracker en metros solo
+    supera al de la imagen desde 8 m (0,43 frente a 0,42; a 12 m, 0,47 frente a 0,43). Con detecciones y cámara
+    perfectas pasa de 0,45 a 3 m a 0,67 a 12 m. La altura de A decide mucho.
+- **3a.1 Calibrar A** (técnicas 13, 23, 14 y 24):
+  1. Comprobar que A solo gira: residuo del modelo de giro puro con el fondo y paralaje entre la barandilla y los
+     árboles. Si A cambió de sitio, una panorámica por cada sitio.
+  2. Panorámica del fondo; cada frame se registra contra ella (giro y zoom).
+  3. Líneas acumuladas en la panorámica; ajuste del modelo del campo con líneas, palos y banderines. Las medidas del
+     campo quedan libres si no se conocen, como en prueba1.
+  4. Si no cuadra, 6–10 clics por panorámica.
+  5. Antes, en la simulación: cámara como A, líneas casi del color del césped (render del campo sin jugadores en CPU,
+     ~300 frames). Medida: error en el suelo frente a la verdad.
+- **3a.2 Validar sin GT** (técnica 25):
+  - líneas apartadas del ajuste a < 3 px;
+  - talla de jugadores aislados y de pie: mediana entre 1,75 y 1,90 m, con una pendiente frente a la distancia < 5 %
+    (una inclinación o una altura mal estimadas se ven como talla que crece o decrece al fondo);
+  - percentil 99 de la velocidad en tramos aislados < 10 m/s.
+- **3a.3 Pies y covarianza** (técnicas 26–29), en el render (articulaciones 2D exactas) y en el laboratorio. Medida:
+  error en metros por distancia y por contacto, y NEES. Pose de A en CPU (solo cajas en contacto, a 5 fps).
+- **3a.4 Uso** (técnicas 30–31): la fase 1 con y sin posición.
+  - prueba1 ya está calibrada (`calib_real`): se mide allí.
+  - Gòtics se calibra con clics (técnica 24, sin mirar el GT) para tener un segundo partido real donde medir.
+- **Límites esperados:**
+  - En los contactos la posición no separa a los jugadores: todos están a ~2 m, y la posición relativa al grupo
+    empeoró siempre (`grupos.py`).
+  - Ayuda en huecos, salidas de plano y uniones largas equivocadas.
+  - Los saltos imposibles solo detectan cambios de id lejanos, no los intercambios entre vecinos en un contacto.
+
+## Fase 3b. Dos cámaras (CPU, ~4 días; solo si pasa el filtro de 3.0)
 
 - **3.0 Premio:** con la correspondencia A↔B perfecta en la fase 1 (laboratorio con B opuesta en trípode, y render).
   - Se sigue si da ≥ +0,03 de IDF1 o ≥ +5 puntos de tiempo con nombre correcto.
-- **3.1 Cámara A, modelo de trípode** (como BroadTrack):
-  - posición fija; por frame, giro, inclinación, alabeo y focal;
-  - panorámica del fondo con fotogramas clave;
-  - 6–10 referencias fijas marcadas una vez (palos, banderines, esquinas, focos);
-  - suavizado de Kalman (RTS).
+  - La cámara A ya viene calibrada de la fase 3a.
 - **3.2 Cámara B, filtro de Kalman extendido** con posición que cambia despacio, giro y zoom. Medidas:
   - giro del fondo;
   - puntos del suelo (en B sí los hay);
@@ -220,16 +277,21 @@ color y re-ID), HOTA@0,5 e IDF1 sin bajar más de 0,01.
 
 ## Orden y coste
 
-1. 0 → 1 (núcleo).
-2. Después, 2 y 3.0 a la vez.
-3. 3 solo si 3.0 lo justifica.
+1. 0 → 1 (núcleo, con los oráculos 22 y 3.0).
+2. Después, a la vez: 2 (empezando por la prueba 0 de la cabeza y la talla) y 3a si pasa el filtro 22.
+3. 3b solo si 3.0 lo justifica (necesita la A calibrada de 3a).
 4. 4 o el modelo de visión y lenguaje según presupuesto.
 5. 5 y 6.
 
-Unos 10–14 días de CPU en total. GPU: como mucho una de las dos opciones de ~0,3 $.
+Unos 15–20 días de CPU en total. GPU: como mucho una de las dos opciones de ~0,3 $.
 
 **Riesgos:**
 - Que la mezcla en los grupos sea casi uniforme, porque el re-ID es flojo. Entonces la identidad solo «salta» los
   contactos con dorsal o con la otra cámara. Lo dirán los oráculos de la fase 1.
 - Que el laboratorio (solo cajas) sea optimista. Por eso se comprueba en render y en prueba1/Gòtics.
 - Que la calibración de B no se pueda seguir sin muchas anclas. La fase 3.3 lo dirá antes de tocar Hospitalet.
+- Que A no se pueda calibrar (líneas invisibles, A no quieta). Los palos, el fondo y los clics lo cubren; 3a.1 lo dice
+  en ~1 día.
+- Que la posición solo ayude en huecos y no en contactos (es lo esperado). El oráculo 22 dice si eso basta.
+- Que la cabeza y las vendas sean demasiado pequeñas en A (~15 px y ~3 px). La prueba 0 de la fase 2 lo dice en medio
+  día.
