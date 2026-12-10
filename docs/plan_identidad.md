@@ -9,6 +9,64 @@ con identidades seguras. Base: `docs/estado_arte_identidad.md`.
 - El tramo del examen de Hospitalet no entra en nada.
 - GPU: quedan ~0,87 $. Se pregunta antes de alquilar.
 
+## Técnicas que se prueban
+
+Cada una se compara con lo que tenemos hoy. Las fases 3 y 4 solo entran si los oráculos de la fase 1 lo justifican.
+
+**Fase 1: identidad probabilística.** Se prueba en el laboratorio (2 y 10 min) y en los 8 clips de render; prueba1 y
+Gòtics solo se miden.
+
+| # | Técnica | De dónde viene | Qué aporta |
+|---|---|---|---|
+| — | **Bases:** v3, v3 + grupos, reglas duras de dorsal (`identidad_dorsal`, `hosp_dorsal_unir`) | Nuestro | Lo que hay que superar |
+| 1 | **GTA**: parte los tramos impuros y une los del mismo jugador por apariencia | GTA 2024 (código `gta-link`) | La referencia publicada en deportes |
+| 2 | **Matriz de creencias doblemente estocástica**, normalizada con Sinkhorn, solo hacia delante | Shin, Guibas y Zhao | Identidad como probabilidad: se mezcla en contactos y se corrige con pruebas |
+| 3 | La misma **con suavizado hacia delante y hacia atrás** | Suavizado tipo Kalman (RTS) | Un dorsal posterior al contacto informa también antes |
+| 4 | + **exclusividad** (un jugador, un tramo a la vez) | Restricción de permutación | Evita que dos tramos se queden con el mismo jugador |
+| 5 | + **plantilla** (cada número una vez por equipo, como mucho 15 en el campo) | Lu y Murphy 2013; hockey | Información gratis |
+| 6 | **CRF sobre tramos con propagación de creencias** (alternativa a 2–5) | Lu y Murphy 2013 | La otra formulación clásica; se queda la que gane |
+| 7 | **Etiqueta final:** la mejor asignación conjunta (optimización entera, CP-SAT o `milp`) frente a lo más probable de cada tramo | Programación entera | Etiquetas coherentes en todo el partido |
+| — | **Oráculos:** dorsal perfecto, salida de montón perfecta, correspondencia A↔B perfecta | — | Cuánto vale cada prueba antes de invertir |
+
+**Fase 2: dorsal por tramo.** Se prueba en recortes etiquetados de Hospitalet, apartados por pista, y en los renders.
+
+| # | Técnica | De dónde viene |
+|---|---|---|
+| 8 | **Recorte de la espalda guiado por la pose** (hombros y caderas) frente al recorte fijo de hoy | Receta de SoccerNet 2024–25 |
+| 9 | **Filtro de legibilidad** antes de leer | Ídem |
+| 10 | **Lectores:** el nuestro afinado (base), **PARSeq**, **modelo de visión y lenguaje** (Qwen2.5-VL sin entrenar, ~0,3 $ de GPU) | SoccerNet 2024–25 |
+| 11 | **Agregación por tramo:** voto por mayoría (SoccerNet) frente a producto de probabilidades frente a lector con **incertidumbre de Dirichlet** | Lector con incertidumbre de 2025 |
+| 12 | **Modelo de contaminación:** probabilidad de leer al vecino según el solape | Nuestro (problema medido) |
+
+**Fase 3: dos cámaras** (solo si el oráculo A↔B da ≥ +0,03 de IDF1). Se ajusta en el laboratorio, con una B que gira,
+hace zoom y camina; después, el tramo de 184 s de Hospitalet.
+
+| # | Técnica | De dónde viene |
+|---|---|---|
+| — | **Base:** homografía libre encadenada (§8 de `hospitalet_autoetiquetas.md`) | Nuestro |
+| 13 | **A con modelo de trípode** + panorámica del fondo + suavizado de Kalman | BroadTrack 2025 |
+| 14 | **A con calibración absoluta por puntos y líneas** del modelo del campo en fotogramas clave | PnLCalib |
+| 15 | **B con filtro de Kalman extendido**: posición que cambia despacio, giro, zoom; medidas del fondo, el suelo y los palos | Modelo propio |
+| 16 | **Calibrar con las personas:** 17 puntos del cuerpo como patrón, emparejados dentro de la puerta del filtro | Takahashi 2018, CasCalib 2024 |
+| 17 | **Anclas a mano donde el filtro pierde precisión** frente a anclas cada X s fijos | Nuestro |
+| 18 | **Emparejamiento A↔B con probabilidades**, como prueba de la fase 1, frente a un emparejamiento duro | JPDA / PKF |
+
+**Fases 4 a 6.**
+
+| # | Técnica | De dónde viene | Contra qué |
+|---|---|---|---|
+| 19 | **Silueta con SAM2 solo en los contactos**, como pista dentro de v3 | McByte 2025, SAM-Deep-EIoU 2026 | v3 sin máscaras (8 clips de render) |
+| 20 | **Aprendizaje activo:** preguntar solo lo dudoso, por ganancia de información esperada | Aprendizaje activo | Preguntar por entropía o al azar (oráculo simulado) |
+| 21 | **Bucle tipo EM:** re-ID reentrenado con las identidades seguras, y volver a la fase 1 | Autoentrenamiento | `clean` |
+
+**Lo que no se prueba, y por qué:**
+- **IMKF, permutaciones con Fourier y filtros con etiquetas (GLMB):** están pensados para seguir posiciones en tiempo
+  real. Nosotros ya tenemos las posiciones y trabajamos en diferido; la matriz de creencias con suavizado es su
+  equivalente práctico. Fourier solo se usaría si la versión simple se queda corta en montones grandes.
+- **SportsSUSHI, Self-MVA y CrossMOT:** hay que entrenarlos con muchos datos etiquetados de varias vistas. Se podría con
+  la simulación, pero cuesta mucho para lo que prometen aquí. De SportsSUSHI se toma la idea de usar **la posición en el
+  campo** en los montones, cuando A esté calibrada.
+
 ## Bancos de prueba
 
 | banco | qué tiene | para qué |
