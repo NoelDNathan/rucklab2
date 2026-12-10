@@ -1,0 +1,197 @@
+"""Árbitro de Hospitalet frame a frame (plan `docs/plan_arbitro_tramos.md`, parte 1). Sin GT, solo CPU.
+
+Entradas (tanda 8): `ligeros/<trozo>.npz` (todas las cajas del maestro con conf ≥ 0,1 y los votos de T5),
+`pistas/<vídeo>.npz` (pistas del tracker), `dorsal_vlm/<vídeo>.npy` (lecturas del dorsal) y el color del torso de
+cada caja (`scripts/gpu/hosp_color_cajas.py`, `outputs/arbitro/color/trozos`).
+
+1. **Color del árbitro, sin etiquetas** (por vídeo): regresión logística sobre los rasgos de color. Positivos: cajas
+   que T5 llama árbitro **y** con verde en el torso. Negativos: cajas de pistas con dorsal leído (seguro que son
+   jugadores) y cajas al azar sin nada de verde.
+2. **Pruebas por caja**: logit del color + media del color de su pista (acumular el patrón por toda la pista) + voto
+   de T5. Una caja de una pista con **dorsal leído** no puede ser el árbitro.
+3. **Un solo árbitro por frame, con continuidad** (la regla del usuario: árbitro detectado y con su color; si no, un
+   jugador con su color y sin dorsal; y cerca de la última posición conocida): camino de Viterbi sobre «qué caja es
+   el árbitro, o ninguna», hacia delante y hacia atrás a la vez. Saltar lejos entre frames cuesta (en alturas de caja,
+   con el movimiento de la cámara corregido por la homografía de cada frame); aparecer y desaparecer, también. Entran
+   también las cajas que el tracker no usó (conf baja, paso 1.4 del plan).
+
+Salida: `<out>/<vídeo>.npz` con `frame`, `caja` (x1, y1, x2, y2; NaN sin árbitro), `pista` (del tracker, −1 si
+ninguna), `logit`, y `resumen.json`.
+
+    python -m tracking_lab.hosp_arbitro2 --out outputs/arbitro/v2
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from .hosp_cvat import dorsal_pista
+
+
+def iou(a, b):
+    x1 = np.maximum(a[:, None, 0], b[None, :, 0])
+    y1 = np.maximum(a[:, None, 1], b[None, :, 1])
+    x2 = np.minimum(a[:, None, 2], b[None, :, 2])
+    y2 = np.minimum(a[:, None, 3], b[None, :, 3])
+    inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
+    ar = lambda c: (c[:, 2] - c[:, 0]) * (c[:, 3] - c[:, 1])   # noqa: E731
+    return inter / (ar(a)[:, None] + ar(b)[None] - inter + 1e-9)
+
+
+def cargar(video, t8: Path, color: Path, dorsales: Path):
+    """Todas las cajas del vídeo (sin repetir las del solape entre trozos) con color, T5, pista y H por frame."""
+    z = np.load(t8 / "pistas" / f"{video}.npz")
+    C = z["cajas"]
+    trozos = {v: int(k) for k, v in json.loads(str(z["trozos"])).items()}
+    # pista del tracker de cada (trozo, fila)
+    pista_de = {(int(t), int(f)): int(g) for t, f, g in zip(C[:, 9], C[:, 8], C[:, 1])}
+    D = np.load(dorsales / f"{video}.npy")
+    num = dorsal_pista(D, pl=0.98, conf=0.98)
+    filas, Hs = [], {}
+    for nombre in sorted(trozos, key=lambda n: int(n.rsplit("__", 1)[1])):
+        lz = np.load(t8 / "ligeros" / f"{nombre}.npz", allow_pickle=True)
+        meta = json.loads(str(lz["meta"]))
+        det = lz["det"]
+        cz = color / "trozos" / f"{nombre}.npz"
+        if not cz.exists():
+            continue
+        R = np.load(cz)["rasgos"].astype(np.float32)
+        ok = det[:, 0] < meta["f1"]
+        for k, H in zip(lz["idx"], lz["H"]):
+            Hs.setdefault(int(k), H)
+        t5 = lz["t5"]
+        ref = np.zeros(len(det), bool)
+        t5r = t5[t5[:, 6] == 1]
+        for fr in np.unique(t5r[:, 0]):
+            m = np.flatnonzero(det[:, 0] == fr)
+            if len(m):
+                M = iou(det[m, 1:5], t5r[t5r[:, 0] == fr, 1:5])
+                ref[m[M.max(1) >= 0.5]] = True
+        zi = trozos[nombre]
+        pista = np.array([pista_de.get((zi, j), -1) for j in range(len(det))])
+        for j in np.flatnonzero(ok):
+            filas.append((det[j, 0], *det[j, 1:6], ref[j], pista[j], *R[j]))
+    X = np.array(filas, np.float32)
+    return {"frame": X[:, 0].astype(int), "caja": X[:, 1:5], "conf": X[:, 5], "t5": X[:, 6] > 0,
+            "pista": X[:, 7].astype(int), "rasgos": X[:, 8:], "numerada": set(num), "H": Hs}
+
+
+def modelo_color(V, rng):
+    from sklearn.linear_model import LogisticRegression
+    R = np.nan_to_num(V["rasgos"])
+    verde = R[:, 0]
+    pos = np.flatnonzero(V["t5"] & (verde >= 0.1))
+    con_num = np.isin(V["pista"], list(V["numerada"]))
+    neg1 = np.flatnonzero(con_num)
+    neg2 = np.flatnonzero(~con_num & (verde < 0.02))
+    neg = np.r_[rng.choice(neg1, min(len(neg1), 20 * len(pos) + 1000), replace=False),
+                rng.choice(neg2, min(len(neg2), 20 * len(pos) + 1000), replace=False)]
+    X = np.r_[R[pos], R[neg]]
+    y = np.r_[np.ones(len(pos)), np.zeros(len(neg))]
+    m = LogisticRegression(C=1.0, max_iter=2000, class_weight="balanced").fit(X, y)
+    return m, len(pos), len(neg)
+
+
+def viterbi(V, logit, k_max=6, c_on=4.0, c_off=4.0, w_dist=1.0, salto_max=1.5):
+    """Camino de mínimo coste: estado = una caja candidata del frame o «ninguna» (índice −1).
+    Coste de emitir una caja = −logit; «ninguna» = 0. Pasar de una caja a otra = w_dist·(d/alto)², con d entre el
+    centro anterior llevado por la homografía de la cámara y el centro nuevo; más de `salto_max` alturas: prohibido
+    (tiene que pasar por «ninguna»)."""
+    fr = V["frame"]
+    T0, T1 = fr.min(), fr.max()
+    orden = np.argsort(fr, kind="stable")
+    cortes = np.searchsorted(fr[orden], np.arange(T0, T1 + 2))
+    cen = np.c_[(V["caja"][:, 0] + V["caja"][:, 2]) / 2, (V["caja"][:, 1] + V["caja"][:, 3]) / 2]
+    alto = V["caja"][:, 3] - V["caja"][:, 1]
+    prev_c = np.array([-1])
+    prev_cost = np.array([0.0])
+    back = []
+    for t in range(T0, T1 + 1):
+        filas = orden[cortes[t - T0]:cortes[t - T0 + 1]]
+        filas = filas[logit[filas] > -2]
+        if len(filas) > k_max:
+            filas = filas[np.argsort(-logit[filas])[:k_max]]
+        cand = np.r_[-1, filas]
+        em = np.r_[0.0, -logit[filas]]
+        # transiciones
+        tr = np.full((len(prev_c), len(cand)), np.inf)
+        tr[:, 0] = np.where(prev_c >= 0, c_off, 0.0)
+        tr[0, 1:] = c_on
+        if len(prev_c) > 1 and len(filas):
+            H = V["H"].get(t)
+            p = cen[prev_c[1:]]
+            if H is not None:
+                ph = np.c_[p, np.ones(len(p))] @ np.asarray(H, float).T
+                p = ph[:, :2] / ph[:, 2:3]
+            d = np.hypot(p[:, None, 0] - cen[filas][None, :, 0], p[:, None, 1] - cen[filas][None, :, 1])
+            h = np.maximum(alto[filas][None, :], 20)
+            r = d / h
+            tr[1:, 1:] = np.where(r <= salto_max, w_dist * r ** 2, np.inf)
+        tot = prev_cost[:, None] + tr
+        arg = tot.argmin(0)
+        prev_cost = tot[arg, np.arange(len(cand))] + em
+        back.append((cand, arg))
+        prev_c = cand
+    # vuelta atrás
+    k = int(prev_cost.argmin())
+    sel = np.full(T1 - T0 + 1, -1)
+    for t in range(T1 - T0, -1, -1):
+        cand, arg = back[t]
+        sel[t] = cand[k]
+        k = arg[k]
+    return np.arange(T0, T1 + 1), sel
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--t8", default="outputs/tanda8")
+    ap.add_argument("--color", default="outputs/arbitro/color")
+    ap.add_argument("--dorsales", default="outputs/tanda8/dorsal_vlm")
+    ap.add_argument("--out", default="outputs/arbitro/v2")
+    ap.add_argument("--videos", nargs="*")
+    ap.add_argument("--w-pista", type=float, default=0.5)
+    ap.add_argument("--w-t5", type=float, default=2.0)
+    ap.add_argument("--c-on", type=float, default=4.0)
+    a = ap.parse_args()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(0)
+    res = {}
+    videos = a.videos or sorted(p.stem for p in (Path(a.t8) / "pistas").glob("*.npz"))
+    for v in videos:
+        V = cargar(v, Path(a.t8), Path(a.color), Path(a.dorsales))
+        m, npos, nneg = modelo_color(V, rng)
+        lc = m.decision_function(np.nan_to_num(V["rasgos"]))
+        # media del color por pista (las cajas sin pista solo cuentan por sí mismas)
+        g = V["pista"]
+        lp = np.zeros(len(lc))
+        ok = g >= 0
+        if ok.any():
+            s = np.bincount(g[ok], weights=np.clip(lc[ok], -6, 6))
+            n = np.bincount(g[ok])
+            lp[ok] = (s / np.maximum(n, 1))[g[ok]]
+        logit = lc + a.w_pista * lp + a.w_t5 * V["t5"]
+        logit[np.isin(g, list(V["numerada"]))] = -10          # con dorsal leído: no es el árbitro
+        fr, sel = viterbi(V, logit, c_on=a.c_on, c_off=a.c_on)
+        con = sel >= 0
+        caja = np.full((len(fr), 4), np.nan, np.float32)
+        caja[con] = V["caja"][sel[con]]
+        pista = np.where(con, V["pista"][np.maximum(sel, 0)], -1)
+        lg = np.where(con, logit[np.maximum(sel, 0)], np.nan)
+        np.savez_compressed(out / f"{v}.npz", frame=fr, caja=caja, pista=pista, logit=lg,
+                            t5=np.where(con, V["t5"][np.maximum(sel, 0)], False),
+                            sin_pista=con & (pista < 0))
+        frames_vid = len(np.unique(V["frame"]))
+        res[v] = {"frames": frames_vid, "frames_con_arbitro": int(con.sum()),
+                  "frac_con_arbitro": round(float(con.sum() / max(frames_vid, 1)), 3),
+                  "de_cajas_sin_pista": int((con & (pista < 0)).sum()), "con_voto_t5": int(V["t5"][sel[con]].sum()),
+                  "positivos_color": npos, "negativos_color": nneg, "pistas_distintas": int(len(np.unique(pista[con])))}
+        print(v, json.dumps(res[v]), flush=True)
+    (out / "resumen.json").write_text(json.dumps(res, indent=1))
+
+
+if __name__ == "__main__":
+    main()
