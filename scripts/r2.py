@@ -147,6 +147,13 @@ def bajar(prefijo, destino):
         print(f"{'OK ' if ok else 'MAL'} {rel}", flush=True)
         if not ok:
             sys.exit(1)
+    # lo bajado de R2 no se vuelve a subir con la sincronización automática (r2_sync.py)
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import r2_sync
+        r2_sync.marcar([destino])
+    except Exception as e:  # noqa: BLE001
+        print(f"(r2_sync: no se pudo marcar lo bajado: {e})", flush=True)
 
 
 def main():

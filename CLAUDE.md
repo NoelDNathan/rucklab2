@@ -187,6 +187,12 @@ responder en español.
 - Lo de este repo va bajo `rucklab2/` (modelos, tandas de GPU). Lo demás del bucket es de antes (vídeos
   propios, CVAT, datasets): no tocarlo.
 - `outputs/` no está en git y la sesión es efímera: **subir a R2 todo lo que cueste generar** (GPU, horas).
+- **Copia automática:** un hook `Stop` (`.claude/settings.json` → `scripts/r2_sync_hook.sh` → `scripts/r2_sync.py`)
+  sube al acabar cada turno lo nuevo de `outputs/` a `rucklab2/sync/<carpeta>/`.
+  - No sube vídeos, fotogramas, audio, `vast/`, `assets/` ni renders de prueba.
+  - Manifiesto en `outputs/.r2_sync.json` y registro en `outputs/.r2_sync.log`.
+  - Tras extraer a mano un tar bajado de R2: `r2_sync.py --marcar RUTA` (`r2.py bajar` ya lo marca).
+  - Qué hay en cada sitio: `docs/inventario_datos.md`.
 - Vídeo real etiquetado bien: `cvat/prueba1-80s/` (30 s, 10 fps, 1280×720, 31 ids, `gt_final_mot.zip`).
 - **Gòtics** (`cvat/gotics/`): vídeo original `part1.MOV/1parte.MOV` y exportación CVAT for video 1.1 con imágenes
   (`Sin confirmar 332784.crdownload`, es un zip completo): 1920×1080, un frame de cada 10 (0–1790), 128 pistas.

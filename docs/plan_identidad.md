@@ -79,7 +79,7 @@ laboratorio, con una B que gira, hace zoom y camina; después, el tramo de 184 s
 | 20 | **Aprendizaje activo:** preguntar solo lo dudoso, por ganancia de información esperada | Aprendizaje activo | Preguntar por entropía o al azar (oráculo simulado) |
 | 21 | **Bucle tipo EM:** re-ID reentrenado con las identidades seguras, y volver a la fase 1 | Autoentrenamiento | `clean` |
 
-**Lo que no se prueba, y por qué:**
+**Lo que no se prueba ahora, y por qué** (SportsSUSHI, Self-MVA y CrossMOT se evalúan al terminar: fase 7):
 - **IMKF, permutaciones con Fourier y filtros con etiquetas (GLMB):** están pensados para seguir posiciones en tiempo
   real. Nosotros ya tenemos las posiciones y trabajamos en diferido; la matriz de creencias con suavizado es su
   equivalente práctico. Fourier solo se usaría si la versión simple se queda corta en montones grandes.
@@ -270,10 +270,39 @@ color y re-ID), HOTA@0,5 e IDF1 sin bajar más de 0,01.
 
 1. **Re-ID con las identidades seguras** (P ≥ 0,95). Ahora hay más jugadores y positivos a través de contactos, que es
    lo que le faltó al re-ID por dorsal (23 identidades). Se vuelve a pasar la fase 1. Es un bucle tipo EM: se para
-   cuando el acierto con lecturas ocultas deja de subir.
+   cuando el acierto con lecturas ocultas deja de subir. Es lo único del plan que pide GPU de verdad: reentrenar y
+   volver a embeber decenas de miles de recortes de Hospitalet en cada vuelta (en 4 vCPU serían horas por vuelta).
 2. **Hospitalet completo:** CVAT v3 con identidad y probabilidad por caja. Conjunto de entrenamiento solo con
    identidades seguras.
 3. Al final, tu etiquetado del examen da la medida independiente.
+
+## Fase 7. Evaluar SportsSUSHI, Self-MVA y CrossMOT (al terminar el plan; GPU)
+
+Se comparan con el resultado del plan, con las mismas medidas (HOTA@0,5, IDF1, cambios de id, identidades por
+jugador). Solo se adopta un método si gana fuera del ruido: ≥ +0,02 de IDF1 o −10 % de cambios de id.
+
+0. **Comprobar** que el código y los pesos están publicados y con qué licencia (uso interno). Si alguno no lo está,
+   se reimplementa solo la idea o se descarta.
+1. **SportsSUSHI** (una cámara). Se entrena con la simulación, que da gratis las identidades y las posiciones en
+   metros.
+   - Hacen falta secuencias más largas y densas que las de hoy: el lote de la tanda 4 va a 2 fps y solo hay 8 clips a
+     30 fps. Render nuevo de unos 20–40 clips de 30–60 s a 10 fps.
+   - Posición en el campo: la de la fase 3a (prueba1 ya está calibrada).
+   - Se mide en prueba1 y Gòtics (solo medir), frente a la capa de la fase 1.
+2. **Self-MVA** (dos cámaras, sin etiquetas). Se entrena con los ~31 min de Hospitalet en que graban A y B a la vez
+   (sin el tramo del examen ni su margen) y con la simulación de dos cámaras.
+   - Se mide el emparejamiento A↔B en la simulación (con GT).
+   - En Hospitalet, sin GT: acuerdo de equipo y de dorsal, como en `hosp_dos_camaras.py`.
+   - Se compara con lo mejor de la fase 3b.
+3. **CrossMOT** (dos cámaras, supervisado). Se entrena con la simulación de dos cámaras: los 130 partidos de la
+   tanda 4 y los clips nuevos del punto 1 con la cámara B.
+   - Mismas medidas que Self-MVA.
+   - Como sustituye al detector y al re-ID, también se mide dentro de cada vista en prueba1 y Gòtics.
+4. **El examen de Hospitalet no sirve para elegir.** Si alguno gana en lo anterior, también se mide en el examen y se
+   informa, sin tocar nada después.
+
+Coste estimado (sin medir): 1–2 h de render y unas 5–8 h de entrenamiento en una 4090 de centro de datos (hay vídeo
+privado de Hospitalet). Unos 3–6 $. Antes de alquilar se pide permiso con el precio por hora y las horas.
 
 ## Orden y coste
 
@@ -282,8 +311,15 @@ color y re-ID), HOTA@0,5 e IDF1 sin bajar más de 0,01.
 3. 3b solo si 3.0 lo justifica (necesita la A calibrada de 3a).
 4. 4 o el modelo de visión y lenguaje según presupuesto.
 5. 5 y 6.
+6. 7, con el plan terminado.
 
-Unos 15–20 días de CPU en total. GPU: como mucho una de las dos opciones de ~0,3 $.
+Unos 15–20 días de CPU en total. **GPU (fases 0–6):** una sola tanda de 2–3 h en una 4090 de centro de datos, a
+0,45–0,6 $/h: unos 1–1,8 $.
+- La tanda es para el bucle de la fase 6 (re-ID y embeddings).
+- Dentro van lo opcional de las fases 2 y 4, si se elige: el modelo de visión y lenguaje o SAM2, ~0,3 $ cada uno.
+- También la pose de A, si en CPU tarda demasiado.
+
+La fase 7 va aparte (~3–6 $).
 
 **Riesgos:**
 - Que la mezcla en los grupos sea casi uniforme, porque el re-ID es flojo. Entonces la identidad solo «salta» los
