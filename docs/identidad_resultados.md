@@ -333,3 +333,66 @@ Fase 2 con el lector pegajoso, resto de medidas:
 - Los oráculos de la fase 2 cambian algo respecto a la fase 1 porque su evidencia de color también es la nueva.
 
 ![Laboratorio: evolución de la capa con suavizado](identidad/fase2_lab_evolucion_suavizado.png)
+
+### Comparar lectores: Qwen3-VL sin entrenar frente a DorsalNet (tanda 10, `tracking_lab/lectores.py`, `lector_vlm.py`)
+
+**Qué se prueba.** Leer el dorsal con un modelo de visión y lenguaje ya entrenado por terceros (Qwen3-VL, Apache 2.0),
+sin afinarlo con nada nuestro: se le da el recorte del torso y se le pide el número o «X». La legibilidad es la
+probabilidad de que la primera palabra sea una cifra y la confianza la del número entero; s = legibilidad × confianza.
+Se compara con DorsalNet entrenado solo con el render (`dorsal_veo2`) y con DorsalNet afinado con las lecturas de los
+subagentes, medido por pliegues de pistas (ningún recorte se mide con un modelo que vio su pista).
+
+**Bancos.**
+- **Hospitalet (real):** los 1.200 recortes de torso leídos por los subagentes (195 con número; «null» si dudaban),
+  ninguno del tramo de examen ni de su margen.
+- **Render ELEGIR (simulación):** 3.000 recortes de los 4 clips ELEGIR, la mitad de espaldas.
+- **Render COMPROBAR (simulación):** todas las cajas ≥ 40 px de los 4 clips COMPROBAR (53.093 recortes; solo mide).
+
+**Elección (fijada antes del banco):** la suma del AP de Hospitalet y de ELEGIR; entre las configuraciones a ≤ 0,02 de
+la mejor, la más barata. Las cuatro (4B u 8B, a 224 o 320 px) empatan en Hospitalet (AP 0,916–0,924): sale **4B a
+224 px** (70 recortes/s en una RTX 4090).
+
+| banco | lector | AP [IC 90 %] | recall con precisión ≥ 0,90 | acierto en legibles | ECE |
+|---|---|---|---|---|---|
+| Hospitalet | DorsalNet de render | 0,15 [0,12–0,20] | 0,00 | 0,40 | 0,21 |
+| Hospitalet | DorsalNet afinado (pistas apartadas) | 0,57 [0,50–0,64] | 0,14 | 0,68 | 0,04 |
+| Hospitalet | **Qwen3-VL 4B, 224 px** | **0,92 [0,89–0,94]** | **0,81** | **0,95** | 0,24 |
+| render ELEGIR | DorsalNet de render | 0,51 [0,38–0,63] | 0,34 | 0,56 | 0,08 |
+| render ELEGIR | Qwen3-VL 4B, 224 px | 0,51 [0,40–0,64] | 0,34 | 0,57 | 0,19 |
+| render COMPROBAR | DorsalNet de render | 0,45 [0,29–0,57] | 0,12 | 0,57 | 0,08 |
+| render COMPROBAR | Qwen3-VL 4B, 224 px | 0,48 [0,33–0,61] | 0,00 | 0,61 | 0,21 |
+
+![Lectores de dorsal en los tres bancos](identidad/fase2_lectores_banco.png)
+
+- **En vídeo real, el modelo de visión y lenguaje lee casi todo lo que se puede leer** (AP 0,92 frente a 0,57 del
+  mejor DorsalNet), sin haber visto nunca Hospitalet. La diferencia está muy por encima del ruido.
+- **Su precisión real es mejor de lo que mide el banco.** Con s ≥ 0,9 da 230 lecturas: 177 coinciden con los subagentes,
+  solo 3 dan otro número y 50 caen en recortes que los subagentes dejaron en «null». Mirados a ojo, buena parte de esos
+  50 tienen el número a la vista (los subagentes dudaban y ponían «null», como se les pidió); los errores verdaderos
+  son cifras sueltas de un número de dos (un «1» de un 14), la espalda del vecino y un logotipo en una chaqueta.
+  El banco no se ha corregido a mano: la cifra que cuenta sigue siendo la medida.
+- **Su confianza no está calibrada** (ECE 0,24): no se puede leer como probabilidad. El umbral de lectura segura para
+  Hospitalet se elige con los 1.200 recortes (abajo) y la capa de identidad la recalibra con su propia regresión.
+- **En el render empata.** Motivo, visto en los recortes: **el «1» de los dorsales del render casi no se ve** (un 14
+  sobre rayas se ve «4», un 12 sobre gris «:2»). De los 261 errores del modelo en ELEGIR con s ≥ 0,9, 117 son leer
+  una sola cifra del número verdadero. El modelo lee lo que hay en la imagen; DorsalNet de render había aprendido el
+  defecto. **El banco del render no sirve para elegir lectores** hasta que el render dibuje los números como en real.
+
+**Capa de identidad del render con las lecturas de Qwen3-VL** (COMPROBAR, media de 4 clips; la evidencia por tramo se
+reajusta en ELEGIR con las lecturas nuevas; `outputs/ident/fase2/render_vlm/`):
+
+| método | nombre correcto | precisión | ECE | HOTA 0,50–0,75 | HOTA@0,5 | HOTA@0,75 | IDF1 | cambios/jug. |
+|---|---|---|---|---|---|---|---|---|
+| v3 | 0,148 | 0,523 | — | 0,521 | 0,564 | 0,454 | 0,550 | 17,7 |
+| reglas (dorsal) | 0,146 | 0,517 | — | 0,521 | 0,565 | 0,455 | 0,550 | 17,7 |
+| capa fase 2: + suavizado | 0,127 (con DorsalNet 0,163) | 0,306 | 0,221 | 0,509 | 0,553 | 0,443 | 0,550 | 17,2 |
+| capa fase 2: + plantilla | 0,048 | 0,337 | 0,446 | 0,520 | 0,563 | 0,454 | 0,549 | 17,8 |
+| oráculo: dorsal perfecto | 0,418 (con DorsalNet 0,325) | 0,829 | 0,084 | 0,538 | 0,584 | 0,466 | 0,567 | 18,1 |
+
+- Con el render tal como está, la capa empeora (0,163 → 0,127): recibe más lecturas (7.886 seguras frente a 2.951) y
+  muchas son la cifra visible de un número de dos. Es lo esperable por el defecto de arriba, no una señal sobre el
+  vídeo real.
+- El oráculo sube a 0,418 porque el modelo nuevo encuentra el número en más sitios: **si sus lecturas fueran tan buenas
+  como en real, el techo de la capa en el render pasaría de 0,33 a 0,42.**
+
+![Render: capa con suavizado según la fase y el lector](identidad/fase2_render_lectores_evolucion.png)
