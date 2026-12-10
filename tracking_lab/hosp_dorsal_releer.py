@@ -72,7 +72,8 @@ def main():
             for nm, r in zip(z["nombres"], z["lecturas"]):
                 fila = int(str(nm).rsplit("/", 1)[1][:-4].split("_")[1])
                 if fila in m:
-                    P.append(r[:3])
+                    num, pl, conf = (float(x) for x in r[:3])
+                    P.append((num, pl, conf if num >= 0 else 0.0))   # lectura inválida (p. ej. 3 cifras): no segura
                     meta.append(m[fila])
             for (video, g, fr, h), (num, pl, conf) in zip(meta, P):
                 por_video.setdefault(video, []).append([g, fr, num, pl, conf, h])

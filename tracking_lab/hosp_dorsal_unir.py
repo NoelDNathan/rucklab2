@@ -37,8 +37,14 @@ import numpy as np
 from .hosp_cvat import cerca_camara, dorsal_pista
 
 
-def seguras(D, pl=0.9, conf=0.9, h_min=100):
-    return (D[:, 3] >= pl) & (D[:, 4] >= conf) & (D[:, 5] >= h_min)
+# umbrales de una lectura segura; `--pl`/`--conf` los cambian para otro lector (p. ej. el VLM, elegidos en hosp_1200)
+UMBRAL = {"pl": 0.9, "conf": 0.9, "h_min": 100}
+
+
+def seguras(D, pl=None, conf=None, h_min=None):
+    u = UMBRAL
+    return ((D[:, 3] >= (u["pl"] if pl is None else pl)) & (D[:, 4] >= (u["conf"] if conf is None else conf))
+            & (D[:, 5] >= (u["h_min"] if h_min is None else h_min)))
 
 
 class PorFrame:
@@ -146,7 +152,7 @@ def equipo_cajas(v):
 
 def _grupos(C, D, ok, excl):
     """{(equipo, número): [trozos]} con el número de las lecturas válidas y el equipo de las cajas."""
-    num = dorsal_pista(D[ok])
+    num = dorsal_pista(D[ok], pl=UMBRAL["pl"], conf=UMBRAL["conf"], h_min=UMBRAL["h_min"])
     g = C[:, 1].astype(int)
     grupos: dict = {}
     for k, x in num.items():
@@ -331,7 +337,7 @@ def medidas(z, D):
     pos = (nf >= 30) & (eq >= 0) & ~arb & ~cerca_camara(z)
     S = D[seguras(D)]
     S = S[pos[S[:, 0].astype(int)]]
-    num = dorsal_pista(S)
+    num = dorsal_pista(S, pl=UMBRAL["pl"], conf=UMBRAL["conf"], h_min=UMBRAL["h_min"])
     if "pista_numero" in z:              # después de unir: el número que quedó (los conflictos lo perdieron)
         num = {int(k): int(x) for k, x in enumerate(z["pista_numero"]) if x >= 0 and pos[k]}
     mezcla = 0
@@ -361,7 +367,10 @@ def main():
     ap.add_argument("--solape", type=int, default=15)
     ap.add_argument("--max-solape-caja", type=float, default=0.2)
     ap.add_argument("--videos", nargs="*")
+    ap.add_argument("--pl", type=float, default=0.9, help="p_legible mínima de una lectura segura")
+    ap.add_argument("--conf", type=float, default=0.9, help="confianza mínima de una lectura segura")
     a = ap.parse_args()
+    UMBRAL.update(pl=a.pl, conf=a.conf)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     colores = json.loads(Path(a.colores).read_text())

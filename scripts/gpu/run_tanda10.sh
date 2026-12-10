@@ -17,6 +17,7 @@ export PATH="$HOME/.local/bin:$PATH"
 # shellcheck disable=SC1091
 source .venv/bin/activate
 export HF_HOME=/root/hf HF_XET_HIGH_PERFORMANCE=1
+python -c "import sklearn" 2>/dev/null || uv pip install -q scikit-learn      # lectores medir (AUC)
 O=outputs/tanda10
 L=outputs/lectores
 mkdir -p $O/logs

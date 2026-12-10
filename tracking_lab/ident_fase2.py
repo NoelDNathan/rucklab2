@@ -79,13 +79,15 @@ def verdad_hosp():
 
 def lecturas_hosp(fuente="veo2"):
     """Lecturas por vídeo [pista, frame, número, p_legible, confianza, alto]. `veo2`: el lector de la tanda 8 (no ha
-    visto Hospitalet); `afinado`: el afinado con las lecturas de los subagentes (sesgado aquí: solo referencia)."""
+    visto Hospitalet); `afinado`: el afinado con las lecturas de los subagentes (sesgado aquí: solo referencia);
+    `vlm`: Qwen3-VL sin entrenar (tanda 10, `hosp_dorsal_releer --lecturas`)."""
     out = {}
     for f in sorted((T8 / "pistas").glob("*.npz")):
         if fuente == "veo2":
             out[f.stem] = np.load(f)["pista_dorsal"]
         else:
-            p = Path("outputs/tanda9_cpu/dorsal_v2") / f"{f.stem}.npy"
+            d = {"afinado": "outputs/tanda9_cpu/dorsal_v2", "vlm": "outputs/tanda8/dorsal_vlm"}[fuente]
+            p = Path(d) / f"{f.stem}.npy"
             if p.exists():
                 out[f.stem] = np.load(p)
     return out
@@ -94,8 +96,10 @@ def lecturas_hosp(fuente="veo2"):
 def cmd_hosp(a):
     verdad = verdad_hosp()
     res = {"pistas_con_verdad": len(verdad)}
-    for fuente in ("veo2", "afinado"):
+    for fuente in ("veo2", "afinado", "vlm"):
         L = lecturas_hosp(fuente)
+        if not L:
+            continue
         for umbral in (0.5, 0.9):
             grupos, n_ok, n_mal = [], 0, 0
             for (vid, p), n in verdad.items():
