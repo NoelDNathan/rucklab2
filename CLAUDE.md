@@ -12,6 +12,15 @@ responder en español.
   copiado del detector de COCO) premia al detector que «dibuja como el anotador».
 - Darla **siempre junto a HOTA@0,5, HOTA@0,75, IDF1 y cambios de id por jugador**. El HOTA estándar (0,05–0,95), solo
   como referencia. Fijar la métrica antes de comparar; nunca cambiarla según quién gane.
+- **Cómo informar de cada resultado (lo pidió el usuario, 2026-12-10).** No dar nada por sabido: el usuario no
+  recuerda los detalles de cada paso. En cada resultado decir, en lenguaje llano:
+  1. **en qué vídeos o bancos se ha probado** (p. ej. «los 4 clips de render de COMPROBAR», «prueba1 y Gòtics»,
+     «Hospitalet, 188 pistas con el dorsal leído por los subagentes»), y si es simulación o real;
+  2. **qué técnica se ha probado y contra qué se compara** (qué es v3, qué son «las reglas», etc., en una frase);
+  3. **con qué se han entrenado o ajustado sus modelos** (qué vídeos, qué etiquetas) y confirmar que no es el
+     mismo vídeo con el que se mide;
+  4. **si ha supuesto una mejora**, con la cifra antes → después y si cabe o no en el ruido;
+  5. **si es relevante lo que nos ha enseñado** y qué cambia en los siguientes pasos.
 - **Gráficos en cada informe** (`tracking_lab/graficos.py`): curva de HOTA por α con la banda marcada, barras de
   métodos (bases en gris, capa en azul, oráculos en naranja; v3 y reglas siempre visibles) con las métricas de
   tracking y las de identidad (nombre correcto, precisión de nombres, cobertura al 95 %, ECE), y evolución entre

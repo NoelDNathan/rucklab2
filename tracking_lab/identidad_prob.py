@@ -1000,7 +1000,7 @@ def cmd_ajustar(a):
     res = {"cfg": cfg, "nll_enlaces": {k: v for k, v in tabla.items()}, "rejilla": tabla2, "entreno": f"{ENTRENO[0]}_{ENTRENO[1]}",
            "enlaces": len(A), "tramos": n}
     (OUT / "ajuste.json").write_text(json.dumps(res, indent=1))
-    print("CFG", json.dumps(cfg), flush=True)
+    print("CFG", json.dumps(cfg, default=str), flush=True)
 
 
 UMBRALES = (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 1.01)
@@ -1310,7 +1310,7 @@ def cmd_render(a):
         t_ev = {**t_ev, **{f"fase2_{k}": v for k, v in t_ev2.items()}}
     print("NLL etiquetas (n_col_λ_n_dor)", {k: round(v, 3) for k, v in sorted(t_ev.items(), key=lambda x: x[1])[:12]},
           flush=True)
-    print("cfg render", json.dumps(cfg), flush=True)
+    print("cfg render", json.dumps(cfg, default=str), flush=True)
     crudo_t: dict = {}
     res = {"cfg": cfg, "nll_enlaces": tabla, "nll_etiquetas": t_ev, "eta": modelo.eta.round(3).tolist(), "clips": {}}
     posts = {}
