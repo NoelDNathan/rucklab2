@@ -198,6 +198,61 @@ def barras(med: dict, metricas, titulo: str, out: Path, ncol=3, delta: str | Non
     return out
 
 
+LECTORES = {"veo2": "DorsalNet de render (veo2)", "afinado": "DorsalNet afinado (subagentes)",
+            "afinado_kfold": "DorsalNet afinado (pistas apartadas)", "vlm4b_224": "Qwen3-VL 4B, 224 px",
+            "vlm4b_320": "Qwen3-VL 4B, 320 px", "vlm8b_224": "Qwen3-VL 8B, 224 px", "vlm8b_320": "Qwen3-VL 8B, 320 px",
+            "vlm": "Qwen3-VL (elegido)"}
+MET_LECTOR = {"AP": "AP (precisión media al ordenar\npor confianza; más es mejor)",
+              "recall_p90": "recall con precisión ≥ 0,90", "acierto_en_legibles": "acierto del número\nen los legibles",
+              "AUC_legible": "AUC de «tiene número»", "ECE": "ECE de la confianza\n(menos es mejor)"}
+
+
+def lectores(medidas: dict, bancos: dict, titulo: str, out: Path):
+    """medidas: `lectores.py medir` ({"banco/lector": {...}}); bancos: {banco: título de la fila}. Una fila por banco,
+    un panel por métrica; DorsalNet en gris, el modelo de visión y lenguaje en azul; AP con su intervalo al 90 %."""
+    plt = _plt()
+    filas = [b for b in bancos if any(k.startswith(b + "/") for k in medidas)]
+    fig, axs = plt.subplots(len(filas), len(MET_LECTOR), figsize=(3.1 * len(MET_LECTOR), 0.34 * 8 * len(filas) + 1.2),
+                            squeeze=False)
+    for i, b in enumerate(filas):
+        ls = [k.split("/", 1)[1] for k in medidas if k.startswith(b + "/")]
+        ls = [x for x in LECTORES if x in ls] + sorted(x for x in ls if x not in LECTORES)
+        y = np.arange(len(ls))[::-1]
+        col = [AZUL if x.startswith("vlm") else GRIS for x in ls]
+        for j, k in enumerate(MET_LECTOR):
+            ax = axs[i, j]
+            v = np.array([medidas[f"{b}/{x}"].get(k) if medidas[f"{b}/{x}"].get(k) is not None else np.nan
+                          for x in ls], float)
+            ax.barh(y, np.nan_to_num(v), height=0.62, color=col, edgecolor="white", linewidth=1)
+            pos = v.copy()
+            if k == "AP":
+                ic = np.array([medidas[f"{b}/{x}"].get("AP_ic90", [np.nan, np.nan]) for x in ls], float)
+                ok = np.isfinite(ic).all(1)
+                ax.errorbar(v[ok], y[ok], xerr=np.abs(ic[ok].T - v[ok]), fmt="none", ecolor=TINTA, lw=0.8, capsize=2)
+                pos = np.where(ok, ic[:, 1], v)
+            for yy, vv, pp in zip(y, v, pos):
+                if np.isfinite(vv):
+                    ax.text(pp + 0.02, yy, f"{vv:.2f}", va="center", fontsize=7, color=TINTA)
+            ax.set_xlim(0, 1.15)
+            ax.set_yticks(y)
+            ax.set_yticklabels([LECTORES.get(x, x) for x in ls] if j == 0 else [], fontsize=8)
+            ax.grid(axis="x", color="#e6e6e6", lw=0.6)
+            ax.set_axisbelow(True)
+            if i == 0:
+                ax.set_title(MET_LECTOR[k], fontsize=8.5, color=TINTA, loc="left")
+        axs[i, 0].set_ylabel(bancos[b], fontsize=9, color=TINTA)
+    from matplotlib.patches import Patch
+    fig.legend(handles=[Patch(color=GRIS, label="DorsalNet (nuestro lector)"),
+                        Patch(color=AZUL, label="modelo de visión y lenguaje, sin entrenar")],
+               loc="upper right", ncol=2, fontsize=8, frameon=False)
+    fig.suptitle(titulo, x=0.01, ha="left", fontsize=11, color=TINTA)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=130)
+    plt.close(fig)
+    return out
+
+
 def curva(curvas: dict, titulo: str, out: Path):
     """curvas: {etiqueta: HOTA por α (19 valores)}. La primera es la de referencia (gris)."""
     plt = _plt()
@@ -245,6 +300,16 @@ def evolucion(versiones: list, metodo: str, metricas, titulo: str, out: Path, ba
             if np.isfinite(vv):
                 ax.annotate(f"{vv:.3f}", (xx, vv), textcoords="offset points", xytext=(0, 6), ha="center",
                             fontsize=7, color=TINTA)
+        if k == "ECE":
+            ax.axhline(0.05, color=TINTA2, ls="-.", lw=1)
+            ax.annotate("criterio 0,05", (x[0], 0.05), textcoords="offset points", xytext=(0, 3), fontsize=7,
+                        color=TINTA2)
+        # rango mínimo del eje: que un cambio dentro del ruido no parezca grande
+        todo = np.array([*v, *b] + ([0.05] if k == "ECE" else []), float)
+        todo = todo[np.isfinite(todo)]
+        if len(todo) and not k.startswith("cambios"):
+            c, span = (todo.max() + todo.min()) / 2, max(todo.max() - todo.min(), 0.06)
+            ax.set_ylim(max(0.0, c - 0.65 * span), c + 0.65 * span)
         ax.set_xticks(x)
         ax.set_xticklabels([e for e, _ in versiones], fontsize=7.5)
         ax.set_title(METRICAS.get(k, k), fontsize=8.5, loc="left", color=TINTA)

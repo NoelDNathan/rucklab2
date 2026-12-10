@@ -208,7 +208,9 @@ Modelos del render (ELEGIR), sin ajustar nada en real; sin dorsal (esos vídeos 
   contaba también esas etiquetas; corregido para contar solo nombres de jugador.)
 - La media de v3 (0,513 de HOTA@0,5; 0,523 de IDF1) reproduce la receta 1 de la tanda 7.
 
-## Fase 2, prueba 0: ¿la cabeza y la talla separan a los compañeros? (`tracking_lab/cabeza_talla.py`)
+## Fase 2. Dorsal y color por tramo
+
+### Prueba 0: ¿la cabeza y la talla separan a los compañeros? (`tracking_lab/cabeza_talla.py`)
 
 Datos: 1.601 recortes de 23 jugadores de Hospitalet, identificados por dorsal. La medida es el AUC entre pares de
 compañeros (mismo jugador frente a otro del mismo equipo).
@@ -230,3 +232,85 @@ compañeros (mismo jugador frente a otro del mismo equipo).
   ningún descriptor lo aprovecha.
 - **Conclusión:** la información está en los píxeles, pero ni nuestros modelos ni los genéricos la aprovechan sin
   afinar. La técnica 32 (cabeza y talla) no se sigue por ahora.
+
+### Los errores del lector se repiten dentro de una pista (`tracking_lab/ident_fase2.py`)
+
+Medida: de las lecturas equivocadas con confianza ≥ 0,9, parejas de la misma pista de v3 a ≤ 5 s que dan **el mismo
+número equivocado**. Si los errores fueran independientes, la fracción sería la de la columna «si fueran al azar».
+
+| dónde | lector | lecturas ≥ 0,9 | precisión | mismo número equivocado | si fueran al azar |
+|---|---|---|---|---|---|
+| Hospitalet (188 pistas con el dorsal leído por los subagentes) | `dorsal_veo2` (solo render) | 3.979 | 0,40 | **0,85** | 0,19 |
+| Hospitalet (las mismas) | afinado con los subagentes (sesgado: vio estas pistas) | 2.292 | 0,79 | 0,82 | 0,09 |
+| render, 8 clips de la tanda 4 | `dorsal_veo2` | 4–1.200 por clip | 0,82–0,95 | 0,55–0,99 (mediana ~0,86) | 0,15–0,24 |
+| laboratorio (fase 0) | simulado independiente | 19.319 | 0,47 | 0,41 | 0,07 |
+| laboratorio | simulado «pegajoso» (ρ = 1, τ = 60 s) | 19.319 | 0,47 | 0,58 | 0,08 |
+
+- **En real y en el render, cuando el lector se equivoca, se equivoca igual una y otra vez** (la misma espalda mal
+  leída, el mismo vecino tapando). La fase 1 multiplicaba las lecturas como si fueran independientes: diez lecturas
+  iguales y equivocadas parecían una certeza.
+- El laboratorio de la fase 0 tenía errores independientes: por eso allí la capa salía tan bien. Con un lector
+  «pegajoso» (cada jugador tiene un número equivocado que se repite y cambia cada ~60 s) sube a 0,58; no llega a 0,85
+  porque en el laboratorio también hay lecturas del vecino y pistas impuras. **Para el dorsal manda el render.**
+- La evidencia de un solo tramo no es demasiado segura de sí misma (ningún tramo da < 0,01 a su equipo verdadero): la
+  sobreconfianza aparece al multiplicar a lo largo de los enlaces tramos del mismo jugador con errores correlados.
+
+### Evidencia por tramo (`ident_fase2.EvidenciaTramo`, opción `--evidencia fase2`)
+
+En vez de sumar el logaritmo de cada lectura, cada tramo da **una** probabilidad por número y otra por equipo, con
+regresiones logísticas sobre resúmenes del tramo:
+
+- dorsal: por número candidato, suma de ganancias, nº de lecturas seguras, fracción, si es el más leído, margen con el
+  segundo, nº total de lecturas y de candidatos, solape medio de las cajas; tope de 0,98 en total;
+- equipo y árbitro: media y dispersión del logit del color, fracción de cajas que votan cada equipo, nº de cajas;
+- un peso global (λ) para el dorsal y otro para el color, elegidos por verosimilitud en el banco de ajuste.
+
+Se ajusta solo con el banco de entrenamiento (render: los 4 clips ELEGIR; laboratorio: s7100 A) y se mide en otro.
+
+**Sola, sin enlaces (render, ajustada en ELEGIR, medida en COMPROBAR):** la etiqueta correcta por tramo pasa de 0,214
+a 0,244 y el equipo de 0,869 a 0,887; la verosimilitud mejora (NLL 3,02 → 2,88).
+
+### Resultados en el render con la evidencia por tramo (COMPROBAR, media de 4 clips)
+
+Bancos: los 4 clips COMPROBAR de la tanda 4 (melé y touche-maul, cámaras A y B; simulación). Detector receta 1,
+re-ID `clean`, tracker v3 y lector `dorsal_veo2`; todo ajustado en los 4 clips ELEGIR (λ dorsal 0,5, λ color 1,0).
+`outputs/ident/fase2/render/render_resumen.json`.
+
+| método | nombre correcto | precisión | ECE | HOTA 0,50–0,75 | HOTA@0,5 | HOTA@0,75 | IDF1 | cambios/jug. |
+|---|---|---|---|---|---|---|---|---|
+| v3 | 0,148 | 0,602 | — | 0,521 | 0,564 | 0,455 | 0,550 | 17,7 |
+| reglas (dorsal) | 0,148 | 0,602 | — | 0,521 | 0,564 | 0,454 | 0,550 | 17,7 |
+| capa fase 1: + suavizado | 0,137 | 0,348 | 0,239 | 0,516 | — | — | 0,547 | — |
+| capa fase 1: + plantilla | 0,106 | 0,626 | 0,399 | 0,525 | 0,568 | 0,459 | 0,556 | 17,7 |
+| **capa fase 2: + suavizado** | **0,163** | 0,336 | 0,233 | 0,521 | 0,564 | 0,457 | 0,553 | 17,6 |
+| capa fase 2: + plantilla | 0,113 | 0,438 | 0,322 | 0,515 | 0,558 | 0,451 | 0,544 | 17,8 |
+| oráculo: dorsal perfecto | 0,325 | 0,726 | 0,105 | 0,523 | 0,565 | 0,458 | 0,552 | 17,8 |
+| oráculo: dorsal + enlaces | 0,344 | 0,809 | 0,124 | 0,536 | 0,582 | 0,466 | 0,581 | 17,9 |
+
+- La evidencia por tramo sube el nombre correcto de la capa con suavizado de 0,137 a 0,163, **por encima de las reglas
+  (0,148) por primera vez**, pero con poca precisión (0,34) y lejos de estar calibrada (ECE 0,23; el criterio es
+  < 0,05).
+- La exclusividad y la plantilla (fase 1) empeoran en el render: imponen «cada número una vez» sobre lecturas que no
+  lo merecen.
+- En tracking todo cabe en el ruido (±0,01).
+- El oráculo de dorsal perfecto duplica el nombre correcto (0,325): **el lector sigue siendo la palanca.**
+
+### Laboratorio con errores repetidos (5 bancos de prueba de 10 min; ajuste en s7100 A)
+
+Bancos: los 3 partidos simulados de 10 min (cámaras A y B; simulación), con el lector «pegajoso». Mismo código que la
+tabla de la fase 1; solo cambia el lector simulado. `outputs/ident/fase2/lab_f1/lab_resumen.json`.
+
+| método | nombre correcto (indep. → pegajoso) | precisión | ECE | HOTA 0,50–0,75 | IDF1 |
+|---|---|---|---|---|---|
+| reglas (dorsal) | 0,104 → 0,123 | 0,54 | — | 0,198 | 0,165 |
+| capa fase 1: + suavizado | 0,308 → **0,112** | 0,14 | 0,042 | 0,335 | 0,351 |
+| capa fase 1: + plantilla | 0,321 → **0,131** | 0,16 | 0,036 | 0,295 | 0,313 |
+| oráculo: dorsal perfecto | 0,401 → 0,401 | 0,56 | 0,040 | 0,364 | 0,457 |
+| oráculo: dos cámaras | 0,449 → 0,182 | 0,22 | 0,037 | 0,313 | 0,350 |
+
+- **Con errores repetidos, la ventaja de la capa en el laboratorio desaparece** (0,321 → 0,131, al nivel de las
+  reglas, 0,123): reproduce lo que ya pasaba en el render. El laboratorio de la fase 0 era demasiado amable.
+- El oráculo de dos cámaras se hunde igual (0,449 → 0,182): sumar las lecturas de la otra cámara como independientes
+  arrastra los mismos errores.
+- En tracking la capa sigue por encima de v3 (HOTA 0,295–0,335 frente a 0,162): eso viene de los enlaces, no del
+  dorsal.

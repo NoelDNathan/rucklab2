@@ -5,6 +5,11 @@ las lecturas de los subagentes, `dorsal_consulta afinar`) y guarda las lecturas 
     python -m tracking_lab.hosp_dorsal_releer --t8 outputs/tanda8 --lector outputs/modelos/dorsal_hosp/dorsal.pt \
         --out outputs/tanda8/dorsal_v2
 
+Con `--lecturas DIR` no se ejecuta ningún lector: se toman las lecturas ya hechas por recorte (p. ej. las del modelo de
+visión y lenguaje, `lector_vlm.py --tars`, un `<trozo>.npz` con `lecturas` y `nombres`).
+
+    python -m tracking_lab.hosp_dorsal_releer --lecturas outputs/lectores/vlm_torsos --out outputs/tanda8/dorsal_vlm
+
 Luego `hosp_cvat --dorsales outputs/tanda8/dorsal_v2` usa estas lecturas para el atributo `number`.
 """
 from __future__ import annotations
@@ -36,12 +41,16 @@ def filas_a_pista(t8):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--t8", default="outputs/tanda8")
-    ap.add_argument("--lector", required=True)
+    ap.add_argument("--lector", help="pesos de DorsalNet")
+    ap.add_argument("--lecturas", help="carpeta con <trozo>.npz de lecturas ya hechas (lector_vlm --tars)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--bs", type=int, default=256)
     a = ap.parse_args()
-    from .dorsal import DorsalNet
-    net = DorsalNet.load(a.lector)
+    assert a.lector or a.lecturas, "--lector o --lecturas"
+    net = None
+    if a.lector:
+        from .dorsal import DorsalNet
+        net = DorsalNet.load(a.lector)
     mapa = filas_a_pista(a.t8)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -53,6 +62,22 @@ def main():
         trozo = t.stem
         m = mapa.get(trozo, {})
         X, meta = [], []
+        if a.lecturas:
+            f = Path(a.lecturas) / f"{trozo}.npz"
+            if not f.exists():
+                print(f"falta {f}", flush=True)
+                continue
+            z = np.load(f)
+            P = []
+            for nm, r in zip(z["nombres"], z["lecturas"]):
+                fila = int(str(nm).rsplit("/", 1)[1][:-4].split("_")[1])
+                if fila in m:
+                    P.append(r[:3])
+                    meta.append(m[fila])
+            for (video, g, fr, h), (num, pl, conf) in zip(meta, P):
+                por_video.setdefault(video, []).append([g, fr, num, pl, conf, h])
+            n += len(P)
+            continue
         with tarfile.open(t) as tf:
             for nm in tf.getnames():
                 if not nm.endswith(".jpg"):
