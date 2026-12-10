@@ -39,7 +39,9 @@ NOMBRES = {
     "plantilla": "capa: + plantilla", "capa": "capa", "capa_sin_nombres": "capa sin nombres",
     "oraculo_dorsal": "oráculo: dorsal perfecto", "oraculo_enlaces": "oráculo: enlaces perfectos",
     "oraculo_ambos": "oráculo: dorsal + enlaces", "oraculo_campo_exacto": "oráculo: posición exacta",
-    "oraculo_campo_pies": "oráculo: posición por los pies", "oraculo_AB": "oráculo: dos cámaras (A↔B)",
+    "oraculo_campo_pies": "oráculo: posición por los pies", "oraculo_AB": "oráculo A↔B lectura a lectura",
+    "oraculo_AB_tramo_pl": "oráculo A↔B por tramo (plantilla)", "oraculo_AB_tramo": "oráculo A↔B por tramo (suavizado)",
+    "oraculo_AB_union": "oráculo A↔B: tramo de A+B juntos",
 }
 ORDEN = list(NOMBRES)
 METRICAS = {

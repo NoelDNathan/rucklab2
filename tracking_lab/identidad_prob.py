@@ -235,12 +235,15 @@ def pruebas(b, modelo, n_col=10.0, lam=1.0, dorsal=None, eta_fijo=None, extra=No
     return L
 
 
-def evidencia(b, modelo, cfg, dorsal=None, eta_fijo=None, extra=None):
+def evidencia(b, modelo, cfg, dorsal=None, eta_fijo=None, extra=None, extra_tramo=None):
     """Fase 2 (`cfg["evidencia"]`, una `ident_fase2.EvidenciaTramo`): dorsal y color aprendidos por tramo. Si no,
-    las pruebas de la fase 1 (caja a caja, con los topes `n_col` y `n_dor`)."""
+    las pruebas de la fase 1 (caja a caja, con los topes `n_col` y `n_dor`). `extra_tramo` (oráculo A↔B por tramo)
+    solo existe en la fase 2."""
     ev = cfg.get("evidencia")
     if ev is not None and not isinstance(ev, str):
-        return ev(b, dorsal, eta_fijo, extra)
+        return ev(b, dorsal, eta_fijo, extra, extra_tramo)
+    if extra_tramo is not None:
+        raise ValueError("extra_tramo necesita la evidencia de la fase 2")
     return pruebas(b, modelo, cfg["n_col"], cfg["lam"], dorsal, eta_fijo, extra, n_dor=cfg.get("n_dor"))
 
 
@@ -791,11 +794,11 @@ def nll_enlaces(b, A, B, C, n, tau, beta, jt=None):
 
 # ------------------------------------------------------------------------------------------------ banco
 def capa(b, modelo, cfg, modo="plantilla", enl=None, dorsal=None, eta_fijo=None, extra=None, usar_map=True,
-         G=None, cal=None, salida=None):
+         G=None, cal=None, salida=None, extra_tramo=None):
     """Corre la capa y la mide. `cal`: {variante: Calibrador}; sin él devuelve también (conf, acierto) por fila para
     ajustarlo. `salida` (dict): guarda (etiqueta, confianza sin calibrar) por tramo de argmax y map."""
     t0 = time.time()
-    L = evidencia(b, modelo, cfg, dorsal, eta_fijo, extra)
+    L = evidencia(b, modelo, cfg, dorsal, eta_fijo, extra, extra_tramo)
     if enl is None:
         A, B, C, n = candidatos_todos(b, cfg["reap_s"], G=G)
         enl = Enlaces.blandos(A, B, C, n, cfg["tau"], cfg["beta"])
@@ -889,9 +892,10 @@ def campo_tramos(b, modo):
     return {"ini": ini, "fin": fin}
 
 
-def lecturas_otra_camara(b, otra, modelo):
-    """Oráculo 3.0 (correspondencia A↔B perfecta): para cada tramo, las lecturas de dorsal que la otra cámara hace
-    del mismo jugador en los mismos frames, con su η. {tramo: (números, η)}."""
+def _filas_otra(b, otra):
+    """Correspondencia A↔B perfecta: para cada tramo, las detecciones con lectura de la otra cámara cuyo dueño es el
+    jugador mayoritario del tramo, en los mismos frames. Devuelve (solape de las cajas de la otra cámara,
+    {tramo: índices})."""
     d2, dor2, du2 = otra["d"], otra["dorsal"], otra["dueno"]
     sol2 = solape_filas(np.c_[d2[:, :1], np.zeros(len(d2)), d2[:, 1:5]])
     lee = (dor2[:, 0] >= 0) & (du2 >= 0)
@@ -905,13 +909,48 @@ def lecturas_otra_camara(b, otra, modelo):
             continue
         js = [j for f in np.unique(b["o"][t["filas"], 0]).astype(int) for j in clave.get((f, int(jt[i])), [])]
         if js:
-            js = np.array(js)
-            res[i] = (dor2[js, 0].astype(int), modelo(dor2[js, 1], sol2[js]))
+            res[i] = np.array(js)
+    return sol2, res
+
+
+def lecturas_otra_camara(b, otra, modelo):
+    """Oráculo 3.0, lectura a lectura (fase 1): las lecturas de dorsal que la otra cámara hace del mismo jugador en
+    los mismos frames, con su η. {tramo: (números, η)}. Las suma como independientes: con errores que se repiten se
+    hunde (laboratorio con lector pegajoso: nombre correcto 0,223 → 0,121)."""
+    sol2, filas = _filas_otra(b, otra)
+    dor2 = otra["dorsal"]
+    return {i: (dor2[js, 0].astype(int), modelo(dor2[js, 1], sol2[js])) for i, js in filas.items()}
+
+
+def tramos_otra_camara(b, otra, ev, union=False):
+    """Oráculo 3.0 por tramo (fase 2): las lecturas de la otra cámara del mismo jugador en los frames del tramo se
+    tratan como **un tramo más** y dan una sola evidencia con la regresión de la fase 2 (`EvidenciaTramo.dorsal_tramo`:
+    P de cada número leído, tope 0,98), en vez de sumarlas una a una. `union=True`: junta en un solo conjunto las
+    lecturas del tramo en las dos cámaras y su evidencia sustituye a la del tramo. {tramo: (números, P, sustituye)}."""
+    sol2, filas = _filas_otra(b, otra)
+    dor2 = otra["dorsal"]
+    res = {}
+    for i, js in filas.items():
+        dor, sol = dor2[js], sol2[js]
+        if union:
+            t = b["tr"][i]
+            j = b["fd"][t["filas"]]
+            ok = j >= 0
+            dor = np.vstack([b["dorsal"][j[ok]], dor])
+            sol = np.concatenate([b["sol"][t["filas"][ok]], sol])
+        n = len(dor)
+        r = ev.dorsal_tramo({"fd": np.arange(n), "dorsal": dor, "sol": sol}, {"filas": np.arange(n)})
+        if r is not None:
+            res[i] = (*r, union)
     return res
 
 
 VARIANTES = ("adelante", "suavizado", "exclusividad", "plantilla", "oraculo_dorsal", "oraculo_enlaces",
-             "oraculo_ambos", "oraculo_campo_exacto", "oraculo_campo_pies", "oraculo_AB")
+             "oraculo_ambos", "oraculo_campo_exacto", "oraculo_campo_pies", "oraculo_AB", "oraculo_AB_tramo",
+             "oraculo_AB_tramo_pl", "oraculo_AB_union")
+# Oráculo A↔B por tramo (solo con la evidencia de la fase 2): «tramo» y «union» con el suavizado, el mejor paso de la
+# escalera en la fase 2; «tramo_pl» con la plantilla, para compararlo con el de lectura a lectura.
+MODO_VARIANTE = {"oraculo_AB_tramo": "suavizado", "oraculo_AB_union": "suavizado"}
 
 
 def correr_variantes(b, modelo, cfg, cal=None, cand=None, otra=None, posts=None):
@@ -925,7 +964,7 @@ def correr_variantes(b, modelo, cfg, cal=None, cand=None, otra=None, posts=None)
     res, crudo = {}, {}
     for v in VARIANTES:
         kw = {}
-        modo = v if v in ("adelante", "suavizado", "exclusividad", "plantilla") else "plantilla"
+        modo = v if v in ("adelante", "suavizado", "exclusividad", "plantilla") else MODO_VARIANTE.get(v, "plantilla")
         if v in ("oraculo_dorsal", "oraculo_ambos"):
             kw = {"dorsal": dorsal_oraculo(b), "eta_fijo": 0.999}
         e = enl
@@ -943,6 +982,11 @@ def correr_variantes(b, modelo, cfg, cal=None, cand=None, otra=None, posts=None)
             if otra is None:
                 continue
             kw = {"extra": lecturas_otra_camara(b, otra, modelo)}
+        if v.startswith("oraculo_AB_"):
+            ev = cfg.get("evidencia")
+            if otra is None or ev is None or isinstance(ev, str):
+                continue
+            kw = {"extra_tramo": tramos_otra_camara(b, otra, ev, union=v.endswith("union"))}
         sal = {} if posts is not None and v == "plantilla" else None
         usar_map = cfg.get("map", False) and modo in ("exclusividad", "plantilla")
         r, _, _, cr = capa(b, modelo, cfg, modo, enl=e, usar_map=usar_map, cal=(cal or {}).get(v), salida=sal, **kw)

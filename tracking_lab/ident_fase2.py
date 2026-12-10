@@ -255,7 +255,8 @@ class EvidenciaTramo:
       desviación del logit de cada caja, la fracción de cajas que votan equipo 1 y el número de cajas. La evidencia es
       log(P / previa).
     Los oráculos de dorsal (`dorsal` con `eta_fijo`) y las lecturas de la otra cámara (`extra`) siguen el camino de
-    la fase 1, sumadas a esta evidencia de color."""
+    la fase 1, sumadas a esta evidencia de color. `extra_tramo` ({tramo: (números, P, sustituye)}, oráculo A↔B por
+    tramo): una evidencia de dorsal más por tramo con la misma fórmula, que se suma a la del tramo o la sustituye."""
 
     P_MAX = 0.98
 
@@ -349,8 +350,18 @@ class EvidenciaTramo:
             p = p * self.P_MAX / p.sum()
         return cand, p
 
-    def __call__(self, b, dorsal=None, eta_fijo=None, extra=None):
-        from .identidad_prob import ARB, K, NUM, OTRO, _sumar_lecturas, pruebas
+    def _ev_dorsal(self, L, i, cand, p):
+        from .identidad_prob import ARB, NUM, OTRO
+        resto = (1 - p.sum()) / max(NUM - len(cand), 1)
+        ev = np.full(NUM, np.log(resto * NUM))
+        ev[cand - 1] = np.log(np.maximum(p, 1e-4) * NUM)
+        L[i, :NUM] += self.lam_d * ev
+        L[i, NUM:2 * NUM] += self.lam_d * ev
+        L[i, ARB] += self.lam_d * np.log(resto * NUM)
+        L[i, OTRO] += self.lam_d * np.log(resto * NUM)
+
+    def __call__(self, b, dorsal=None, eta_fijo=None, extra=None, extra_tramo=None):
+        from .identidad_prob import ARB, K, NUM, _sumar_lecturas, pruebas
         tr = b["tr"]
         L = np.zeros((len(tr), K))
         oraculo = dorsal is not None
@@ -367,17 +378,13 @@ class EvidenciaTramo:
                     pr = float(np.clip(self.lr.predict_proba(xc[None])[0, 1], 0.005, 0.995))
                     L[i, :2 * NUM] += self.lam_c * np.log((1 - pr) / (1 - self.prev_r))
                     L[i, ARB] += self.lam_c * np.log(pr / self.prev_r)
-            if not oraculo:
+            xt = extra_tramo.get(i) if extra_tramo is not None else None
+            if not oraculo and not (xt is not None and xt[2]):
                 r = self.dorsal_tramo(b, t)
                 if r is not None:
-                    cand, p = r
-                    resto = (1 - p.sum()) / max(NUM - len(cand), 1)
-                    ev = np.full(NUM, np.log(resto * NUM))
-                    ev[cand - 1] = np.log(np.maximum(p, 1e-4) * NUM)
-                    L[i, :NUM] += self.lam_d * ev
-                    L[i, NUM:2 * NUM] += self.lam_d * ev
-                    L[i, ARB] += self.lam_d * np.log(resto * NUM)
-                    L[i, OTRO] += self.lam_d * np.log(resto * NUM)
+                    self._ev_dorsal(L, i, *r)
+            if xt is not None:
+                self._ev_dorsal(L, i, xt[0], xt[1])
             if extra is not None and i in extra:
                 n_r, eta = extra[i]
                 _sumar_lecturas(L[i], n_r, eta, 1.0)
