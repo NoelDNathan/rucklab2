@@ -37,6 +37,8 @@ class DetectorNoise:
     number_min_h: float = 70.0  # altura (px) mínima para poder leer un dorsal
     number_misread: float = 0.1
     team_unknown: float = 0.0   # fracción de cajas sin equipo (clasificador con rechazo)
+    pile_extra: float = 0.0     # cajas sobrantes en los montones (trozo de cuerpo o una caja para dos), por jugador
+    #                             solapado y frame; persistentes en el tiempo. 0 = como antes (mismas secuencias)
     seed: int = 0
 
     @property
@@ -99,6 +101,8 @@ def simulate_detections(sim: SimResult, cam: CameraTrack, gt: BoxGT, cfg: Detect
     ar = np.zeros(N)
     alpha = np.exp(-1.0 / (0.5 * sim.fps))
     pair_u = rng.random((N, N))
+    rng_x = np.random.default_rng(cfg.seed + 7919)   # generador aparte: con pile_extra = 0 nada cambia
+    ar_x = np.zeros(N)
     W, H = gt.width, gt.height
     for f in range(T):
         ar = alpha * ar + np.sqrt(1 - alpha ** 2) * rng.normal(0, 1, N)
@@ -152,6 +156,8 @@ def simulate_detections(sim: SimResult, cam: CameraTrack, gt: BoxGT, cfg: Detect
                     da[5] = max(da[5], db[5])
                     merged.add(drop)
         dets = [d for k, d in enumerate(dets) if k not in merged]
+        if cfg.pile_extra > 0:
+            dets += _pile_extras(f, gt, present[f], cfg, L, rng_x, ar_x, alpha)
         # falsos positivos: público/banquillo junto a las bandas y objetos sueltos
         for _ in range(rng.poisson(cfg.fp_rate * L)):
             side = rng.choice([-1.0, 1.0])
@@ -173,6 +179,39 @@ def simulate_detections(sim: SimResult, cam: CameraTrack, gt: BoxGT, cfg: Detect
     arr[:, [2, 4]] = np.clip(arr[:, [2, 4]], 0, H - 1)
     keep = (arr[:, 3] - arr[:, 1] > 2) & (arr[:, 4] - arr[:, 2] > 2)
     return arr[keep]
+
+
+def _pile_extras(f, gt, present_f, cfg, L, rng, ar, alpha):
+    """Cajas sobrantes en los montones, como las de un detector real: un trozo del cuerpo (la mitad de arriba o la de
+    abajo) o una caja que abarca a dos jugadores solapados. `ar` (AR(1), τ = 0,5 s) las hace persistentes."""
+    ar *= alpha
+    ar += np.sqrt(1 - alpha ** 2) * rng.normal(0, 1, len(ar))
+    idx = np.nonzero(present_f)[0]
+    if len(idx) < 2:
+        return []
+    B = gt.visible[f, idx]
+    iw = np.clip(np.minimum(B[:, None, 2], B[None, :, 2]) - np.maximum(B[:, None, 0], B[None, :, 0]), 0, None)
+    ih = np.clip(np.minimum(B[:, None, 3], B[None, :, 3]) - np.maximum(B[:, None, 1], B[None, :, 1]), 0, None)
+    area = (B[:, 2] - B[:, 0]) * (B[:, 3] - B[:, 1])
+    ov = iw * ih / np.maximum(np.minimum(area[:, None], area[None]), 1e-6)
+    np.fill_diagonal(ov, 0)
+    base = np.log(cfg.pile_extra * L / (1 - min(cfg.pile_extra * L, 0.99)))
+    out = []
+    for a, i in enumerate(idx):
+        j = int(ov[a].argmax())
+        if ov[a, j] < 0.2 or rng.random() > _sig(base + 1.5 * ar[i]):
+            continue
+        b = B[a].copy()
+        bw, bh = b[2] - b[0], b[3] - b[1]
+        if rng.random() < 0.5:
+            fr = rng.uniform(0.4, 0.7)
+            box = [b[0], b[1], b[2], b[1] + fr * bh] if rng.random() < 0.6 else [b[0], b[3] - fr * bh, b[2], b[3]]
+        else:
+            c = B[j]
+            box = [min(b[0], c[0]), min(b[1], c[1]), max(b[2], c[2]), max(b[3], c[3])]
+        box = np.array(box) + rng.normal(0, cfg.jitter * L, 4) * np.array([bw, bh, bw, bh])
+        out.append([f, *box, float(rng.uniform(0.3, 0.85)), int(rng.integers(0, 2)), -1, -1])
+    return out
 
 
 def noise_meta(cfg: DetectorNoise) -> dict:

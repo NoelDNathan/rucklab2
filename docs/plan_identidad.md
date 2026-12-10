@@ -7,7 +7,8 @@ con identidades seguras. Base: `docs/estado_arte_identidad.md`.
 - Se decide en la simulación o sin etiquetas.
 - prueba1 y Gòtics solo se miden, una vez por variante elegida.
 - El tramo del examen de Hospitalet no entra en nada.
-- GPU: quedan ~0,87 $. Se pregunta antes de alquilar.
+- GPU: hasta 6 € sin preguntar para todo el plan (autorizado el 2026-12-10; se cuenta como 6 $). Crédito de vast.ai
+  al empezar: 11,80 $.
 
 ## Técnicas que se prueban
 

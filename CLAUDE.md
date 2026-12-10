@@ -19,6 +19,9 @@ responder en español.
 ### Uso responsable (lo pidió el usuario)
 - **Preguntar antes de alquilar**, con precio por hora y horas estimadas. Primera tanda autorizada
   el 2026-12-01 con un tope de 3 $.
+- **2026-12-10: hasta 6 € de GPU sin preguntar para ejecutar `docs/plan_identidad.md`** (fases 0–7). Se cuenta como
+  6 $ por prudencia; informar igualmente del gasto real de cada tanda. Crédito de vast.ai al empezar (tras recargar):
+  **11,80 $**. Gasto del plan = 11,80 $ − crédito actual: no pasar de 6 $.
 - **Vigía:** la instancia se destruye sola a las 8 h (`--vigia-horas`, ampliable con `vigia ID H`).
 - Destruir en cuanto acabe el trabajo. Informar siempre del **gasto real** (crédito antes/después)
   y de la **aceleración medida** frente a CPU con las mismas órdenes (`scripts/gpu/bench.sh`).
