@@ -458,3 +458,76 @@ recortes, 67/s); uso medio de la GPU 59 % (mediana 78 %). Fallo: faltaba scikit-
 - **Siguiente (fase 3b, dos cámaras):** el oráculo A↔B se hundía con errores repetidos porque sumaba lecturas de la
   otra cámara como independientes. Con un lector que acierta el 95 %, el dorsal puede servir de ancla entre A y B en
   el solape. Antes de construir nada, hay que rehacer el filtro 3.0 juntando cámaras por tramo.
+
+## Fase 3b. Dos cámaras
+
+### Filtro 3.0 rehecho: la otra cámara entra por tramo (`identidad_prob.tramos_otra_camara`, 2026-12-10)
+
+**Qué se prueba.** Es un oráculo: se sabe qué jugador de la cámara B es cada tramo de la cámara A, y se mide cuánto
+ganaría la capa de identidad si usara lo que B lee de ese jugador. Antes, cada lectura de B se sumaba por separado como
+si fuera independiente. Con un lector que repite el mismo error, eso hundía la capa (laboratorio: nombre correcto
+0,223 → 0,121). Ahora las lecturas de B de ese jugador en los frames del tramo se tratan **como un tramo más**. Dan una
+sola evidencia, con la misma regresión calibrada de la fase 2. Cada lectura da la probabilidad de cada número, con un
+tope de 0,98 en total. Variantes:
+- **por tramo (suavizado)**, el mejor paso de la escalera en la fase 2;
+- **por tramo (plantilla)**, para compararla con la antigua de lectura a lectura;
+- **tramo de A+B juntos**: las lecturas de las dos cámaras forman un solo conjunto, que sustituye a la evidencia del
+  tramo.
+
+**Dónde y con qué.**
+- **Laboratorio** (simulación sin imagen). Son los 3 partidos de 10 min con las cámaras A y B y el lector de errores
+  repetidos. Se ajusta todo en s7100 A (modelo de lectura, regresiones, calibración, umbral) y se mide en los otros
+  5 bancos.
+- **Render** (clips de imagen). Se usan los 8 clips de la tanda 4 (dos cámaras por escena) con el lector `veo2`. Se
+  ajusta en ELEGIR y se mide en COMPROBAR (4 clips de 20 s).
+- Ningún banco de medida entra en el ajuste.
+
+| banco | método | nombre correcto | precisión | ECE | HOTA 0,50–0,75 | HOTA@0,5 | HOTA@0,75 | IDF1 | cambios/jug. |
+|---|---|---|---|---|---|---|---|---|---|
+| lab | capa: + suavizado | 0,286 | 0,363 | 0,043 | 0,318 | 0,344 | 0,246 | 0,380 | 219 |
+| lab | capa: + plantilla | 0,223 | 0,606 | 0,045 | 0,251 | 0,271 | 0,196 | 0,257 | 307 |
+| lab | oráculo: dorsal perfecto (en A) | 0,331 | 0,650 | 0,087 | 0,321 | 0,347 | 0,249 | 0,369 | 285 |
+| lab | oráculo A↔B lectura a lectura | 0,121 | 0,174 | 0,028 | 0,251 | 0,271 | 0,196 | 0,264 | 310 |
+| lab | **oráculo A↔B por tramo (suavizado)** | **0,400** | 0,494 | 0,065 | **0,375** | 0,406 | 0,289 | **0,492** | 233 |
+| lab | oráculo A↔B por tramo (plantilla) | 0,379 | 0,648 | 0,039 | 0,341 | 0,370 | 0,264 | 0,414 | 308 |
+| lab | oráculo A↔B: tramo de A+B juntos | 0,396 | 0,490 | 0,069 | 0,372 | 0,403 | 0,288 | 0,489 | 231 |
+| render | capa: + suavizado | 0,163 | 0,336 | 0,233 | 0,521 | 0,564 | 0,457 | 0,553 | 17,6 |
+| render | capa: + plantilla | 0,113 | 0,438 | 0,322 | 0,515 | 0,558 | 0,451 | 0,544 | 17,8 |
+| render | oráculo: dorsal perfecto (en A) | 0,325 | 0,726 | 0,105 | 0,523 | 0,565 | 0,458 | 0,552 | 17,8 |
+| render | oráculo A↔B lectura a lectura | 0,202 | 0,345 | 0,490 | 0,507 | 0,547 | 0,447 | 0,533 | 18,0 |
+| render | **oráculo A↔B por tramo (suavizado)** | **0,211** | 0,323 | 0,166 | 0,517 | 0,560 | 0,453 | 0,533 | 17,2 |
+| render | oráculo A↔B por tramo (plantilla) | 0,210 | 0,437 | 0,307 | 0,521 | 0,564 | 0,456 | 0,553 | 17,8 |
+| render | oráculo A↔B: tramo de A+B juntos | 0,215 | 0,332 | 0,165 | 0,516 | 0,559 | 0,453 | 0,540 | 17,3 |
+
+![Filtro 3.0: antes y después](identidad/fase3_filtro30_antes_despues.png)
+
+**Diferencia por banco** (por tramo con suavizado menos la capa con suavizado):
+
+| | nombre correcto | IDF1 | HOTA 0,50–0,75 | cambios/jug. |
+|---|---|---|---|---|
+| lab (5 bancos) | **+0,114** (de +0,052 a +0,174) | **+0,112** (de +0,050 a +0,175) | +0,057 | +14 |
+| render (4 clips) | +0,049 (de +0,002 a +0,091) | −0,020 (de −0,044 a −0,002) | −0,004 | −0,4 |
+
+**Lectura.**
+- **Laboratorio: pasa con margen en los 5 bancos.** Ningún banco sube menos de 5 puntos de nombre ni menos de 0,05 de
+  IDF1. La métrica principal sube de 0,318 a 0,375.
+- **Supera al oráculo de dorsal perfecto en A** (con la plantilla, 0,379 frente a 0,331). Ese oráculo lee bien todo lo
+  que A ve de espaldas, y aun así B da más. Hay tramos de A en los que nunca se ve el número, y B los ve desde el otro
+  lado. La segunda cámara cubre lo que A no ve; no se limita a repetir lecturas.
+- **Juntar por tramo era lo que faltaba.** Con la plantilla, lectura a lectura daba 0,121 y por tramo da 0,379.
+  Juntar las dos cámaras en un solo conjunto (0,396) empata con sumar B como un tramo aparte (0,400).
+- **Render: en el umbral.** El nombre correcto sube +4,9 puntos de media (de +0,2 a +9,1) y el IDF1 baja 0,02 en los
+  4 clips. Formalmente no pasa: el umbral son +5 puntos o +0,03 de IDF1.
+  - Los clips duran 20 s: B tiene poco que añadir en tan poco tiempo.
+  - El lector `veo2` lee mal los renders, y el «1» de los dorsales del render casi no se ve.
+  - Es el mismo reparto que en la fase 1: pasa en el laboratorio y no en el render.
+
+**Decisión: seguir con la fase 3b, empezando por lo barato.** Hay dos motivos para seguir:
+- En Hospitalet el lector es mucho mejor (Qwen3-VL acierta el 95 % de los legibles).
+- B, a ras de campo, lee números de muchos más jugadores que A (133 frente a 61 con las lecturas seguras).
+
+Pero este premio supone una correspondencia A↔B perfecta, y en Hospitalet la homografía A→B derivaba en ~40 s.
+Antes de construir el filtro de Kalman de B (3.2), conviene medir en el laboratorio **cuánto premio queda con una
+correspondencia realista**. Para eso, emparejar tramos de A y B por la posición en el campo, con errores de
+calibración de 0,5 a 4 m, y por el equipo, con probabilidades (técnica 18) frente a un emparejamiento duro. La curva
+«premio frente a error en metros» dice qué precisión tiene que alcanzar la calibración de B.
