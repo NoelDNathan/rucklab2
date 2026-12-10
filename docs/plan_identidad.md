@@ -91,7 +91,7 @@ laboratorio, con una B que gira, hace zoom y camina; después, el tramo de 184 s
   apariencia y coherencia geométrica. Con 15 camisetas iguales por equipo, la apariencia del cuerpo entero apenas separa
   a los compañeros (justo nuestro fallo; lo que sí los distingue, pelo, casco o talla, ocupa pocos píxeles: técnicas
   32–33), y solo hay ~31 min con las dos cámaras a la vez. Solo si el oráculo A↔B lo justifica, y
-  entonces compite con las técnicas 13–18.
+  entonces compite con las técnicas 15–18 (fase 3b).
 - **CrossMOT** (varias cámaras, supervisado): detector y embeddings dentro de cada vista y entre vistas, entrenados con
   vídeo etiquetado de tres cámaras (DIVOTrack). Habría que generar ese conjunto con la simulación de dos cámaras y
   cambiar el detector y el re-ID que ya funcionan por una red nueva entera. Mismo filtro del oráculo.
@@ -144,7 +144,7 @@ Como «verdad» valen las 195 lecturas revisadas y los tramos con ≥ 3 lecturas
     legibilidad. Si la caja se solapa, es una mezcla con la identidad del vecino;
   - **color:** P(color | equipo);
   - **árbitro:** T5 y el verde;
-  - **segunda cámara:** en la fase 3.
+  - **posición en el campo** (fase 3a) y **segunda cámara** (fase 3b).
 - **Mezcla** (la parte «predicción»):
   - en cada grupo, matriz de afinidad salida ↔ entrada (re-ID, tiempo, posición, equipo), hecha doblemente
     estocástica con Sinkhorn: cada uno que entra sale una vez. Las creencias de los que salen son esa matriz por las
