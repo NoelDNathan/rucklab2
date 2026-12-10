@@ -443,3 +443,18 @@ misma precisión con 3 veces más lecturas.
 0,608 $/h, 1 h 20 min de trabajo). Banco 16 min, render entero 23 min (94.348 recortes), torsos 40 min (159.585
 recortes, 67/s); uso medio de la GPU 59 % (mediana 78 %). Fallo: faltaba scikit-learn para elegir y se relanzó con
 `run_tanda10b.sh` (unos 30 s de máquina parada).
+
+### Cierre de la fase 2: qué queda y qué no
+
+- **Lector:** Qwen3-VL 4B a 224 px pasa a ser el lector de Hospitalet. Los puntos 1 (recorte por pose) y 2
+  (clasificador de legibilidad) del plan ya no hacen falta: el modelo separa «tiene número» con AUC 0,99 y acierta el
+  95 % de los legibles. PARSeq no se prueba: le saca 0,35 de AP al mejor DorsalNet y no hay margen que justifique otro
+  lector.
+- **Contaminación (punto 5):** ya está en forma simple. En la capa, la probabilidad de acierto de cada lectura depende
+  de la confianza y del solape de la caja (`modelo(conf, sol)` en la evidencia por tramo). En Hospitalet solo cuentan
+  las lecturas de cajas sin solape. El error que queda, el dorsal del vecino, se ve en las muestras pero es minoritario.
+- **Render:** para usarlo con este lector hay que dibujar los dorsales como en real, con el «1» visible. Hasta
+  entonces, las decisiones sobre el lector se toman con los recortes de Hospitalet.
+- **Siguiente (fase 3b, dos cámaras):** el oráculo A↔B se hundía con errores repetidos porque sumaba lecturas de la
+  otra cámara como independientes. Con un lector que acierta el 95 %, el dorsal puede servir de ancla entre A y B en
+  el solape. Antes de construir nada, hay que rehacer el filtro 3.0 juntando cámaras por tramo.
