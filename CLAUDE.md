@@ -201,6 +201,18 @@ responder en español.
     `eval_reid_dorsal real` con `clean` reproduce la tanda 7: banco para probar cualquier re-ID en prueba1 y Gòtics.
     `RucklabReID.embed` prepara todo de golpe (68 k recortes = OOM): embeber por lotes. El contenedor se reinicia a
     veces y mata los procesos: guardar resultados por partes y relanzar lo que falte.
+- Décima tanda (2026-12-10, RTX 4090 de centro de datos del Reino Unido, 0,608 $/h, `run_tanda10.sh` + `run_tanda10b.sh`):
+  lector de dorsales con **Qwen3-VL sin entrenar** (`lector_vlm.py`, Apache 2.0; transformers 5). **0,93 $**.
+  - En los 1.200 recortes reales de Hospitalet: AP 0,92 frente a 0,57 del DorsalNet afinado (pistas apartadas) y 0,15
+    del de render; acierta el 95 % de los legibles. 4B y 8B a 224 y 320 px empatan: 4B a 224 px (67 recortes/s).
+    Confianza mal calibrada (ECE 0,24): umbral de lectura segura 0,98, elegido con los 1.200 recortes
+    (`hosp_dorsal_unir --pl 0.98 --conf 0.98`).
+  - Muchos «errores» frente a los subagentes son números visibles que ellos dejaron en «null», o pistas impuras (lee
+    bien a quien está en el recorte). Mirar los recortes antes de fiarse de la precisión medida.
+  - **El render dibuja el «1» casi invisible** (un 14 sobre rayas se ve «4»): en el render empata con DorsalNet y la
+    capa empeora. No elegir lectores con el render hasta arreglar los dorsales.
+  - Hospitalet, cortar y unir por dorsal: tiempo con número A 12 % → 21 %, B 8 % → 15 % (`outputs/tanda8/unidas_vlm`).
+  - Instalar `scikit-learn` en la GPU antes de `lectores medir` (paró la elección).
 - **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
   fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en
   `outputs/videos_privados/intervalos_danados.json` (se calculan con los paquetes de `ffprobe` que caen en bloques a
