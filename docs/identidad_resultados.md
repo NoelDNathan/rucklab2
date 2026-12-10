@@ -396,3 +396,50 @@ reajusta en ELEGIR con las lecturas nuevas; `outputs/ident/fase2/render_vlm/`):
   como en real, el techo de la capa en el render pasaría de 0,33 a 0,42.**
 
 ![Render: capa con suavizado según la fase y el lector](identidad/fase2_render_lectores_evolucion.png)
+
+### Hospitalet con las lecturas de Qwen3-VL (real, sin GT; `hosp_dorsal_releer --lecturas`, `hosp_dorsal_unir`)
+
+**Qué se hace.** Los 160.000 recortes de torso de la tanda 8 (las dos cámaras, todo el partido salvo el tramo de examen y
+su margen) se leen con Qwen3-VL 4B a 224 px (40 min en la GPU). Luego se cortan y unen las pistas por dorsal con el
+mismo procedimiento de antes (`hosp_dorsal_unir`), solo cambiando el lector y el umbral de lectura segura.
+
+**Umbral (elegido con los 1.200 recortes de los subagentes, fuera del examen):** legibilidad y confianza ≥ 0,98, en
+vez de 0,9. Con los filtros del procedimiento (torso ≥ 100 px, caja sin solape), da 125 lecturas, 108 iguales a las
+de los subagentes (0,86). El DorsalNet afinado, medido con pistas apartadas, da 40 lecturas, 35 iguales (0,875): la
+misma precisión con 3 veces más lecturas.
+
+**Comparación** (antes: DorsalNet afinado con las lecturas de los subagentes, `outputs/tanda8/unidas`; ahora:
+`outputs/tanda8/unidas_vlm`, resumen en `comparacion.json`):
+
+| cámara | lector | tiempo de jugador con número | jugadores con número (suma por vídeo) | lecturas válidas | pistas cortadas | pistas aún mezcladas |
+|---|---|---|---|---|---|---|
+| A (iPhone, en alto; 21,3 h de jugador) | DorsalNet afinado | 12,4 % | 38 | 3.716 | 28 | 23 |
+| A | **Qwen3-VL** | **20,9 %** | **61** | 8.205 | 56 | 43 |
+| B (Nothing, a ras; 10,9 h) | DorsalNet afinado | 7,6 % | 71 | 1.596 | 4 | 13 |
+| B | **Qwen3-VL** | **15,3 %** | **133** | 3.769 | 22 | 18 |
+
+![Hospitalet: cortar y unir por dorsal según el lector](identidad/fase2_hosp_lector_vlm.png)
+
+- **El tiempo con número casi se duplica en las dos cámaras** (A 12 % → 21 %, B 8 % → 15 %). Los números asignados
+  son verosímiles: en la cámara A van del 1 al 25 y el equipo de rayas oscuras, que el lector anterior casi no leía
+  (6 números en la 1.ª parte), pasa a 18.
+- **Las lecturas «equivocadas» destapan pistas impuras.** En las 188 pistas con número de los subagentes, el 24 % de
+  las lecturas seguras del modelo no coincide con el número de la pista (el DorsalNet afinado: 12 %, pero vio esas
+  pistas al entrenarse y lee la mitad). En una muestra de 40 de esas discrepancias, unas 26 son el número correcto de
+  quien está en el recorte: la pista del tracker ha cambiado de persona. El resto son errores de verdad: el dorsal del
+  vecino, una cifra suelta de un número de dos y alguna lectura borrosa. Por eso el procedimiento corta el doble de
+  pistas (A 28 → 56, B 4 → 22).
+- **Lo que hay que vigilar:**
+  - quedan más pistas mezcladas (A 23 → 43), porque ahora se ven mezclas que antes pasaban sin lecturas;
+  - el parecido de aspecto entre los trozos unidos, frente a trozos del mismo equipo con otro número, baja un poco
+    (AUC 0,674 → 0,647). Hay más uniones y entre trozos más lejanos en el tiempo, pero también puede haber alguna
+    unión mala.
+  - Sin GT no se puede saber más. Lo dirá el tramo de examen, cuando esté etiquetado.
+- Errores repetidos dentro de la pista con este lector (misma medida que arriba, confianza ≥ 0,9): 0,80 de pares con
+  el mismo número equivocado, frente a 0,09 si fueran independientes. Sigue haciendo falta la evidencia por tramo.
+  Parte de esos «errores» son la pista impura de arriba, que se repite por definición.
+
+**Gasto de la tanda 10:** 0,93 $ (crédito 11,80 $ → 10,87 $; RTX 4090 de centro de datos en el Reino Unido,
+0,608 $/h, 1 h 20 min de trabajo). Banco 16 min, render entero 23 min (94.348 recortes), torsos 40 min (159.585
+recortes, 67/s); uso medio de la GPU 59 % (mediana 78 %). Fallo: faltaba scikit-learn para elegir y se relanzó con
+`run_tanda10b.sh` (unos 30 s de máquina parada).

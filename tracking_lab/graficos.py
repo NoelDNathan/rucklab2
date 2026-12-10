@@ -263,6 +263,44 @@ def lectores(medidas: dict, bancos: dict, titulo: str, out: Path):
     return out
 
 
+def antes_despues(datos: dict, metricas: dict, etiquetas: tuple, titulo: str, out: Path, nota: str | None = None):
+    """datos: {grupo (p. ej. cámara): {"antes": {métrica: valor}, "despues": {...}}}; metricas: {clave: título}.
+    Un panel por métrica, dos barras por grupo: antes en gris, después en azul, con el valor encima."""
+    plt = _plt()
+    gs = list(datos)
+    fig, axs = plt.subplots(1, len(metricas), figsize=(2.9 * len(metricas), 3.3), squeeze=False)
+    x = np.arange(len(gs))
+    for ax, (k, t) in zip(axs[0], metricas.items()):
+        a = np.array([datos[g]["antes"].get(k, np.nan) for g in gs], float)
+        d = np.array([datos[g]["despues"].get(k, np.nan) for g in gs], float)
+        top = np.nanmax(np.r_[a, d])
+        for xs, v, c in ((x - 0.2, a, GRIS), (x + 0.2, d, AZUL)):
+            ax.bar(xs, v, width=0.38, color=c, edgecolor="white", linewidth=1)
+            for xx, vv in zip(xs, v):
+                if np.isfinite(vv):
+                    ax.text(xx, vv + 0.02 * top, f"{vv:.0%}" if top <= 1 else f"{vv:,.0f}".replace(",", "."),
+                            ha="center", va="bottom", fontsize=7.5, color=TINTA)
+        ax.set_xticks(x)
+        ax.set_xticklabels(gs, fontsize=8)
+        ax.set_ylim(0, top * 1.18)
+        ax.set_title(t, fontsize=8.5, color=TINTA, loc="left")
+        ax.grid(axis="y", color="#e6e6e6", lw=0.6)
+        ax.set_axisbelow(True)
+        if top <= 1:
+            ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+    from matplotlib.patches import Patch
+    fig.legend(handles=[Patch(color=GRIS, label=etiquetas[0]), Patch(color=AZUL, label=etiquetas[1])],
+               loc="lower center", ncol=2, fontsize=8, frameon=False)
+    fig.suptitle(titulo, x=0.01, ha="left", fontsize=10.5, color=TINTA)
+    if nota:
+        fig.text(0.01, 0.875, nota, fontsize=7.5, color=TINTA2, ha="left", va="top")
+    fig.tight_layout(rect=(0, 0.07, 1, 0.84 if nota else 0.9))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=130)
+    plt.close(fig)
+    return out
+
+
 def curva(curvas: dict, titulo: str, out: Path):
     """curvas: {etiqueta: HOTA por α (19 valores)}. La primera es la de referencia (gris)."""
     plt = _plt()
