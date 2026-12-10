@@ -249,3 +249,59 @@ negativos entre compañeros con la misma camiseta.
 distinguir a *estos* jugadores y el modelo pierde lo general de `clean`. Más recortes (GPU, un frame por segundo) no
 añaden identidades, que es lo que falta: no se ha gastado GPU. Con `clean`, el acierto a la salida en el vídeo real
 es 0,61 (0,54 en prueba1), peor que en la simulación (0,68).
+
+## 10. ¿Cómo de buenas son las etiquetas? Estimación sin GT (CPU, 2026-12-10)
+
+Hospitalet no tiene GT. `tracking_lab/hosp_estimacion.py` compara con los dos partidos etiquetados, pasados por el
+mismo sistema (receta 1 + v3 + `clean`), usando indicadores que se calculan igual en los tres. Solo se mide. Cifras
+en `docs/tracking/hosp_estimacion.json`.
+
+**Dificultad de las imágenes:**
+
+| | prueba1 | Gòtics | Hospitalet A | Hospitalet B |
+|---|---|---|---|---|
+| personas con caja por frame (mediana) | 24 (GT 26) | 24 (GT 23) | 21–22 | 15–26 (20 en `2nda Parte B`) |
+| alto de caja (mediana) | 55 px | 58 px | 102–121 px | 89–166 px |
+| cajas que tocan a otra | 0,65 | 0,72 | 0,64–0,66 | 0,57–0,71 |
+| cortes de pista por persona y minuto | 2,6 | 3,1 | 2,8–3,1 | 2,3–6,5 (la cámara sigue el juego: entran y salen) |
+| con GT: recall / precisión de las cajas (IoU 0,5) | 0,84 / 0,92 | 0,80 / 0,76 | — | — |
+| con GT: HOTA@0,5 / IDF1 (tanda 7) | 0,583 / 0,616 | 0,442 / 0,430 | — | — |
+
+Los mismos agrupamientos que en los partidos medidos, con cajas el doble de grandes.
+
+**¿Sigue la pista al mismo jugador al cabo de Δt?** En prueba1 y Gòtics se mide con el GT. En Hospitalet se mide
+como acuerdo entre dos lecturas limpias del dorsal de la misma pista. Cada pista pesa lo mismo. Para comparar con las
+lecturas, que solo existen con la caja aislada, en los partidos medidos se usan solo cajas aisladas en los dos
+extremos.
+
+| Δt | prueba1 (GT) | Gòtics (GT) | Hospitalet A (dorsal) | Hospitalet B (dorsal) |
+|---|---|---|---|---|
+| 0,5–2 s | 0,94 | 0,94 | 0,89 | 0,88 |
+| 2–5 s | 0,79 | 0,64 | 0,83 | 0,84 |
+| 5–10 s | 0,63 | 0,40 | 0,72 | 0,76 |
+| 10–20 s | 0,50 | 0,18 | 0,63 | 0,59 |
+| 20–40 s | 0,44 | 0,16 | 0,40 | 0,38 |
+| 40–80 s | — | — | 0,34 | 0,20 |
+| 80–160 s | — | — | 0,24 | 0,13 |
+
+En Hospitalet hay 327 pistas en el primer intervalo (A) y 18 en el último. Los errores del lector bajan las cifras de
+Hospitalet unos 0,05–0,10 (lo que falta para 1 a Δt corto). En cambio, las pistas con lecturas son de jugadores
+grandes, de espaldas y a ratos aislados: un sesgo a favor.
+
+**Revisión a ojo** de 6 fotos al azar (4 de A, 2 de B):
+
+- En juego abierto y en las paradas, casi todos los jugadores tienen caja y el equipo bien.
+- Fallos:
+  - montones (rucks, maul, melé): cajas que juntan o duplican, equipo sin decidir;
+  - anochecer con movimiento en A: 1–2 jugadores naranjas con el equipo cambiado por foto;
+  - alguna persona de la banda o que pisa el campo (entrenador, fisio, suplente) marcada como jugador.
+
+**Estimación:**
+
+- **Cajas:** como en prueba1 o algo mejor (recall ~0,85, precisión ~0,9). Peor en montones y en el anochecer de A.
+- **Equipo:** bien en ~92 % de las pistas (acuerdo entre el tracker y el color, §4). Los montones quedan con `?`.
+- **Identidad en ventanas de 30 s:** del orden de prueba1 (HOTA@0,5 ~0,55–0,6, IDF1 ~0,55–0,65), muy por encima de
+  Gòtics. Una pista sigue en el mismo jugador ~7 de cada 10 veces a los 10 s y ~4 de cada 10 a los 30 s.
+- **Identidad a lo largo del partido:** sin dorsal, cada jugador queda repartido en muchas pistas (en la 1.ª parte de A,
+  ~2.000 pistas para ~32 personas en 47 min). Con nombre (dorsal) solo el 13–16 % del tiempo de jugador en A, con
+  ~7 % de uniones equivocadas.

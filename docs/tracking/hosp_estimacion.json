@@ -1,0 +1,1087 @@
+{
+ "metodo": "tracking_lab/hosp_estimacion.py; persistencia = media por pista del acuerdo entre dos observaciones de la misma pista separadas Δt",
+ "prueba1": {
+  "indicadores": {
+   "personas_por_frame": 24.0,
+   "alto_mediana_px": 54.98286437988281,
+   "alto_rel": 0.076,
+   "tocan_a_otra": 0.645,
+   "tapadas_>20%": 0.489,
+   "cortes_por_persona_min": 2.64,
+   "minutos_persona": 11.9
+  },
+  "recall@0.5": 0.841,
+  "precision@0.5": 0.916,
+  "gt_personas_por_frame": 26.0,
+  "persistencia_gt": {
+   "0.5-2s": [
+    0.851,
+    46
+   ],
+   "2-5s": [
+    0.684,
+    45
+   ],
+   "5-10s": [
+    0.568,
+    40
+   ],
+   "10-20s": [
+    0.438,
+    34
+   ],
+   "20-40s": [
+    0.411,
+    16
+   ],
+   "40-80s": [
+    null,
+    0
+   ],
+   "80-160s": [
+    null,
+    0
+   ]
+  },
+  "persistencia_gt_aisladas": {
+   "0.5-2s": [
+    0.943,
+    41
+   ],
+   "2-5s": [
+    0.792,
+    40
+   ],
+   "5-10s": [
+    0.633,
+    37
+   ],
+   "10-20s": [
+    0.499,
+    28
+   ],
+   "20-40s": [
+    0.44,
+    12
+   ],
+   "40-80s": [
+    null,
+    0
+   ],
+   "80-160s": [
+    null,
+    0
+   ]
+  },
+  "pureza_pistas": 0.772,
+  "cobertura_mejor_pista_mediana": 0.613,
+  "pistas_por_jugador_mediana": 6.0,
+  "duracion_clip_s": 30.0
+ },
+ "gotics": {
+  "indicadores": {
+   "personas_por_frame": 24.0,
+   "alto_mediana_px": 58.246299743652344,
+   "alto_rel": 0.054,
+   "tocan_a_otra": 0.72,
+   "tapadas_>20%": 0.528,
+   "cortes_por_persona_min": 3.14,
+   "minutos_persona": 24.9
+  },
+  "recall@0.5": 0.801,
+  "precision@0.5": 0.759,
+  "gt_personas_por_frame": 23.0,
+  "persistencia_gt": {
+   "0.5-2s": [
+    0.761,
+    62
+   ],
+   "2-5s": [
+    0.497,
+    62
+   ],
+   "5-10s": [
+    0.28,
+    56
+   ],
+   "10-20s": [
+    0.126,
+    45
+   ],
+   "20-40s": [
+    0.117,
+    21
+   ],
+   "40-80s": [
+    null,
+    0
+   ],
+   "80-160s": [
+    null,
+    0
+   ]
+  },
+  "persistencia_gt_aisladas": {
+   "0.5-2s": [
+    0.936,
+    50
+   ],
+   "2-5s": [
+    0.644,
+    51
+   ],
+   "5-10s": [
+    0.398,
+    49
+   ],
+   "10-20s": [
+    0.184,
+    33
+   ],
+   "20-40s": [
+    0.162,
+    18
+   ],
+   "40-80s": [
+    null,
+    0
+   ],
+   "80-160s": [
+    null,
+    0
+   ]
+  },
+  "pureza_pistas": 0.591,
+  "cobertura_mejor_pista_mediana": 0.482,
+  "pistas_por_jugador_mediana": 3.0,
+  "duracion_clip_s": 40.0
+ },
+ "hospitalet": {
+  "1era parte": {
+   "camara": "A",
+   "indicadores": {
+    "personas_por_frame": 21.0,
+    "alto_mediana_px": 120.63568115234375,
+    "alto_rel": 0.112,
+    "tocan_a_otra": 0.658,
+    "tapadas_>20%": 0.474,
+    "cortes_por_persona_min": 3.13,
+    "minutos_persona": 993.7
+   },
+   "lecturas_limpias": 2504,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.891,
+     243
+    ],
+    "2-5s": [
+     0.811,
+     190
+    ],
+    "5-10s": [
+     0.715,
+     151
+    ],
+    "10-20s": [
+     0.603,
+     122
+    ],
+    "20-40s": [
+     0.35,
+     85
+    ],
+    "40-80s": [
+     0.234,
+     39
+    ],
+    "80-160s": [
+     0.185,
+     13
+    ]
+   }
+  },
+  "2da parte A": {
+   "camara": "A",
+   "indicadores": {
+    "personas_por_frame": 22.0,
+    "alto_mediana_px": 102.28068542480469,
+    "alto_rel": 0.095,
+    "tocan_a_otra": 0.64,
+    "tapadas_>20%": 0.466,
+    "cortes_por_persona_min": 2.77,
+    "minutos_persona": 541.9
+   },
+   "lecturas_limpias": 1212,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.891,
+     84
+    ],
+    "2-5s": [
+     0.871,
+     61
+    ],
+    "5-10s": [
+     0.741,
+     51
+    ],
+    "10-20s": [
+     0.704,
+     48
+    ],
+    "20-40s": [
+     0.54,
+     30
+    ],
+    "40-80s": [
+     0.631,
+     14
+    ],
+    "80-160s": [
+     0.378,
+     5
+    ]
+   }
+  },
+  "2nda Parte B": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 20.0,
+    "alto_mediana_px": 118.81692504882812,
+    "alto_rel": 0.11,
+    "tocan_a_otra": 0.649,
+    "tapadas_>20%": 0.47,
+    "cortes_por_persona_min": 3.37,
+    "minutos_persona": 335.6
+   },
+   "lecturas_limpias": 445,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.847,
+     54
+    ],
+    "2-5s": [
+     0.828,
+     43
+    ],
+    "5-10s": [
+     0.782,
+     30
+    ],
+    "10-20s": [
+     0.639,
+     25
+    ],
+    "20-40s": [
+     0.309,
+     16
+    ],
+    "40-80s": [
+     0.133,
+     7
+    ],
+    "80-160s": [
+     0.0,
+     3
+    ]
+   }
+  },
+  "VID20261114173212": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 18.0,
+    "alto_mediana_px": 110.21333312988281,
+    "alto_rel": 0.102,
+    "tocan_a_otra": 0.71,
+    "tapadas_>20%": 0.548,
+    "cortes_por_persona_min": 5.18,
+    "minutos_persona": 28.2
+   },
+   "lecturas_limpias": 39,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.895,
+     7
+    ],
+    "2-5s": [
+     0.867,
+     3
+    ],
+    "5-10s": [
+     0.667,
+     3
+    ],
+    "10-20s": [
+     1.0,
+     1
+    ],
+    "20-40s": [
+     0.833,
+     2
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114173521": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 17.0,
+    "alto_mediana_px": 155.41299438476562,
+    "alto_rel": 0.144,
+    "tocan_a_otra": 0.713,
+    "tapadas_>20%": 0.547,
+    "cortes_por_persona_min": 4.2,
+    "minutos_persona": 50.5
+   },
+   "lecturas_limpias": 274,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.962,
+     29
+    ],
+    "2-5s": [
+     0.992,
+     19
+    ],
+    "5-10s": [
+     0.685,
+     15
+    ],
+    "10-20s": [
+     0.293,
+     17
+    ],
+    "20-40s": [
+     0.234,
+     11
+    ],
+    "40-80s": [
+     0.143,
+     4
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114173925": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 19.0,
+    "alto_mediana_px": 134.32797241210938,
+    "alto_rel": 0.124,
+    "tocan_a_otra": 0.677,
+    "tapadas_>20%": 0.525,
+    "cortes_por_persona_min": 4.48,
+    "minutos_persona": 47.6
+   },
+   "lecturas_limpias": 48,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.786,
+     7
+    ],
+    "2-5s": [
+     0.75,
+     5
+    ],
+    "5-10s": [
+     1.0,
+     4
+    ],
+    "10-20s": [
+     0.846,
+     2
+    ],
+    "20-40s": [
+     null,
+     0
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114174306": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 19.0,
+    "alto_mediana_px": 110.20915222167969,
+    "alto_rel": 0.102,
+    "tocan_a_otra": 0.651,
+    "tapadas_>20%": 0.529,
+    "cortes_por_persona_min": 4.62,
+    "minutos_persona": 79.7
+   },
+   "lecturas_limpias": 57,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     1.0,
+     9
+    ],
+    "2-5s": [
+     1.0,
+     4
+    ],
+    "5-10s": [
+     0.833,
+     6
+    ],
+    "10-20s": [
+     0.5,
+     2
+    ],
+    "20-40s": [
+     null,
+     0
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114175133": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 18.0,
+    "alto_mediana_px": 117.23324584960938,
+    "alto_rel": 0.109,
+    "tocan_a_otra": 0.614,
+    "tapadas_>20%": 0.463,
+    "cortes_por_persona_min": 3.83,
+    "minutos_persona": 60.6
+   },
+   "lecturas_limpias": 216,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.903,
+     18
+    ],
+    "2-5s": [
+     0.965,
+     16
+    ],
+    "5-10s": [
+     0.807,
+     13
+    ],
+    "10-20s": [
+     0.644,
+     11
+    ],
+    "20-40s": [
+     0.313,
+     4
+    ],
+    "40-80s": [
+     0.14,
+     2
+    ],
+    "80-160s": [
+     0.5,
+     1
+    ]
+   }
+  },
+  "VID20261114175613": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 17.0,
+    "alto_mediana_px": 133.13397216796875,
+    "alto_rel": 0.123,
+    "tocan_a_otra": 0.626,
+    "tapadas_>20%": 0.439,
+    "cortes_por_persona_min": 6.52,
+    "minutos_persona": 20.3
+   },
+   "lecturas_limpias": 73,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     1.0,
+     6
+    ],
+    "2-5s": [
+     0.833,
+     6
+    ],
+    "5-10s": [
+     0.926,
+     3
+    ],
+    "10-20s": [
+     0.552,
+     2
+    ],
+    "20-40s": [
+     0.5,
+     2
+    ],
+    "40-80s": [
+     1.0,
+     1
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114175807": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 19.0,
+    "alto_mediana_px": 94.27804565429688,
+    "alto_rel": 0.087,
+    "tocan_a_otra": 0.635,
+    "tapadas_>20%": 0.458,
+    "cortes_por_persona_min": 3.7,
+    "minutos_persona": 20.6
+   },
+   "lecturas_limpias": 45,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.733,
+     10
+    ],
+    "2-5s": [
+     0.807,
+     6
+    ],
+    "5-10s": [
+     0.5,
+     4
+    ],
+    "10-20s": [
+     1.0,
+     1
+    ],
+    "20-40s": [
+     0.0,
+     2
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114180011": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 17.0,
+    "alto_mediana_px": 145.58401489257812,
+    "alto_rel": 0.135,
+    "tocan_a_otra": 0.683,
+    "tapadas_>20%": 0.538,
+    "cortes_por_persona_min": 3.98,
+    "minutos_persona": 9.9
+   },
+   "lecturas_limpias": 17,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     1.0,
+     2
+    ],
+    "2-5s": [
+     1.0,
+     2
+    ],
+    "5-10s": [
+     1.0,
+     2
+    ],
+    "10-20s": [
+     null,
+     0
+    ],
+    "20-40s": [
+     null,
+     0
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114180307": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 20.0,
+    "alto_mediana_px": 114.01638793945312,
+    "alto_rel": 0.106,
+    "tocan_a_otra": 0.683,
+    "tapadas_>20%": 0.549,
+    "cortes_por_persona_min": 4.38,
+    "minutos_persona": 49.4
+   },
+   "lecturas_limpias": 32,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.9,
+     5
+    ],
+    "2-5s": [
+     0.667,
+     3
+    ],
+    "5-10s": [
+     1.0,
+     1
+    ],
+    "10-20s": [
+     1.0,
+     1
+    ],
+    "20-40s": [
+     1.0,
+     1
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114180612": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 18.0,
+    "alto_mediana_px": 112.98016357421875,
+    "alto_rel": 0.105,
+    "tocan_a_otra": 0.698,
+    "tapadas_>20%": 0.55,
+    "cortes_por_persona_min": 2.8,
+    "minutos_persona": 19.5
+   },
+   "lecturas_limpias": 21,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.833,
+     4
+    ],
+    "2-5s": [
+     1.0,
+     1
+    ],
+    "5-10s": [
+     1.0,
+     1
+    ],
+    "10-20s": [
+     null,
+     0
+    ],
+    "20-40s": [
+     null,
+     0
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114180802": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 19.0,
+    "alto_mediana_px": 100.35926818847656,
+    "alto_rel": 0.093,
+    "tocan_a_otra": 0.645,
+    "tapadas_>20%": 0.532,
+    "cortes_por_persona_min": 2.99,
+    "minutos_persona": 21.2
+   },
+   "lecturas_limpias": 21,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.75,
+     4
+    ],
+    "2-5s": [
+     0.583,
+     3
+    ],
+    "5-10s": [
+     0.0,
+     1
+    ],
+    "10-20s": [
+     0.5,
+     1
+    ],
+    "20-40s": [
+     0.5,
+     2
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114181021": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 18.0,
+    "alto_mediana_px": 134.37673950195312,
+    "alto_rel": 0.124,
+    "tocan_a_otra": 0.655,
+    "tapadas_>20%": 0.513,
+    "cortes_por_persona_min": 3.89,
+    "minutos_persona": 12.6
+   },
+   "lecturas_limpias": 51,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     1.0,
+     5
+    ],
+    "2-5s": [
+     1.0,
+     4
+    ],
+    "5-10s": [
+     1.0,
+     3
+    ],
+    "10-20s": [
+     0.667,
+     3
+    ],
+    "20-40s": [
+     0.0,
+     1
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114181123": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 18.0,
+    "alto_mediana_px": 105.97567749023438,
+    "alto_rel": 0.098,
+    "tocan_a_otra": 0.662,
+    "tapadas_>20%": 0.519,
+    "cortes_por_persona_min": 4.7,
+    "minutos_persona": 45.2
+   },
+   "lecturas_limpias": 89,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.946,
+     7
+    ],
+    "2-5s": [
+     0.632,
+     7
+    ],
+    "5-10s": [
+     0.853,
+     5
+    ],
+    "10-20s": [
+     0.863,
+     4
+    ],
+    "20-40s": [
+     0.714,
+     3
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114181458": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 26.0,
+    "alto_mediana_px": 88.91616821289062,
+    "alto_rel": 0.082,
+    "tocan_a_otra": 0.575,
+    "tapadas_>20%": 0.434,
+    "cortes_por_persona_min": 2.47,
+    "minutos_persona": 18.0
+   },
+   "lecturas_limpias": 18,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     1.0,
+     3
+    ],
+    "2-5s": [
+     0.5,
+     2
+    ],
+    "5-10s": [
+     1.0,
+     1
+    ],
+    "10-20s": [
+     1.0,
+     1
+    ],
+    "20-40s": [
+     null,
+     0
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114181622": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 18.0,
+    "alto_mediana_px": 152.63018798828125,
+    "alto_rel": 0.141,
+    "tocan_a_otra": 0.695,
+    "tapadas_>20%": 0.55,
+    "cortes_por_persona_min": 3.37,
+    "minutos_persona": 14.8
+   },
+   "lecturas_limpias": 46,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.812,
+     8
+    ],
+    "2-5s": [
+     1.0,
+     3
+    ],
+    "5-10s": [
+     0.75,
+     4
+    ],
+    "10-20s": [
+     0.5,
+     2
+    ],
+    "20-40s": [
+     0.5,
+     2
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114181735": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 21.0,
+    "alto_mediana_px": 141.9224853515625,
+    "alto_rel": 0.131,
+    "tocan_a_otra": 0.625,
+    "tapadas_>20%": 0.466,
+    "cortes_por_persona_min": 2.26,
+    "minutos_persona": 3.5
+   },
+   "lecturas_limpias": 19,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.667,
+     3
+    ],
+    "2-5s": [
+     0.875,
+     4
+    ],
+    "5-10s": [
+     1.0,
+     1
+    ],
+    "10-20s": [
+     null,
+     0
+    ],
+    "20-40s": [
+     null,
+     0
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "VID20261114181811": {
+   "camara": "B",
+   "indicadores": {
+    "personas_por_frame": 15.0,
+    "alto_mediana_px": 165.7412872314453,
+    "alto_rel": 0.153,
+    "tocan_a_otra": 0.702,
+    "tapadas_>20%": 0.561,
+    "cortes_por_persona_min": 4.13,
+    "minutos_persona": 15.6
+   },
+   "lecturas_limpias": 85,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.926,
+     9
+    ],
+    "2-5s": [
+     0.905,
+     7
+    ],
+    "5-10s": [
+     0.889,
+     3
+    ],
+    "10-20s": [
+     0.667,
+     3
+    ],
+    "20-40s": [
+     1.0,
+     2
+    ],
+    "40-80s": [
+     null,
+     0
+    ],
+    "80-160s": [
+     null,
+     0
+    ]
+   }
+  },
+  "camara_A": {
+   "lecturas_limpias": 3716,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.891,
+     327
+    ],
+    "2-5s": [
+     0.826,
+     251
+    ],
+    "5-10s": [
+     0.722,
+     202
+    ],
+    "10-20s": [
+     0.631,
+     170
+    ],
+    "20-40s": [
+     0.4,
+     115
+    ],
+    "40-80s": [
+     0.339,
+     53
+    ],
+    "80-160s": [
+     0.239,
+     18
+    ]
+   }
+  },
+  "camara_B": {
+   "lecturas_limpias": 1596,
+   "persistencia_dorsal": {
+    "0.5-2s": [
+     0.877,
+     187
+    ],
+    "2-5s": [
+     0.844,
+     137
+    ],
+    "5-10s": [
+     0.761,
+     101
+    ],
+    "10-20s": [
+     0.589,
+     76
+    ],
+    "20-40s": [
+     0.384,
+     48
+    ],
+    "40-80s": [
+     0.199,
+     14
+    ],
+    "80-160s": [
+     0.125,
+     4
+    ]
+   }
+  }
+ }
+}
