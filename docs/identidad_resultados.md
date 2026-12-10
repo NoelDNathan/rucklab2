@@ -298,19 +298,38 @@ re-ID `clean`, tracker v3 y lector `dorsal_veo2`; todo ajustado en los 4 clips E
 ### Laboratorio con errores repetidos (5 bancos de prueba de 10 min; ajuste en s7100 A)
 
 Bancos: los 3 partidos simulados de 10 min (cámaras A y B; simulación), con el lector «pegajoso». Mismo código que la
-tabla de la fase 1; solo cambia el lector simulado. `outputs/ident/fase2/lab_f1/lab_resumen.json`.
+tabla de la fase 1; solo cambian el lector simulado y, en la última columna, la evidencia (por tramo, ajustada en
+s7100 A: λ dorsal 0,5, λ color 0,5). `outputs/ident/fase2/lab_f1/` y `outputs/ident/fase2/lab_f2/`.
 
-| método | nombre correcto (indep. → pegajoso) | precisión | ECE | HOTA 0,50–0,75 | IDF1 |
-|---|---|---|---|---|---|
-| reglas (dorsal) | 0,104 → 0,123 | 0,54 | — | 0,198 | 0,165 |
-| capa fase 1: + suavizado | 0,308 → **0,112** | 0,14 | 0,042 | 0,335 | 0,351 |
-| capa fase 1: + plantilla | 0,321 → **0,131** | 0,16 | 0,036 | 0,295 | 0,313 |
-| oráculo: dorsal perfecto | 0,401 → 0,401 | 0,56 | 0,040 | 0,364 | 0,457 |
-| oráculo: dos cámaras | 0,449 → 0,182 | 0,22 | 0,037 | 0,313 | 0,350 |
+Nombre correcto (fracción del tiempo de jugador con el nombre bien puesto):
 
-- **Con errores repetidos, la ventaja de la capa en el laboratorio desaparece** (0,321 → 0,131, al nivel de las
-  reglas, 0,123): reproduce lo que ya pasaba en el render. El laboratorio de la fase 0 era demasiado amable.
-- El oráculo de dos cámaras se hunde igual (0,449 → 0,182): sumar las lecturas de la otra cámara como independientes
-  arrastra los mismos errores.
-- En tracking la capa sigue por encima de v3 (HOTA 0,295–0,335 frente a 0,162): eso viene de los enlaces, no del
-  dorsal.
+| método | fase 1, lector independiente | fase 1, lector pegajoso | **fase 2, lector pegajoso** |
+|---|---|---|---|
+| reglas (dorsal) | 0,104 | 0,123 | 0,123 |
+| capa: hacia delante | 0,302 | 0,115 | 0,279 |
+| capa: + suavizado | 0,308 | 0,112 | **0,286** |
+| capa: + plantilla | 0,321 | 0,131 | 0,223 |
+| oráculo: dorsal perfecto | 0,401 | 0,401 | 0,331 |
+| oráculo: dos cámaras | 0,449 | 0,182 | 0,121 |
+
+Fase 2 con el lector pegajoso, resto de medidas:
+
+| método | precisión | cobertura 95 % | ECE | HOTA 0,50–0,75 | HOTA@0,5 | HOTA@0,75 | IDF1 | cambios/jug. |
+|---|---|---|---|---|---|---|---|---|
+| v3 | 0,552 | 0,009 | — | 0,162 | 0,174 | 0,128 | 0,105 | 307 |
+| reglas (dorsal) | 0,544 | 0,004 | — | 0,198 | 0,213 | 0,156 | 0,165 | 311 |
+| capa fase 1: + suavizado | 0,136 | 0,000 | 0,042 | 0,335 | 0,362 | 0,259 | 0,351 | 239 |
+| **capa fase 2: + suavizado** | 0,363 | 0,018 | 0,043 | 0,318 | 0,344 | 0,246 | 0,380 | 219 |
+| capa fase 2: + plantilla | 0,606 | 0,040 | 0,045 | 0,251 | 0,271 | 0,196 | 0,257 | 307 |
+
+- **Con errores repetidos, la capa de la fase 1 se hunde** (0,308 → 0,112, al nivel de las reglas, 0,123): reproduce
+  lo que ya pasaba en el render. El laboratorio de la fase 0 era demasiado amable.
+- **La evidencia por tramo lo recupera casi todo**: 0,112 → 0,286 (2,3 veces las reglas), con la confianza calibrada
+  (ECE 0,043 < 0,05) y precisión 0,36 → con plantilla 0,61.
+- Tracking: IDF1 +0,029 y −20 cambios por jugador frente a la fase 1; la métrica principal baja 0,017 (0,335 → 0,318).
+  Con la plantilla baja más (0,251): la exclusividad corta enlaces buenos.
+- El oráculo de dos cámaras se hunde con errores repetidos (0,449 → 0,121): sumar las lecturas de la otra cámara
+  como independientes arrastra los mismos errores. La fase 3b tendría que juntar cámaras por tramo, no por lectura.
+- Los oráculos de la fase 2 cambian algo respecto a la fase 1 porque su evidencia de color también es la nueva.
+
+![Laboratorio: evolución de la capa con suavizado](identidad/fase2_lab_evolucion_suavizado.png)

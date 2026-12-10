@@ -190,8 +190,8 @@ def barras(med: dict, metricas, titulo: str, out: Path, ncol=3, delta: str | Non
     sub = f"\nbarras: diferencia con {NOMBRES.get(delta, delta)}; su valor, en el título de cada panel" if delta else ""
     fig.suptitle(f"{titulo} (media de {n} banco{'s' if n > 1 else ''}){sub}", x=0.01, ha="left", fontsize=11,
                  color=TINTA)
-    fig.legend(handles=ley, loc="upper right", ncol=3, fontsize=8, frameon=False)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.legend(handles=ley, loc="lower center", ncol=min(len(ley), 4), fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.06 if nf == 1 else 0.035, 1, 0.95 if nf == 1 else 0.965))
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130)
     plt.close(fig)
@@ -356,7 +356,7 @@ def main():
         med = medias(por_metodo(json.loads(Path(a.json).read_text())))
         for nombre, ms in (("tracking", TRACKING), ("identidad", IDENTIDAD)):
             r = barras(med, ms, f"{a.titulo}: {nombre}", Path(f"{a.out}_{nombre}.png"),
-                       delta="v3" if nombre == "tracking" and "v3" in med else None)
+                       delta="v3" if nombre == "tracking" and "v3" in med else None, ncol=3 if nombre == "tracking" else 4)
             if r:
                 print(r)
     elif a.orden == "curva":

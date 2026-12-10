@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pickle
 import time
 from pathlib import Path
@@ -1187,7 +1188,8 @@ def cargar_render(n):
     geo = geometria_eventos(out, lab)
     o, tr = cortar_grupos(out, lab, geo)
     info_tramos(o, tr, geo, d, Ec)
-    R = np.load(T6 / "sim" / n / "dorsal_veo2.npy")
+    # lector del dorsal: `dorsal_veo2` por defecto; RUCK_LECTOR_RENDER=_vlm usa dorsal_vlm.npy (lectores.py a_render)
+    R = np.load(T6 / "sim" / n / f"dorsal{os.environ.get('RUCK_LECTOR_RENDER', '_veo2')}.npy")
     dor = np.full((len(d), 2), -1.0, np.float32)
     lee = R[:, 1] >= 0.5
     dor[lee, 0] = np.round(R[lee, 0])
