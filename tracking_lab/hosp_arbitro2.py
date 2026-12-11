@@ -23,6 +23,7 @@ ninguna), `logit`, y `resumen.json`.
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 from pathlib import Path
 
@@ -92,6 +93,41 @@ def manchas(video, t8: Path, color: Path):
         m = np.load(p)["m"]
         out.append(m[m[:, 0] < f1])
     return np.concatenate(out) if out else np.zeros((0, 11), np.float32)
+
+
+def caja_mancha(M):
+    """Caja de persona a partir de la mancha del torso (más ajustada que la de `hosp_manchas_verdes`, que salía
+    grande: revisión del usuario). Torso ≈ 45 % del ancho y 1/3 del alto de la persona; empieza al 18 % del alto."""
+    H, w, hh = M[:, 5], M[:, 8], M[:, 9]
+    y_top = M[:, 2] + 0.15 * H                     # arriba de la mancha
+    cx = np.where(M[:, 1] > 0, (M[:, 1] + M[:, 3]) / 2, M[:, 3] - 0.2 * H)
+    alto = np.clip(hh / 0.33, 0.5 * H, 1.1 * H)
+    ancho = np.clip(w / 0.45, 0.2 * alto, 0.45 * alto)
+    y1 = y_top - 0.18 * alto
+    return np.c_[cx - ancho / 2, y1, cx + ancho / 2, y1 + alto].astype(np.float32)
+
+
+def rellenar(caja, fr, Hs, hueco_max):
+    """Huecos cortos sin árbitro entre dos apariciones cercanas (tapado, montón): interpolar la caja. Los extremos se
+    comparan llevando el primero con la homografía de la cámara de cada frame."""
+    ok = ~np.isnan(caja[:, 0])
+    interp = np.zeros(len(fr), bool)
+    idx = np.flatnonzero(ok)
+    for a, b in itertools.pairwise(idx):
+        if 1 < b - a <= hueco_max:
+            p = np.array([(caja[a, 0] + caja[a, 2]) / 2, caja[a, 3], 1.0])
+            for t in range(fr[a] + 1, fr[b] + 1):
+                H = Hs.get(int(t))
+                if H is not None:
+                    p = np.asarray(H, float) @ p
+                    p = p / p[2]
+            alto = caja[b, 3] - caja[b, 1]
+            if np.hypot(p[0] - (caja[b, 0] + caja[b, 2]) / 2, p[1] - caja[b, 3]) <= 1.5 * alto:
+                k = np.arange(a + 1, b)
+                w = ((k - a) / (b - a))[:, None]
+                caja[k] = (1 - w) * caja[a] + w * caja[b]
+                interp[k] = True
+    return caja, interp
 
 
 def modelo_color(V, rng):
@@ -170,6 +206,8 @@ def main():
     ap.add_argument("--w-pista", type=float, default=0.5)
     ap.add_argument("--w-t5", type=float, default=2.0)
     ap.add_argument("--c-on", type=float, default=4.0)
+    ap.add_argument("--veto-lc", type=float, default=1.0, help="el veto por dorsal no se aplica si el color es >= esto")
+    ap.add_argument("--hueco-max", type=int, default=45, help="frames sin árbitro que se rellenan interpolando")
     ap.add_argument("--w-mancha", type=float, default=1.0,
                     help="logit base de una mancha verde sin caja (hosp_manchas_verdes.py); sin manchas: no pasar")
     a = ap.parse_args()
@@ -198,7 +236,9 @@ def main():
             n = np.bincount(g[ok])
             lp[ok] = (s / np.maximum(n, 1))[g[ok]]
         logit = lc + a.w_pista * lp + a.w_t5 * V["t5"]
-        logit[np.isin(g, list(V["numerada"]))] = -10          # con dorsal leído: no es el árbitro
+        # con dorsal leído no es el árbitro... salvo que la caja misma tenga su color (lecturas de dorsal erróneas o
+        # pistas que mezclan al árbitro con un jugador: revisión del usuario, 1era parte f47250)
+        logit[np.isin(g, list(V["numerada"])) & (lc < a.veto_lc)] = -10
         nd = len(logit)
         M = manchas(v, Path(a.t8), Path(a.color)) if a.w_mancha is not None else np.zeros((0, 11), np.float32)
         if len(M):
@@ -211,22 +251,24 @@ def main():
                 if len(idd):
                     keep[im[iou(M[im, 1:5], V["caja"][idd]).max(1) >= 0.3]] = False
             M = M[keep]
-            V = {**V, "frame": np.r_[V["frame"], M[:, 0].astype(int)], "caja": np.r_[V["caja"], M[:, 1:5]],
+            V = {**V, "frame": np.r_[V["frame"], M[:, 0].astype(int)], "caja": np.r_[V["caja"], caja_mancha(M)],
                  "pista": np.r_[V["pista"], np.full(len(M), -1)], "t5": np.r_[V["t5"], np.zeros(len(M), bool)]}
             logit = np.r_[logit, a.w_mancha + 4.0 * (M[:, 10] - 0.5)]
         fr, sel = viterbi(V, logit, c_on=a.c_on, c_off=a.c_on)
         con = sel >= 0
         caja = np.full((len(fr), 4), np.nan, np.float32)
         caja[con] = V["caja"][sel[con]]
+        caja, interp = rellenar(caja, fr, V["H"], a.hueco_max)
         pista = np.where(con, V["pista"][np.maximum(sel, 0)], -1)
         lg = np.where(con, logit[np.maximum(sel, 0)], np.nan)
         de_mancha = con & (sel >= nd)
         np.savez_compressed(out / f"{v}.npz", frame=fr, caja=caja, pista=pista, logit=lg,
                             t5=np.where(con, V["t5"][np.maximum(sel, 0)], False),
-                            sin_pista=con & (pista < 0), mancha=de_mancha)
+                            sin_pista=con & (pista < 0), mancha=de_mancha, interpolado=interp)
         frames_vid = len(np.unique(V["frame"]))
         res[v] = {"frames": frames_vid, "frames_con_arbitro": int(con.sum()),
                   "frac_con_arbitro": round(float(con.sum() / max(frames_vid, 1)), 3),
+                  "frac_con_relleno": round(float((con | interp).sum() / max(frames_vid, 1)), 3),
                   "de_cajas_sin_pista": int((con & (pista < 0)).sum()), "con_voto_t5": int(V["t5"][sel[con]].sum()),
                   "positivos_color": npos, "negativos_color": nneg, "pistas_distintas": len(np.unique(pista[con])),
                   "de_manchas": int(de_mancha.sum()), "manchas_candidatas": len(M)}
