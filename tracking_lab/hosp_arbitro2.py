@@ -115,17 +115,30 @@ def rellenar(caja, fr, Hs, hueco_max):
     idx = np.flatnonzero(ok)
     for a, b in itertools.pairwise(idx):
         if 1 < b - a <= hueco_max:
-            p = np.array([(caja[a, 0] + caja[a, 2]) / 2, caja[a, 3], 1.0])
+            # puntos de pie llevados con la cámara: hacia delante desde a y hacia atrás desde b
+            def pie(c):
+                return np.array([(c[0] + c[2]) / 2, c[3], 1.0])
+            fa = [pie(caja[a])]
             for t in range(fr[a] + 1, fr[b] + 1):
                 H = Hs.get(int(t))
-                if H is not None:
-                    p = np.asarray(H, float) @ p
-                    p = p / p[2]
-            alto = caja[b, 3] - caja[b, 1]
-            if np.hypot(p[0] - (caja[b, 0] + caja[b, 2]) / 2, p[1] - caja[b, 3]) <= 1.5 * alto:
-                k = np.arange(a + 1, b)
-                w = ((k - a) / (b - a))[:, None]
-                caja[k] = (1 - w) * caja[a] + w * caja[b]
+                q = fa[-1] if H is None else np.asarray(H, float) @ fa[-1]
+                fa.append(q / q[2])
+            fb = [pie(caja[b])]
+            for t in range(fr[b], fr[a], -1):
+                H = Hs.get(int(t))
+                q = fb[-1] if H is None else np.linalg.solve(np.asarray(H, float), fb[-1])
+                fb.append(q / q[2])
+            fb = fb[::-1]
+            alto_a, alto_b = caja[a, 3] - caja[a, 1], caja[b, 3] - caja[b, 1]
+            ancho_a, ancho_b = caja[a, 2] - caja[a, 0], caja[b, 2] - caja[b, 0]
+            if np.hypot(*(fa[-1][:2] - fb[-1][:2])) > 1.5 * alto_b:
+                continue
+            for k in range(a + 1, b):
+                j = fr[k] - fr[a]
+                w = j / (fr[b] - fr[a])
+                p = (1 - w) * fa[j][:2] + w * fb[j][:2]
+                al, an = (1 - w) * alto_a + w * alto_b, (1 - w) * ancho_a + w * ancho_b
+                caja[k] = [p[0] - an / 2, p[1] - al, p[0] + an / 2, p[1]]
                 interp[k] = True
     return caja, interp
 
@@ -146,7 +159,7 @@ def modelo_color(V, rng):
     return m, len(pos), len(neg)
 
 
-def viterbi(V, logit, k_max=6, c_on=4.0, c_off=4.0, w_dist=1.0, salto_max=1.5):
+def viterbi(V, logit, k_max=6, c_on=4.0, c_off=4.0, w_dist=1.0, salto_max=1.5, umbral=0.0):
     """Camino de mínimo coste: estado = una caja candidata del frame o «ninguna» (índice −1).
     Coste de emitir una caja = −logit; «ninguna» = 0. Pasar de una caja a otra = w_dist·(d/alto)², con d entre el
     centro anterior llevado por la homografía de la cámara y el centro nuevo; más de `salto_max` alturas: prohibido
@@ -162,7 +175,7 @@ def viterbi(V, logit, k_max=6, c_on=4.0, c_off=4.0, w_dist=1.0, salto_max=1.5):
     back = []
     for t in range(T0, T1 + 1):
         filas = orden[cortes[t - T0]:cortes[t - T0 + 1]]
-        filas = filas[logit[filas] > -2]
+        filas = filas[logit[filas] > umbral]
         if len(filas) > k_max:
             filas = filas[np.argsort(-logit[filas])[:k_max]]
         cand = np.r_[-1, filas]
@@ -236,6 +249,9 @@ def main():
             n = np.bincount(g[ok])
             lp[ok] = (s / np.maximum(n, 1))[g[ok]]
         logit = lc + a.w_pista * lp + a.w_t5 * V["t5"]
+        # la media de la pista solo suma si la caja misma tiene algo del color (una pista que pasa del árbitro a un
+        # jugador pegado no debe arrastrar al jugador: revisión del usuario, 1era parte f17850)
+        logit = np.where(lc < 0, np.minimum(logit, lc), logit)
         # con dorsal leído no es el árbitro... salvo que la caja misma tenga su color (lecturas de dorsal erróneas o
         # pistas que mezclan al árbitro con un jugador: revisión del usuario, 1era parte f47250)
         logit[np.isin(g, list(V["numerada"])) & (lc < a.veto_lc)] = -10
@@ -253,7 +269,9 @@ def main():
             M = M[keep]
             V = {**V, "frame": np.r_[V["frame"], M[:, 0].astype(int)], "caja": np.r_[V["caja"], caja_mancha(M)],
                  "pista": np.r_[V["pista"], np.full(len(M), -1)], "t5": np.r_[V["t5"], np.zeros(len(M), bool)]}
-            logit = np.r_[logit, a.w_mancha + 4.0 * (M[:, 10] - 0.5)]
+            # el pantalón oscuro solo se puede medir si la mancha es grande; lejos (< 15 px) no se exige
+            pant = np.where(M[:, 9] >= 15, 4.0 * (M[:, 10] - 0.5), -0.5)
+            logit = np.r_[logit, a.w_mancha + pant]
         fr, sel = viterbi(V, logit, c_on=a.c_on, c_off=a.c_on)
         con = sel >= 0
         caja = np.full((len(fr), 4), np.nan, np.float32)
