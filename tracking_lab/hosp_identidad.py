@@ -162,7 +162,17 @@ def main():
             num = zr["pista_numero"]
             g = zr["cajas"][:, 1].astype(int)
             eq = zr["pista_equipo"]
-            lab_r = np.where(num[g] >= 1, ip.etiqueta(eq[g], num[g]), ip.OTRO)
+            lab_rr = np.where(num[g] >= 1, ip.etiqueta(eq[g], num[g]), ip.OTRO)
+            # la unión quita cajas repetidas: emparejar por (frame, x1, y1) y no por posición
+            def clave_caja(X):
+                return (X[:, 0].astype(np.int64) * 10_000_000_000 + np.round(X[:, 2]).astype(np.int64) * 100_000
+                        + np.round(X[:, 3]).astype(np.int64))
+            kr = clave_caja(zr["cajas"].astype(np.float64))
+            o_r = np.argsort(kr)
+            kc = clave_caja(C)
+            pos_r = np.clip(np.searchsorted(kr[o_r], kc), 0, len(kr) - 1)
+            hay = kr[o_r][pos_r] == kc
+            lab_r = np.where(hay, lab_rr[o_r][pos_r], ip.OTRO)
             ambas = s & (lab_r < 2 * ip.NUM)
             r["reglas_con_nombre"] = round(float((jug & (lab_r < 2 * ip.NUM)).sum() / max(jug.sum(), 1)), 4)
             r["acuerdo_con_reglas_095"] = round(float((lab_f[ambas] == lab_r[ambas]).mean()), 4) if ambas.any() else None

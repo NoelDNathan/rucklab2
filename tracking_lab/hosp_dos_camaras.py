@@ -21,6 +21,7 @@ calibrar cada cámara con el campo (líneas, palos) o semillas cada ~30 s.
 """
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import pickle
@@ -33,7 +34,7 @@ from scipy.optimize import linear_sum_assignment
 
 from .hosp_cvat import cerca_camara
 
-U = Path("outputs/tanda8/unidas")
+U = Path(os.environ.get("RUCK_UNIDAS", "outputs/tanda8/unidas"))
 IDX = Path("outputs/tanda8/indices")
 
 
