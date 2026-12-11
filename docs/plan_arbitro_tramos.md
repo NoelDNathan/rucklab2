@@ -102,3 +102,24 @@ Hospitalet entero (cámara A: `1era parte`, `2da parte A`, `2nda Parte B`; cáma
   - B de día: 9 bien, 1 dudosa, ningún árbitro visible sin marcar en 12 fotos.
   - A: 5 bien, 1 mal (un jugador naranja junto al árbitro), 2–3 árbitros visibles sin marcar en 12 fotos.
   - No llega al ~100 %: en A el árbitro lejano y de verde claro a veces no pasa el umbral de manchas.
+
+## Árbitro: evaluación del enfoque e ideas para el futuro (2026-12-11)
+
+Estado: para Hospitalet se da por bueno (el usuario revisó ~50 fotos; el árbitro casi siempre está bien elegido,
+las cajas a veces holgadas). Versión final `outputs/arbitro/v10` (seguir en el tiempo + sin teletransportes).
+Cobertura con relleno: A 70–80 %, B de día 71–85 %, B de noche 32–84 %.
+
+**Lo que no generaliza:** verde, luz de sodio, forma del torso, pantalón oscuro, velocidad máxima y tamaños están
+afinados a mano mirando Hospitalet; no hay precisión ni recall medidos (solo revisión a ojo); depende del CMC
+(homografías rotas), de los dorsales y de pistas que mezclan al árbitro con jugadores; no distingue jueces de línea
+del mismo color.
+
+**Ideas para cuando haya que mejorarlo (por orden):**
+1. Medir: ~200 imágenes sueltas con «árbitro sí/no + caja» (subagentes + muestra del usuario), fuera del tramo del
+   examen y su margen. Decidir cada cambio con precisión/recall.
+2. Color sin presuponer el verde: agrupar torsos por partido (color o SigLIP/CLIP); dos grupos grandes = equipos,
+   el grupo pequeño persistente que no encaja = árbitro.
+3. Probar en Gòtics (árbitro etiquetado, sin ajustar nada allí): la prueba honesta de generalización.
+4. Estado del arte: rol por pista aprendido (SoccerNet Game State Reconstruction, PRTreID: re-ID por partes con
+   identidad, equipo y rol); afinar la clase árbitro del detector con etiquetas revisadas; SAM 2 sembrado con las
+   detecciones seguras para huecos en montones y cajas ajustadas (GPU, ~0,5 $).
