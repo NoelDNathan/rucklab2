@@ -91,7 +91,7 @@ def manchas(video, t8: Path, color: Path):
         f1 = json.loads(str(np.load(t8 / "ligeros" / f"{nombre}.npz", allow_pickle=True)["meta"]))["f1"]
         m = np.load(p)["m"]
         out.append(m[m[:, 0] < f1])
-    return np.concatenate(out) if out else np.zeros((0, 10), np.float32)
+    return np.concatenate(out) if out else np.zeros((0, 11), np.float32)
 
 
 def modelo_color(V, rng):
@@ -200,7 +200,7 @@ def main():
         logit = lc + a.w_pista * lp + a.w_t5 * V["t5"]
         logit[np.isin(g, list(V["numerada"]))] = -10          # con dorsal leído: no es el árbitro
         nd = len(logit)
-        M = manchas(v, Path(a.t8), Path(a.color)) if a.w_mancha is not None else np.zeros((0, 10), np.float32)
+        M = manchas(v, Path(a.t8), Path(a.color)) if a.w_mancha is not None else np.zeros((0, 11), np.float32)
         if len(M):
             # quitar las manchas que ya cubre una caja del detector con color de árbitro
             keep = np.ones(len(M), bool)
@@ -213,7 +213,7 @@ def main():
             M = M[keep]
             V = {**V, "frame": np.r_[V["frame"], M[:, 0].astype(int)], "caja": np.r_[V["caja"], M[:, 1:5]],
                  "pista": np.r_[V["pista"], np.full(len(M), -1)], "t5": np.r_[V["t5"], np.zeros(len(M), bool)]}
-            logit = np.r_[logit, a.w_mancha + 2.0 * M[:, 7]]
+            logit = np.r_[logit, a.w_mancha + 4.0 * (M[:, 10] - 0.5)]
         fr, sel = viterbi(V, logit, c_on=a.c_on, c_off=a.c_on)
         con = sel >= 0
         caja = np.full((len(fr), 4), np.nan, np.float32)

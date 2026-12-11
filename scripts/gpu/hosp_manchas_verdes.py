@@ -10,7 +10,7 @@ torso para la altura de los jugadores cercanos (alto entre 0,12 y 0,6 de esa alt
 que ancha × 0,8, densa ≥ 30 %): así caen las franjas de césped verde de la valla. Cada mancha da una caja de persona
 estimada (el torso empieza al 15 % del alto) y su fracción de blanco alrededor (aros).
 
-Salida `out/manchas/<trozo>.npz`: `m` = [frame, x1, y1, x2, y2, alto_ref, area_frac, blanco_frac, w, h] (float32).
+Salida `out/manchas/<trozo>.npz`: `m` = [frame, x1, y1, x2, y2, alto_ref, area_frac, blanco_frac, w, h, oscuro_debajo] (float32).
 Mismos trozos y `EXCLUIR` que `hosp_pasada.py`. Solo CPU.
 
     python scripts/gpu/hosp_manchas_verdes.py --videos v/*.mp4 --ligeros outputs/tanda8/ligeros \
@@ -56,7 +56,11 @@ def manchas(img, cajas):
         cx = x + w / 2
         top = y - 0.15 * H
         bl = blanco[y:y + hh, max(x - w // 4, 0):x + w + w // 4].mean()
-        out.append((max(cx - 0.2 * H, 0), top, min(cx + 0.2 * H, W), top + H, H, a / (w * hh), bl, w, hh))
+        # pantalón: franja bajo la mancha (0,1H) oscura en el árbitro; los protectores de poste son de color
+        yb = min(y + hh + int(0.1 * H) + 1, img.shape[0])
+        pant = v[y + hh:yb, x:x + w]
+        osc = float((pant < 70).mean()) if pant.size else 0.0
+        out.append((max(cx - 0.2 * H, 0), top, min(cx + 0.2 * H, W), top + H, H, a / (w * hh), bl, w, hh, osc))
     return out
 
 
@@ -88,7 +92,7 @@ def trozo(args):
             filas.append((k, *c))
     th.join()
     dst.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(dst, m=np.array(filas, np.float32).reshape(-1, 10))
+    np.savez_compressed(dst, m=np.array(filas, np.float32).reshape(-1, 11))
     return nombre, n, time.time() - t0
 
 
