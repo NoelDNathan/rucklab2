@@ -275,10 +275,19 @@ def _banco(args):
     pz, n = pureza(b, otra, f)
     medir("duro_s1.0", evidencia_real(b, otra, ev, f), {"pureza_lecturas": round(pz, 4), "lecturas": n,
                                                           "tramos_con_lectura": len(f)})
-    variantes = [(f"voto_s{sg}", sg, {}) for sg in SIGMAS if sg != 0.5]
-    variantes += [("voto_todos_s1.0", 1.0, {"peso_junto": 1.0}), ("voto_m1.5_s1.0", 1.0, {"margen": 1.5}),
-                  ("voto_m3_s1.0", 1.0, {"margen": 3.0}),
-                  ("voto_flojo_s1.0", 1.0, {"margen": 1.5, "min_sep_frames": 10})]
+    if _G.get("solo_combinado"):
+        variantes = []
+        for nombre, kw in (("combinado_s1.0", {}), ("combinado_flojo_s1.0", {"margen": 1.5, "min_sep_frames": 10})):
+            fv = filas_tramo(b, otra, 1.0, sem(1.0), **kw)
+            fc = {**f, **fv}                       # el voto manda donde decide; frame a frame en el resto
+            pz, n = pureza(b, otra, fc)
+            medir(nombre, evidencia_real(b, otra, ev, fc),
+                  {"pureza_lecturas": round(pz, 4), "lecturas": n, "tramos_con_lectura": len(fc)})
+    else:
+        variantes = [(f"voto_s{sg}", sg, {}) for sg in SIGMAS if sg != 0.5]
+        variantes += [("voto_todos_s1.0", 1.0, {"peso_junto": 1.0}), ("voto_m1.5_s1.0", 1.0, {"margen": 1.5}),
+                      ("voto_m3_s1.0", 1.0, {"margen": 3.0}),
+                      ("voto_flojo_s1.0", 1.0, {"margen": 1.5, "min_sep_frames": 10})]
     for nombre, sg, kw in variantes:
         f = filas_tramo(b, otra, sg, sem(sg), **kw)
         pz, n = pureza(b, otra, f)
@@ -291,6 +300,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--procesos", type=int, default=3)
     ap.add_argument("--out", default="outputs/ident/fase3/ab_real")
+    ap.add_argument("--solo-combinado", action="store_true")
     ap.add_argument("--cal", default="outputs/ident/fase3/lab_ab/calibradores.pkl")
     a = ap.parse_args()
     out = Path(a.out)
@@ -305,7 +315,7 @@ def main():
             return getattr(ip, nombre) if mod == "__main__" else super().find_class(mod, nombre)
 
     with open(a.cal, "rb") as f:
-        _G.update(cfg=cfg, modelo=modelo, cal=_Lector(f).load())
+        _G.update(cfg=cfg, modelo=modelo, cal=_Lector(f).load(), solo_combinado=a.solo_combinado)
     ent = f"{ip.ENTRENO[0]}_{ip.ENTRENO[1]}"
     tareas = [(str(sd), cam) for sd in sorted(ip.LARGOS.glob("partido_s*")) for cam in "AB"
               if (sd / f"ident_{cam}.npz").exists() and f"{sd.name}_{cam}" != ent]

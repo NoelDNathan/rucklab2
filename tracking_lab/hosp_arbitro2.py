@@ -37,7 +37,7 @@ def iou(a, b):
     x2 = np.minimum(a[:, None, 2], b[None, :, 2])
     y2 = np.minimum(a[:, None, 3], b[None, :, 3])
     inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
-    ar = lambda c: (c[:, 2] - c[:, 0]) * (c[:, 3] - c[:, 1])   # noqa: E731
+    ar = lambda c: (c[:, 2] - c[:, 0]) * (c[:, 3] - c[:, 1])
     return inter / (ar(a)[:, None] + ar(b)[None] - inter + 1e-9)
 
 
@@ -77,6 +77,21 @@ def cargar(video, t8: Path, color: Path, dorsales: Path):
     X = np.array(filas, np.float32)
     return {"frame": X[:, 0].astype(int), "caja": X[:, 1:5], "conf": X[:, 5], "t5": X[:, 6] > 0,
             "pista": X[:, 7].astype(int), "rasgos": X[:, 8:], "numerada": set(num), "H": Hs}
+
+
+def manchas(video, t8: Path, color: Path):
+    """Manchas verdes con forma de torso (`scripts/gpu/hosp_manchas_verdes.py`) de todos los trozos del vídeo, sin
+    repetir las del solape: [frame, x1, y1, x2, y2, alto_ref, area_frac, blanco_frac, w, h]."""
+    z = np.load(t8 / "pistas" / f"{video}.npz")
+    out = []
+    for nombre in json.loads(str(z["trozos"])).values():
+        p = color / "manchas" / f"{nombre}.npz"
+        if not p.exists():
+            continue
+        f1 = json.loads(str(np.load(t8 / "ligeros" / f"{nombre}.npz", allow_pickle=True)["meta"]))["f1"]
+        m = np.load(p)["m"]
+        out.append(m[m[:, 0] < f1])
+    return np.concatenate(out) if out else np.zeros((0, 10), np.float32)
 
 
 def modelo_color(V, rng):
@@ -155,15 +170,24 @@ def main():
     ap.add_argument("--w-pista", type=float, default=0.5)
     ap.add_argument("--w-t5", type=float, default=2.0)
     ap.add_argument("--c-on", type=float, default=4.0)
+    ap.add_argument("--w-mancha", type=float, default=1.0,
+                    help="logit base de una mancha verde sin caja (hosp_manchas_verdes.py); sin manchas: no pasar")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(0)
     res = {}
+    modelos = {}
     videos = a.videos or sorted(p.stem for p in (Path(a.t8) / "pistas").glob("*.npz"))
     for v in videos:
         V = cargar(v, Path(a.t8), Path(a.color), Path(a.dorsales))
-        m, npos, nneg = modelo_color(V, rng)
+        cam = "B" if v.startswith("VID") or "Parte B" in v else "A"
+        npos_v = int((V["t5"] & (np.nan_to_num(V["rasgos"])[:, 0] >= 0.1)).sum())
+        if npos_v < 30 and cam in modelos:  # clip corto sin ejemplos: modelo del clip anterior de la cámara
+            m, npos, nneg = modelos[cam]
+        else:
+            m, npos, nneg = modelo_color(V, rng)
+            modelos[cam] = (m, npos, nneg)
         lc = m.decision_function(np.nan_to_num(V["rasgos"]))
         # media del color por pista (las cajas sin pista solo cuentan por sí mismas)
         g = V["pista"]
@@ -175,20 +199,37 @@ def main():
             lp[ok] = (s / np.maximum(n, 1))[g[ok]]
         logit = lc + a.w_pista * lp + a.w_t5 * V["t5"]
         logit[np.isin(g, list(V["numerada"]))] = -10          # con dorsal leído: no es el árbitro
+        nd = len(logit)
+        M = manchas(v, Path(a.t8), Path(a.color)) if a.w_mancha is not None else np.zeros((0, 10), np.float32)
+        if len(M):
+            # quitar las manchas que ya cubre una caja del detector con color de árbitro
+            keep = np.ones(len(M), bool)
+            buenas = logit >= 0
+            for f in np.unique(M[:, 0]).astype(int):
+                im = np.flatnonzero(M[:, 0] == f)
+                idd = np.flatnonzero((V["frame"] == f) & buenas)
+                if len(idd):
+                    keep[im[iou(M[im, 1:5], V["caja"][idd]).max(1) >= 0.3]] = False
+            M = M[keep]
+            V = {**V, "frame": np.r_[V["frame"], M[:, 0].astype(int)], "caja": np.r_[V["caja"], M[:, 1:5]],
+                 "pista": np.r_[V["pista"], np.full(len(M), -1)], "t5": np.r_[V["t5"], np.zeros(len(M), bool)]}
+            logit = np.r_[logit, a.w_mancha + 2.0 * M[:, 7]]
         fr, sel = viterbi(V, logit, c_on=a.c_on, c_off=a.c_on)
         con = sel >= 0
         caja = np.full((len(fr), 4), np.nan, np.float32)
         caja[con] = V["caja"][sel[con]]
         pista = np.where(con, V["pista"][np.maximum(sel, 0)], -1)
         lg = np.where(con, logit[np.maximum(sel, 0)], np.nan)
+        de_mancha = con & (sel >= nd)
         np.savez_compressed(out / f"{v}.npz", frame=fr, caja=caja, pista=pista, logit=lg,
                             t5=np.where(con, V["t5"][np.maximum(sel, 0)], False),
-                            sin_pista=con & (pista < 0))
+                            sin_pista=con & (pista < 0), mancha=de_mancha)
         frames_vid = len(np.unique(V["frame"]))
         res[v] = {"frames": frames_vid, "frames_con_arbitro": int(con.sum()),
                   "frac_con_arbitro": round(float(con.sum() / max(frames_vid, 1)), 3),
                   "de_cajas_sin_pista": int((con & (pista < 0)).sum()), "con_voto_t5": int(V["t5"][sel[con]].sum()),
-                  "positivos_color": npos, "negativos_color": nneg, "pistas_distintas": int(len(np.unique(pista[con])))}
+                  "positivos_color": npos, "negativos_color": nneg, "pistas_distintas": len(np.unique(pista[con])),
+                  "de_manchas": int(de_mancha.sum()), "manchas_candidatas": len(M)}
         print(v, json.dumps(res[v]), flush=True)
     (out / "resumen.json").write_text(json.dumps(res, indent=1))
 
