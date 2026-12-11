@@ -143,6 +143,54 @@ def rellenar(caja, fr, Hs, hueco_max):
     return caja, interp
 
 
+def seguir(caja, fr, Hs, cand_f, cand_c, max_frames):
+    """Seguir al árbitro en el tiempo (petición del usuario): desde su última caja, llevar el punto de los pies con la
+    cámara y aceptar en cada frame sin árbitro el candidato más cercano a lo previsto (manchas verdes sueltas o cajas
+    del detector con color dudoso), con tamaño parecido. Hacia delante y hacia atrás, como mucho `max_frames` desde
+    una caja elegida por Viterbi (no se encadena sin fin)."""
+    from collections import defaultdict
+    por = defaultdict(list)
+    for f, c in zip(cand_f, cand_c):
+        por[int(f)].append(c)
+    seg = np.zeros(len(fr), bool)
+    orig = ~np.isnan(caja[:, 0])
+    for sentido in (1, -1):
+        orden = range(len(fr)) if sentido == 1 else range(len(fr) - 1, -1, -1)
+        ult, edad, prev_f = None, 0, None
+        for k in orden:
+            f = int(fr[k])
+            if ult is not None and prev_f is not None:
+                for t in (range(prev_f + 1, f + 1) if sentido == 1 else range(prev_f, f, -1)):
+                    H = Hs.get(int(t))
+                    if H is not None:
+                        q = np.asarray(H, float) @ ult[0] if sentido == 1 else np.linalg.solve(np.asarray(H, float), ult[0])
+                        ult = (q / q[2], ult[1], ult[2])
+                edad += abs(f - prev_f)
+            prev_f = f
+            if orig[k]:
+                c = caja[k]
+                ult, edad = (np.array([(c[0] + c[2]) / 2, c[3], 1.0]), c[3] - c[1], c[2] - c[0]), 0
+                continue
+            if ult is None or edad > max_frames or not np.isnan(caja[k, 0]) and not seg[k]:
+                continue
+            C = np.array(por.get(f, []))
+            if not len(C):
+                continue
+            pie = np.c_[(C[:, 0] + C[:, 2]) / 2, C[:, 3]]
+            al = C[:, 3] - C[:, 1]
+            d = np.hypot(*(pie - ult[0][:2]).T)
+            ok = (d < 0.4 * ult[1]) & (al > 0.6 * ult[1]) & (al < 1.6 * ult[1])
+            if not ok.any():
+                continue
+            j = np.flatnonzero(ok)[np.argmin(d[ok])]
+            if seg[k] and np.isnan(caja[k, 0]) is False:
+                pass
+            caja[k] = C[j]
+            seg[k] = True
+            ult = (np.array([pie[j, 0], pie[j, 1], 1.0]), al[j], C[j, 2] - C[j, 0])
+    return caja, seg
+
+
 def modelo_color(V, rng):
     from sklearn.linear_model import LogisticRegression
     R = np.nan_to_num(V["rasgos"])
@@ -220,6 +268,8 @@ def main():
     ap.add_argument("--w-t5", type=float, default=2.0)
     ap.add_argument("--c-on", type=float, default=4.0)
     ap.add_argument("--veto-lc", type=float, default=1.0, help="el veto por dorsal no se aplica si el color es >= esto")
+    ap.add_argument("--seguir", type=int, default=60, help="frames que se sigue al árbitro desde su última caja")
+    ap.add_argument("--seguir-logit", type=float, default=0.0, help="cajas del detector que valen al seguir")
     ap.add_argument("--hueco-max", type=int, default=45, help="frames sin árbitro que se rellenan interpolando")
     ap.add_argument("--w-mancha", type=float, default=1.0,
                     help="logit base de una mancha verde sin caja (hosp_manchas_verdes.py); sin manchas: no pasar")
@@ -256,6 +306,7 @@ def main():
         # pistas que mezclan al árbitro con un jugador: revisión del usuario, 1era parte f47250)
         logit[np.isin(g, list(V["numerada"])) & (lc < a.veto_lc)] = -10
         nd = len(logit)
+        Mfuera = np.zeros((0, 11), np.float32)
         M = manchas(v, Path(a.t8), Path(a.color)) if a.w_mancha is not None else np.zeros((0, 11), np.float32)
         if len(M):
             # quitar las manchas que ya cubre una caja del detector con color de árbitro
@@ -277,6 +328,7 @@ def main():
                 if len(B):
                     dentro[im] = ((cx[im, None] >= B[None, :, 0]) & (cx[im, None] <= B[None, :, 2]) &
                                   (cy[im, None] >= B[None, :, 1]) & (cy[im, None] <= B[None, :, 3])).any(1)
+            Mfuera = M[~dentro]
             M = M[dentro]
             V = {**V, "frame": np.r_[V["frame"], M[:, 0].astype(int)], "caja": np.r_[V["caja"], caja_mancha(M)],
                  "pista": np.r_[V["pista"], np.full(len(M), -1)], "t5": np.r_[V["t5"], np.zeros(len(M), bool)]}
@@ -287,17 +339,26 @@ def main():
         con = sel >= 0
         caja = np.full((len(fr), 4), np.nan, np.float32)
         caja[con] = V["caja"][sel[con]]
+        seg = np.zeros(len(fr), bool)
+        if a.seguir > 0:
+            cf = caja_mancha(Mfuera) if len(Mfuera) else np.zeros((0, 4), np.float32)
+            md = (logit > a.seguir_logit) & (np.arange(len(logit)) < nd)
+            cand_f = np.r_[V["frame"][:nd][md[:nd]], Mfuera[:, 0].astype(int)]
+            cand_c = np.r_[V["caja"][:nd][md[:nd]], cf]
+            caja, seg = seguir(caja, fr, V["H"], cand_f, cand_c, a.seguir)
         caja, interp = rellenar(caja, fr, V["H"], a.hueco_max)
         pista = np.where(con, V["pista"][np.maximum(sel, 0)], -1)
         lg = np.where(con, logit[np.maximum(sel, 0)], np.nan)
         de_mancha = con & (sel >= nd)
         np.savez_compressed(out / f"{v}.npz", frame=fr, caja=caja, pista=pista, logit=lg,
                             t5=np.where(con, V["t5"][np.maximum(sel, 0)], False),
-                            sin_pista=con & (pista < 0), mancha=de_mancha, interpolado=interp)
+                            sin_pista=con & (pista < 0), mancha=de_mancha, interpolado=interp,
+                            seguido=seg)
         frames_vid = len(np.unique(V["frame"]))
         res[v] = {"frames": frames_vid, "frames_con_arbitro": int(con.sum()),
                   "frac_con_arbitro": round(float(con.sum() / max(frames_vid, 1)), 3),
-                  "frac_con_relleno": round(float((con | interp).sum() / max(frames_vid, 1)), 3),
+                  "frac_con_relleno": round(float((con | interp | seg).sum() / max(frames_vid, 1)), 3),
+                  "seguidos": int(seg.sum()),
                   "de_cajas_sin_pista": int((con & (pista < 0)).sum()), "con_voto_t5": int(V["t5"][sel[con]].sum()),
                   "positivos_color": npos, "negativos_color": nneg, "pistas_distintas": len(np.unique(pista[con])),
                   "de_manchas": int(de_mancha.sum()), "manchas_candidatas": len(M)}
