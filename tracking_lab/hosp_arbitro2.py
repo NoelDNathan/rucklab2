@@ -267,6 +267,17 @@ def main():
                 if len(idd):
                     keep[im[iou(M[im, 1:5], V["caja"][idd]).max(1) >= 0.3]] = False
             M = M[keep]
+            # la mancha debe caer dentro de alguna caja del detector (cualquier confianza): las manchas sueltas eran
+            # árboles y césped (revisión del usuario, fotos 11 y 15 de hojas_v6)
+            dentro = np.zeros(len(M), bool)
+            cx, cy = (M[:, 1] + M[:, 3]) / 2, M[:, 2] + 0.15 * M[:, 5] + M[:, 9] / 2
+            for f in np.unique(M[:, 0]).astype(int):
+                im = np.flatnonzero(M[:, 0] == f)
+                B = V["caja"][V["frame"] == f]
+                if len(B):
+                    dentro[im] = ((cx[im, None] >= B[None, :, 0]) & (cx[im, None] <= B[None, :, 2]) &
+                                  (cy[im, None] >= B[None, :, 1]) & (cy[im, None] <= B[None, :, 3])).any(1)
+            M = M[dentro]
             V = {**V, "frame": np.r_[V["frame"], M[:, 0].astype(int)], "caja": np.r_[V["caja"], caja_mancha(M)],
                  "pista": np.r_[V["pista"], np.full(len(M), -1)], "t5": np.r_[V["t5"], np.zeros(len(M), bool)]}
             # el pantalón oscuro solo se puede medir si la mancha es grande; lejos (< 15 px) no se exige
