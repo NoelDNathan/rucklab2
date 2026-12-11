@@ -86,3 +86,19 @@ lecturas de la parte de la pista de B que coincide con el tramo de A.
 - **Solo el árbitro central** (no jueces de línea): §1.3 sin jueces.
 - **Validación doble**: primero reviso yo las hojas (§1.5); al final el usuario confirma una muestra pequeña (100–200
   frames fuera del examen).
+
+## Resultado de la ejecución (2026-12-11, solo CPU, sin GT)
+
+Hospitalet entero (cámara A: `1era parte`, `2da parte A`, `2nda Parte B`; cámara B: 17 clips `VID…`), vídeo real.
+
+- **Color de todas las cajas** (`scripts/gpu/hosp_color_cajas.py`, corrió aquí en CPU, ~100 fps por proceso).
+- **Hallazgo:** muchas veces el árbitro se ve pero el detector **no le pone caja** (entre dos jugadores, en melés).
+  Por eso se añadió `scripts/gpu/hosp_manchas_verdes.py`: manchas verdes con forma de torso en cada frame, con
+  pantalón oscuro debajo (descarta los protectores de poste) y tono desde H 33 (de noche, con los focos, el verde baja
+  a H 35–40). Entran como candidatas en el Viterbi de `tracking_lab/hosp_arbitro2.py` (`--w-mancha`).
+- Fracción de frames con árbitro (v4, `outputs/arbitro/v4/resumen.json`): A 0,53 / 0,56 / 0,62; B 0,17–0,70 (los clips
+  de noche y con la cámara a ras de campo, donde el árbitro sale menos en plano). Antes (solo T5 + color): 0,11–0,63.
+- **Revisión a ojo** (fotos cada 300 frames, `outputs/arbitro/hojas_v3b`, `hojas_v3c`, `hojas_v4A`):
+  - B de día: 9 bien, 1 dudosa, ningún árbitro visible sin marcar en 12 fotos.
+  - A: 5 bien, 1 mal (un jugador naranja junto al árbitro), 2–3 árbitros visibles sin marcar en 12 fotos.
+  - No llega al ~100 %: en A el árbitro lejano y de verde claro a veces no pasa el umbral de manchas.
