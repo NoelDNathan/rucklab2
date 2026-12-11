@@ -606,3 +606,24 @@ Con la misma medida, HOTA_050_075 0,200 → 0,213 con duro σ 1 m y 0,240 con el
 - **Qué cambia:** a la calibración de B le basta con ~1–2 m. Antes de pulirla más, el siguiente paso barato es
   emparejar **por tramo y no por frame** (votar durante todo el tramo qué pista de B lo acompaña y usar solo
   jugadores separados de los demás), que debería subir la pureza hacia el oráculo.
+
+## Fase 6: re-ID afinado con los nombres seguros de la capa (CPU, 2026-12-11)
+
+- **Datos:** 1.208 recortes de 25 jugadores de Hospitalet, tomados de los tramos que la capa de identidad nombra con
+  P ≥ 0,95 (`hosp_identidad_unidas` → `hosp_reid_datos`), sin el margen del examen. Antes (reglas de dorsal): 1.601
+  recortes de 23 jugadores.
+- **Entrenamiento:** `clean` afinado igual que el de dorsales (1.000 pasos en CPU, `outputs/reid_capa/capa.pt`).
+- **Medida (solo medir, prueba1 y Gòtics, v3 con la receta 1 y solo el re-ID cambiado):**
+
+| | `clean` | dorsal reglas | capa P ≥ 0,95 |
+|---|---|---|---|
+| acierto a la salida prueba1 / Gòtics | **0,542 / 0,661** | 0,420 / 0,633 | 0,529 / 0,645 |
+| v3 HOTA@0,5 prueba1 / Gòtics | **0,583** / 0,442 | 0,567 / 0,435 | 0,571 / **0,444** |
+| v3 IDF1 prueba1 / Gòtics | **0,616 / 0,430** | 0,587 / 0,420 | 0,593 / 0,427 |
+| v3 cambios de id por jugador | **7,58 / 2,69** | 7,48 / 2,81 | 7,77 / 2,84 |
+| capa: HOTA_050_075 / HOTA@0,75 (v3) | — | — | 0,520 / 0,441 ; 0,408 / 0,352 |
+
+Media de HOTA@0,5 0,513 → 0,508 e IDF1 0,523 → 0,510: **no mejora a `clean`** (Gòtics empata, prueba1 pierde). Es
+menos malo que el de reglas (las identidades son más limpias), pero 25 jugadores de un solo partido no bastan. La
+medida en la simulación se cortó (el proceso murió tras embeber, probablemente por memoria) y no se repitió: el
+veredicto real ya es claro. **No se gasta GPU**: más recortes no añaden identidades. Gráfico: `docs/fase6_reid.png`.
