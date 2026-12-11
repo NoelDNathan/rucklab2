@@ -104,8 +104,8 @@ def cmd_propagar(a):
         from transformers import Sam2VideoProcessor as Proc
     dev = a.device
     proc = Proc.from_pretrained(MODELOS[a.modelo])
-    model = Modelo.from_pretrained(MODELOS[a.modelo]).to(dev).eval()
     dt = torch.bfloat16 if dev.startswith("cuda") else torch.float32
+    model = Modelo.from_pretrained(MODELOS[a.modelo]).to(dev, dtype=dt).eval()
     for clip in a.clips:
         dst = OUT / clip / f"{a.modelo}{'_rec' if a.recorte else ''}{a.sufijo}.npz"
         if dst.exists():
@@ -137,10 +137,12 @@ def cmd_propagar(a):
                 proc.add_inputs_to_inference_session(inference_session=s, frame_idx=f - ini,
                                                      obj_ids=[i for i, _ in lst],
                                                      input_boxes=[[list(map(float, b)) for _, b in lst]])
+                with torch.inference_mode():                # calcula ya la memoria de ese frame de siembra
+                    model(inference_session=s, frame_idx=f - ini)
             with torch.inference_mode():
                 for o in model.propagate_in_video_iterator(s, start_frame_idx=0):
                     mk = proc.post_process_masks([o.pred_masks], original_sizes=[[H, W]], binarize=True)[0][:, 0]
-                    mk = mk.to(dev).bool()
+                    mk = mk.to(dev).bool()  # noqa
                     tot = mk.sum(0)
                     for j, oid in enumerate(o.object_ids):
                         mj = mk[j]
