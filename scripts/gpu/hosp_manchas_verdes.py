@@ -4,7 +4,7 @@ Motivo (revisión a ojo, 2026-12-11): en muchos frames el árbitro (camiseta ver
 detector no le pone caja (queda entre dos jugadores y la supresión de solapes se lo come). Buscar el color solo dentro
 de las cajas no puede encontrarlo.
 
-Por frame: máscara de verde saturado (H 40–90, S ≥ 60, V ≥ 60 en OpenCV), solo en la franja vertical donde hay
+Por frame: máscara de verde saturado (H 33–90; de noche, con los focos, el verde baja a H 35–40, S ≥ 60, V ≥ 60 en OpenCV), solo en la franja vertical donde hay
 jugadores (cajas con conf ≥ 0,3 ± 20 px), apertura 3×3 y componentes conexas. Se queda con las que tienen tamaño de
 torso para la altura de los jugadores cercanos (alto entre 0,12 y 0,6 de esa altura, ancho entre 0,1 y 0,5, más alta
 que ancha × 0,8, densa ≥ 30 %): así caen las franjas de césped verde de la valla. Cada mancha da una caja de persona
@@ -30,13 +30,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hosp_pasada as hp
 
 
-def manchas(img, cajas):
+def manchas(img, cajas, h_max=90, s_min=60, h_min=33):
     import cv2
     if not len(cajas):
         return []
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    m = ((h >= 40) & (h <= 90) & (s >= 60) & (v >= 60)).astype(np.uint8)
+    m = ((h >= h_min) & (h <= h_max) & (s >= s_min) & (v >= 60)).astype(np.uint8)
     y0 = max(int(cajas[:, 1].min()) - 20, 0)
     y1 = int(cajas[:, 3].max()) + 20
     m[:y0] = 0
@@ -65,7 +65,7 @@ def manchas(img, cajas):
 
 
 def trozo(args):
-    tz, pts, tb, lig, out = args
+    tz, pts, tb, lig, out, h_max, s_min = args
     import queue
     import threading
     nombre = f"{tz['stem']}__{tz['f0']:06d}"
@@ -88,7 +88,7 @@ def trozo(args):
         if k >= tz["f1x"]:
             continue
         n += 1
-        for c in manchas(img, det[fr == k, 1:5]):
+        for c in manchas(img, det[fr == k, 1:5], h_max, s_min):
             filas.append((k, *c))
     th.join()
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -105,6 +105,8 @@ def main():
     ap.add_argument("--procesos", type=int, default=4)
     ap.add_argument("--trozo", type=int, default=1800)
     ap.add_argument("--solape", type=int, default=60)
+    ap.add_argument("--h-max", type=int, default=90, help="tono máximo (OpenCV); de noche el verde tira a turquesa")
+    ap.add_argument("--s-min", type=int, default=60)
     a = ap.parse_args()
     out = Path(a.out)
     (out / "indices").mkdir(parents=True, exist_ok=True)
@@ -118,7 +120,7 @@ def main():
     for tz in tzs:
         if (lig / f"{tz['stem']}__{tz['f0']:06d}.npz").exists():
             z = np.load(out / "indices" / f"{tz['stem']}.npz")
-            tareas.append((tz, z["pts"], float(z["tb"]), lig, out))
+            tareas.append((tz, z["pts"], float(z["tb"]), lig, out, a.h_max, a.s_min))
     print(f"{len(tareas)} trozos", flush=True)
     t0 = time.time()
     with mp.get_context("spawn").Pool(a.procesos) as p:
