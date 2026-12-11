@@ -101,7 +101,8 @@ def caja_mancha(M):
     H, w, hh = M[:, 5], M[:, 8], M[:, 9]
     y_top = M[:, 2] + 0.15 * H                     # arriba de la mancha
     cx = np.where(M[:, 1] > 0, (M[:, 1] + M[:, 3]) / 2, M[:, 3] - 0.2 * H)
-    alto = np.clip(hh / 0.33, 0.5 * H, 1.1 * H)
+    # la altura sale sobre todo de la de los jugadores cercanos (f17850: con la mancha sola quedaba sin piernas)
+    alto = np.clip(hh / 0.33, 0.85 * H, 1.1 * H)
     ancho = np.clip(w / 0.45, 0.2 * alto, 0.45 * alto)
     y1 = y_top - 0.18 * alto
     return np.c_[cx - ancho / 2, y1, cx + ancho / 2, y1 + alto].astype(np.float32)
@@ -419,6 +420,7 @@ def main():
         nd = len(logit)
         Mfuera = np.zeros((0, 11), np.float32)
         M = manchas(v, Path(a.t8), Path(a.color)) if a.w_mancha is not None else np.zeros((0, 11), np.float32)
+        Mraw = M
         if len(M):
             # quitar las manchas que ya cubre una caja del detector con color de árbitro
             keep = np.ones(len(M), bool)
@@ -463,12 +465,13 @@ def main():
             seg &= ~np.isnan(caja[:, 0])
             con &= ~np.isnan(caja[:, 0])
         caja, interp = rellenar(caja, fr, V["H"], a.hueco_max)
+        caja, estrechada = estrechar(caja, fr, Mraw)
         pista = np.where(con, V["pista"][np.maximum(sel, 0)], -1)
         lg = np.where(con, logit[np.maximum(sel, 0)], np.nan)
         de_mancha = con & (sel >= nd)
         np.savez_compressed(out / f"{v}.npz", frame=fr, caja=caja, pista=pista, logit=lg,
                             t5=np.where(con, V["t5"][np.maximum(sel, 0)], False),
-                            sin_pista=con & (pista < 0), mancha=de_mancha, interpolado=interp,
+                            sin_pista=con & (pista < 0), mancha=de_mancha, interpolado=interp, estrechada=estrechada,
                             seguido=seg)
         frames_vid = len(np.unique(V["frame"]))
         res[v] = {"frames": frames_vid, "frames_con_arbitro": int(con.sum()),

@@ -256,6 +256,55 @@ def equipo_por_color(C, color, n_min=3):
     return C, total
 
 
+def quitar_arbitro(z, D, arb, iou_min=0.5):
+    """Cajas de jugadores que son el árbitro (`hosp_arbitro2`, revisado por el usuario): pasan a una pista nueva
+    marcada como árbitro (T5), que no se corta ni se une; sus lecturas del dorsal van con ella. Así el árbitro deja
+    de mezclarse con jugadores en sus pistas. Devuelve (z, D, cajas movidas)."""
+    z = {k: z[k] for k in z.files} if hasattr(z, "files") else dict(z)
+    C = z["cajas"].copy()
+    D = D.copy()
+    fa, ca = arb["frame"], arb["caja"]
+    ok = ~np.isnan(ca[:, 0])
+    fa, ca = fa[ok], ca[ok]
+    pos = {int(f): i for i, f in enumerate(fa)}
+    nueva = int(max(C[:, 1].max(), D[:, 0].max() if len(D) else 0)) + 1
+    idx = PorFrame(C)
+    movidas = []
+    for f, i in pos.items():
+        filas = idx.filas(f)
+        if not len(filas):
+            continue
+        B = C[filas, 2:6]
+        b = ca[i]
+        x1, y1 = np.maximum(B[:, 0], b[0]), np.maximum(B[:, 1], b[1])
+        x2, y2 = np.minimum(B[:, 2], b[2]), np.minimum(B[:, 3], b[3])
+        inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
+        u = (B[:, 2] - B[:, 0]) * (B[:, 3] - B[:, 1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+        io = inter / np.maximum(u, 1e-9)
+        j = int(np.argmax(io))
+        if io[j] >= iou_min:
+            movidas.append(filas[j])
+    movidas = np.array(movidas, int)
+    if len(movidas):
+        kc = C[movidas, 1].astype(np.int64) * 10_000_000 + C[movidas, 0].astype(np.int64)
+        kd = D[:, 0].astype(np.int64) * 10_000_000 + D[:, 1].astype(np.int64)
+        D[np.isin(kd, kc), 0] = nueva
+        C[movidas, 1] = nueva
+    n = nueva + 1
+    def ext(a, fill):
+        out = np.zeros((n, *a.shape[1:]), a.dtype)
+        out[:len(a)] = a
+        out[len(a):] = fill
+        return out
+    z["pista_t5"] = ext(z["pista_t5"], 0)
+    z["pista_t5"][nueva] = [0, 10, 0]
+    z["pista_equipo"] = ext(z["pista_equipo"], -1)
+    z["pista_emb"] = ext(z["pista_emb"], 0)
+    z["pista_n_frames"] = np.bincount(C[:, 1].astype(int), minlength=n)[:n].astype(z["pista_n_frames"].dtype)
+    z["cajas"] = C
+    return z, D, len(movidas)
+
+
 def procesar(z, D, color, solape=15, max_solape=0.2, eq_color=False):
     C = z["cajas"].astype(np.float64).copy()
     rellenas = 0
@@ -405,6 +454,7 @@ def main():
     ap.add_argument("--videos", nargs="*")
     ap.add_argument("--pl", type=float, default=0.9, help="p_legible mínima de una lectura segura")
     ap.add_argument("--conf", type=float, default=0.9, help="confianza mínima de una lectura segura")
+    ap.add_argument("--arbitro", help="carpeta de hosp_arbitro2: sus cajas salen de las pistas de jugadores")
     ap.add_argument("--equipo-color", action="store_true",
                     help="cajas sin equipo: el de su pista según el color del torso (equipo_por_color)")
     a = ap.parse_args()
@@ -419,6 +469,9 @@ def main():
             continue
         z = np.load(p)
         D = np.load(Path(a.dorsales) / f"{v}.npy")
+        movidas = 0
+        if a.arbitro and (Path(a.arbitro) / f"{v}.npz").exists():
+            z, D, movidas = quitar_arbitro(z, D, np.load(Path(a.arbitro) / f"{v}.npz"))
         antes = medidas(z, D)
         nz, col, info = procesar(z, D, colores.get(v, {}), a.solape, a.max_solape_caja, a.equipo_color)
         np.savez_compressed(out / f"{v}.npz", **nz)
@@ -438,7 +491,7 @@ def main():
                   "cajas_con_equipo_color": info["cajas_con_equipo_color"], "cortes": len(info["cortes"]),
                   "recortes": len(info["recortes"]), "conflictos_quitados": len(info["conflictos"]),
                   "grupos_unidos": len(info["uniones"]), "trozos_unidos": int(sum(len(x[2]) for x in info["uniones"])),
-                  "parecido_auc": auc(si, no)}
+                  "parecido_auc": auc(si, no), "cajas_arbitro_quitadas": movidas}
         pares_si[v], pares_no[v] = si, no
         detalle[v] = {"cortes": [list(map(int, c)) for c in info["cortes"]],
                       "recortes": [list(map(int, c)) for c in info["recortes"]],
