@@ -32,7 +32,24 @@ OUT = Path("outputs/sam")
 SIM = Path("outputs/tanda4/clips/renders")
 T6 = Path("outputs/tanda6")
 MODELOS = {"tiny": "facebook/sam2.1-hiera-tiny", "small": "facebook/sam2.1-hiera-small",
-           "base": "facebook/sam2.1-hiera-base-plus", "large": "facebook/sam2.1-hiera-large"}
+           "base": "facebook/sam2.1-hiera-base-plus", "large": "facebook/sam2.1-hiera-large",
+           "sam3": "facebook/sam3"}
+
+
+def recorte(sem, out, ini, fin, W, H, margen=0.3, min_lado=320):
+    """Zona fija del evento (unión de las cajas de sus pistas en la ventana, con margen) para ampliarla: SAM reduce la
+    imagen a ~1.000 px y los jugadores lejanos se quedan en pocos píxeles."""
+    ids = list(sem)
+    k = (out[:, 0] >= ini) & (out[:, 0] <= fin) & np.isin(out[:, 1], ids)
+    B = out[k, 2:6]
+    x1, y1, x2, y2 = B[:, 0].min(), B[:, 1].min(), B[:, 2].max(), B[:, 3].max()
+    w, h = x2 - x1, y2 - y1
+    lado = max(w, h) * (1 + margen)
+    lado = max(lado, min_lado)
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+    a = int(max(0, cx - lado / 2)), int(max(0, cy - lado / 2))
+    b = int(min(W, cx + lado / 2)), int(min(H, cy + lado / 2))
+    return a[0], a[1], b[0], b[1]
 
 
 # ------------------------------------------------------------------------------------------------ datos
@@ -79,13 +96,18 @@ def ventanas(out, lab, antes=10, despues=15):
 def cmd_propagar(a):
     import torch
     from PIL import Image
-    from transformers import Sam2VideoModel, Sam2VideoProcessor
+    if a.modelo == "sam3":
+        from transformers import Sam3TrackerVideoModel as Modelo
+        from transformers import Sam3TrackerVideoProcessor as Proc
+    else:
+        from transformers import Sam2VideoModel as Modelo
+        from transformers import Sam2VideoProcessor as Proc
     dev = a.device
-    proc = Sam2VideoProcessor.from_pretrained(MODELOS[a.modelo])
-    model = Sam2VideoModel.from_pretrained(MODELOS[a.modelo]).to(dev).eval()
+    proc = Proc.from_pretrained(MODELOS[a.modelo])
+    model = Modelo.from_pretrained(MODELOS[a.modelo]).to(dev).eval()
     dt = torch.bfloat16 if dev.startswith("cuda") else torch.float32
     for clip in a.clips:
-        dst = OUT / clip / f"{a.modelo}{a.sufijo}.npz"
+        dst = OUT / clip / f"{a.modelo}{'_rec' if a.recorte else ''}{a.sufijo}.npz"
         if dst.exists():
             print(clip, "ya está", flush=True)
             continue
@@ -99,6 +121,13 @@ def cmd_propagar(a):
         t0, nf = time.time(), 0
         for e, ini, fin, sem in vs:
             vid = [np.array(Image.open(fr[f]).convert("RGB")) for f in range(ini, fin + 1)]
+            ox, oy = 0, 0
+            if a.recorte:
+                Hf, Wf = vid[0].shape[:2]
+                rx1, ry1, rx2, ry2 = recorte(sem, out, ini, fin, Wf, Hf)
+                vid = [v[ry1:ry2, rx1:rx2] for v in vid]
+                ox, oy = rx1, ry1
+                sem = {i: (f, b - np.array([ox, oy, ox, oy])) for i, (f, b) in sem.items()}
             H, W = vid[0].shape[:2]
             s = proc.init_video_session(video=vid, inference_device=dev, dtype=dt)
             por_f = {}
@@ -122,8 +151,11 @@ def cmd_propagar(a):
                         ys = torch.nonzero(mj.any(1)).flatten()
                         xs = torch.nonzero(mj.any(0)).flatten()
                         sol = float(((tot > 1) & mj).sum()) / ar
-                        filas.append((e, ini + o.frame_idx, oid, int(xs[0]), int(ys[0]), int(xs[-1]) + 1,
-                                      int(ys[-1]) + 1, ar, sol))
+                        filas.append((e, ini + o.frame_idx, oid, int(xs[0]) + ox, int(ys[0]) + oy,
+                                      int(xs[-1]) + 1 + ox, int(ys[-1]) + 1 + oy, ar, sol))
+            if a.recorte:                             # las semillas se guardan en coordenadas del frame
+                sem.update({i: (f, b + np.array([ox, oy, ox, oy])) for i, (f, b) in sem.items()})
+                vs[[v[0] for v in vs].index(e)] = (e, ini, fin, sem)
             nf += fin - ini + 1
             del s
             if dev.startswith("cuda"):
@@ -336,6 +368,7 @@ def main():
     p.add_argument("--device", default="cuda")
     p.add_argument("--max-eventos", type=int, default=0, help="solo para depurar")
     p.add_argument("--sufijo", default="")
+    p.add_argument("--recorte", action="store_true", help="ampliar la zona del grupo")
     p = sub.add_parser("elegir")
     p.add_argument("--modelo", default="large")
     p.add_argument("--out", default="outputs/sam/elegir_large.json")
