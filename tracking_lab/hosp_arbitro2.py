@@ -164,7 +164,10 @@ def seguir(caja, fr, Hs, cand_f, cand_c, max_frames):
                     H = Hs.get(int(t))
                     if H is not None:
                         q = np.asarray(H, float) @ ult[0] if sentido == 1 else np.linalg.solve(np.asarray(H, float), ult[0])
-                        ult = (q / q[2], ult[1], ult[2])
+                        q = q / q[2]
+                        # homografías rotas (1era parte f723: 200 px en un frame): no fiarse de un salto imposible
+                        if np.hypot(*(q[:2] - ult[0][:2])) < 0.5 * ult[1]:
+                            ult = (q, ult[1], ult[2])
                 edad += abs(f - prev_f)
             prev_f = f
             if orig[k]:
@@ -257,6 +260,86 @@ def viterbi(V, logit, k_max=6, c_on=4.0, c_off=4.0, w_dist=1.0, salto_max=1.5, u
     return np.arange(T0, T1 + 1), sel
 
 
+def sin_teletransporte(sel, fr, V, logit, vel_max=0.15, hueco=30):
+    """El árbitro no puede saltar lejos en pocos frames (revisión del usuario, 1era parte f750: tras perderlo un frame,
+    Viterbi reentraba en un jugador a 8 alturas). Entre dos tramos elegidos separados por <= `hueco` frames, si la
+    distancia (llevada con la cámara) supera `vel_max` alturas por frame (+1 altura), se quita el tramo de menor
+    suma de logit; se repite hasta que no quede ninguno incompatible."""
+    sel = sel.copy()
+    cen = lambda c: np.array([(c[0] + c[2]) / 2, c[3], 1.0])
+    while True:
+        con = sel >= 0
+        idx = np.flatnonzero(con)
+        if len(idx) < 2:
+            return sel
+        cortes = np.flatnonzero(np.diff(idx) > 1)
+        ini = np.r_[idx[0], idx[cortes + 1]]
+        fin = np.r_[idx[cortes], idx[-1]]
+        peor = None
+        for i in range(len(ini) - 1):
+            a, b = fin[i], ini[i + 1]
+            if b - a > hueco:
+                continue
+            ca, cb = V["caja"][sel[a]], V["caja"][sel[b]]
+            q = cen(ca)
+            for t in range(int(fr[a]) + 1, int(fr[b]) + 1):
+                H = V["H"].get(t)
+                if H is not None:
+                    q = np.asarray(H, float) @ q
+                    q = q / q[2]
+            al = max(cb[3] - cb[1], ca[3] - ca[1], 10)
+            if np.hypot(q[0] - (cb[0] + cb[2]) / 2, q[1] - cb[3]) > al * (1 + vel_max * (b - a)):
+                sa = logit[sel[ini[i]:fin[i] + 1]].sum()
+                sb = logit[sel[ini[i + 1]:fin[i + 1] + 1]].sum()
+                peor = (ini[i], fin[i]) if sa < sb else (ini[i + 1], fin[i + 1])
+                break
+        if peor is None:
+            return sel
+        sel[peor[0]:peor[1] + 1] = -1
+
+
+def coherente(caja, fr, Hs, peso, vel_max=0.15, hueco=30):
+    """Lo mismo que `sin_teletransporte`, pero sobre las cajas finales (tras seguir): dos tramos cercanos en el tiempo
+    y lejos en la imagen no pueden ser los dos el árbitro; se quita el de menos evidencia (suma de `peso`). Un tramo se
+    corta también donde la caja salta entre dos frames seguidos (1era parte f723)."""
+    caja = caja.copy()
+
+    def salta(a, b):
+        ca, cb = caja[a], caja[b]
+        q = np.array([(ca[0] + ca[2]) / 2, ca[3], 1.0])
+        for t in range(int(fr[a]) + 1, int(fr[b]) + 1):
+            H = Hs.get(t)
+            if H is not None:
+                q2 = np.asarray(H, float) @ q
+                q2 = q2 / q2[2]
+                if np.hypot(*(q2[:2] - q[:2])) < 0.5 * (ca[3] - ca[1]):
+                    q = q2
+        al = max(cb[3] - cb[1], ca[3] - ca[1], 10)
+        return np.hypot(q[0] - (cb[0] + cb[2]) / 2, q[1] - cb[3]) > al * (1 + vel_max * (b - a))
+
+    while True:
+        idx = np.flatnonzero(~np.isnan(caja[:, 0]))
+        if len(idx) < 2:
+            return caja
+        rot = np.array([idx[k + 1] - idx[k] > 1 or salta(idx[k], idx[k + 1]) for k in range(len(idx) - 1)])
+        cortes = np.flatnonzero(rot)
+        ini, fin = np.r_[idx[0], idx[cortes + 1]], np.r_[idx[cortes], idx[-1]]
+        # todos los conflictos de una pasada (quitando el más débil de cada par, sin tocar un tramo dos veces)
+        quitado = np.zeros(len(ini), bool)
+        hubo = False
+        for i in range(len(ini) - 1):
+            if quitado[i] or quitado[i + 1]:
+                continue
+            a, b = fin[i], ini[i + 1]
+            if b - a <= hueco and salta(a, b):
+                sa, sb = peso[ini[i]:fin[i] + 1].sum(), peso[ini[i + 1]:fin[i + 1] + 1].sum()
+                k = i if sa < sb else i + 1
+                caja[ini[k]:fin[k] + 1] = np.nan
+                quitado[k] = hubo = True
+        if not hubo:
+            return caja
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--t8", default="outputs/tanda8")
@@ -336,6 +419,7 @@ def main():
             pant = np.where(M[:, 9] >= 15, 4.0 * (M[:, 10] - 0.5), -0.5)
             logit = np.r_[logit, a.w_mancha + pant]
         fr, sel = viterbi(V, logit, c_on=a.c_on, c_off=a.c_on)
+        sel = sin_teletransporte(sel, fr, V, logit)
         con = sel >= 0
         caja = np.full((len(fr), 4), np.nan, np.float32)
         caja[con] = V["caja"][sel[con]]
@@ -346,6 +430,10 @@ def main():
             cand_f = np.r_[V["frame"][:nd][md[:nd]], Mfuera[:, 0].astype(int)]
             cand_c = np.r_[V["caja"][:nd][md[:nd]], cf]
             caja, seg = seguir(caja, fr, V["H"], cand_f, cand_c, a.seguir)
+            peso = np.where(con, np.maximum(logit[np.maximum(sel, 0)], 0), np.where(seg, 0.3, 0.0))
+            caja = coherente(caja, fr, V["H"], peso)
+            seg &= ~np.isnan(caja[:, 0])
+            con &= ~np.isnan(caja[:, 0])
         caja, interp = rellenar(caja, fr, V["H"], a.hueco_max)
         pista = np.where(con, V["pista"][np.maximum(sel, 0)], -1)
         lg = np.where(con, logit[np.maximum(sel, 0)], np.nan)
