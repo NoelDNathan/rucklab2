@@ -340,6 +340,34 @@ def coherente(caja, fr, Hs, peso, vel_max=0.15, hueco=30):
             return caja
 
 
+def estrechar(caja, fr, M, ancho_max=0.5, ancho_nuevo=0.4):
+    """Cajas del detector que meten a medio jugador vecino (revisión del usuario: 16, f150, f17850): solo si la caja es
+    más ancha que `ancho_max`·alto y hay una mancha verde dentro, se estrecha a `ancho_nuevo`·alto centrada en la
+    mancha. La altura no se toca (el usuario temía cajas pequeñas o deformadas si se ajustaba todo al verde)."""
+    caja = caja.copy()
+    if not len(M):
+        return caja, np.zeros(len(fr), bool)
+    mcx = (M[:, 1] + M[:, 3]) / 2
+    mcy = M[:, 2] + 0.15 * M[:, 5] + M[:, 9] / 2
+    orden = np.argsort(M[:, 0], kind="stable")
+    Mf = M[orden, 0].astype(int)
+    tocado = np.zeros(len(fr), bool)
+    for k in np.flatnonzero(~np.isnan(caja[:, 0])):
+        x1, y1, x2, y2 = caja[k]
+        al, an = y2 - y1, x2 - x1
+        if an <= ancho_max * al:
+            continue
+        lo, hi = np.searchsorted(Mf, fr[k]), np.searchsorted(Mf, fr[k], "right")
+        j = orden[lo:hi]
+        j = j[(mcx[j] >= x1) & (mcx[j] <= x2) & (mcy[j] >= y1) & (mcy[j] <= y2)]
+        if not len(j):
+            continue
+        cx = float(np.clip(mcx[j[np.argmax(M[j, 8] * M[j, 9])]], x1 + ancho_nuevo * al / 2, x2 - ancho_nuevo * al / 2))
+        caja[k, 0], caja[k, 2] = cx - ancho_nuevo * al / 2, cx + ancho_nuevo * al / 2
+        tocado[k] = True
+    return caja, tocado
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--t8", default="outputs/tanda8")
