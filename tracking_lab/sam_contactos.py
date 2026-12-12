@@ -96,18 +96,21 @@ def ventanas(out, lab, antes=10, despues=15):
 def cmd_propagar(a):
     import torch
     from PIL import Image
-    if a.modelo == "sam3":
-        from transformers import Sam3TrackerVideoModel as Modelo
-        from transformers import Sam3TrackerVideoProcessor as Proc
-    else:
-        from transformers import Sam2VideoModel as Modelo
-        from transformers import Sam2VideoProcessor as Proc
     dev = a.device
-    proc = Proc.from_pretrained(MODELOS[a.modelo])
-    dt = torch.bfloat16 if dev.startswith("cuda") else torch.float32
-    model = Modelo.from_pretrained(MODELOS[a.modelo]).to(dev, dtype=dt).eval()
+    if a.modelo == "sam31":                           # código de Meta (paquete sam3 de GitHub), no transformers
+        pred31 = _sam31_predictor()
+    else:
+        if a.modelo == "sam3":
+            from transformers import Sam3TrackerVideoModel as Modelo
+            from transformers import Sam3TrackerVideoProcessor as Proc
+        else:
+            from transformers import Sam2VideoModel as Modelo
+            from transformers import Sam2VideoProcessor as Proc
+        proc = Proc.from_pretrained(MODELOS[a.modelo])
+        dt = torch.bfloat16 if dev.startswith("cuda") else torch.float32
+        model = Modelo.from_pretrained(MODELOS[a.modelo]).to(dev, dtype=dt).eval()
     for clip in a.clips:
-        dst = OUT / clip / f"{a.modelo}{'_rec' if a.recorte else ''}{a.sufijo}.npz"
+        dst = OUT / clip / f"{a.modelo}{'_rec' if a.recorte else ''}{'_neg' if getattr(a, 'negativos', False) else ''}{a.sufijo}.npz"
         if dst.exists():
             print(clip, "ya está", flush=True)
             continue
@@ -129,7 +132,13 @@ def cmd_propagar(a):
                 ox, oy = rx1, ry1
                 sem = {i: (f, b - np.array([ox, oy, ox, oy])) for i, (f, b) in sem.items()}
             H, W = vid[0].shape[:2]
-            filas_e = _evento_por_grupos(proc, model, vid, sem, e, ini, dev, dt, ox, oy, H, W)
+            if a.modelo == "sam31":
+                prop = lambda sub: _propagar_evento_31(pred31, vid, sub, sem, ini, H, W, a.negativos)  # noqa: E731
+                k0 = 64
+            else:
+                prop = lambda sub: _propagar_evento(proc, model, vid, sub, ini, dev, dt, H, W)  # noqa: E731
+                k0 = 8
+            filas_e = _evento_por_grupos(prop, sem, e, ini, dev, ox, oy, k0)
             filas += filas_e
             if a.recorte:                             # las semillas se guardan en coordenadas del frame
                 sem.update({i: (f, b + np.array([ox, oy, ox, oy])) for i, (f, b) in sem.items()})
@@ -144,16 +153,16 @@ def cmd_propagar(a):
         print(f"{clip}: {len(vs)} eventos, {nf} frames en {time.time() - t0:.0f} s", flush=True)
 
 
-def _evento_por_grupos(proc, model, vid, sem, e, ini, dev, dt, ox, oy, H, W):
+def _evento_por_grupos(prop, sem, e, ini, dev, ox, oy, k0):
     """Propaga los jugadores en grupos de K (K se parte en dos si falta memoria) y calcula el solape al final."""
     import torch
     ids = sorted(sem)
-    k = 8
+    k = k0
     while True:
         try:
             res = {}
             for g in range(0, len(ids), k):
-                res.update(_propagar_evento(proc, model, vid, {i: sem[i] for i in ids[g:g + k]}, ini, dev, dt, H, W))
+                res.update(prop({i: sem[i] for i in ids[g:g + k]}))
                 torch.cuda.empty_cache() if dev.startswith("cuda") else None
             break
         except torch.OutOfMemoryError:
@@ -175,6 +184,74 @@ def _evento_por_grupos(proc, model, vid, sem, e, ini, dev, dt, ox, oy, H, W):
         sol = float(((tot[f] > 1) & m).sum()) / max(1, m.sum())
         filas.append((e, ini + f, oid, bx[0] + ox, bx[1] + oy, bx[2] + ox, bx[3] + oy, ar, sol))
     return filas
+
+
+def _sam31_predictor():
+    """SAM 3.1 (Object Multiplex) con el código de Meta. Pesos en SAM31_CKPT (el repo de HF es con registro)."""
+    import os
+    from sam3.model_builder import build_sam3_multiplex_video_predictor
+    ck = os.environ.get("SAM31_CKPT", "/root/hf_sam31/sam3.1_multiplex.pt")
+    return build_sam3_multiplex_video_predictor(checkpoint_path=ck, max_num_objects=64, use_fa3=False,
+                                                async_loading_frames=False)
+
+
+def _clics(sem, i, todos, W, H, negativos):
+    """En SAM 3.1 una caja es un ejemplo de concepto (busca objetos parecidos), no la semilla de un objeto: a cada
+    jugador se le siembra con clics positivos en el torso y la cadera, y, con `negativos`, uno negativo en el torso de
+    cada otro jugador sembrado en ese frame cuyo torso cae dentro de su caja ampliada."""
+    f, (x1, y1, x2, y2) = sem[i]
+    w, h = x2 - x1, y2 - y1
+    pts, lab = [[(x1 + x2) / 2, y1 + 0.35 * h], [(x1 + x2) / 2, y1 + 0.6 * h]], [1, 1]
+    if negativos:
+        for j, (fj, bj) in todos.items():
+            if j == i or fj != f:
+                continue
+            c = [(bj[0] + bj[2]) / 2, bj[1] + 0.35 * (bj[3] - bj[1])]
+            if x1 - 0.5 * w <= c[0] <= x2 + 0.5 * w and y1 - 0.2 * h <= c[1] <= y2 + 0.2 * h:
+                pts.append(c)
+                lab.append(0)
+    pts = [[min(max(x, 0), W - 1) / W, min(max(y, 0), H - 1) / H] for x, y in pts]
+    return pts, lab
+
+
+def _propagar_evento_31(pred, vid, sem, todos, ini, H, W, negativos):
+    """Una sesión de SAM 3.1 con los jugadores de `sem` (mismo formato de salida que `_propagar_evento`)."""
+    import torch
+    from PIL import Image
+    imgs = [Image.fromarray(v) for v in vid]
+    sid = pred.handle_request(dict(type="start_session", resource_path=imgs, offload_video_to_cpu=True))["session_id"]
+    res = {}
+    try:
+        for i in sorted(sem, key=lambda i: sem[i][0]):
+            pts, lab = _clics(sem, i, todos, W, H, negativos)
+            pred.handle_request(dict(type="add_prompt", session_id=sid, frame_index=int(sem[i][0] - ini),
+                                     points=torch.tensor(pts, dtype=torch.float32),
+                                     point_labels=torch.tensor(lab, dtype=torch.int32), obj_id=int(i)))
+        desde = {int(i): sem[i][0] - ini for i in sem}
+        for r in pred.handle_stream_request(dict(type="propagate_in_video", session_id=sid,
+                                                 propagation_direction="forward", start_frame_index=0)):
+            fr, o = int(r["frame_index"]), r["outputs"]
+            ids = [int(x) for x in np.asarray(o["out_obj_ids"]).reshape(-1)]
+            M = o["out_binary_masks"]
+            M = M.cpu().numpy() if hasattr(M, "cpu") else np.asarray(M)
+            vistos = set()
+            for k, oid in enumerate(ids):
+                if oid not in desde or fr < desde[oid]:
+                    continue                          # objetos que añade el detector por su cuenta: fuera
+                mj = M[k].astype(bool).reshape(M.shape[-2:])
+                ar = int(mj.sum())
+                vistos.add(oid)
+                if ar == 0:
+                    res[(fr, oid)] = (None, 0, None)
+                    continue
+                ys, xs = np.nonzero(mj.any(1))[0], np.nonzero(mj.any(0))[0]
+                res[(fr, oid)] = ((int(xs[0]), int(ys[0]), int(xs[-1]) + 1, int(ys[-1]) + 1), ar, mj[::4, ::4])
+            for oid, d in desde.items():
+                if fr >= d and oid not in vistos:
+                    res[(fr, oid)] = (None, 0, None)
+    finally:
+        pred.handle_request(dict(type="close_session", session_id=sid))
+    return res
 
 
 def _propagar_evento(proc, model, vid, sem, ini, dev, dt, H, W):
@@ -417,6 +494,7 @@ def main():
     p.add_argument("--max-eventos", type=int, default=0, help="solo para depurar")
     p.add_argument("--sufijo", default="")
     p.add_argument("--recorte", action="store_true", help="ampliar la zona del grupo")
+    p.add_argument("--negativos", action="store_true", help="sam31: clics negativos en los vecinos")
     p = sub.add_parser("elegir")
     p.add_argument("--modelo", default="large")
     p.add_argument("--out", default=None)
