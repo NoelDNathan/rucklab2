@@ -129,7 +129,34 @@ def cmd_propagar(a):
                 ox, oy = rx1, ry1
                 sem = {i: (f, b - np.array([ox, oy, ox, oy])) for i, (f, b) in sem.items()}
             H, W = vid[0].shape[:2]
-            s = proc.init_video_session(video=vid, inference_device=dev, dtype=dt)
+            try:
+                filas_e = _propagar_evento(proc, model, vid, sem, e, ini, dev, dt, ox, oy, H, W, None)
+            except torch.OutOfMemoryError:            # eventos largos o con muchos jugadores: estado en CPU
+                print(f"  evento {e}: sin memoria de GPU, estado en CPU", flush=True)
+                torch.cuda.empty_cache()
+                filas_e = _propagar_evento(proc, model, vid, sem, e, ini, dev, dt, ox, oy, H, W, "cpu")
+            filas += filas_e
+            if a.recorte:                             # las semillas se guardan en coordenadas del frame
+                sem.update({i: (f, b + np.array([ox, oy, ox, oy])) for i, (f, b) in sem.items()})
+                vs[[v[0] for v in vs].index(e)] = (e, ini, fin, sem)
+            nf += fin - ini + 1
+            if dev.startswith("cuda"):
+                torch.cuda.empty_cache()
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(dst, filas=np.array(filas, np.float32),
+                            semillas=json.dumps([(e, ini, fin, {k: [f, list(map(float, b))] for k, (f, b) in sem.items()})
+                                                 for e, ini, fin, sem in vs]))
+        print(f"{clip}: {len(vs)} eventos, {nf} frames en {time.time() - t0:.0f} s", flush=True)
+
+
+def _propagar_evento(proc, model, vid, sem, e, ini, dev, dt, ox, oy, H, W, estado):
+    import torch
+    filas = []
+    kw = dict(video_storage_device="cpu") if dev.startswith("cuda") else {}
+    if estado:
+        kw["inference_state_device"] = estado
+    s = proc.init_video_session(video=vid, inference_device=dev, dtype=dt, **kw)
+    if True:
             por_f = {}
             for i, (f, b) in sem.items():
                 por_f.setdefault(f, []).append((i, b))
@@ -155,18 +182,8 @@ def cmd_propagar(a):
                         sol = float(((tot > 1) & mj).sum()) / ar
                         filas.append((e, ini + o.frame_idx, oid, int(xs[0]) + ox, int(ys[0]) + oy,
                                       int(xs[-1]) + 1 + ox, int(ys[-1]) + 1 + oy, ar, sol))
-            if a.recorte:                             # las semillas se guardan en coordenadas del frame
-                sem.update({i: (f, b + np.array([ox, oy, ox, oy])) for i, (f, b) in sem.items()})
-                vs[[v[0] for v in vs].index(e)] = (e, ini, fin, sem)
-            nf += fin - ini + 1
-            del s
-            if dev.startswith("cuda"):
-                torch.cuda.empty_cache()
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(dst, filas=np.array(filas, np.float32),
-                            semillas=json.dumps([(e, ini, fin, {k: [f, list(map(float, b))] for k, (f, b) in sem.items()})
-                                                 for e, ini, fin, sem in vs]))
-        print(f"{clip}: {len(vs)} eventos, {nf} frames en {time.time() - t0:.0f} s", flush=True)
+    del s
+    return filas
 
 
 # ------------------------------------------------------------------------------------------------ aplicar (CPU)
