@@ -277,8 +277,10 @@ def _propagar_evento_31(pred, vid, sem, ini, H, W, trozo=60, solape=10, tmp="/ro
                             if g in pistas[f] and li in loc[f - s0]:
                                 C[a, b] += _iou_mascaras(pistas[f][g], loc[f - s0][li])
                 C /= max(1, len(comunes))
+                # 0,3 y no 0,5: SAM parte a veces una persona en dos máscaras en un trozo y en una en el otro (IoU
+                # 0,40–0,46); con 0,5 cada frontera perdía ~20 % de las pistas. Las parejas falsas dan ~0,02.
                 for a, b in zip(*linear_sum_assignment(-C)):
-                    if C[a, b] >= 0.5:
+                    if C[a, b] >= 0.3:
                         mapa[l_ids[b]] = g_ids[a]
         for li in sorted({li for d in loc.values() for li in d}):
             if li not in mapa:

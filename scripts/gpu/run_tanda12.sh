@@ -22,7 +22,9 @@ nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,nohead
 SMI=$!
 
 paso "datos"
-for t in /root/subidas/frames_sim.tar /root/subidas/frames_real.tar; do [ -f "$t" ] && { tar xf "$t" || falla "tar $t"; }; done
+[ -f $O/datos_ok ] || {
+  for t in /root/subidas/frames_sim.tar /root/subidas/frames_real.tar; do [ -f "$t" ] && { tar xf "$t" || falla "tar $t"; }; done
+  touch $O/datos_ok; }
 # su pyproject pide numpy < 2 (sin ruedas para Python 3.13): sin dependencias y las demás a mano; usa pkg_resources
 python -c "from sam3.model_builder import build_sam3_multiplex_video_predictor" 2>/dev/null || {
   uv pip install -q --no-deps "git+https://github.com/facebookresearch/sam3.git"
