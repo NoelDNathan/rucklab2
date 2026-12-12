@@ -181,7 +181,7 @@ def _propagar_evento(proc, model, vid, sem, ini, dev, dt, H, W):
     """Una sesión de SAM con los jugadores de `sem`. Devuelve {(frame relativo, id): (caja, área, máscara/4)}."""
     import torch
     res = {}
-    kw = dict(video_storage_device="cpu") if dev.startswith("cuda") else {}
+    kw = dict(video_storage_device="cpu", processing_device="cpu") if dev.startswith("cuda") else {}
     s = proc.init_video_session(video=vid, inference_device=dev, dtype=dt, **kw)
     por_f = {}
     for i, (f, b) in sem.items():
