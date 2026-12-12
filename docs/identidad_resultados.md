@@ -654,3 +654,18 @@ veredicto real ya es claro. **No se gasta GPU**: más recortes no añaden identi
   ≤ 8 jugadores; si no, SAM 3 agota los 24 GB en melés de 35 jugadores. Poner el vigía con margen.
 
 ![SAM 3 frente a v3](sam3_contactos.png)
+
+### SAM 3.1 (tanda 12, 2026-12-12): no se pudo medir
+
+- Código de Meta (`facebookresearch/sam3`; transformers no trae 3.1) con `sam3.1_multiplex.pt`. Instalarlo en el entorno
+  de la GPU (Python 3.13): `uv pip install --no-deps git+…/sam3.git` + `timm ftfy regex iopath einops pycocotools
+  opencv-python-headless` + `setuptools<81` (usa `pkg_resources`); su `pyproject` pide numpy < 2, sin ruedas para 3.13.
+  Su `start_session` pasa `offload_state_to_cpu`, que el modelo 3.1 no acepta (se envuelve `init_state`).
+- **En 3.1 no se puede seguir a un jugador elegido**: una caja es un ejemplo de concepto («busca cosas como esta») y los
+  clics solo corrigen objetos que ya existen. Sembrados solo con clics, la máscara sale bien en el frame de siembra y
+  desaparece desde el siguiente (la propagación exige texto o caja de ejemplo).
+- Con texto («person») sigue a todas las personas, pero en una 4090 (24 GB) un tramo de 70 frames a 720p llega a
+  22,5 GB y con 200 se queda sin memoria (también con `evict_cached_frame_outputs`). Las melés duran hasta 600 frames.
+- Usarlo pediría trocear los contactos y unir los trozos por solape, es decir, volver a resolver la identidad entre
+  trozos, que es justo lo que falla. Con el resultado de SAM 3 (empeora), no se sigue.
+- Gasto: unos 0,25 $ (crédito 9,29 → 9,05 $), unos 30 min de 4090. Plan de identidad: ~2,8 $ de 6 $.

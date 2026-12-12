@@ -33,7 +33,7 @@ SIM = Path("outputs/tanda4/clips/renders")
 T6 = Path("outputs/tanda6")
 MODELOS = {"tiny": "facebook/sam2.1-hiera-tiny", "small": "facebook/sam2.1-hiera-small",
            "base": "facebook/sam2.1-hiera-base-plus", "large": "facebook/sam2.1-hiera-large",
-           "sam3": "facebook/sam3"}
+           "sam3": "facebook/sam3", "sam31": "facebook/sam3.1"}
 
 
 def recorte(sem, out, ini, fin, W, H, margen=0.3, min_lado=320):
@@ -191,8 +191,14 @@ def _sam31_predictor():
     import os
     from sam3.model_builder import build_sam3_multiplex_video_predictor
     ck = os.environ.get("SAM31_CKPT", "/root/hf_sam31/sam3.1_multiplex.pt")
-    return build_sam3_multiplex_video_predictor(checkpoint_path=ck, max_num_objects=64, use_fa3=False,
+    pred = build_sam3_multiplex_video_predictor(checkpoint_path=ck, max_num_objects=64, use_fa3=False,
                                                 async_loading_frames=False)
+    init = pred.model.init_state                      # su start_session pasa `offload_state_to_cpu`, que 3.1 no acepta
+
+    def init_state(*args, offload_state_to_cpu=False, **kw):
+        return init(*args, **kw)
+    pred.model.init_state = init_state
+    return pred
 
 
 def _clics(sem, i, todos, W, H, negativos):
@@ -229,7 +235,8 @@ def _propagar_evento_31(pred, vid, sem, todos, ini, H, W, negativos):
                                      point_labels=torch.tensor(lab, dtype=torch.int32), obj_id=int(i)))
         desde = {int(i): sem[i][0] - ini for i in sem}
         for r in pred.handle_stream_request(dict(type="propagate_in_video", session_id=sid,
-                                                 propagation_direction="forward", start_frame_index=0)):
+                                                 propagation_direction="forward", start_frame_index=0,
+                                                 force_tracker_propagation=True)):
             fr, o = int(r["frame_index"]), r["outputs"]
             ids = [int(x) for x in np.asarray(o["out_obj_ids"]).reshape(-1)]
             M = o["out_binary_masks"]
