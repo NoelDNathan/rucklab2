@@ -627,3 +627,30 @@ Media de HOTA@0,5 0,513 → 0,508 e IDF1 0,523 → 0,510: **no mejora a `clean`*
 menos malo que el de reglas (las identidades son más limpias), pero 25 jugadores de un solo partido no bastan. La
 medida en la simulación se cortó (el proceso murió tras embeber, probablemente por memoria) y no se repitió: el
 veredicto real ya es claro. **No se gasta GPU**: más recortes no añaden identidades. Gráfico: `docs/fase6_reid.png`.
+
+## SAM 3 en los contactos (tanda 11, 2026-12-11/12)
+
+- **Qué:** al entrar una pista de v3 en un grupo (`grupos.eventos`), se siembra SAM 3 (`facebook/sam3`, tracker de vídeo de
+  transformers 5) con su última caja fuera del grupo y se propaga la máscara por todo el contacto. Cada detección de v3
+  dentro del contacto recibe el id de la máscara que más solapa (húngaro con IoU mínimo), mientras la máscara sea fiable
+  (sin saltos, área estable, poco solape con otras). `tracking_lab/sam_contactos.py`. Sin entrenar nada.
+- **Ajuste:** rejilla de 48 configuraciones en la simulación ELEGIR (partido y rucks, cámaras A y B); comprobado en
+  COMPROBAR (melé y touche/maul). Medida única en prueba1. **Gòtics no se midió**: el vigía destruyó la máquina (2,5 h)
+  mientras lo procesaba.
+- **Resultado (v3 → v3 + SAM 3):**
+
+| banco | HOTA 0,50–0,75 | HOTA@0,5 | HOTA@0,75 | IDF1 | cambios id/jugador |
+|---|---|---|---|---|---|
+| Sim ELEGIR (mejor de 48) | 0,521 → 0,512 | 0,568 → 0,552 | 0,444 → 0,445 | 0,585 → 0,550 | 8,4 → 16,9 |
+| Sim COMPROBAR | 0,521 → 0,521 | 0,564 → 0,567 | 0,455 → 0,458 | 0,550 → 0,549 | 17,7 → 37,8 |
+| prueba1 (real) | 0,528 → 0,509 | 0,583 → 0,559 | 0,444 → 0,430 | 0,616 → 0,522 | 7,6 → 12,9 |
+
+- **Conclusión:** empeora en todos los bancos, sobre todo en identidad (IDF1 −0,09 en real, cambios de id casi el doble).
+  La máscara de SAM se pasa al jugador de al lado en los montones, igual que la caja: con jugadores pequeños y pegados
+  (cámara alta, 50–100 px) no separa mejor que v3. DetA sube un poco (0,617 → 0,629) por las cajas de la máscara, pero no
+  compensa. No seguir con SAM como asociador automático; sí puede servir en una herramienta de etiquetado con clics (plan B).
+- **Gasto:** 1,55 $ (crédito 10,84 → 9,29 $), RTX 4090 Reino Unido 0,594 $/h. Plan de identidad: 2,51 $ de 6 $.
+  Lecciones: preparar el vídeo en CPU (`processing_device="cpu"`, `video_storage_device="cpu"`) y propagar por grupos de
+  ≤ 8 jugadores; si no, SAM 3 agota los 24 GB en melés de 35 jugadores. Poner el vigía con margen.
+
+![SAM 3 frente a v3](sam3_contactos.png)

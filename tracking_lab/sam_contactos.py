@@ -345,6 +345,7 @@ def cmd_elegir(a):
         res[f"comprobar_media_{k}"] = {x: round(float(np.mean([comp[n][k][x] for n in comp])), 4) for x in met}
     print("ELEGIDA", best, "\nELEGIR v3", res["elegir_v3"], "\nmejor", res["rejilla"][0],
           "\nCOMPROBAR v3", res["comprobar_media_v3"], "\nCOMPROBAR sam", res["comprobar_media_sam"], flush=True)
+    a.out = a.out or f"outputs/sam/elegir_{a.modelo}.json"
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res, indent=1))
 
@@ -353,9 +354,14 @@ def cmd_real(a):
     """Medida ÚNICA en prueba1 y Gòtics con la configuración elegida en la simulación."""
     from .eval_real import load_real
     from .eval_reid_dorsal import CLIPS
+    a.eleccion = a.eleccion or f"outputs/sam/elegir_{a.modelo}.json"
+    a.out = a.out or f"outputs/sam/real_{a.modelo}.json"
     cfg = json.loads(Path(a.eleccion).read_text())["elegida"]
     res = {"modelo": a.modelo, "config": cfg, "clips": {}}
     for clip in ("prueba1", "gotics"):
+        if not (OUT / clip / f"{a.modelo}.npz").exists():
+            print(clip, "sin caché de", a.modelo, flush=True)
+            continue
         C = CLIPS[clip]
         c = load_real(Path(C["real"]))
         out = v3_de(clip)
@@ -413,11 +419,11 @@ def main():
     p.add_argument("--recorte", action="store_true", help="ampliar la zona del grupo")
     p = sub.add_parser("elegir")
     p.add_argument("--modelo", default="large")
-    p.add_argument("--out", default="outputs/sam/elegir_large.json")
+    p.add_argument("--out", default=None)
     p = sub.add_parser("real")
     p.add_argument("--modelo", default="large")
-    p.add_argument("--eleccion", default="outputs/sam/elegir_large.json")
-    p.add_argument("--out", default="outputs/sam/real_large.json")
+    p.add_argument("--eleccion", default=None)
+    p.add_argument("--out", default=None)
     a = ap.parse_args()
     {"preparar": cmd_preparar, "propagar": cmd_propagar, "elegir": cmd_elegir, "real": cmd_real}[a.cmd](a)
 
