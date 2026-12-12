@@ -478,6 +478,24 @@ def aplicar(out, cache, cfg):
             asig[f] = {int(k[cc]): objs[rr] for rr, cc in zip(r, c) if M[rr, cc] >= cfg["iou"]}
         if not asig:
             continue
+        if cfg.get("relevo"):
+            # cuando SAM pierde a un jugador, su identidad sigue con la pista de v3 que llevaba su caja la última vez
+            # (sin esto, esas cajas recibían ids nuevos y troceaban las pistas: SAM 3.1 pierde ~28 % en las melés)
+            ultimo = {}                             # id de v3 -> jugador sembrado
+            for f in range(ini, fin + 1):
+                k = np.nonzero(o[:, 0] == f)[0]
+                m = asig.get(f, {})
+                for j in k:
+                    if int(j) in m:
+                        ultimo[int(o[j, 1])] = m[int(j)]
+                en_uso = set(m.values())
+                for j in k:
+                    v = ultimo.get(int(o[j, 1]))
+                    if int(j) not in m and v is not None and v not in en_uso:
+                        m[int(j)] = v
+                        en_uso.add(v)
+                if m:
+                    asig[f] = m
         # renombrar dentro del evento; los ids que quedan libres pasan a ids nuevos (uno por id original)
         libre = {}
         usados = set().union(*[set(v.values()) for v in asig.values()])
@@ -485,7 +503,7 @@ def aplicar(out, cache, cfg):
             k = np.nonzero(o[:, 0] == f)[0]
             for j in k:
                 if int(j) in m:
-                    if cfg["caja"]:
+                    if cfg["caja"] and (f, m[int(j)]) in ok:
                         o[j, 2:6] = ok[f, m[int(j)]]
                     o[j, 1] = m[int(j)]
                 elif int(o[j, 1]) in usados:
@@ -515,9 +533,9 @@ def aplicar(out, cache, cfg):
     return o
 
 
-REJILLA = [dict(solape=so, area=ar, salto=sa, iou=io, caja=cj)
+REJILLA = [dict(solape=so, area=ar, salto=sa, iou=io, caja=cj, relevo=rl)
            for so in (0.2, 0.4, 1.01) for ar in (2.0, 4.0) for sa in (0.5, 1.5) for io in (0.3, 0.5)
-           for cj in (False, True)]
+           for cj in (False, True) for rl in (False, True)]
 
 
 def _q(c, o, paso=None, ignorar=None):
