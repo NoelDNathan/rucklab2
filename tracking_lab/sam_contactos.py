@@ -99,6 +99,7 @@ def cmd_propagar(a):
     dev = a.device
     if a.modelo == "sam31":                           # código de Meta (paquete sam3 de GitHub), no transformers
         pred31 = _sam31_predictor()
+        a.recorte_siempre = True                      # con todo el frame sigue a ~25 personas y no cabe en 24 GB
     else:
         if a.modelo == "sam3":
             from transformers import Sam3TrackerVideoModel as Modelo
@@ -110,7 +111,7 @@ def cmd_propagar(a):
         dt = torch.bfloat16 if dev.startswith("cuda") else torch.float32
         model = Modelo.from_pretrained(MODELOS[a.modelo]).to(dev, dtype=dt).eval()
     for clip in a.clips:
-        dst = OUT / clip / f"{a.modelo}{'_rec' if a.recorte else ''}{'_neg' if getattr(a, 'negativos', False) else ''}{a.sufijo}.npz"
+        dst = OUT / clip / f"{a.modelo}{'_rec' if a.recorte else ''}{a.sufijo}.npz"
         if dst.exists():
             print(clip, "ya está", flush=True)
             continue
@@ -125,7 +126,8 @@ def cmd_propagar(a):
         for e, ini, fin, sem in vs:
             vid = [np.array(Image.open(fr[f]).convert("RGB")) for f in range(ini, fin + 1)]
             ox, oy = 0, 0
-            if a.recorte:
+            rec = a.recorte or getattr(a, "recorte_siempre", False)
+            if rec:
                 Hf, Wf = vid[0].shape[:2]
                 rx1, ry1, rx2, ry2 = recorte(sem, out, ini, fin, Wf, Hf)
                 vid = [v[ry1:ry2, rx1:rx2] for v in vid]
@@ -133,14 +135,14 @@ def cmd_propagar(a):
                 sem = {i: (f, b - np.array([ox, oy, ox, oy])) for i, (f, b) in sem.items()}
             H, W = vid[0].shape[:2]
             if a.modelo == "sam31":
-                prop = lambda sub: _propagar_evento_31(pred31, vid, sub, sem, ini, H, W, a.negativos)  # noqa: E731
-                k0 = 64
+                prop = lambda sub: _propagar_evento_31(pred31, vid, sub, ini, H, W)  # noqa: E731
+                k0 = 10 ** 6                          # todos a la vez: SAM 3.1 sigue a todas las personas
             else:
                 prop = lambda sub: _propagar_evento(proc, model, vid, sub, ini, dev, dt, H, W)  # noqa: E731
                 k0 = 8
             filas_e = _evento_por_grupos(prop, sem, e, ini, dev, ox, oy, k0)
             filas += filas_e
-            if a.recorte:                             # las semillas se guardan en coordenadas del frame
+            if rec:                                   # las semillas se guardan en coordenadas del frame
                 sem.update({i: (f, b + np.array([ox, oy, ox, oy])) for i, (f, b) in sem.items()})
                 vs[[v[0] for v in vs].index(e)] = (e, ini, fin, sem)
             nf += fin - ini + 1
@@ -201,63 +203,121 @@ def _sam31_predictor():
     return pred
 
 
-def _clics(sem, i, todos, W, H, negativos):
-    """En SAM 3.1 una caja es un ejemplo de concepto (busca objetos parecidos), no la semilla de un objeto: a cada
-    jugador se le siembra con clics positivos en el torso y la cadera, y, con `negativos`, uno negativo en el torso de
-    cada otro jugador sembrado en ese frame cuyo torso cae dentro de su caja ampliada."""
-    f, (x1, y1, x2, y2) = sem[i]
-    w, h = x2 - x1, y2 - y1
-    pts, lab = [[(x1 + x2) / 2, y1 + 0.35 * h], [(x1 + x2) / 2, y1 + 0.6 * h]], [1, 1]
-    if negativos:
-        for j, (fj, bj) in todos.items():
-            if j == i or fj != f:
-                continue
-            c = [(bj[0] + bj[2]) / 2, bj[1] + 0.35 * (bj[3] - bj[1])]
-            if x1 - 0.5 * w <= c[0] <= x2 + 0.5 * w and y1 - 0.2 * h <= c[1] <= y2 + 0.2 * h:
-                pts.append(c)
-                lab.append(0)
-    pts = [[min(max(x, 0), W - 1) / W, min(max(y, 0), H - 1) / H] for x, y in pts]
-    return pts, lab
-
-
-def _propagar_evento_31(pred, vid, sem, todos, ini, H, W, negativos):
-    """Una sesión de SAM 3.1 con los jugadores de `sem` (mismo formato de salida que `_propagar_evento`)."""
-    import torch
-    from PIL import Image
-    imgs = [Image.fromarray(v) for v in vid]
-    sid = pred.handle_request(dict(type="start_session", resource_path=imgs, offload_video_to_cpu=True))["session_id"]
+def _sesion_31(pred, imgs, d):
+    """SAM 3.1 con el texto «person» sobre una lista de imágenes: {frame: {id: máscara bool}}."""
+    import os
+    import shutil
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    for k, im in enumerate(imgs):                     # su cargador de carpetas es el que propaga bien
+        im.save(f"{d}/{k}.jpg", quality=95)
+    sid = pred.handle_request(dict(type="start_session", resource_path=d, offload_video_to_cpu=True))["session_id"]
     res = {}
     try:
-        for i in sorted(sem, key=lambda i: sem[i][0]):
-            pts, lab = _clics(sem, i, todos, W, H, negativos)
-            pred.handle_request(dict(type="add_prompt", session_id=sid, frame_index=int(sem[i][0] - ini),
-                                     points=torch.tensor(pts, dtype=torch.float32),
-                                     point_labels=torch.tensor(lab, dtype=torch.int32), obj_id=int(i)))
-        desde = {int(i): sem[i][0] - ini for i in sem}
+        pred.handle_request(dict(type="add_prompt", session_id=sid, frame_index=0, text="person"))
         for r in pred.handle_stream_request(dict(type="propagate_in_video", session_id=sid,
                                                  propagation_direction="forward", start_frame_index=0,
-                                                 force_tracker_propagation=True)):
-            fr, o = int(r["frame_index"]), r["outputs"]
-            ids = [int(x) for x in np.asarray(o["out_obj_ids"]).reshape(-1)]
+                                                 evict_cached_frame_outputs=True)):
+            o = r["outputs"]
             M = o["out_binary_masks"]
             M = M.cpu().numpy() if hasattr(M, "cpu") else np.asarray(M)
-            vistos = set()
-            for k, oid in enumerate(ids):
-                if oid not in desde or fr < desde[oid]:
-                    continue                          # objetos que añade el detector por su cuenta: fuera
-                mj = M[k].astype(bool).reshape(M.shape[-2:])
-                ar = int(mj.sum())
-                vistos.add(oid)
-                if ar == 0:
-                    res[(fr, oid)] = (None, 0, None)
-                    continue
-                ys, xs = np.nonzero(mj.any(1))[0], np.nonzero(mj.any(0))[0]
-                res[(fr, oid)] = ((int(xs[0]), int(ys[0]), int(xs[-1]) + 1, int(ys[-1]) + 1), ar, mj[::4, ::4])
-            for oid, d in desde.items():
-                if fr >= d and oid not in vistos:
-                    res[(fr, oid)] = (None, 0, None)
+            ids = [int(x) for x in np.asarray(o["out_obj_ids"]).reshape(-1)]
+            res[int(r["frame_index"])] = {oid: M[k].astype(bool) for k, oid in enumerate(ids) if M[k].any()}
     finally:
         pred.handle_request(dict(type="close_session", session_id=sid))
+        shutil.rmtree(d, ignore_errors=True)
+    return res
+
+
+def _iou_mascaras(a, b):
+    i = np.logical_and(a, b).sum()
+    return i / max(1, np.logical_or(a, b).sum())
+
+
+def _caja(m):
+    ys, xs = np.nonzero(m.any(1))[0], np.nonzero(m.any(0))[0]
+    return (int(xs[0]), int(ys[0]), int(xs[-1]) + 1, int(ys[-1]) + 1)
+
+
+def _propagar_evento_31(pred, vid, sem, ini, H, W, trozo=60, solape=10, tmp="/root/tmp_sam31"):
+    """SAM 3.1 no sigue objetos sembrados con clics (los clics solo corrigen objetos que ya existen) y con 24 GB no
+    pasa de ~70 frames con ~25 personas. Por eso: texto «person» sobre la zona del grupo (`--recorte`), en trozos de
+    `trozo` frames que se solapan `solape`; las pistas de SAM se encadenan entre trozos por el IoU de sus máscaras en
+    los frames comunes, y a cada jugador de v3 se le da la pista de SAM cuya caja mejor coincide con la suya en el frame
+    de siembra. Mismo formato de salida que `_propagar_evento`."""
+    import torch
+    from PIL import Image
+    from scipy.optimize import linear_sum_assignment
+    L = len(vid)
+    imgs = [Image.fromarray(v) for v in vid]
+    pistas = {}                                       # frame -> {pista global: máscara}
+    sig = 0
+    s0 = 0
+    while s0 < L:
+        s1 = min(L, s0 + trozo)
+        try:
+            loc = _sesion_31(pred, imgs[s0:s1], tmp)
+        except torch.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            if trozo <= 15:
+                raise
+            print(f"  sin memoria con trozos de {trozo}: pruebo {trozo // 2}", flush=True)
+            return _propagar_evento_31(pred, vid, sem, ini, H, W, trozo // 2, max(4, solape // 2), tmp)
+        torch.cuda.empty_cache()
+        mapa = {}
+        if s0 > 0:                                    # encadenar con el trozo anterior en los frames comunes
+            comunes = [f for f in range(s0, min(s1, s0 + solape)) if f in pistas and (f - s0) in loc]
+            g_ids = sorted({g for f in comunes for g in pistas[f]})
+            l_ids = sorted({li for f in comunes for li in loc[f - s0]})
+            if g_ids and l_ids:
+                C = np.zeros((len(g_ids), len(l_ids)))
+                for f in comunes:
+                    for a, g in enumerate(g_ids):
+                        for b, li in enumerate(l_ids):
+                            if g in pistas[f] and li in loc[f - s0]:
+                                C[a, b] += _iou_mascaras(pistas[f][g], loc[f - s0][li])
+                C /= max(1, len(comunes))
+                for a, b in zip(*linear_sum_assignment(-C)):
+                    if C[a, b] >= 0.5:
+                        mapa[l_ids[b]] = g_ids[a]
+        for li in sorted({li for d in loc.values() for li in d}):
+            if li not in mapa:
+                mapa[li] = sig
+                sig += 1
+        desde = s0 + (solape if s0 > 0 else 0)        # en los frames comunes manda el trozo anterior
+        for fl, d in loc.items():
+            f = s0 + fl
+            if f >= desde or f not in pistas:
+                pistas[f] = {mapa[li]: m for li, m in d.items()}
+        if s1 == L:
+            break
+        s0 = s1 - solape
+    # asignar a cada jugador de v3 su pista de SAM en el frame de siembra (húngaro por frame)
+    asig = {}
+    por_f = {}
+    for i, (f, b) in sem.items():
+        por_f.setdefault(int(f - ini), []).append((int(i), np.asarray(b, float)))
+    for f, lst in por_f.items():
+        cand = pistas.get(f, {})
+        if not cand:
+            continue
+        gs = list(cand)
+        cajas = np.array([_caja(cand[g]) for g in gs], float)
+        M = _iou(np.array([b for _, b in lst]), cajas)
+        for a, c in zip(*linear_sum_assignment(-M)):
+            if M[a, c] >= 0.3:
+                asig[lst[a][0]] = (f, gs[c])
+    res = {}
+    for i, (f0, g) in asig.items():
+        for f in range(f0, L):
+            m = pistas.get(f, {}).get(g)
+            if m is None:
+                res[(f, i)] = (None, 0, None)
+            else:
+                res[(f, i)] = (_caja(m), int(m.sum()), m[::4, ::4])
+    for i, (f, b) in sem.items():                     # sin pista de SAM: no fiable desde el principio
+        if int(i) not in asig:
+            res[(int(f - ini), int(i))] = (None, 0, None)
     return res
 
 
@@ -501,7 +561,6 @@ def main():
     p.add_argument("--max-eventos", type=int, default=0, help="solo para depurar")
     p.add_argument("--sufijo", default="")
     p.add_argument("--recorte", action="store_true", help="ampliar la zona del grupo")
-    p.add_argument("--negativos", action="store_true", help="sam31: clics negativos en los vecinos")
     p = sub.add_parser("elegir")
     p.add_argument("--modelo", default="large")
     p.add_argument("--out", default=None)
