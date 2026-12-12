@@ -655,17 +655,51 @@ veredicto real ya es claro. **No se gasta GPU**: más recortes no añaden identi
 
 ![SAM 3 frente a v3](sam3_contactos.png)
 
-### SAM 3.1 (tanda 12, 2026-12-12): no se pudo medir
+### SAM 3.1 (tandas 12 y 12b, 2026-12-12)
 
-- Código de Meta (`facebookresearch/sam3`; transformers no trae 3.1) con `sam3.1_multiplex.pt`. Instalarlo en el entorno
-  de la GPU (Python 3.13): `uv pip install --no-deps git+…/sam3.git` + `timm ftfy regex iopath einops pycocotools
+- **Instalación:** código de Meta (`facebookresearch/sam3`; transformers no trae 3.1) con `sam3.1_multiplex.pt`. En el
+  entorno de la GPU (Python 3.13): `uv pip install --no-deps git+…/sam3.git` + `timm ftfy regex iopath einops pycocotools
   opencv-python-headless` + `setuptools<81` (usa `pkg_resources`); su `pyproject` pide numpy < 2, sin ruedas para 3.13.
   Su `start_session` pasa `offload_state_to_cpu`, que el modelo 3.1 no acepta (se envuelve `init_state`).
 - **En 3.1 no se puede seguir a un jugador elegido**: una caja es un ejemplo de concepto («busca cosas como esta») y los
-  clics solo corrigen objetos que ya existen. Sembrados solo con clics, la máscara sale bien en el frame de siembra y
-  desaparece desde el siguiente (la propagación exige texto o caja de ejemplo).
-- Con texto («person») sigue a todas las personas, pero en una 4090 (24 GB) un tramo de 70 frames a 720p llega a
-  22,5 GB y con 200 se queda sin memoria (también con `evict_cached_frame_outputs`). Las melés duran hasta 600 frames.
-- Usarlo pediría trocear los contactos y unir los trozos por solape, es decir, volver a resolver la identidad entre
-  trozos, que es justo lo que falla. Con el resultado de SAM 3 (empeora), no se sigue.
-- Gasto: unos 0,25 $ (crédito 9,29 → 9,05 $), unos 30 min de 4090. Plan de identidad: ~2,8 $ de 6 $.
+  clics solo corrigen objetos que ya existen. Sembrado solo con clics, se pierde desde el segundo frame.
+- **Cómo se usó (`_propagar_evento_31`):** texto «person» sobre la zona del grupo, en trozos de 150 frames que se solapan
+  10 (en una 4090 el pico es 21,4 GB con 60 frames y 23,2 GB con 150; 300 no caben). Las pistas de SAM se encadenan entre
+  trozos por el IoU de sus máscaras (húngaro, ≥ 0,3) y a cada jugador de v3 se le da la pista cuya caja coincide con la
+  suya al entrar en el grupo. Las cajas del trozo anterior van como ejemplos al siguiente (ayudan poco: 17 → 18 personas).
+- **Problemas que hubo que resolver:**
+  - Cada trozo vuelve a detectar desde cero y no ve a quien el anterior seguía tapado: con trozos de 60 se perdía el
+    ~20 % de los jugadores en cada frontera (64 % de filas vacías en la melé); con 150, 28 %.
+  - Tras quedarse sin memoria, reintentar dentro del `except` retenía la memoria (sin memoria hasta con 9 frames):
+    reintentar fuera, cerrar sesiones y `gc.collect()`.
+  - El rastreador de 3.1 a veces falla por dentro («No points are provided») y cortaba a la vez las pistas de todos:
+    pasó en prueba1, Gòtics y una melé. Ahora el trozo se parte en dos y se encadenan (`_sesion_31_seguro`), pero **la
+    medida en real se hizo antes de ese arreglo**: SAM 3.1 solo cubrió el 30 % (prueba1) y el 15 % (Gòtics) de las filas.
+- **Las pistas de SAM 3.1 son más puras que las de v3** en los mismos frames de los contactos (simulación, los 8 clips,
+  `tracking_lab/sam_pureza.py`): pureza 0,866 frente a 0,807, pistas puras 50 % frente a 34 %, cambios de jugador por pista
+  4,3 frente a 7,8 (SAM 3: 0,792 / 32 % / 11,8). Pero al reescribir los ids de v3 con ellas se troceaban las pistas donde
+  SAM pierde al jugador. **Relevo** (nuevo parámetro de la rejilla, también para SAM 3): la identidad sigue con la pista de
+  v3 que llevaba su caja la última vez. Sube SAM 3.1 de 0,483 a 0,508 en ELEGIR.
+- **Ajuste:** rejilla de 96 configuraciones en ELEGIR (partido y rucks, cámaras A y B); comprobado en COMPROBAR (melé y
+  touche/maul); medida única en prueba1 y Gòtics. No se ha entrenado nada.
+- **Resultado (v3 → v3 + SAM 3.1, con relevo):**
+
+| banco | HOTA 0,50–0,75 | HOTA@0,5 | HOTA@0,75 | IDF1 | cambios id/jugador |
+|---|---|---|---|---|---|
+| Sim ELEGIR (mejor de 96) | 0,521 → 0,508 | 0,568 → 0,550 | 0,444 → 0,437 | 0,585 → 0,556 | 8,4 → 10,1 |
+| Sim COMPROBAR | 0,521 → 0,516 | 0,564 → 0,556 | 0,455 → 0,455 | 0,550 → 0,532 | 17,7 → 18,8 |
+| prueba1 (real) | 0,528 → 0,507 | 0,583 → 0,560 | 0,444 → 0,428 | 0,616 → 0,563 | 7,6 → 9,0 |
+| Gòtics (real) | 0,407 → 0,405 | 0,443 → 0,440 | 0,351 → 0,347 | 0,429 → 0,433 | 2,7 → 2,9 |
+
+  SAM 3 con relevo, como referencia: ELEGIR 0,517, COMPROBAR 0,515, prueba1 0,522 (sin relevo era 0,512 / 0,521 / 0,509).
+- **Conclusión:** no mejora a v3 en ningún banco; en COMPROBAR y Gòtics empata dentro del ruido (±0,01) y en ELEGIR y
+  prueba1 pierde. SAM 3.1 sí sigue mejor a las personas dentro del contacto, pero lo que se gana se pierde al conectarlo
+  con v3: jugadores sin pista de SAM al entrar (no coincide ninguna caja), pistas que se pierden en las fronteras y
+  emparejar máscaras (solo la parte visible) con cajas de v3. Como asociador automático, no seguir; la pureza apunta a que
+  sirve como **propuesta para una herramienta de etiquetado** (plan B), donde una persona corrige los fallos.
+- **Gasto:** tanda 12 ~0,25 $ y tanda 12b 1,09 $ (crédito 8,95 → 7,86 $; RTX 4090 Reino Unido, 0,554 $/h, ~2 h). Tope
+  de la 12b subido de 1 $ a 1,5 $ para llegar a los clips reales. Plan de identidad: 3,94 $ de 6 $.
+
+![SAM 3.1 frente a v3](sam31_contactos.png)
+
+![prueba1: HOTA por umbral de IoU](sam31_curva_prueba1.png)
