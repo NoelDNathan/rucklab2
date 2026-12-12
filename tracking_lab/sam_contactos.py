@@ -268,12 +268,20 @@ def _propagar_evento_31(pred, vid, sem, ini, H, W, trozo=150, solape=10, tmp="/r
     while s0 < L:
         s1 = min(L, s0 + trozo)
         cajas = [_caja(m) for m in pistas.get(s0, {}).values()] if s0 > 0 else None
+        loc = None
         try:
             loc = _sesion_31(pred, imgs[s0:s1], tmp, cajas)
         except torch.OutOfMemoryError:
+            pass
+        if loc is None:                               # fuera del `except`: el error guardado retenía la memoria
+            import gc                                 # (rucks_s4601: sin memoria hasta con trozos de 9)
+            for k in list(pred._all_inference_states):
+                pred.handle_request(dict(type="close_session", session_id=k))
+            gc.collect()
             torch.cuda.empty_cache()
-            if trozo <= 15:
-                raise
+            if trozo <= 20:
+                print(f"  sin memoria con trozos de {trozo}: evento sin SAM", flush=True)
+                return {(int(f - ini), int(i)): (None, 0, None) for i, (f, b) in sem.items()}
             print(f"  sin memoria con trozos de {trozo}: pruebo {trozo // 2}", flush=True)
             return _propagar_evento_31(pred, vid, sem, ini, H, W, trozo // 2, max(4, solape // 2), tmp)
         torch.cuda.empty_cache()
