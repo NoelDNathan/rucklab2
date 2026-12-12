@@ -273,7 +273,14 @@ def _propagar_evento_31(pred, vid, sem, ini, H, W, trozo=150, solape=10, tmp="/r
             loc = _sesion_31(pred, imgs[s0:s1], tmp, cajas)
         except torch.OutOfMemoryError:
             pass
-        if loc is None:                               # fuera del `except`: el error guardado retenía la memoria
+        except RuntimeError as ex:                    # fallo interno de SAM 3.1 (mele_s4602_B): trozo sin pistas
+            if "No points are provided" not in str(ex):
+                raise
+            print(f"  trozo {s0}-{s1}: SAM 3.1 falla ({ex}); trozo vacío", flush=True)
+            for k in list(pred._all_inference_states):
+                pred.handle_request(dict(type="close_session", session_id=k))
+            loc = {}
+        if loc is None:                              # fuera del `except`: el error guardado retenía la memoria
             import gc                                 # (rucks_s4601: sin memoria hasta con trozos de 9)
             for k in list(pred._all_inference_states):
                 pred.handle_request(dict(type="close_session", session_id=k))
