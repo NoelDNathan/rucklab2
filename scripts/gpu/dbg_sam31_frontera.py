@@ -18,7 +18,7 @@ print("evento", e, "recorte", (rx1, ry1, rx2, ry2), "frames", len(vid), flush=Tr
 pred = S._sam31_predictor()
 imgs = [Image.fromarray(v) for v in vid]
 A = S._sesion_31(pred, imgs[0:60], "/root/tmp_dbg")
-B = S._sesion_31(pred, imgs[50:110], "/root/tmp_dbg")
+B = S._sesion_31(pred, imgs[50:110], "/root/tmp_dbg", [S._caja(m) for m in A[50].values()])
 for nom, R in (("A", A), ("B", B)):
     print(nom, "frames con salida", sorted(R)[:3], "...", sorted(R)[-3:], "n", len(R))
     print("  objetos por frame", [len(R.get(f, {})) for f in range(0, 60, 5)])

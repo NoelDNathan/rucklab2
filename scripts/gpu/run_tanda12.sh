@@ -2,7 +2,7 @@
 # Tanda 12: SAM 3.1 (Object Multiplex) en los contactos (`tracking_lab/sam_contactos.py propagar --modelo sam31`).
 #
 # SAM 3.1 no sigue objetos sembrados con clics y con todo el frame no cabe en 24 GB: texto «person» sobre la zona del
-# grupo, en trozos de 60 frames encadenados por solape, y a cada jugador de v3 la pista de SAM que coincide con su caja
+# grupo, en trozos de 150 frames encadenados por solape (las cajas del trozo anterior van de ejemplo), y a cada jugador de v3 la pista de SAM que coincide con su caja
 # al entrar (ver `_propagar_evento_31`). Código de Meta (paquete `sam3` de GitHub; transformers no trae 3.1).
 # Primero la melé (el evento más largo: prueba de memoria), luego el resto. Solo propaga: elegir y medir, en la CPU.
 #

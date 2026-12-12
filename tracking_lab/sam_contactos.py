@@ -203,8 +203,10 @@ def _sam31_predictor():
     return pred
 
 
-def _sesion_31(pred, imgs, d):
-    """SAM 3.1 con el texto «person» sobre una lista de imágenes: {frame: {id: máscara bool}}."""
+def _sesion_31(pred, imgs, d, cajas=None):
+    """SAM 3.1 con el texto «person» sobre una lista de imágenes: {frame: {id: máscara bool}}. `cajas` (x1, y1, x2, y2
+    en píxeles, frame 0) se añaden como ejemplos positivos: el trozo nuevo busca también a quien el anterior seguía
+    tapado y una detección desde cero no ve."""
     import os
     import shutil
     shutil.rmtree(d, ignore_errors=True)
@@ -214,7 +216,17 @@ def _sesion_31(pred, imgs, d):
     sid = pred.handle_request(dict(type="start_session", resource_path=d, offload_video_to_cpu=True))["session_id"]
     res = {}
     try:
-        pred.handle_request(dict(type="add_prompt", session_id=sid, frame_index=0, text="person"))
+        pet = dict(type="add_prompt", session_id=sid, frame_index=0, text="person")
+        if cajas:
+            Wi, Hi = imgs[0].size
+            b = np.array(cajas, float)
+            b[:, [0, 2]] = np.clip(b[:, [0, 2]], 0, Wi) / Wi
+            b[:, [1, 3]] = np.clip(b[:, [1, 3]], 0, Hi) / Hi
+            b[:, 2:] -= b[:, :2]
+            b = b[(b[:, 2] > 0) & (b[:, 3] > 0)]
+            if len(b):
+                pet.update(bounding_boxes=b.tolist(), bounding_box_labels=[1] * len(b))
+        pred.handle_request(pet)
         for r in pred.handle_stream_request(dict(type="propagate_in_video", session_id=sid,
                                                  propagation_direction="forward", start_frame_index=0,
                                                  evict_cached_frame_outputs=True)):
@@ -239,9 +251,9 @@ def _caja(m):
     return (int(xs[0]), int(ys[0]), int(xs[-1]) + 1, int(ys[-1]) + 1)
 
 
-def _propagar_evento_31(pred, vid, sem, ini, H, W, trozo=60, solape=10, tmp="/root/tmp_sam31"):
+def _propagar_evento_31(pred, vid, sem, ini, H, W, trozo=150, solape=10, tmp="/root/tmp_sam31"):
     """SAM 3.1 no sigue objetos sembrados con clics (los clics solo corrigen objetos que ya existen) y con 24 GB no
-    pasa de ~70 frames con ~25 personas. Por eso: texto «person» sobre la zona del grupo (`--recorte`), en trozos de
+    pasa de ~200 frames (pico medido: 21,4 GB con 60, 23,2 GB con 150). Por eso: texto «person» sobre la zona del grupo (`--recorte`), en trozos de
     `trozo` frames que se solapan `solape`; las pistas de SAM se encadenan entre trozos por el IoU de sus máscaras en
     los frames comunes, y a cada jugador de v3 se le da la pista de SAM cuya caja mejor coincide con la suya en el frame
     de siembra. Mismo formato de salida que `_propagar_evento`."""
@@ -255,8 +267,9 @@ def _propagar_evento_31(pred, vid, sem, ini, H, W, trozo=60, solape=10, tmp="/ro
     s0 = 0
     while s0 < L:
         s1 = min(L, s0 + trozo)
+        cajas = [_caja(m) for m in pistas.get(s0, {}).values()] if s0 > 0 else None
         try:
-            loc = _sesion_31(pred, imgs[s0:s1], tmp)
+            loc = _sesion_31(pred, imgs[s0:s1], tmp, cajas)
         except torch.OutOfMemoryError:
             torch.cuda.empty_cache()
             if trozo <= 15:
