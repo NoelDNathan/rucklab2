@@ -251,6 +251,63 @@ def _caja(m):
     return (int(xs[0]), int(ys[0]), int(xs[-1]) + 1, int(ys[-1]) + 1)
 
 
+def _encadenar(prev, loc, s0, solape):
+    """{id local de `loc` (frames desde s0): id de `prev` (frames absolutos)} por el IoU medio de las máscaras en los
+    frames comunes s0 … s0+solape-1 (húngaro). Umbral 0,3 y no 0,5: SAM parte a veces una persona en dos máscaras en
+    un trozo y en una en el otro (IoU 0,40–0,46); con 0,5 cada frontera perdía ~20 % de las pistas. Las parejas falsas
+    dan ~0,02."""
+    from scipy.optimize import linear_sum_assignment
+    comunes = [f for f in range(s0, s0 + solape) if f in prev and (f - s0) in loc]
+    g_ids = sorted({g for f in comunes for g in prev[f]})
+    l_ids = sorted({li for f in comunes for li in loc[f - s0]})
+    mapa = {}
+    if not (g_ids and l_ids):
+        return mapa
+    C = np.zeros((len(g_ids), len(l_ids)))
+    for f in comunes:
+        for a, g in enumerate(g_ids):
+            for b, li in enumerate(l_ids):
+                if g in prev[f] and li in loc[f - s0]:
+                    C[a, b] += _iou_mascaras(prev[f][g], loc[f - s0][li])
+    C /= max(1, len(comunes))
+    for a, b in zip(*linear_sum_assignment(-C)):
+        if C[a, b] >= 0.3:
+            mapa[l_ids[b]] = g_ids[a]
+    return mapa
+
+
+def _sesion_31_seguro(pred, imgs, tmp, cajas, solape, s0=0):
+    """`_sesion_31`, pero si el rastreador de SAM 3.1 falla por dentro («No points are provided»: pasó en tramos de
+    prueba1, Gòtics y mele_s4602_B, y cortaba todas las pistas a la vez) parte el trozo en dos mitades solapadas y las
+    encadena. Por debajo de 30 frames, trozo vacío."""
+    try:
+        return _sesion_31(pred, imgs, tmp, cajas)
+    except RuntimeError as ex:
+        if "No points are provided" not in str(ex):
+            raise
+    for k in list(pred._all_inference_states):
+        pred.handle_request(dict(type="close_session", session_id=k))
+    n = len(imgs)
+    if n < 30:
+        print(f"  trozo {s0}-{s0 + n}: SAM 3.1 falla por dentro; trozo vacío", flush=True)
+        return {}
+    m = n // 2
+    print(f"  trozo {s0}-{s0 + n}: SAM 3.1 falla por dentro; lo parto en {s0}-{s0 + m + solape} y {s0 + m}-{s0 + n}",
+          flush=True)
+    a = _sesion_31_seguro(pred, imgs[:m + solape], tmp, cajas, solape, s0)
+    b = _sesion_31_seguro(pred, imgs[m:], tmp, [_caja(x) for x in a.get(m, {}).values()] or None, solape, s0 + m)
+    mapa = _encadenar(a, b, m, solape)
+    sig = 1 + max([i for d in a.values() for i in d], default=-1)
+    for li in sorted({li for d in b.values() for li in d}):
+        if li not in mapa:
+            mapa[li] = sig
+            sig += 1
+    for fl, d in b.items():
+        if m + fl >= m + solape or (m + fl) not in a:
+            a[m + fl] = {mapa[li]: x for li, x in d.items()}
+    return a
+
+
 def _propagar_evento_31(pred, vid, sem, ini, H, W, trozo=150, solape=10, tmp="/root/tmp_sam31"):
     """SAM 3.1 no sigue objetos sembrados con clics (los clics solo corrigen objetos que ya existen) y con 24 GB no
     pasa de ~200 frames (pico medido: 21,4 GB con 60, 23,2 GB con 150). Por eso: texto «person» sobre la zona del grupo (`--recorte`), en trozos de
@@ -270,16 +327,9 @@ def _propagar_evento_31(pred, vid, sem, ini, H, W, trozo=150, solape=10, tmp="/r
         cajas = [_caja(m) for m in pistas.get(s0, {}).values()] if s0 > 0 else None
         loc = None
         try:
-            loc = _sesion_31(pred, imgs[s0:s1], tmp, cajas)
+            loc = _sesion_31_seguro(pred, imgs[s0:s1], tmp, cajas, solape, s0)
         except torch.OutOfMemoryError:
             pass
-        except RuntimeError as ex:                    # fallo interno de SAM 3.1 (mele_s4602_B): trozo sin pistas
-            if "No points are provided" not in str(ex):
-                raise
-            print(f"  trozo {s0}-{s1}: SAM 3.1 falla ({ex}); trozo vacío", flush=True)
-            for k in list(pred._all_inference_states):
-                pred.handle_request(dict(type="close_session", session_id=k))
-            loc = {}
         if loc is None:                              # fuera del `except`: el error guardado retenía la memoria
             import gc                                 # (rucks_s4601: sin memoria hasta con trozos de 9)
             for k in list(pred._all_inference_states):
@@ -292,24 +342,7 @@ def _propagar_evento_31(pred, vid, sem, ini, H, W, trozo=150, solape=10, tmp="/r
             print(f"  sin memoria con trozos de {trozo}: pruebo {trozo // 2}", flush=True)
             return _propagar_evento_31(pred, vid, sem, ini, H, W, trozo // 2, max(4, solape // 2), tmp)
         torch.cuda.empty_cache()
-        mapa = {}
-        if s0 > 0:                                    # encadenar con el trozo anterior en los frames comunes
-            comunes = [f for f in range(s0, min(s1, s0 + solape)) if f in pistas and (f - s0) in loc]
-            g_ids = sorted({g for f in comunes for g in pistas[f]})
-            l_ids = sorted({li for f in comunes for li in loc[f - s0]})
-            if g_ids and l_ids:
-                C = np.zeros((len(g_ids), len(l_ids)))
-                for f in comunes:
-                    for a, g in enumerate(g_ids):
-                        for b, li in enumerate(l_ids):
-                            if g in pistas[f] and li in loc[f - s0]:
-                                C[a, b] += _iou_mascaras(pistas[f][g], loc[f - s0][li])
-                C /= max(1, len(comunes))
-                # 0,3 y no 0,5: SAM parte a veces una persona en dos máscaras en un trozo y en una en el otro (IoU
-                # 0,40–0,46); con 0,5 cada frontera perdía ~20 % de las pistas. Las parejas falsas dan ~0,02.
-                for a, b in zip(*linear_sum_assignment(-C)):
-                    if C[a, b] >= 0.3:
-                        mapa[l_ids[b]] = g_ids[a]
+        mapa = _encadenar(pistas, loc, s0, solape) if s0 > 0 else {}
         for li in sorted({li for d in loc.values() for li in d}):
             if li not in mapa:
                 mapa[li] = sig
