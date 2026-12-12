@@ -129,12 +129,7 @@ def cmd_propagar(a):
                 ox, oy = rx1, ry1
                 sem = {i: (f, b - np.array([ox, oy, ox, oy])) for i, (f, b) in sem.items()}
             H, W = vid[0].shape[:2]
-            try:
-                filas_e = _propagar_evento(proc, model, vid, sem, e, ini, dev, dt, ox, oy, H, W, None)
-            except torch.OutOfMemoryError:            # eventos largos o con muchos jugadores: estado en CPU
-                print(f"  evento {e}: sin memoria de GPU, estado en CPU", flush=True)
-                torch.cuda.empty_cache()
-                filas_e = _propagar_evento(proc, model, vid, sem, e, ini, dev, dt, ox, oy, H, W, "cpu")
+            filas_e = _evento_por_grupos(proc, model, vid, sem, e, ini, dev, dt, ox, oy, H, W)
             filas += filas_e
             if a.recorte:                             # las semillas se guardan en coordenadas del frame
                 sem.update({i: (f, b + np.array([ox, oy, ox, oy])) for i, (f, b) in sem.items()})
@@ -149,41 +144,69 @@ def cmd_propagar(a):
         print(f"{clip}: {len(vs)} eventos, {nf} frames en {time.time() - t0:.0f} s", flush=True)
 
 
-def _propagar_evento(proc, model, vid, sem, e, ini, dev, dt, ox, oy, H, W, estado):
+def _evento_por_grupos(proc, model, vid, sem, e, ini, dev, dt, ox, oy, H, W):
+    """Propaga los jugadores en grupos de K (K se parte en dos si falta memoria) y calcula el solape al final."""
     import torch
+    ids = sorted(sem)
+    k = 8
+    while True:
+        try:
+            res = {}
+            for g in range(0, len(ids), k):
+                res.update(_propagar_evento(proc, model, vid, {i: sem[i] for i in ids[g:g + k]}, ini, dev, dt, H, W))
+                torch.cuda.empty_cache() if dev.startswith("cuda") else None
+            break
+        except torch.OutOfMemoryError:
+            pass
+        torch.cuda.empty_cache()
+        if k == 1:
+            raise RuntimeError("sin memoria con un solo jugador")
+        k //= 2
+        print(f"  evento {e}: sin memoria de GPU, grupos de {k}", flush=True)
+    tot = {}
+    for (f, oid), (bx, ar, m) in res.items():
+        if m is not None:
+            tot[f] = tot.get(f, 0) + m.astype(np.uint8)
     filas = []
-    kw = dict(video_storage_device="cpu") if dev.startswith("cuda") else {}
-    if estado:
-        kw["inference_state_device"] = estado
-    s = proc.init_video_session(video=vid, inference_device=dev, dtype=dt, **kw)
-    if True:
-            por_f = {}
-            for i, (f, b) in sem.items():
-                por_f.setdefault(f, []).append((i, b))
-            for f, lst in sorted(por_f.items()):
-                proc.add_inputs_to_inference_session(inference_session=s, frame_idx=f - ini,
-                                                     obj_ids=[i for i, _ in lst],
-                                                     input_boxes=[[list(map(float, b)) for _, b in lst]])
-                with torch.inference_mode():                # calcula ya la memoria de ese frame de siembra
-                    model(inference_session=s, frame_idx=f - ini)
-            with torch.inference_mode():
-                for o in model.propagate_in_video_iterator(s, start_frame_idx=0):
-                    mk = proc.post_process_masks([o.pred_masks], original_sizes=[[H, W]], binarize=True)[0][:, 0]
-                    mk = mk.to(dev).bool()  # noqa
-                    tot = mk.sum(0)
-                    for j, oid in enumerate(o.object_ids):
-                        mj = mk[j]
-                        ar = int(mj.sum())
-                        if ar == 0:
-                            filas.append((e, ini + o.frame_idx, oid, -1, -1, -1, -1, 0, 1.0))
-                            continue
-                        ys = torch.nonzero(mj.any(1)).flatten()
-                        xs = torch.nonzero(mj.any(0)).flatten()
-                        sol = float(((tot > 1) & mj).sum()) / ar
-                        filas.append((e, ini + o.frame_idx, oid, int(xs[0]) + ox, int(ys[0]) + oy,
-                                      int(xs[-1]) + 1 + ox, int(ys[-1]) + 1 + oy, ar, sol))
-    del s
+    for (f, oid), (bx, ar, m) in sorted(res.items()):
+        if m is None:
+            filas.append((e, ini + f, oid, -1, -1, -1, -1, 0, 1.0))
+            continue
+        sol = float(((tot[f] > 1) & m).sum()) / max(1, m.sum())
+        filas.append((e, ini + f, oid, bx[0] + ox, bx[1] + oy, bx[2] + ox, bx[3] + oy, ar, sol))
     return filas
+
+
+def _propagar_evento(proc, model, vid, sem, ini, dev, dt, H, W):
+    """Una sesión de SAM con los jugadores de `sem`. Devuelve {(frame relativo, id): (caja, área, máscara/4)}."""
+    import torch
+    res = {}
+    kw = dict(video_storage_device="cpu") if dev.startswith("cuda") else {}
+    s = proc.init_video_session(video=vid, inference_device=dev, dtype=dt, **kw)
+    por_f = {}
+    for i, (f, b) in sem.items():
+        por_f.setdefault(f, []).append((i, b))
+    with torch.inference_mode():
+        for f, lst in sorted(por_f.items()):
+            proc.add_inputs_to_inference_session(inference_session=s, frame_idx=f - ini,
+                                                 obj_ids=[i for i, _ in lst],
+                                                 input_boxes=[[list(map(float, b)) for _, b in lst]])
+            model(inference_session=s, frame_idx=f - ini)     # calcula ya la memoria de ese frame de siembra
+        for o in model.propagate_in_video_iterator(s, start_frame_idx=0):
+            mk = proc.post_process_masks([o.pred_masks], original_sizes=[[H, W]], binarize=True)[0][:, 0]
+            mk = mk.to(dev).bool()
+            for j, oid in enumerate(o.object_ids):
+                mj = mk[j]
+                ar = int(mj.sum())
+                if ar == 0:
+                    res[(o.frame_idx, oid)] = (None, 0, None)
+                    continue
+                ys = torch.nonzero(mj.any(1)).flatten()
+                xs = torch.nonzero(mj.any(0)).flatten()
+                caja = (int(xs[0]), int(ys[0]), int(xs[-1]) + 1, int(ys[-1]) + 1)
+                res[(o.frame_idx, oid)] = (caja, ar, mj[::4, ::4].cpu().numpy())
+    del s
+    return res
 
 
 # ------------------------------------------------------------------------------------------------ aplicar (CPU)
