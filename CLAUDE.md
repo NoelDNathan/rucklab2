@@ -213,6 +213,14 @@ responder en español.
     capa empeora. No elegir lectores con el render hasta arreglar los dorsales.
   - Hospitalet, cortar y unir por dorsal: tiempo con número A 12 % → 21 %, B 8 % → 15 % (`outputs/tanda8/unidas_vlm`).
   - Instalar `scikit-learn` en la GPU antes de `lectores medir` (paró la elección).
+- Tandas 11–12b (2026-12-11/12, `sam_contactos.py`): SAM 3 y SAM 3.1 en los contactos. **No mejoran a v3** (detalle en
+  `docs/identidad_resultados.md`). SAM 3.1 solo con código de Meta (`--no-deps` + dependencias a mano, `setuptools<81`):
+  - En 3.1 no se siembra un objeto: cajas = ejemplos de concepto, clics = solo corrigen. Texto «person» y trozos de 150
+    frames (24 GB) encadenados por IoU de máscara (≥ 0,3): cada trozo vuelve a detectar y no ve a los tapados.
+  - Reintentar tras un OOM **fuera** del `except` (si no, el error retiene la memoria) y cerrar sesiones.
+  - Su rastreador falla a veces por dentro («No points are provided»): partir el trozo (`_sesion_31_seguro`).
+  - Sus pistas son más puras que v3 en los contactos (0,87 frente a 0,81, `sam_pureza.py`): útil como propuesta para
+    etiquetar a mano, no como asociador automático.
 - **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
   fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en
   `outputs/videos_privados/intervalos_danados.json` (se calculan con los paquetes de `ffprobe` que caen en bloques a
