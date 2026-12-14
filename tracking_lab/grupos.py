@@ -297,7 +297,8 @@ def enlazar(o, tramos, C, beta):
 
 
 def unir_grupos(o, tramos, fps=30, w_app=1.0, w_pos=0.5, w_gap=0.1, w_orig=1.0, beta=1.0, max_gap_s=None,
-                app_falta=0.5, pos_max=3.0, separar=False):
+                app_falta=0.5, pos_max=3.0, separar=False, extra=None):
+    """`extra`: matriz n×n que se suma al coste (p. ej. una rebaja para el enlace que propone SAM a la salida)."""
     ok, sigue, gap = candidatos(tramos, None if max_gap_s is None else max_gap_s * fps, separar)
     dim = next((len(t["app"]) for t in tramos if t["app"] is not None), 1)
     ap = np.array([t["app"] if t["app"] is not None else np.zeros(dim) for t in tramos])
@@ -311,6 +312,8 @@ def unir_grupos(o, tramos, fps=30, w_app=1.0, w_pos=0.5, w_gap=0.1, w_orig=1.0, 
     tm = np.array([t["team"] for t in tramos])
     choca = (tm[:, None] >= 0) & (tm[None, :] >= 0) & (tm[:, None] != tm[None, :]) & ~sigue
     C = w_app * da + w_pos * dp + w_gap * gap / fps - w_orig * sigue
+    if extra is not None:
+        C = C + extra
     C = np.where(ok & ~choca, C, BIG)
     return enlazar(o, tramos, C, beta)
 

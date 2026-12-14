@@ -1,0 +1,124 @@
+"""Gráficos de `sam_salida`: acierto a la salida de los grupos, tracking con SAM solo en esa decisión, y la curva de
+HOTA por α en prueba1.
+
+    python -m tracking_lab.sam_salida_grafico
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from .graficos import AZUL, GRIS, NARANJA, TINTA, TINTA2, _plt, curva
+
+AZUL_CLARO, GRIS_CLARO = "#9cc5f2", "#c8c8c8"
+
+
+def _pct(plt, ax):
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x:.0%}"))
+
+
+def salida(r, out):
+    plt = _plt()
+    fig, axs = plt.subplots(1, 2, figsize=(10.4, 3.9), gridspec_kw=dict(width_ratios=[1, 2.8]))
+    ax = axs[0]
+    v = r["cambios_en_grupo"]
+    ax.bar([0], [v], color=AZUL, width=0.5)
+    ax.bar([0], [1 - v], bottom=[v], color="#d9d9d9", width=0.5)
+    ax.text(0, v / 2, f"{v:.0%}\nen grupos\n(donde actúa SAM)", ha="center", va="center", color="white", fontsize=8)
+    ax.text(0, v + (1 - v) / 2, f"{1 - v:.0%} fuera", ha="center", va="center", color=TINTA, fontsize=7.5)
+    ax.set_xlim(-0.6, 0.6)
+    ax.set_xticks([])
+    ax.set_ylim(0, 1)
+    _pct(plt, ax)
+    ax.set_title("Dónde cambia v3 el id\n(8 clips de simulación)", fontsize=8.5, color=TINTA, loc="left")
+    ax = axs[1]
+    et = ["azar", "re-ID\n(apariencia,\nhoy)", "SAM 3\nsola", "SAM 3.1\nsola", "SAM 3;\nsi no, re-ID",
+          "SAM 3.1;\nsi no, re-ID"]
+    vals = [r["azar"], r["reid_acierto"], r["sam3_acierto_donde_decide"], r["sam31_acierto_donde_decide"],
+            r["sam3_sam_y_si_no_o_fuera_reid"], r["sam31_sam_y_si_no_o_fuera_reid"]]
+    cols = ["#d9d9d9", GRIS, AZUL_CLARO, AZUL_CLARO, AZUL, AZUL]
+    ax.bar(range(len(vals)), vals, color=cols, width=0.62, edgecolor="white")
+    for i, x in enumerate(vals):
+        ax.text(i, x + 0.015, f"{x:.0%}", ha="center", fontsize=8, color=TINTA)
+    ax.axhline(0.9, color=NARANJA, lw=1.2, ls="--")
+    ax.text(len(vals) - 0.5, 0.91, "hace falta ≥ 90 %", ha="right", va="bottom", fontsize=7.5, color=NARANJA)
+    ax.set_xticks(range(len(vals)))
+    ax.set_xticklabels(et, fontsize=7.3)
+    ax.set_ylim(0, 1.05)
+    _pct(plt, ax)
+    ax.grid(axis="y", color="#e6e6e6", lw=0.6)
+    ax.set_axisbelow(True)
+    ax.set_title("¿Acierta quién sale de cada grupo? (240 salidas, ±3 %)", fontsize=8.5, color=TINTA, loc="left")
+    ax.text(0.01, 0.985, f"Cuando SAM 3 y el re-ID señalan al mismo ({r['sam3_coinciden']:.0%} de las salidas): "
+            f"{r['sam3_acierto_si_coinciden']:.0%} de acierto", transform=ax.transAxes, fontsize=7.5, color=TINTA2,
+            va="top")
+    fig.suptitle("SAM en la decisión que importa: quién sale del grupo", x=0.01, ha="left", fontsize=10.5, color=TINTA)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    for p in out:
+        fig.savefig(p, dpi=130)
+    plt.close(fig)
+
+
+def union(u, ur, out):
+    plt = _plt()
+    bancos = [("ELEGIR\n(sim, elige el peso)", u["ELEGIR"]), ("COMPROBAR\n(sim)", u["COMPROBAR"]),
+              ("prueba1\n(real, una medida)", ur["clips"]["prueba1"])]
+    met = [("v3", "v3 (base)", GRIS), ("grupos", "+ grupos (apariencia)", GRIS_CLARO),
+           (u["elegida"]["sam3"], "+ grupos con salida de SAM 3", AZUL),
+           (u["elegida"]["sam31"], "+ grupos con salida de SAM 3.1", AZUL_CLARO)]
+    fig, axs = plt.subplots(1, 3, figsize=(11.2, 3.9))
+    for ax, (q, tit) in zip(axs, (("HOTA_050_075", "HOTA medio α 0,50–0,75 (principal)"), ("IDF1", "IDF1"),
+                                  ("cambios_id_por_jugador", "cambios de id por jugador (menos es mejor)"))):
+        w = 0.2
+        for j, (k, et, col) in enumerate(met):
+            xs, ys = [], []
+            for i, (_, B) in enumerate(bancos):
+                if k in B:
+                    xs.append(i + (j - 1.5) * w)
+                    ys.append(B[k][q])
+            ax.bar(xs, ys, width=w * 0.92, color=col, label=et, edgecolor="white")
+            if k == u["elegida"]["sam3"]:
+                for x, y in zip(xs, ys):
+                    ax.text(x, y, f"{y:.3f}" if q != "cambios_id_por_jugador" else f"{y:.1f}", ha="center",
+                            va="bottom", fontsize=6.8, color=TINTA)
+            if k == "v3":
+                for x, y in zip(xs, ys):
+                    ax.text(x, y, f"{y:.3f}" if q != "cambios_id_por_jugador" else f"{y:.1f}", ha="center",
+                            va="bottom", fontsize=6.8, color=TINTA2)
+        ax.set_xticks(range(len(bancos)))
+        ax.set_xticklabels([b for b, _ in bancos], fontsize=7.5)
+        vals = [B[k][q] for _, B in bancos for k, _, _ in met if k in B]
+        lo, hi = min(vals), max(vals)
+        ax.set_ylim(lo - (hi - lo) * 0.6 - 0.01, hi + (hi - lo) * 0.25 + 0.005)
+        ax.grid(axis="y", color="#e6e6e6", lw=0.6)
+        ax.set_axisbelow(True)
+        ax.set_title(tit, fontsize=8.5, color=TINTA, loc="left")
+    h, l_ = axs[0].get_legend_handles_labels()
+    fig.legend(h, l_, ncol=4, fontsize=7.5, frameon=False, loc="upper left", bbox_to_anchor=(0.01, 0.92))
+    fig.suptitle("Tracking con SAM solo en la salida de los grupos (eje recortado; ruido ±0,01)", x=0.01, ha="left",
+                 fontsize=10.5, color=TINTA)
+    fig.tight_layout(rect=(0, 0, 1, 0.86))
+    for p in out:
+        fig.savefig(p, dpi=130)
+    plt.close(fig)
+
+
+def main():
+    r = json.loads(Path("outputs/sam/salida_sam.json").read_text())["resumen"]
+    u = json.loads(Path("outputs/sam/union_sam.json").read_text())
+    ur = json.loads(Path("outputs/sam/union_sam_real.json").read_text())
+    salida(r, ["outputs/sam/sam_salida.png", "docs/sam_salida.png"])
+    union(u, ur, ["outputs/sam/sam_union.png", "docs/sam_union.png"])
+    p = ur["clips"]["prueba1"]
+    k = u["elegida"]["sam3"]
+    for dst in ("outputs/sam/sam_union_curva_prueba1.png", "docs/sam_union_curva_prueba1.png"):
+        curva({"v3": p["v3"]["HOTA_alfa"], "v3 + grupos": p["grupos"]["HOTA_alfa"],
+               "v3 + grupos con salida de SAM 3": p[k]["HOTA_alfa"]},
+              "prueba1 (real): HOTA por umbral de IoU", Path(dst))
+    print("hecho", np.round([p["v3"]["HOTA_050_075"], p[k]["HOTA_050_075"]], 4))
+
+
+if __name__ == "__main__":
+    main()

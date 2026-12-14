@@ -221,6 +221,10 @@ responder en español.
   - Su rastreador falla a veces por dentro («No points are provided»): partir el trozo (`_sesion_31_seguro`).
   - Sus pistas son más puras que v3 en los contactos (0,87 frente a 0,81, `sam_pureza.py`): útil como propuesta para
     etiquetar a mano, no como asociador automático.
+  - **Lo que sí funciona (`sam_salida.py`): SAM solo para decidir quién sale de cada grupo**, como rebaja en la unión
+    de `grupos.py` (re-ID si SAM no lo tiene). Acierto a la salida 68 % → 77 % con SAM 3; cuando SAM 3 y el re-ID
+    coinciden, 99 %. prueba1 0,528 → 0,538 (IDF1 0,616 → 0,641). La rebaja va al tramo de *dentro* del grupo (la
+    unión encadena antes → dentro → después): premiar «antes → después» deja huérfano el de dentro.
 - **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
   fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en
   `outputs/videos_privados/intervalos_danados.json` (se calculan con los paquetes de `ffprobe` que caen en bloques a

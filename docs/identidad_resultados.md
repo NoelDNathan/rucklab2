@@ -703,3 +703,53 @@ veredicto real ya es claro. **No se gasta GPU**: más recortes no añaden identi
 ![SAM 3.1 frente a v3](sam31_contactos.png)
 
 ![prueba1: HOTA por umbral de IoU](sam31_curva_prueba1.png)
+
+### SAM solo en la decisión de salida de los grupos (`tracking_lab/sam_salida.py`, CPU, 2026-12-14)
+
+- **Pregunta:** ¿hay una forma mejor de combinar SAM con v3 que reescribir sus ids frame a frame?
+- **Dónde están los errores de v3** (los 8 clips de simulación): el 91 % de sus 2.991 cambios de id ocurre a ≤ 15
+  frames de un grupo (`GRUPO_ELEGIDO`), es decir, donde actúa SAM.
+- **Acierto a la salida** (240 salidas de grupo en la simulación, ±3 %; la medida fijada para validar una pista de
+  identidad): ¿a quién de los que entraron asigna cada uno el tramo que sale?
+
+| pista | acierto |
+|---|---|
+| azar | 15 % |
+| re-ID `clean` (apariencia, lo de hoy) | 68 % |
+| SAM 3 solo, donde decide (90 % de las salidas) | 66 % (19 % se lo da a alguien que no entró) |
+| SAM 3.1 solo, donde decide (75 %) | 67 % (13 % fuera) |
+| **SAM 3; si no lo tiene o se sale de los candidatos, re-ID** | **77 %** (ELEGIR 64 → 75 %, COMPROBAR 77 → 81 %) |
+| SAM 3.1; si no, re-ID | 70 % |
+| cuando SAM 3 y el re-ID señalan al mismo (38 % de las salidas) | 99 % (SAM 3.1: 96 %) |
+| cuando discrepan (35 %) | SAM 3 acierta el 64 %, el re-ID el 38 % |
+
+  SAM y la apariencia fallan en casos distintos, y juntos se complementan. Sigue lejos del 90 % que haría falta.
+- **En el tracker:** la unión de `grupos.py` (configuración elegida antes: `GRUPO_ELEGIDO`, `w_app` 2, `w_pos` 0,
+  `w_orig` 1, `beta` 1) con una rebaja `w` en el enlace que propone SAM. **Ojo:** la unión encadena «antes → dentro →
+  después» por la pista de v3, así que la rebaja va al último tramo de *dentro* del grupo de la pista sembrada. Premiar
+  el salto directo «antes → después» dejaba huérfano el tramo de dentro y empeoraba con `w` grande. `w` ∈ {0,25, 0,5,
+  1, 2, 4} se eligió en ELEGIR: **2** para los dos SAM. Nada entrenado.
+
+| banco | v3 | + grupos | + grupos con salida de SAM 3 | + grupos con salida de SAM 3.1 |
+|---|---|---|---|---|
+| ELEGIR (sim): HOTA 0,50–0,75 / IDF1 / cambios por jugador | 0,521 / 0,585 / 8,4 | 0,523 / 0,593 / 8,4 | **0,530 / 0,600 / 8,6** | 0,526 / 0,596 / 8,5 |
+| COMPROBAR (sim) | 0,521 / 0,550 / 17,7 | 0,520 / 0,557 / 17,7 | **0,524 / 0,562 / 17,8** | 0,519 / 0,555 / 17,8 |
+| prueba1 (real, medida única) | 0,528 / 0,616 / 7,6 | 0,533 / 0,632 / 7,8 | **0,538 / 0,641 / 8,0** | 0,533 / 0,632 / 7,9 |
+| Gòtics (real) | 0,407 / 0,430 / 2,7 | 0,401 / 0,419 / 2,7 | sin caché de SAM 3 | 0,401 / 0,419 / 2,7 |
+
+  HOTA@0,5 en prueba1: 0,583 → 0,594; HOTA@0,75: 0,444 → 0,452. Con SAM 3 ningún clip de simulación empeora frente a
+  v3; en COMPROBAR la subida es de un solo clip (melé A, 0,461 → 0,472) y los otros tres quedan igual. SAM 3.1 no
+  ayuda: sus trozos pierden a los tapados y, en real, su caché está casi vacía (70 % y 85 % de filas sin máscara).
+- **Lectura:** es la primera forma de usar SAM que no empeora a v3 y mejora algo en real (+0,010 de HOTA, en el borde
+  del ruido; +0,025 de IDF1, fuera). Sube el tiempo con la identidad correcta (IDF1), pero los cambios de id por
+  jugador suben un poco (7,6 → 8,0 en prueba1). El techo es bajo: con salidas perfectas, grupos solo da +0,015–0,034
+  en la simulación, porque dentro de los montones manda la caja. Lo más útil es la señal de acuerdo: cuando SAM 3 y la
+  apariencia coinciden aciertan el 99 %. Sirve como enlace seguro para la capa de identidad. En una herramienta de
+  etiquetado, solo habría que preguntar a una persona en las salidas en que discrepan (~1/3).
+- Gráficos: `python -m tracking_lab.sam_salida_grafico`.
+
+![SAM en la salida de los grupos](sam_salida.png)
+
+![Tracking con SAM solo en la salida](sam_union.png)
+
+![prueba1: HOTA por umbral de IoU con SAM 3 en la salida](sam_union_curva_prueba1.png)
