@@ -776,6 +776,11 @@ veredicto real ya es claro. **No se gasta GPU**: más recortes no añaden identi
 - **Resultado:** +0,004–0,006 de HOTA 0,50–0,75, dentro del ruido. La subida sale sobre todo de α altos (HOTA@0,75
   +0,007) y de DetA, pero los cambios de id suben, mucho en COMPROBAR (+16 %). Al mover las cajas en los montones,
   algunas pasan a emparejarse con el vecino. Con τ 0,7 los cambios no suben, pero la ganancia es la mitad.
+- **Con las cajas de SAM 3.1** (misma prueba, salida del grupo con SAM 3; elegido en ELEGIR: media con τ 0,5): ELEGIR
+  0,530 → 0,533, COMPROBAR 0,524 → 0,526 (IDF1 igual, cambios 17,8 → 18,2), prueba1 0,538 → 0,541 (HOTA@0,75 0,452 →
+  0,457, cambios 8,0 → 8,1); Gòtics, sobre v3, 0,407 → 0,407. Algo menos de HOTA que con SAM 3 pero muchos menos
+  cambios de id de más. En real su caché está casi vacía (prueba1 70 %, Gòtics 85 % de filas sin máscara, hecha antes
+  del arreglo de `_sesion_31_seguro`): la medida real de 3.1 se queda corta.
 - **Añadir** los jugadores que SAM ve y v3 no **empeora** (COMPROBAR −0,02): como ya vimos en `diag_cajas`, añadir
   cajas en los montones multiplica los cambios de id.
 - **Lectura:** SAM hace cajas algo mejores, pero el premio es pequeño. Lo que limitaba las cajas en `diag_cajas` eran

@@ -187,17 +187,23 @@ def _final_sim(n, d, Ec, F31=None):
     return f
 
 
-def cmd_probar(out_json=Path("outputs/sam/cajas_sam_probar.json")):
+def _sufijo(modelo):
+    return "" if modelo == "sam3" else f"_{modelo}"
+
+
+def cmd_probar(modelo="sam3"):
+    """Las cajas salen de `modelo`; la salida de los grupos («final») sigue siendo la de SAM 3."""
     from .eval_real import track_quality
     from .grupos import resumen
+    out_json = Path(f"outputs/sam/cajas_sam{_sufijo(modelo)}_probar.json")
     claves = ("HOTA_050_075", "HOTA@0.5", "HOTA@0.75", "DetA", "AssA", "IDF1", "cambios_id_por_jugador")
-    res = {"clips": {}}
+    res = {"modelo_cajas": modelo, "clips": {}}
     for n in ELEGIR + COMPROBAR:
         clip = cargar_sim(SIM / n, "clean")
         c, d, Ec = clip[0], clip[1], clip[2]
         out = v3_cache(n, *clip)
         lab = eventos(out, **GRUPO_ELEGIDO)
-        F = np.load(OUT / n / "sam3.npz")["filas"]
+        F = np.load(OUT / n / f"{modelo}.npz")["filas"]
         # filas añadidas por `anadir` llevan d/Ec de nadie: info_tramos solo usa las filas que casan con detecciones
         r = _variantes(c, out, lab, F, _final_sim(n, d, Ec), lambda o: resumen(track_quality(c, o)))
         res["clips"][n] = r
@@ -217,43 +223,57 @@ def cmd_probar(out_json=Path("outputs/sam/cajas_sam_probar.json")):
     out_json.write_text(json.dumps(res, indent=1))
 
 
-def cmd_real(cfg_json=Path("outputs/sam/cajas_sam_probar.json"), out_json=Path("outputs/sam/cajas_sam_real.json")):
-    """Medida ÚNICA en prueba1 (Gòtics no tiene caché de SAM 3) con lo elegido en ELEGIR."""
+def cmd_real(modelo="sam3"):
+    """Medida ÚNICA en real con lo elegido en ELEGIR, en los clips que tienen caché de `modelo`. «final» (grupos con
+    la salida de SAM 3) solo donde hay caché de SAM 3 (prueba1)."""
     from .eval_detectores import CLIPS, alinear, dedup_clases, filtro_banda
     from .eval_real import load_real
     from .eval_render import crops_for
     from .eval_reid_dorsal import CACHE, DETS, UMBRAL, embeber, medidas
     from .team_classifier import fit_assign, region_features
-    eleg = json.loads(cfg_json.read_text())["elegida"]
-    clip = "prueba1"
-    C = CLIPS[clip]
-    src = Path(C["src"])
-    c = load_real(Path(C["real"]))
-    lp = Path(C["lines"])
-    d = filtro_banda(alinear(np.load(DETS.format(clip=clip)), UMBRAL), json.loads(lp.read_text()) if lp.exists()
-                     else {}, C["start"])
-    d = d[dedup_clases(d)]
-    X = crops_for(src / "frames30", d)
-    d[:, 6], _ = fit_assign(d, region_features(src / "frames30", d))
-    E = embeber("clean", X, CACHE / f"{clip}_clean.npy")
-    Ec = E - E.mean(0)
-    Ec /= np.linalg.norm(Ec, axis=1, keepdims=True) + 1e-9
-    out = np.load(OUT / clip / "v3.npy")
-    lab = eventos(out, **GRUPO_ELEGIDO)
-    F = np.load(OUT / clip / "sam3.npz")["filas"]
-    final_de = _final_sim(clip, d, Ec)
-    medir = lambda o: medidas(c, o, C["paso"], C["ignorar"])       # noqa: E731
-    r = {"v3": medir(out), "final": medir(final_de(out, lab))}
-    for base, k in eleg.items():
-        modo, t = k.split("_")[-2], float(k.split("_")[-1])
-        o = out if base == "v3" else final_de(out, lab)
-        r[k] = medir(cambiar_cajas(o, lab, F, t, modo))
-    for k, v in r.items():
-        print(clip, f"{k:22s}", {q: v[q] for q in ("HOTA_050_075", "HOTA@0.5", "HOTA@0.75", "DetA", "AssA", "IDF1",
-                                                   "cambios_id_por_jugador")}, flush=True)
-    out_json.write_text(json.dumps({"elegida": eleg, "prueba1": r}, indent=1))
+    s = _sufijo(modelo)
+    eleg = json.loads(Path(f"outputs/sam/cajas_sam{s}_probar.json").read_text())["elegida"]
+    res = {"modelo_cajas": modelo, "elegida": eleg}
+    for clip in ("prueba1", "gotics"):
+        if not (OUT / clip / f"{modelo}.npz").exists():
+            print(clip, "sin caché de", modelo, flush=True)
+            continue
+        C = CLIPS[clip]
+        src = Path(C["src"])
+        c = load_real(Path(C["real"]))
+        lp = Path(C["lines"])
+        d = filtro_banda(alinear(np.load(DETS.format(clip=clip)), UMBRAL), json.loads(lp.read_text())
+                         if lp.exists() else {}, C["start"])
+        d = d[dedup_clases(d)]
+        X = crops_for(src / "frames30", d)
+        d[:, 6], _ = fit_assign(d, region_features(src / "frames30", d))
+        E = embeber("clean", X, CACHE / f"{clip}_clean.npy")
+        Ec = E - E.mean(0)
+        Ec /= np.linalg.norm(Ec, axis=1, keepdims=True) + 1e-9
+        out = np.load(OUT / clip / "v3.npy")
+        lab = eventos(out, **GRUPO_ELEGIDO)
+        F = np.load(OUT / clip / f"{modelo}.npz")["filas"]
+        medir = lambda o: medidas(c, o, C["paso"], C["ignorar"])       # noqa: E731,B023
+        hay_final = (OUT / clip / "sam3.npz").exists()
+        final_de = _final_sim(clip, d, Ec) if hay_final else None
+        r = {"v3": medir(out)}
+        if hay_final:
+            r["final"] = medir(final_de(out, lab))
+        for base, k in eleg.items():
+            if base == "final" and not hay_final:
+                continue
+            modo, t = k.split("_")[-2], float(k.split("_")[-1])
+            o = out if base == "v3" else final_de(out, lab)
+            r[k] = medir(cambiar_cajas(o, lab, F, t, modo))
+        res[clip] = r
+        for k, v in r.items():
+            print(clip, f"{k:22s}", {q: v[q] for q in ("HOTA_050_075", "HOTA@0.5", "HOTA@0.75", "DetA", "AssA",
+                                                       "IDF1", "cambios_id_por_jugador")}, flush=True)
+    Path(f"outputs/sam/cajas_sam{s}_real.json").write_text(json.dumps(res, indent=1))
 
 
 if __name__ == "__main__":
     import sys
-    {"probar": cmd_probar, "real": cmd_real}.get(sys.argv[1] if sys.argv[1:] else "", main)()
+    cmd = sys.argv[1] if sys.argv[1:] else ""
+    mod = sys.argv[2] if sys.argv[2:] else "sam3"
+    {"probar": lambda: cmd_probar(mod), "real": lambda: cmd_real(mod)}.get(cmd, main)()
