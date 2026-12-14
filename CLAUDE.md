@@ -225,6 +225,9 @@ responder en español.
     de `grupos.py` (re-ID si SAM no lo tiene). Acierto a la salida 68 % → 77 % con SAM 3; cuando SAM 3 y el re-ID
     coinciden, 99 %. prueba1 0,528 → 0,538 (IDF1 0,616 → 0,641). La rebaja va al tramo de *dentro* del grupo (la
     unión encadena antes → dentro → después): premiar «antes → después» deja huérfano el de dentro.
+  - **La otra cámara no ayuda a decidir la salida** (`sam_dos_camaras.py`, sim): ni emparejada perfecta (77 % → 79 %,
+    ruido); por posición empeora. Un montón también lo es desde la otra banda (allí el que sale está en grupo o perdido
+    el 39 %) y su decisión falla igual. Las cajas de SAM (`sam_cajas.py`) suben +0,004–0,006, ruido, con más cambios.
 - **Las dos «partes» de Sant Boi en R2 (`fuentes/propios/santboi-sub23/`) son la misma grabación** (mismo tamaño,
   fotogramas idénticos) con bloques de 4 KB a cero distintos. Falta la segunda parte. Los intervalos dañados están en
   `outputs/videos_privados/intervalos_danados.json` (se calculan con los paquetes de `ffprobe` que caen en bloques a

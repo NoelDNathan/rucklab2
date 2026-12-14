@@ -788,3 +788,46 @@ veredicto real ya es claro. **No se gasta GPU**: más recortes no añaden identi
   de SAM junto, en prueba1: 0,528 → 0,544, IDF1 0,616 → 0,643, cambios 7,6 → 8,2.
 
 ![SAM 3 para las cajas de los montones](sam_cajas.png)
+
+### Dos cámaras para decidir quién sale de cada grupo (`tracking_lab/sam_dos_camaras.py`, CPU, 2026-12-14)
+
+- **Pregunta:** si cada montón se ve desde las dos bandas (como en Hospitalet), ¿la otra cámara ayuda a decidir quién
+  sale? Hoy, con una cámara (SAM 3 y, si no lo tiene, el re-ID), acierta el **77 %** de las salidas; para que valga la
+  pena hacía falta acercarse al 90 %.
+- **Banco:** los 4 partidos de la tanda 4 con sus dos cámaras (ELEGIR: partido y rucks; COMPROBAR: melé y touche-maul),
+  240 salidas de grupo, cada cámara hace de principal una vez. GT solo para medir. Nada se entrena; las reglas se
+  fijaron antes de medir.
+- **Voto de la otra cámara:** buscar en ella al que sale, seguirlo hacia atrás (por su pista o, si allí también estaba
+  en un grupo, con su propia decisión de salida) y ver cuál de los que entraron es, por posición en el campo.
+  - **Oráculo:** se sabe por el GT qué pista de la otra cámara es el mismo jugador (pero con sus errores de
+    seguimiento).
+  - **Realista:** pies proyectados al campo con la calibración de cada cámara (error de 0,4 m fuera de los montones) más
+    un error de la otra cámara de 0, 1, 2 o 4 m.
+- **Reglas:** «desempate» (si SAM y el re-ID de la cámara coinciden, eso; si no, la otra cámara; si no vota, lo de
+  siempre) y «mayoría de 3 votos».
+
+| acierto a la salida (240) | ELEGIR | COMPROBAR | todo | la otra cámara vota en | y acierta |
+|---|---|---|---|---|---|
+| una cámara (SAM 3; si no, re-ID) | 75 % | 81 % | **77 %** | — | — |
+| + otra, emparejada perfecta (oráculo), desempate | 79 % | 78 % | **79 %** | 35 % | 81 % |
+| + otra por posición, error 0 m | 77 % | 74 % | 76 % | 17 % | 61 % |
+| + otra por posición, error 1 m | 75 % | 73 % | 75 % | 21 % | 55 % |
+| + otra por posición, error 2 m | 71 % | 70 % | 71 % | 31 % | 42 % |
+| + otra por posición, error 4 m | 64 % | 62 % | 63 % | 51 % | 32 % |
+
+- La mayoría de 3 votos da lo mismo o algo menos (oráculo 77 %).
+- **Resultado: no ayuda.** Ni con la correspondencia perfecta pasa del 79 % (+2 puntos, dentro del ruido de ±3 %, y en
+  COMPROBAR baja). Con posiciones reales empeora siempre.
+- **Por qué:**
+  - Un montón también es un montón desde la otra banda. Cuando alguien sale de un grupo en una cámara, en la otra está
+    en un grupo el 24 % de las veces y sin seguir el 15 %. Solo el 61 % está fuera.
+  - Cuando la otra cámara sí vota, acierta como la primera (81 % frente a 77 %): tiene el mismo problema.
+  - Por posición, al salir del montón el más cercano en el campo suele ser un compañero (lo mismo que en
+    `ident_ab_real`: dentro de los grupos solo el 58 % de los emparejamientos A↔B son correctos).
+  - Los casos en que las dos cámaras y el re-ID coinciden aciertan el 100 %, pero son el 8–11 % de las salidas. Que SAM
+    y el re-ID coincidan en una sola cámara ya daba 99 % en el 38 %.
+- **Lectura:** las dos cámaras de Hospitalet no sirven para la decisión de salida de los grupos. Para identidad siguen
+  sirviendo fuera de los montones (dorsal visible desde un lado y no desde el otro), como ya medimos en el filtro 3.0.
+  No merece la pena pasar SAM por Hospitalet con este fin.
+
+![Dos cámaras para decidir quién sale de cada grupo](sam_dos_camaras.png)
