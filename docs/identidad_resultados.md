@@ -753,3 +753,33 @@ veredicto real ya es claro. **No se gasta GPU**: más recortes no añaden identi
 ![Tracking con SAM solo en la salida](sam_union.png)
 
 ![prueba1: HOTA por umbral de IoU con SAM 3 en la salida](sam_union_curva_prueba1.png)
+
+### SAM para las cajas de los montones (`tracking_lab/sam_cajas.py`, CPU, 2026-12-14)
+
+- **Diagnóstico** (los 8 clips de simulación, fotogramas con grupo, GT solo para medir): en los jugadores que
+  encuentran los dos, la caja de SAM 3 se ajusta mejor que la de v3. IoU medio con la caja verdadera 0,791 → 0,817;
+  IoU ≥ 0,75 67 % → 72 %. Gana en los 8 clips. SAM 3.1: 0,809 → 0,836.
+  - De las 17.328 apariciones de jugadores que v3 no encuentra en los montones, SAM 3 tiene 8.367 (48 %).
+  - De las 5.419 cajas sobrantes de v3, SAM sigue 3.820 (70 %): lo sembramos con ellas, así que no las quita.
+- **En el tracker**, sin entrenar nada. τ y el modo se eligieron en ELEGIR:
+  - las filas de v3 dentro del grupo cambian su caja por la de SAM, o por la media de las dos, si se emparejan con
+    IoU ≥ τ;
+  - o se añaden las cajas de SAM que v3 no tiene.
+  - Elegido: **media de las dos cajas con τ 0,3**, sobre lo mejor hasta ahora (grupos con la salida de SAM 3).
+
+| banco | grupos + salida SAM 3 | + cajas media v3/SAM | (HOTA@0,75) | IDF1 | cambios id/jugador |
+|---|---|---|---|---|---|
+| ELEGIR (sim) | 0,530 | **0,534** | 0,451 → 0,458 | 0,600 → 0,601 | 8,6 → 8,8 |
+| COMPROBAR (sim) | 0,524 | **0,528** | 0,457 → 0,463 | 0,562 → 0,568 | 17,8 → **20,6** |
+| prueba1 (real, medida única) | 0,538 | **0,544** | 0,452 → 0,459 | 0,641 → 0,643 | 8,0 → 8,2 |
+
+- **Resultado:** +0,004–0,006 de HOTA 0,50–0,75, dentro del ruido. La subida sale sobre todo de α altos (HOTA@0,75
+  +0,007) y de DetA, pero los cambios de id suben, mucho en COMPROBAR (+16 %). Al mover las cajas en los montones,
+  algunas pasan a emparejarse con el vecino. Con τ 0,7 los cambios no suben, pero la ganancia es la mitad.
+- **Añadir** los jugadores que SAM ve y v3 no **empeora** (COMPROBAR −0,02): como ya vimos en `diag_cajas`, añadir
+  cajas en los montones multiplica los cambios de id.
+- **Lectura:** SAM hace cajas algo mejores, pero el premio es pequeño. Lo que limitaba las cajas en `diag_cajas` eran
+  las sobrantes y la imprecisión del detector, y SAM, sembrado con las de v3, hereda las sobrantes. De v3 a todo lo
+  de SAM junto, en prueba1: 0,528 → 0,544, IDF1 0,616 → 0,643, cambios 7,6 → 8,2.
+
+![SAM 3 para las cajas de los montones](sam_cajas.png)

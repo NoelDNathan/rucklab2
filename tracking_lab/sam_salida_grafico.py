@@ -105,6 +105,44 @@ def union(u, ur, out):
     plt.close(fig)
 
 
+def cajas(cp, cr, out):
+    """v3, grupos con la salida de SAM 3, y además las cajas de los montones con la media v3/SAM (`sam_cajas`)."""
+    plt = _plt()
+    k = cp["elegida"]["final"]
+    bancos = [("ELEGIR\n(sim, elige)", cp["ELEGIR"]), ("COMPROBAR\n(sim)", cp["COMPROBAR"]),
+              ("prueba1\n(real, una medida)", cr["prueba1"])]
+    met = [("v3", "v3 (base)", GRIS), ("final", "+ grupos con salida de SAM 3", AZUL_CLARO),
+           (k, "+ y cajas de los montones: media v3/SAM", AZUL)]
+    fig, axs = plt.subplots(1, 4, figsize=(12.4, 3.9))
+    for ax, (q, tit) in zip(axs, (("HOTA_050_075", "HOTA medio α 0,50–0,75"), ("HOTA@0.75", "HOTA@0,75"),
+                                  ("IDF1", "IDF1"), ("cambios_id_por_jugador", "cambios de id por jugador\n(menos es mejor)"))):
+        w = 0.26
+        for j, (kk, et, col) in enumerate(met):
+            xs = [i + (j - 1) * w for i in range(len(bancos))]
+            ys = [B[kk][q] for _, B in bancos]
+            ax.bar(xs, ys, width=w * 0.92, color=col, label=et, edgecolor="white")
+            if j != 1:
+                for x, y in zip(xs, ys):
+                    ax.text(x, y, f"{y:.3f}" if q != "cambios_id_por_jugador" else f"{y:.1f}", ha="center",
+                            va="bottom", fontsize=6.5, color=TINTA if j == 2 else TINTA2)
+        ax.set_xticks(range(len(bancos)))
+        ax.set_xticklabels([b for b, _ in bancos], fontsize=7)
+        vals = [B[kk][q] for _, B in bancos for kk, _, _ in met]
+        lo, hi = min(vals), max(vals)
+        ax.set_ylim(lo - (hi - lo) * 0.6 - 0.01, hi + (hi - lo) * 0.25 + 0.005)
+        ax.grid(axis="y", color="#e6e6e6", lw=0.6)
+        ax.set_axisbelow(True)
+        ax.set_title(tit, fontsize=8.5, color=TINTA, loc="left")
+    h, l_ = axs[0].get_legend_handles_labels()
+    fig.legend(h, l_, ncol=3, fontsize=7.5, frameon=False, loc="upper left", bbox_to_anchor=(0.01, 0.92))
+    fig.suptitle("SAM 3 para las cajas de los montones (eje recortado; ruido ±0,01)", x=0.01, ha="left",
+                 fontsize=10.5, color=TINTA)
+    fig.tight_layout(rect=(0, 0, 1, 0.86))
+    for p in out:
+        fig.savefig(p, dpi=130)
+    plt.close(fig)
+
+
 def main():
     r = json.loads(Path("outputs/sam/salida_sam.json").read_text())["resumen"]
     u = json.loads(Path("outputs/sam/union_sam.json").read_text())
@@ -117,6 +155,10 @@ def main():
         curva({"v3": p["v3"]["HOTA_alfa"], "v3 + grupos": p["grupos"]["HOTA_alfa"],
                "v3 + grupos con salida de SAM 3": p[k]["HOTA_alfa"]},
               "prueba1 (real): HOTA por umbral de IoU", Path(dst))
+    cp = Path("outputs/sam/cajas_sam_probar.json")
+    if cp.exists():
+        cajas(json.loads(cp.read_text()), json.loads(Path("outputs/sam/cajas_sam_real.json").read_text()),
+              ["outputs/sam/sam_cajas.png", "docs/sam_cajas.png"])
     print("hecho", np.round([p["v3"]["HOTA_050_075"], p[k]["HOTA_050_075"]], 4))
 
 
