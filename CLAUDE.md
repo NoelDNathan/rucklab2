@@ -460,3 +460,10 @@ responder en español.
     `clean` 0,68 y los de la tanda 6 0,59–0,65. Hace falta ≥ 0,9.
   - No fiarse del rank-1 por caja: un ruido sintético con el mismo rank-1 da 0,94, porque se cancela al promediar el
     tramo y el error real no.
+- **Estadísticas de partido (`tracking_lab/stats_fiabilidad.py`, `docs/stats_fiabilidad.md`, 2026-12-16):** suavizar
+  los pies proyectados con Kalman + RTS y ruido por profundidad (jacobiana de la proyección; 5 px aislado, 30 px en
+  contacto) arregla la velocidad máxima (1–3 → 0,5–0,7 m/s, real incluido). La forma del equipo, con P10–P90. Lo que
+  queda: el equipo por color (techo: mitad de error en el centro) y la identidad (distancia por jugador 13–28 %; 4–5 %
+  solo en tramos seguros, que cubren el 24–50 %). **La distancia total del equipo «sale bien» en la simulación por
+  casualidad** (falta tiempo-jugador y el ritmo sale alto; en real 29 %): medir tiempo y ritmo por separado. Quitar
+  al árbitro por color quita jugadores reales. Error relativo de distancia solo con ≥ 20 m (si no, se infla).
