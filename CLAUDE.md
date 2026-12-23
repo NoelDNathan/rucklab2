@@ -249,6 +249,10 @@ responder en español.
   - Tras extraer a mano un tar bajado de R2: `r2_sync.py --marcar RUTA` (`r2.py bajar` ya lo marca).
   - Qué hay en cada sitio: `docs/inventario_datos.md`.
 - Vídeo real etiquetado bien: `cvat/prueba1-80s/` (30 s, 10 fps, 1280×720, 31 ids, `gt_final_mot.zip`).
+- **Segundo etiquetado de prueba1, puesto a mano por Claude sin detector** (R2
+  `cvat/prueba1-80s/manual_sin_detector_2026-12-23/`, cajas de cuerpo entero, equipo y dorsal). Frente al GT:
+  HOTA@0,5 0,830 (DetA 0,821, AssA 0,839), IDF1 0,902; v3 da 0,587 (`docs/etiquetas_claude_prueba1.md`). Es el mismo
+  partido: no entrenar ni ajustar con él si se mide en prueba1.
 - **Gòtics** (`cvat/gotics/`): vídeo original `part1.MOV/1parte.MOV` y exportación CVAT for video 1.1 con imágenes
   (`Sin confirmar 332784.crdownload`, es un zip completo): 1920×1080, un frame de cada 10 (0–1790), 128 pistas.
   Bien hasta el frame ~1200; el final son interpolaciones sin revisar. El usuario partió de cajas de un detector,
